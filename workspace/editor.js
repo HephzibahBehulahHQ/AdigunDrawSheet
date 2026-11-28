@@ -193,75 +193,75 @@ const clipartFiles = {
  Telecommunication:["telecommunication",["BlackBerry","Cellphone","HTC_smartphone","Palm_Treo","Signal_tower_off","Signal_tower_on","Telephone","iPhone"]],
 };
 const activeDirectoryFiles=[
- ["Active Directory","active_directory.svg",50,42.5],
- ["CD / DVD","cd_dvd.svg",50,50],
- ["Cell Phone","cell_phone.svg",21.0,50],
- ["Cluster Server","cluster_server.svg",50,50],
- ["Community Discussion","community_discussion.svg",50,45.0],
- ["Data Jack","data_jack.svg",27.500000000000004,50],
- ["Database","database.svg",50,37.0],
- ["Database Cube","database_cube.svg",45.0,50],
- ["Database Partition 2","database_partition_2.svg",50,37.0],
- ["Database Partition 3","database_partition_3.svg",50,37.0],
- ["Database Partition 4","database_partition_4.svg",50,37.0],
- ["Database Partition 5","database_partition_5.svg",50,37.0],
- ["Database Server","database_server.svg",41.0,50],
- ["Databases","databases.svg",50,49.0],
- ["Documents","documents.svg",33.0,50],
- ["Domain Controller","domain_controller.svg",35.0,50],
- ["Fax","fax.svg",50,37.5],
- ["Firewall","firewall.svg",30.5,50],
- ["Folder","folder.svg",36.5,50],
- ["Folder Open","folder_open.svg",46.0,50],
- ["Generic Node","generic_node.svg",50,49.0],
- ["Generic Server","generic_server.svg",28.000000000000004,50],
- ["Hard Disk","hard_disk.svg",50,27.0],
- ["Home","home.svg",50,48.5],
- ["Home Page","home_page.svg",50,45.0],
- ["Input/Output Filter","input_output_filter.svg",33.5,50],
- ["Interface","interface.svg",50,23.5],
- ["Internet Cloud","internet_cloud.svg",50,31.5],
- ["Internet Globe","internet_globe.svg",50,50],
- ["Key","key.svg",50,37.0],
- ["Laptop Client","laptop_client.svg",45.0,50],
- ["List","list.svg",35.0,50],
- ["Mac Client","mac_client.svg",47.0,50],
- ["Mainframe","mainframe.svg",50,47.5],
- ["Mainframe Host","mainframe_host.svg",36.0,50],
- ["Meeting","meeting.svg",50,45.5],
- ["Modem","modem.svg",50,41.5],
- ["My Sites","my_sites.svg",50,45.0],
- ["Not Secure","not_secure.svg",44.0,50],
- ["PDA","pda.svg",27.0,50],
- ["Phone","phone.svg",50,39.5],
- ["Printer","printer.svg",50,33.0],
- ["Router","router.svg",50,38.0],
- ["Secure","secure.svg",32.0,50],
- ["Security","security.svg",31.5,50],
- ["Server Farm","server_farm.svg",50,50],
- ["Shadowed Router","shadowed_router.svg",41.0,50],
- ["Site Collection","site_collection.svg",50,47.0],
- ["SQL Server","sql_server.svg",38.5,50],
- ["Sub-site","sub_site.svg",50,43.0],
- ["Switch","switch.svg",50,50],
- ["Tablet PC","tablet_pc.svg",36.5,50],
- ["Tunnel","tunnel.svg",50,10.0],
- ["User","user.svg",18.5,50],
- ["User Accounts","user_accounts.svg",50,48.5],
- ["Users","users.svg",33.0,50],
- ["Vista Client","vista_client.svg",38.0,50],
- ["Vista Terminal","vista_terminal.svg",32.5,50],
- ["Web Server","web_server.svg",40.0,50],
- ["Wiki Site","wiki_site.svg",50,50],
- ["Windows Domain","windows_domain.svg",50,42.5],
- ["Windows Router","windows_router.svg",40.0,50],
- ["Windows Server","windows_server.svg",41.0,50],
- ["Windows Server","windows_server_2.svg",40.0,50],
- ["Wiring Hub","wiring_hub.svg",50,34.0],
- ["Workspace Site","workspace_site.svg",50,48.5],
- ["Workstation Client","workstation_client.svg",42.5,50],
- ["Writer","writer.svg",48.0,50],
- ["Writing","writing.svg",49.0,50],
+ ["Active Directory","active_directory.svg",50,42.5,[[0.5,0.005,0],[0.5,1,0],[0.247,0.5,0],[0.75,0.5,0],[0.997,1,0],[0.003,1,0]]],
+ ["CD / DVD","cd_dvd.svg",50,50,[[0.5,0,0],[0.502,1,0],[0,0.496,0],[1,0.504,0],[0.85,0.14,0],[0.86,0.85,0],[0.14,0.85,0],[0.148,0.143,0]]],
+ ["Cell Phone","cell_phone.svg",21.0,50,[[0.5,0.065,0],[0.5,0.958,0],[0,0.445,0],[1,0.584,0],[0.952,0.03,0],[0.999,0.952,0],[0.013,0.822,0],[0.001,0.085,0]]],
+ ["Cluster Server","cluster_server.svg",50,50,[[0.5,0,0],[0.5,1,0],[0,0.5,0],[1,0.5,0],[0.845,0.135,0],[0.865,0.845,0],[0.133,0.842,0],[0.148,0.143,0]]],
+ ["Community Discussion","community_discussion.svg",50,45.0,[[0.5,0.033,0],[0.831,1,0],[0.003,0.194,0],[0.885,0.5,0],[0.6,0.095,0],[0.995,0.905,0],[0.548,0.861,0],[0.055,0.087,0]]],
+ ["Data Jack","data_jack.svg",27.500000000000004,50,[[0.5,0.141,0],[0.5,0.861,0],[0,0.5,0],[1,0.5,0],[0.999,0.283,0],[0.999,1,0],[0.001,0.717,0],[0.001,0,0]]],
+ ["Database","database.svg",50,37.0,[[0.502,0.047,0],[0.505,0.953,0],[0,0.5,0],[1,0.5,0],[0.95,0.176,0],[0.952,0.807,0],[0.058,0.817,0],[0.053,0.176,0]]],
+ ["Database Cube","database_cube.svg",45.0,50,[[0.501,0,0],[0.5,1,0],[0.003,0.5,0],[1,0.5,0],[1,0.22,0],[1,0.792,0],[0,0.797,0],[0.006,0.218,0]]],
+ ["Database Partition 2","database_partition_2.svg",50,37.0,[[0.502,0.047,0],[0.505,0.953,0],[0,0.5,0],[1,0.5,0],[0.95,0.176,0],[0.952,0.807,0],[0.058,0.817,0],[0.053,0.176,0]]],
+ ["Database Partition 3","database_partition_3.svg",50,37.0,[[0.502,0.047,0],[0.505,0.953,0],[0,0.5,0],[1,0.5,0],[0.95,0.176,0],[0.952,0.807,0],[0.058,0.817,0],[0.053,0.176,0]]],
+ ["Database Partition 4","database_partition_4.svg",50,37.0,[[0.502,0.047,0],[0.505,0.953,0],[0,0.5,0],[1,0.5,0],[0.95,0.176,0],[0.952,0.807,0],[0.058,0.817,0],[0.053,0.176,0]]],
+ ["Database Partition 5","database_partition_5.svg",50,37.0,[[0.502,0.047,0],[0.505,0.953,0],[0,0.5,0],[1,0.5,0],[0.95,0.176,0],[0.952,0.807,0],[0.058,0.817,0],[0.053,0.176,0]]],
+ ["Database Server","database_server.svg",41.0,50,[[0.459,0,0],[0.5,0.98,0],[0.009,0.54,0],[0.991,0.845,0],[0.695,0.1,0],[0.981,0.932,0],[0.01,0.885,0],[0.01,0.195,0]]],
+ ["Databases","databases.svg",50,49.0,[[0.501,0.008,0],[0.5,0.992,0],[0,0.5,0],[1,0.5,0],[0.962,0.115,0],[0.98,0.859,0],[0.038,0.875,0],[0.03,0.123,0]]],
+ ["Documents","documents.svg",33.0,50,[[0.5,0.075,0],[0.5,0.93,0],[0,0.393,0],[1,0.611,0],[0.999,0.258,0],[0.999,0.965,0],[0.001,0.75,0],[0.001,0.035,0]]],
+ ["Domain Controller","domain_controller.svg",35.0,50,[[0.509,0.02,0],[0.5,0.892,0],[0,0.544,0],[0.866,0.5,0],[0.774,0.118,0],[0.999,0.672,0],[0.001,0.877,0],[0.001,0.21,0]]],
+ ["Fax","fax.svg",50,37.5,[[0.525,0,0],[0.459,1,0],[0.039,0.5,0],[0.998,0.48,0],[0.99,0.324,0],[0.992,0.633,0],[0.008,0.806,0],[0.213,0.197,0]]],
+ ["Firewall","firewall.svg",30.5,50,[[0.5,0.117,0],[0.5,0.885,0],[0.008,0.39,0],[0.996,0.61,0],[0.995,0.268,0],[0.995,0.952,0],[0.009,0.735,0],[0.009,0.045,0]]],
+ ["Folder","folder.svg",36.5,50,[[0.111,0.005,0],[0.896,0.995,0],[0,0.5,0],[1,0.5,0],[0.972,0.253,0],[0.999,0.95,0],[0.001,0.64,0],[0.001,0.068,0]]],
+ ["Folder Open","folder_open.svg",46.0,50,[[0.5,0.111,0],[0.925,1,0],[0,0.285,0],[1,0.5,0],[0.975,0.28,0],[1,0.957,0],[0.28,0.702,0],[0.261,0.003,0]]],
+ ["Generic Node","generic_node.svg",50,49.0,[[0.524,0,0],[0.511,1,0],[0.007,0.505,0],[0.993,0.494,0],[0.99,0.22,0],[0.99,0.767,0],[0.01,0.767,0],[0.01,0.243,0]]],
+ ["Generic Server","generic_server.svg",28.000000000000004,50,[[0.5,0.052,0],[0.5,0.948,0],[0,0.545,0],[1,0.454,0],[0.999,0.108,0],[0.999,0.8,0],[0.001,0.89,0],[0.001,0.2,0]]],
+ ["Hard Disk","hard_disk.svg",50,27.0,[[0.5,0,0],[0.499,1,0],[0.003,0.5,0],[0.998,0.502,0],[0.93,0.149,0],[0.93,0.851,0],[0.07,0.851,0],[0.07,0.149,0]]],
+ ["Home","home.svg",50,48.5,[[0.395,0,0],[0.49,1,0],[0,0.429,0],[1,0.455,0],[0.68,0.026,0],[0.892,0.814,0],[0.053,0.791,0],[0.283,0.047,0]]],
+ ["Home Page","home_page.svg",50,45.0,[[0.451,0.003,0],[0.886,0.994,0],[0,0.435,0],[0.902,0.5,0],[0.902,0.003,0],[1,0.93,0],[0,0.866,0],[0,0.003,0]]],
+ ["Input/Output Filter","input_output_filter.svg",33.5,50,[[0.114,0.003,0],[0.897,0.998,0],[0,0.5,0],[1,0.5,0],[0.999,0.303,0],[0.999,0.95,0],[0.001,0.695,0],[0.001,0.033,0]]],
+ ["Interface","interface.svg",50,23.5,[[0.752,0,0],[0.751,1,0],[0.014,0.5,0],[0.988,0.503,0],[0.852,0.043,0],[0.862,0.946,0]]],
+ ["Internet Cloud","internet_cloud.svg",50,31.5,[[0.522,0,0],[0.57,1,0],[0,0.562,0],[1,0.556,0],[0.905,0.274,0],[0.917,0.785,0],[0.1,0.872,0],[0.14,0.151,0]]],
+ ["Internet Globe","internet_globe.svg",50,50,[[0.5,0,0],[0.5,1,0],[0,0.5,0],[1,0.501,0],[0.842,0.133,0],[0.865,0.845,0],[0.135,0.845,0],[0.148,0.143,0]]],
+ ["Key","key.svg",50,37.0,[[0.166,0.007,0],[0.841,0.993,0],[0.07,0.5,0],[0.693,0.5,0],[0.915,0.653,0],[0.975,0.905,0],[0.153,0.611,0],[0.055,0.075,0]]],
+ ["Laptop Client","laptop_client.svg",45.0,50,[[0.467,0,0],[0.504,1,0],[0.377,0.5,0],[0.997,0.506,0],[0.997,0.225,0],[0.997,0.787,0],[0.003,0.755,0],[0.384,0.035,0]]],
+ ["List","list.svg",35.0,50,[[0.5,0.166,0],[0.5,0.841,0],[0,0.5,0],[1,0.5,0],[0.974,0.363,0],[0.992,0.98,0],[0.026,0.642,0],[0.008,0.02,0]]],
+ ["Mac Client","mac_client.svg",47.0,50,[[0.225,0.003,0],[0.495,0.998,0],[0.026,0.5,0],[1,0.514,0],[0.952,0.37,0],[0.869,0.772,0],[0,0.787,0],[0.104,0.063,0]]],
+ ["Mainframe","mainframe.svg",50,47.5,[[0.261,0,0],[0.734,1,0],[0,0.5,0],[1,0.5,0],[0.997,0.398,0],[1,0.847,0],[0.003,0.592,0],[0,0.148,0]]],
+ ["Mainframe Host","mainframe_host.svg",36.0,50,[[0.472,0,0],[0.524,1,0],[0,0.49,0],[1,0.51,0],[0.999,0.185,0],[0.999,0.835,0],[0.001,0.817,0],[0.001,0.163,0]]],
+ ["Meeting","meeting.svg",50,45.5,[[0.495,1,0],[0.01,0.5,0],[0.971,0.5,0],[0.817,0.02,0],[0.997,0.725,0],[0.008,0.744,0],[0.163,0.02,0]]],
+ ["Modem","modem.svg",50,41.5,[[0.552,0.003,0],[0.454,0.997,0],[0,0.53,0],[1,0.483,0],[1,0.305,0],[1,0.662,0],[0.003,0.71,0],[0.003,0.35,0]]],
+ ["My Sites","my_sites.svg",50,45.0,[[0.439,0,0],[0.5,0.911,0],[0.003,0.456,0],[0.89,0.5,0],[0.875,0,0],[0.997,0.919,0],[0.003,0.911,0],[0.003,0,0]]],
+ ["Not Secure","not_secure.svg",44.0,50,[[0.844,0,0],[0.518,1,0],[0.003,0.521,0],[0.997,0.182,0],[0.963,0.045,0],[0.727,0.93,0],[0.003,0.787,0],[0.003,0.255,0]]],
+ ["PDA","pda.svg",27.0,50,[[0.5,0.116,0],[0.5,0.963,0],[0,0.405,0],[0.955,0.5,0],[0.985,0.02,0],[0.874,0.937,0],[0.14,0.86,0],[0.015,0.103,0]]],
+ ["Phone","phone.svg",50,39.5,[[0.5,0.047,0],[0.415,1,0],[0.056,0.5,0],[1,0.399,0],[0.992,0.162,0],[0.995,0.632,0],[0.003,0.75,0],[0.135,0.298,0]]],
+ ["Printer","printer.svg",50,33.0,[[0.616,0,0],[0.524,1,0],[0.136,0.5,0],[1,0.455,0],[0.995,0.292,0],[0.995,0.617,0],[0.005,0.746,0],[0.39,0.19,0]]],
+ ["Router","router.svg",50,38.0,[[0.5,0.157,0],[0.5,0.81,0],[0.169,0.5,0],[0.824,0.5,0],[0.997,0,0],[0.997,1,0],[0.003,1,0],[0.003,0,0]]],
+ ["Secure","secure.svg",32.0,50,[[0.5,0.018,0],[0.5,0.96,0],[0,0.522,0],[1,0.5,0],[0.781,0.165,0],[0.999,0.927,0],[0.001,0.785,0],[0.172,0.07,0]]],
+ ["Security","security.svg",31.5,50,[[0.44,0,0],[0.5,0.905,0],[0.107,0.5,0],[1,0.583,0],[0.809,0.15,0],[0.896,0.95,0],[0.048,0.785,0],[0.262,0.058,0]]],
+ ["Server Farm","server_farm.svg",50,50,[[0.5,0,0],[0.5,1,0],[0,0.5,0],[1,0.5,0],[0.845,0.135,0],[0.865,0.845,0],[0.133,0.842,0],[0.148,0.143,0]]],
+ ["Shadowed Router","shadowed_router.svg",41.0,50,[[0.55,0,0],[0.454,1,0],[0.058,0.5,0],[0.934,0.5,0],[1,0.205,0],[1,0.772,0],[0.003,0.805,0],[0,0.235,0]]],
+ ["Site Collection","site_collection.svg",50,47.0,[[0.5,0,0],[0.5,1,0],[0,0.5,0],[1,0.5,0],[1,0,0],[1,1,0],[0,1,0],[0,0,0]]],
+ ["SQL Server","sql_server.svg",38.5,50,[[0.44,0,0],[0.5,0.927,0],[0,0.495,0],[1,0.76,0],[0.668,0.093,0],[1,0.9,0],[0,0.81,0],[0,0.18,0]]],
+ ["Sub-site","sub_site.svg",50,43.0,[[0.5,0,0],[0.5,1,0],[0,0.5,0],[1,0.5,0],[1,0,0],[1,1,0],[0,1,0],[0,0,0]]],
+ ["Switch","switch.svg",50,50,[[0.491,0,0],[0.521,1,0],[0,0.821,0],[1,0.171,0],[1,0.03,0],[0.952,0.847,0],[0,0.967,0],[0.068,0.148,0]]],
+ ["Tablet PC","tablet_pc.svg",36.5,50,[[0.13,0,0],[0.5,0.885,0],[0,0.5,0],[1,0.5,0],[0.91,0.105,0],[0.986,0.947,0],[0.024,0.697,0],[0.007,0.043,0]]],
+ ["Tunnel","tunnel.svg",50,10.0,[[0.499,0,0],[0.5,1,0],[0.018,0.494,0],[0.983,0.494,0],[0.92,0.002,0],[0.922,0.998,0],[0.078,0.998,0],[0.078,0.002,0]]],
+ ["User","user.svg",18.5,50,[[0.524,0.013,0],[0.561,0.988,0],[0,0.5,0],[1,0.427,0],[0.999,0.265,0],[0.877,0.94,0],[0.109,0.907,0],[0.001,0.195,0]]],
+ ["User Accounts","user_accounts.svg",50,48.5,[[0.522,0,0],[0.459,1,0],[0.039,0.5,0],[0.998,0.5,0],[0.987,0.111,0],[0.915,1,0],[0.003,1,0],[0.043,0.155,0]]],
+ ["Users","users.svg",33.0,50,[[0.778,0,0],[0.5,0.948,0],[0.053,0.5,0],[0.943,0.5,0],[0.897,0.043,0],[0.818,0.96,0],[0.05,0.775,0],[0.001,0.183,0]]],
+ ["Vista Client","vista_client.svg",38.0,50,[[0.5,0.111,0],[0.497,0.995,0],[0,0.677,0],[1,0.686,0],[0.763,0.223,0],[1,0.795,0],[0,0.775,0],[0.175,0.03,0]]],
+ ["Vista Terminal","vista_terminal.svg",32.5,50,[[0.121,0,0],[0.577,1,0],[0.008,0.5,0],[0.993,0.5,0],[0.992,0.31,0],[0.992,0.89,0],[0.177,0.892,0],[0.004,0.04,0]]],
+ ["Web Server","web_server.svg",40.0,50,[[0.442,0,0],[0.5,0.958,0],[0,0.52,0],[1,0.744,0],[0.678,0.098,0],[0.934,0.902,0],[0,0.852,0],[0,0.188,0]]],
+ ["Wiki Site","wiki_site.svg",50,50,[[0.44,0,0],[0.828,1,0],[0,0.5,0],[0.985,0.5,0],[0.88,0,0],[0.985,0.972,0],[0,0.757,0],[0,0,0]]],
+ ["Windows Domain","windows_domain.svg",50,42.5,[[0.5,0.005,0],[0.5,1,0],[0.247,0.5,0],[0.75,0.5,0],[0.997,1,0],[0.003,1,0]]],
+ ["Windows Router","windows_router.svg",40.0,50,[[0.436,0.007,0],[0.5,0.897,0],[0,0.52,0],[0.991,0.37,0],[0.99,0.115,0],[0.871,0.96,0],[0,0.847,0],[0,0.193,0]]],
+ ["Windows Server","windows_server.svg",41.0,50,[[0.5,0.122,0],[0.552,0.993,0],[0,0.588,0],[1,0.454,0],[1,0.108,0],[1,0.8,0],[0,0.74,0],[0,0.435,0]]],
+ ["Windows Server","windows_server_2.svg",40.0,50,[[0.434,0.01,0],[0.5,0.907,0],[0,0.517,0],[0.997,0.636,0],[0.662,0.105,0],[0.878,0.97,0],[0,0.842,0],[0,0.193,0]]],
+ ["Wiring Hub","wiring_hub.svg",50,34.0,[[0.424,0,0],[0.578,1,0],[0,0.436,0],[1,0.564,0],[1,0.438,0],[1,0.691,0],[0,0.562,0],[0,0.309,0]]],
+ ["Workspace Site","workspace_site.svg",50,48.5,[[0.429,0,0],[0.5,0.936,0],[0,0.38,0],[0.981,0.5,0],[0.857,0,0],[1,0.811,0],[0,0.76,0],[0,0,0]]],
+ ["Workstation Client","workstation_client.svg",42.5,50,[[0.543,0,0],[0.462,1,0],[0,0.468,0],[0.919,0.5,0],[0.87,0.133,0],[1,0.79,0],[0,0.81,0],[0,0.125,0]]],
+ ["Writer","writer.svg",48.0,50,[[0.573,0,0],[0.5,0.869,0],[0.369,0.5,0],[0.745,0.5,0],[0.974,0.043,0],[0.7,0.862,0],[0.003,0.975,0],[0.393,0.165,0]]],
+ ["Writing","writing.svg",49.0,50,[[0.5,0.363,0],[0.5,0.604,0],[0.36,0.5,0],[0.604,0.5,0],[0.972,0.025,0],[0.003,0.975,0]]],
 ];
 const libraryImageEntries=new Map();
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
@@ -272,11 +272,11 @@ const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([cat
  });
  return ['Clipart / '+category,keys];
 }));
-const activeDirectoryKeys=activeDirectoryFiles.map(([name,file,width,height])=>{
+const activeDirectoryKeys=activeDirectoryFiles.map(([name,file,width,height,points])=>{
  const baseKey='Active Directory: '+name;
  const key=libraryImageEntries.has(baseKey)?baseKey+' ('+file.slice(0,-4)+')':baseKey;
  const url=clipartBase.replace('clip_art/','active_directory/')+encodeURIComponent(file);
- libraryImageEntries.set(key,{name,url,width,height,svg:true});
+ libraryImageEntries.set(key,{name,url,width,height,points,svg:true});
  return key;
 });
 const basicPartialRectangles={
@@ -768,9 +768,10 @@ async function insertLibraryShape(kind,point){
   const blob=await response.blob();
   const image=await makeDiagramImage(blob,clipart.svg===true);
   if(pages[page]!==destination)return;
-  const ratio=80/Math.max(image.width,image.height);
+  const width=clipart.width??image.width,height=clipart.height??image.height;
+  const ratio=Math.max(120/Math.max(width,height),44/Math.min(width,height));
   insert(kind,point?.x,point?.y,{
-   name:clipart.name,image:image.data,width:clipart.width??image.width*ratio,height:clipart.height??image.height*ratio,aspectLocked:true,
+   name:clipart.name,image:image.data,width:width*ratio,height:height*ratio,aspectLocked:true,
   },point);
  }catch{
   if(pages[page]===destination&&!$('dialog').open)dialog('Shape Library',[make('p','The image could not be loaded. Try again.')]);
@@ -994,12 +995,31 @@ function editLabel(index){
  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply();}};
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
+function closestLibraryAnchor(node,target){
+ const points=libraryImageEntries.get(node.kind)?.points;
+ if(!points?.length)return null;
+ const width=node.width??160,height=node.height??64;
+ const cx=node.x+width/2,cy=node.y+height/2;
+ const tx=target.x+(target.width??160)/2,ty=target.y+(target.height??64)/2;
+ const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ let nearest=null,distance=Infinity;
+ for(const [u,v] of points){
+  const dx=(u-.5)*width*(node.flipX?-1:1),dy=(v-.5)*height*(node.flipY?-1:1);
+  const x=cx+dx*cos-dy*sin,y=cy+dx*sin+dy*cos;
+  const next=(x-tx)**2+(y-ty)**2;
+  if(next<distance){distance=next;nearest=[x,y];}
+ }
+ return nearest.map(value=>Math.round(value*10000)/10000);
+}
 function connectorPath(source,target,routing){
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
  const horizontal=Math.abs(dx)>=Math.abs(dy);
+ const start=closestLibraryAnchor(source,target),end=closestLibraryAnchor(target,source);
  if(!horizontal){
-  const forward=dy>=0, x1=source.x+sw/2,y1=source.y+(forward?sh:0),x2=target.x+tw/2,y2=target.y+(forward?0:th);
+  const forward=dy>=0;
+  const [x1,y1]=start??[source.x+sw/2,source.y+(forward?sh:0)];
+  const [x2,y2]=end??[target.x+tw/2,target.y+(forward?0:th)];
   const from=`M${x1} ${y1}`,mid=(y1+y2)/2;
   if(routing==='Straight')return `${from}L${x2} ${y2}`;
   if(routing==='Curved')return `${from}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`;
@@ -1007,7 +1027,8 @@ function connectorPath(source,target,routing){
   return `${from}V${mid}H${x2}V${y2}`;
  }
  const forward=dx>=0;
- const x1=source.x+(forward?sw:0),y1=source.y+sh/2,x2=target.x+(forward?0:tw),y2=target.y+th/2;
+ const [x1,y1]=start??[source.x+(forward?sw:0),source.y+sh/2];
+ const [x2,y2]=end??[target.x+(forward?0:tw),target.y+th/2];
  const from=`M${x1} ${y1}`;
  if(routing==='Straight')return `${from}L${x2} ${y2}`;
  const midpoint=(x1+x2)/2;
