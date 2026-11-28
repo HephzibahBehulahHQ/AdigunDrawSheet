@@ -12,7 +12,7 @@ const generalConnectors={
  Line:{width:50,height:50,path:'M4 61L156 3'},
  'Bidirectional Connector':{width:50,height:50,path:'M8 59L148 5',head:'M155 2L135 5L140 8L143 14Z M4 62L25 59L20 55L17 50Z'},
  'Directional Connector':{width:50,height:50,path:'M4 61L148 5',head:'M155 2L135 5L140 8L143 14Z'},
- 'Link Connector':{width:100,height:12,path:'M5 25H155M5 39H155'},
+ 'Link Connector':{width:100,height:12,path:'M0 21.333333333333332H160M0 42.666666666666664H160'},
  'Connector with Label':{width:100,height:24,path:'M4 32H55M105 32H149',head:'M156 32L139 22L144 32L139 42Z',caption:'Label'},
  'Connector with Labels':{width:160,height:40,path:'M4 32H55M105 32H149',head:'M156 32L139 22L144 32L139 42Z',caption:'Label\nSource\nTarget'},
  'Connector with Symbol':{width:100,height:24,path:'M4 32H61M99 32H149 M61 21H99V43H61Z M61 21L80 35L99 21',head:'M156 32L139 22L144 32L139 42Z'},
@@ -24,6 +24,7 @@ const attachableGeneralConnectors={
  Line:'Line',
  'Bidirectional Connector':'Bidirectional Arrow',
  'Directional Connector':'Directional Arrow',
+ 'Link Connector':'Line',
 };
 const generalPrimitives={
  Process:{width:120,height:60,name:''},
@@ -3718,6 +3719,13 @@ function closestLibraryAnchor(node,target){
  }
  return nearest.map(value=>Math.round(value*10000)/10000);
 }
+function linkRails(segment){
+ const [x1,y1,x2,y2]=segment.slice(1).split(/[ L]+/).map(Number);
+ const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);
+ if(!length)return segment;
+ const offsetX=-2*dy/length,offsetY=2*dx/length;
+ return [-1,1].map(side=>'M'+(x1+side*offsetX)+' '+(y1+side*offsetY)+'L'+(x2+side*offsetX)+' '+(y2+side*offsetY)).join('');
+}
 function connectorPath(source,target,routing,paletteKind){
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
@@ -3862,6 +3870,10 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   }
   if(edge.paletteKind==='Dotted Line')attributes['stroke-dasharray']='2 6';
   if(edge.paletteKind==='Line')attributes['stroke-width']=1;
+  if(edge.paletteKind==='Link Connector'){
+   attributes.d=linkRails(attributes.d);
+   attributes['stroke-width']=1;
+  }
   const path=svg('path',attributes);
   const relation=entityRelationEdges.get(edge.relation);
   if(relation)decorateRelationEdge(drawing,path,relation);
