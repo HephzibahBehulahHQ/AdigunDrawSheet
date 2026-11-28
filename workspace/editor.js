@@ -92,11 +92,11 @@ const generalPrimitives={
  'List Item':{width:80,height:30,fillEnabled:false,lineEnabled:false,text:{Alignment:'Left'}},
 };
 const advancedPrimitives={
- 'Double Rectangle':{width:120,height:80,base:'Rectangle'},
- 'Double Rounded Rectangle':{width:120,height:80,base:'Rounded Rectangle'},
- 'Double Ellipse':{width:100,height:60,base:'Ellipse'},
- 'Double Square':{width:80,height:80,base:'Rectangle',aspectLocked:true},
- 'Double Circle':{width:80,height:80,base:'Ellipse',aspectLocked:true},
+ 'Double Rectangle':{doubleOutline:true,width:120,height:80,base:'Rectangle'},
+ 'Double Rounded Rectangle':{doubleOutline:true,width:120,height:80,base:'Rounded Rectangle'},
+ 'Double Ellipse':{doubleOutline:true,width:100,height:60,base:'Ellipse'},
+ 'Double Square':{doubleOutline:true,width:80,height:80,base:'Rectangle',aspectLocked:true},
+ 'Double Circle':{doubleOutline:true,width:80,height:80,base:'Ellipse',aspectLocked:true},
  'Tape Data':{width:80,height:80,path:'M20 32A60 30 0 1 1 80 62H150V55H107A60 30 0 0 1 20 32Z'},
  'Manual Input':{width:80,height:80},
  'Loop Limit':{width:100,height:80,path:'M28 2H132L158 17V62H2V17Z'},
@@ -2598,6 +2598,21 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  if(Object.hasOwn(basicPartialRectangles,shape))return svg('path',{d:basicPartialRectangles[shape],...style,fill:'none'});
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
+ if(advanced?.doubleOutline){
+  const width=dimensions?.width??advanced.width,height=dimensions?.height??advanced.height;
+  const stroke=style['stroke-width']??1;
+  const ellipse=advanced.base==='Ellipse',rounded=advanced.base==='Rounded Rectangle';
+  const margin=ellipse?Math.min(3+stroke,width/5,height/5):Math.max(2,stroke+1);
+  const group=svg('g',{transform:'scale('+160/width+' '+64/height+')'});
+  const outline=(inset,fill)=>{
+   const w=width-2*inset,h=height-2*inset;
+   return ellipse?svg('ellipse',{cx:width/2,cy:height/2,rx:w/2,ry:h/2,...style,fill}):
+    svg('rect',{x:inset,y:inset,width:w,height:h,rx:rounded?Math.min(w,h)*.15:0,...style,fill});
+  };
+  group.append(outline(0,style.fill));
+  if(width>2*margin&&height>2*margin)group.append(outline(margin,'none'));
+  return group;
+ }
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
   const group=svg('g',{});
@@ -2892,6 +2907,15 @@ function decorateRelationEdge(group,path,relation){
  }
 }
 function stencilPreview(shape){
+ const doubleOutline=Object.hasOwn(advancedPrimitives,shape)&&advancedPrimitives[shape].doubleOutline;
+ if(doubleOutline){
+  const {width,height}=advancedPrimitives[shape];
+  const ratio=Math.min(152/width,60/height);
+  const thumbnail=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+  const fit=svg('g',{transform:'translate('+(80-width*ratio/2)+' '+(32-height*ratio/2)+') scale('+width*ratio/160+' '+height*ratio/64+')'});
+  fit.append(geometry(shape,{fill:'var(--sub)',stroke:'var(--green)','stroke-width':1},undefined,undefined,{width,height}));
+  thumbnail.append(fit);return thumbnail;
+ }
  if(Object.hasOwn(miscImages,shape)){
   const template=miscImages[shape],{width,height}=template;
   const ratio=Math.min(152/width,(template.caption&&template.outside?46:60)/height);
@@ -3453,8 +3477,8 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
-  const {width,height,aspectLocked}=advancedPrimitives[name];
-  attributes={width,height,aspectLocked:aspectLocked??false,name:'',...attributes};
+  const {width,height,aspectLocked,doubleOutline}=advancedPrimitives[name];
+  attributes={width,height,aspectLocked:aspectLocked??false,name:'',...(doubleOutline?{lineWidth:1}:{}),...attributes};
  }
  const template=tableTemplate(name);
  if(template&&!attributes.table){
