@@ -106,8 +106,10 @@ const miscTables={
  'HTML Table 4':{columns:1,rows:3,width:180,height:180,header:true,fillEnabled:false,multiline:true,cells:['Title','Section 1.1\nSection 1.2\nSection 1.3','Section 2.1\nSection 2.2\nSection 2.3']},
 };
 const generalList={columns:1,rows:3,width:140,height:120,titleHeight:30,title:'List',cells:['Item 1','Item 2','Item 3']};
+const advancedList={...generalList,height:110,titleHeight:26,fillEnabled:false};
+const isListShape=kind=>kind==='List'||kind==='Advanced List';
 function tableTemplate(kind){
- return kind==='List'?generalList:Object.hasOwn(miscTables,kind)?miscTables[kind]:null;
+ return kind==='List'?generalList:kind==='Advanced List'?advancedList:Object.hasOwn(miscTables,kind)?miscTables[kind]:null;
 }
 const miscSketches={
  'Rectangle Sketch':{geometry:'Rounded Rectangle',color:'#1ba1e2'},
@@ -155,7 +157,7 @@ function miscTableCells(template){
 const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
- Advanced:[...Object.keys(advancedPrimitives),'Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
+ Advanced:[...Object.keys(advancedPrimitives),'Process Bar','Advanced Container','Advanced List','Advanced List Item'],
  Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
   'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
   'Horizontal Line','Vertical Line','Horizontal Backbone','Vertical Backbone','Horizontal Crossbar','Vertical Crossbar',...Object.keys(miscImages),
@@ -233,6 +235,7 @@ function geometry(kind,style,chamfer=16){
   'Data Storage':'M22 2H157C131 17 131 47 157 62H22C-5 47 -5 17 22 2Z',
   Container:'M1 1H159V63H1Z',
   'Vertical Container':'M1 1H159V63H1Z M1 10H159',
+  'Advanced Container':'M1 1H159V63H1Z M1 10H159',
   'Horizontal Container':'M1 1H159V63H1Z M23 1V63',
   'List Item':'M1 1H159V63H1Z',
   And:'M20 3H80C159 3 159 61 80 61H20Z',
@@ -270,6 +273,7 @@ function geometry(kind,style,chamfer=16){
   if(shape==='Final State')shell.append(svg('circle',{cx:80,cy:32,r:11,fill:style.stroke}));return shell;
  }
  if(shape==='Text'||shape==='Textbox'||Object.hasOwn(miscText,shape))return svg('rect',{width:160,height:64,fill:'transparent'});
+ if(shape==='Process Bar'||shape==='Advanced List Item')return svg('rect',{width:160,height:64,fill:'transparent'});
  if(shape==='Or'){
   const group=svg('g',{});
   group.append(svg('path',{d:'M20 3Q101 0 145 32Q101 64 20 61Q54 32 20 3Z',...style}),svg('path',{d:'M9 3Q43 32 9 61',...style,fill:'none'}));
@@ -324,6 +328,20 @@ function stencilPreview(shape){
   if(horizontal)caption.setAttribute('transform','rotate(-90 12 32)');
   caption.textContent=shape;el.append(caption);
  }
+ if(shape==='Process Bar'){
+  const title=svg('text',{x:80,y:17,'text-anchor':'middle',fill:'var(--green)','font-size':13});
+  title.textContent='Process Bar';el.append(title);
+  for(let index=0;index<3;index++){
+   const step=geometry('Step',style);
+   step.setAttribute('transform',`translate(${5+index*47} 23) scale(.33 .53)`);
+   const label=svg('text',{x:27+index*47,y:44,'text-anchor':'middle',fill:'var(--green)','font-size':10});
+   label.textContent='Step '+(index+1);el.append(step,label);
+  }
+ }
+ if(shape==='Advanced Container'||shape==='Advanced List Item'){
+  const label=svg('text',{x:shape==='Advanced Container'?80:12,y:shape==='Advanced Container'?8:36,'text-anchor':shape==='Advanced Container'?'middle':'start',fill:'var(--green)','font-size':shape==='Advanced Container'?8:15});
+  label.textContent=shape.slice(9);el.append(label);
+ }
  if(Object.hasOwn(miscText,shape)){
   const template=miscText[shape];
   const label=svg('text',{x:80,y:32,'dominant-baseline':'central','text-anchor':'middle',fill:'var(--green)','font-size':20,'font-weight':template.text?.Bold?'700':'400','text-decoration':template.text?.Underline?'underline':'none'});
@@ -368,7 +386,13 @@ function selectShapes(shapes){
 function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
-const containerKinds=new Set(['Container','Vertical Container','Horizontal Container']);
+const containerKinds=new Set(['Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar']);
+function ensureNodeId(node,nodes){
+ if(node.nodeId)return node.nodeId;
+ const ids=new Set(nodes.map(item=>item.nodeId));
+ let number=1;while(ids.has('shape-'+number))number++;
+ node.nodeId='shape-'+number;return node.nodeId;
+}
 function movingShapes(node){
  const members=new Set(groupMembers(node));
  for(const member of members){
@@ -388,12 +412,7 @@ function setShapeContainer(node,point){
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
  if(!parent){delete node.containerId;return;}
- if(!parent.nodeId){
-  const ids=new Set(nodes.map(item=>item.nodeId));
-  let number=1;while(ids.has('shape-'+number))number++;
-  parent.nodeId='shape-'+number;
- }
- node.containerId=parent.nodeId;
+ node.containerId=ensureNodeId(parent,nodes);
 }
 function pointInsideContainer(node,x,y){
  const halfWidth=(node.width??160)/2,halfHeight=(node.height??64)/2;
@@ -490,6 +509,10 @@ function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
+ const newProcessBar=name==='Process Bar'&&!Object.keys(attributes).length;
+ if(newProcessBar)attributes={width:296,height:100,text:{Vertical:'Top'}};
+ if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
+ if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
   const {width,height,aspectLocked}=advancedPrimitives[name];
@@ -525,6 +548,14 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
  nodes.push(node);
+ if(newProcessBar){
+  const containerId=ensureNodeId(node,nodes);
+  for(let index=0;index<3;index++){
+   nodes.push({kind:'Step',name:'Step '+(index+1),x:x+10+index*88,y:y+33,width:100,height:57,fill:node.fill,layerId,containerId});
+  }
+  if(dropPoint)setShapeContainer(node,dropPoint);
+  selectShapes([node]);return;
+ }
  if(newShapeGroup){
   const used=new Set(nodes.map(item=>item.groupId));
   let index=1;while(used.has('group-'+index))index++;
@@ -590,7 +621,7 @@ function wrapLabel(line,max){
 function drawTable(node,style){
  const {columns,rows,cells}=node.table;
  const template=tableTemplate(node.kind);
- const titleHeight=template?.titleHeight?64*template.titleHeight/(node.kind==='List'?120+(rows-3)*30:template.height):0;
+ const titleHeight=template?.titleHeight?64*template.titleHeight/(isListShape(node.kind)?template.height+(rows-3)*(template.height-template.titleHeight)/3:template.height):0;
  const table=svg('g',{class:'diagram-table'});
  table.append(svg('rect',{width:160,height:64,...style}));
  const widths=template?.columnWidths?.map(value=>160*value/template.width)??Array(columns).fill(160/columns);
@@ -623,7 +654,7 @@ function drawTable(node,style){
 }
 function editTable(node){
  const {columns,rows,cells}=node.table;
- const isList=node.kind==='List';
+ const isList=isListShape(node.kind);
  const form=make('div');form.className='table-cell-editor';
  const template=tableTemplate(node.kind),fields=[];
  const createField=(value,index)=>{
@@ -661,7 +692,10 @@ function editTable(node){
   const update=fields.map(input=>input.value);
   if((titleInput&&titleInput.value!==node.name)||update.length!==cells.length||update.some((value,index)=>value!==cells[index])){
    checkpoint();node.table={rows:update.length/columns,columns,cells:update};
-   if(isList&&update.length!==rows)node.height=(node.height??120)*(update.length+1)/(rows+1);
+   if(isList&&update.length!==rows){
+    const rowHeight=(template.height-template.titleHeight)/3;
+    node.height=(node.height??template.height)*(template.titleHeight+rowHeight*update.length)/(template.titleHeight+rowHeight*rows);
+   }
    if(titleInput)node.name=titleInput.value;render();
   }
   $('dialog').close();
