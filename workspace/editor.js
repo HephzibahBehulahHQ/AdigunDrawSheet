@@ -95,9 +95,9 @@ function stencilPreview(shape){
 const sample=[{name:'API Gateway',seedKey:'gateway',kind:'Card',x:125,y:210,fill:'#163a32'},{name:'Service Node',seedKey:'service',kind:'Rounded Rectangle',x:375,y:320,fill:'#19334d'},{name:'Database',seedKey:'database',kind:'Cylinder/Database',x:625,y:210,fill:'#322c24'}];
 let pages=[{name:'Page-1',nodes:sample,seed:true}], page=0, selected=0, tab='Style', zoom=1, pan={x:0,y:0}, drag=null;
 const past=[], future=[];
-const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value});
+const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value,defaultStyle:structuredClone(defaultStyle)});
 function checkpoint(state=snapshot()){past.push(state);future.length=0;$('save').hidden=false;}
-function restore(state){connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
+function restore(state){defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
 function history(from,to){if(from.length){to.push(snapshot());restore(from.pop());$('save').hidden=false;}}
 function deleteShape(){if(selected===null||!pages[page].nodes[selected])return;checkpoint();const [removed]=pages[page].nodes.splice(selected,1);pages[page].edges=pages[page].edges?.filter(edge=>edge.from!==removed.nodeId&&edge.to!==removed.nodeId);connectionSource=null;selected=null;render();}
 let shapeClipboard=null;
@@ -132,7 +132,7 @@ function property(name,value){const row=make('label');row.className='property';r
 }
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
-function insert(name,x=350,y=180,attributes={}){checkpoint();pages[page].nodes.push({kind:name,fill:'#163a32',...attributes,name,x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
+function insert(name,x=350,y=180,attributes={}){checkpoint();pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,name,x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
 function shapeLabel(node,sx,sy){
  const fmt=node.text||{},size=fmt.Size??12,width=node.width??160,height=node.height??64;
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
@@ -361,6 +361,26 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  drawing.append(...eraseTargets);drawAlignmentGuides();
  renderInspector();
 }
+let styleClipboard=null,defaultStyle={};
+function extractShapeStyle(node){
+ const result={};
+ for(const key of ['fill','stroke','gradientColor'])if(typeof node[key]==='string'&&/^#[0-9a-f]{6}$/i.test(node[key]))result[key]=node[key];
+ for(const key of ['fillEnabled','lineEnabled','gradient'])if(typeof node[key]==='boolean')result[key]=node[key];
+ for(const [key,limit] of [['lineWidth',100],['opacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
+ if(['South','North','East','West'].includes(node.gradientDirection))result.gradientDirection=node.gradientDirection;
+ if(['Solid','Dashed','Dotted','Dash-Dot'].includes(node.pattern))result.pattern=node.pattern;
+ return result;
+}
+function applyShapeStyle(node,style){
+ for(const key of Object.keys(extractShapeStyle(node)))delete node[key];
+ Object.assign(node,{fill:'#163a32'},style);
+}
+function useShapeStyle(kind){
+ const node=pages[page].nodes[selected];if(!node)return;
+ if(kind==='copy'){styleClipboard=extractShapeStyle(node);renderInspector();return;}
+ if(kind==='default'){checkpoint();defaultStyle=extractShapeStyle(node);renderInspector();return;}
+ if(kind==='paste'&&styleClipboard){checkpoint();applyShapeStyle(node,styleClipboard);render();}
+}
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(t,()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style'){const sw=make('div');sw.className='swatches';for(const c of ['#163a32','#19334d','#322c24','#593345','#323870','#195c54','#7c5626','#364153']){const b=button(c,()=>{if(active){checkpoint();active.fill=c;render();}});b.style.background=c;sw.append(b);}panel.append(sw);}
@@ -391,7 +411,9 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  if(active&&tab==='Arrange'){
   for(const name of ['To Front','To Back','Bring Forward','Send Backward','Autosize'])panel.append(button(name,actions[name]));
  }
- if(active&&tab==='Style'){for(const name of ['Edit Style...','Copy Style','Set as Default Style']){const b=button(name);b.disabled=true;panel.append(b);}
+ if(active&&tab==='Style'){const edit=button('Edit Style...');edit.disabled=true;panel.append(edit);
+ const copy=button('Copy Style',()=>useShapeStyle('copy')),paste=button('Paste Style',()=>useShapeStyle('paste')),asDefault=button('Set as Default Style',()=>useShapeStyle('default'));
+ paste.disabled=!styleClipboard;panel.append(copy,paste,asDefault);
  const details=make('details');details.append(make('summary','Property / Value'));const checked=new Set(['Connectable','Allow Arrows','Resize Children','Expand','Editable']);const flags=new Set(['Hide Label','Rotate Constraint','Connectable','Allow Arrows','Snap to Point','Fixed Dash','Container','Drop Target','Collapsible','Resize Children','Expand','Contract','Editable','Edit Icon','Move Icon']);const samples={Search:'',ID:'shape-'+(selected+1),Shape:active.kind,Size:20,'Arc Size':20,'Fill Opacity':100,'Stroke Opacity':100,'Text Overflow':'Visible','Text Flow Shape':'Automatic','Text Flow Padding':2,Direction:'East',Constraint:'None','Outline Connect':'Default',Perimeter:'Rectangle'};
  const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
@@ -714,7 +736,7 @@ function validateDiagram(file){
   }
  }
  // Keep only document data; importing a file never adopts a saved browser document identity.
- return {title:source.title,pages:source.pages,page:source.page};
+ return {title:source.title,pages:source.pages,page:source.page,defaultStyle:extractShapeStyle(source.defaultStyle||{})};
 }
 function replaceDocument(state,id=null,dirty=false){
  restore(state);activeDocumentId=id;past.length=0;future.length=0;$('save').hidden=!dirty;
