@@ -48,6 +48,8 @@ const miscLinearShapes={
 };
 function paletteConnectorRouting(kind){return kind==='Curve'?'Curved':kind==='Horizontal Elbow'||kind==='Vertical Elbow'?'Orthogonal':'Straight';}
 const generalPrimitives={
+ Arc:{width:50,height:50,name:'',fillEnabled:false,lineWidth:1},
+ Zigzag:{width:160,height:20,name:'',fillEnabled:false,lineWidth:1},
  Waypoint:{width:20,height:20,name:'',fillEnabled:false,lineWidth:1},
  'Isometric Cube':{width:90,height:100,name:''},
  'Isometric Square':{width:150,height:90,name:'',aspectLocked:true},
@@ -1023,8 +1025,6 @@ const miscOutlines={
  'Partial Rectangle (Top and Bottom)':'M0 0H160M0 64H160',
  'Partial Rectangle (Left and Right)':'M0 0V64M160 0V64',
  'Partial Rectangle (Open Top)':'M0 0V64H160V0',
- Arc:'M107 43A29 29 0 1 1 101 13 M90 11L104 16L103 3',
- Zigzag:'M4 32L10 23L16 41L22 23L28 41L34 23L40 41L46 23L52 41L58 23L64 41L70 23L76 41L82 23L88 41L94 23L100 41L106 23L112 41L118 23L124 41L130 23L136 41L142 23L148 41L156 32',
 };
 const miscConnectors={
  'Isometric Edge 1':{width:50,height:100,isometric:true},
@@ -2681,6 +2681,28 @@ function geometry(kind,style,chamfer,data,dimensions){
   const scale=vertical?(dimensions?.width??template.width)/160:(dimensions?.height??template.height)/64;
   return svg('path',{d:vertical?'M80 0V64':'M0 32H160',...style,fill:'none','stroke-width':(style['stroke-width']??template.lineWidth)/scale});
  }
+ if(shape==='Arc'||shape==='Zigzag'){
+  const template=generalPrimitives[shape];
+  const width=dimensions?.width??template.width,height=dimensions?.height??template.height;
+  const group=svg('g',{transform:'scale('+160/width+' '+64/height+')'});
+  const stroke=style['stroke-width']??1;
+  if(shape==='Zigzag'){
+   const steps=Math.min(10001,Math.max(2,Math.round(width/10)));
+   const interval=width/steps,peak=Math.min(height/2,stroke);
+   const points=Array.from({length:steps},(_,i)=>((i+.5)*interval)+' '+(i%2?height-peak:peak));
+   group.append(svg('path',{d:'M0 '+height/2+'L'+points.join('L')+'L'+width+' '+height/2,...style,fill:'none'}));
+   return group;
+  }
+  const rx=Math.max(0,width/2-(6+stroke)/2),ry=Math.max(0,height/2-(6+stroke)/2);
+  const start=.6*Math.PI,end=.2*Math.PI;
+  const x=width/2+Math.sin(end)*rx,y=height/2-Math.cos(end)*ry;
+  const dx=rx*Math.cos(end),dy=ry*Math.sin(end),distance=Math.hypot(dx,dy)||1;
+  const ux=dx/distance,uy=dy/distance;
+  const tail=(back,side)=>(x-back*ux-side*uy)+' '+(y-back*uy+side*ux);
+  const d='M'+(width/2+Math.sin(start)*rx)+' '+(height/2-Math.cos(start)*ry)+'A'+rx+' '+ry+' 0 1 1 '+tail(4,0);
+  group.append(svg('path',{d,...style,fill:'none'}),svg('path',{d:'M'+x+' '+y+'L'+tail(7,-3.5)+'L'+tail(5,0)+'L'+tail(7,3.5)+'Z',fill:style.stroke,opacity:style.opacity??1}));
+  return group;
+ }
  if(Object.hasOwn(miscOutlines,shape))return svg('path',{d:miscOutlines[shape],...style,fill:'none'});
  if(shape==='Waypoint'){
   const width=dimensions?.width??20,height=dimensions?.height??20;
@@ -2895,7 +2917,7 @@ function stencilPreview(shape){
   return thumbnail;
  }
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List Item','Isometric Cube','Isometric Square','Waypoint'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List Item','Isometric Cube','Isometric Square','Waypoint','Arc','Zigzag'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
