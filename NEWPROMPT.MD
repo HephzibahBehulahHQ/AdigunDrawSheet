@@ -2,6 +2,83 @@
 
 Build and verify **AdigunDrawSheet**, a local-first browser diagram editor and whiteboard for flowcharts, UML, BPMN, systems and cloud architecture, wireframes, and freeform drawing. Deliver a working website with a public-facing product entry and a directly usable editor. Users must be able to create, edit, connect, organize, save, reopen, import, print, export and share diagrams without an account. Work through the release checks below and deliver the runnable product, source, tests and operating instructions. A scaffold, mockup or static menu does not satisfy this brief.
 
+## Project phases
+
+| Phase | Deliverable and exit gate |
+| --- | --- |
+| 0 | Private, interactive workspace UI review. Verify the shell, menus, library browsing, inspector, canvas fixture and page interactions locally. |
+| 1 | Core graph model and editor. Verify create, connect, edit, save, reopen and basic export end to end. |
+| 2 | Complete editing, routing, layouts, styling, history, containers, layers and page operations. Verify behavior through the normal UI. |
+| 3 | Complete library catalog, format adapters, sharing, accessibility and localization. Verify supported formats and reconcile the coverage matrix. |
+| 4 | Release verification and handoff. Run the full acceptance suite on the exact candidate and deploy only under explicit applicable authorization. |
+
+### Incremental integration and deployment
+
+Merge small, coherent, verified checkpoints as work progresses. Open each PR as soon as its scoped checks pass. Keep PRs focused and avoid accumulating unrelated changes. After each authorized merge, deploy the affected public runtime through the approved product hosting pipeline and verify the deployed revision and affected flows. Keep review notes, tags, fixtures and developer-only materials outside public deployment artifacts. If a hosting check fails, diagnose the current checkpoint immediately and record the blocker privately.
+
+## Phase 0 — Private workspace UI review
+
+### Objective and delivery boundary
+
+Build a locally runnable, interactive AdigunDrawSheet workspace for private UI review. Deliver the editor shell, complete menu and library coverage, and inspectable representative states. Use the rest of this global prompt for the eventual functional product. This milestone covers visual and interaction review. Full graph physics, production routing, persistence, history, sharing, import, print and export engines belong to the later build.
+
+Work only in the existing selected project folder. Verify its location, repository identity, instructions, existing stack, package manager, lockfile, available tools and cached dependencies before making changes. Reuse compatible tools and assets. Use React, TypeScript and Vite when scaffolding an empty project. Use existing styling and icon tooling when available. Tailwind and lucide-react are options where compatible. Use original or licensed vectors for additional editor icons.
+
+#### Internal review and publication
+
+Serve the review locally. Keep implementation changes, review fixtures, source notes, checklists, code comments, tags and status in developer-only files or the private handoff. Keep review artifacts out of public bundles and documentation. Do not deploy, push, post a public comment, add a repository label or create a public tag. Do not put Phase 0, prototype, demo, mock, WIP, developer annotations or review badges in the rendered interface, browser title or metadata. Ordinary editor labels, shortcuts, headings, accessibility names and product branding are part of the interface.
+
+Use transient in-memory state for real UI interactions. Do not create fake save success, a fabricated share URL, an embed pointing to a nonexistent viewer, or simulated export downloads. Inspect save and share dialog layouts without enabling their final actions. Keep any schematic example content in a developer fixture. Document which actions are active, disabled, preview-only or deferred in the private handoff. Accessible disabled states should use the control's normal product label.
+
+### Brand and visual system
+
+Use an original interface informed by the screenshot workflows. Apply the approved corporate foundation and HB Trading accent through semantic tokens.
+
+| Role | Value |
+| --- | --- |
+| Corporate owner | Hephzibah Behulah |
+| Product wordmark | AdigunDrawSheet |
+| Division attribution | HB Trading, using the approved textual attribution in the brand header |
+| Corporate colors | Navy `#0B1220`, ivory `#F8FAFC`, gold `#D4AF37`, royal blue `#2563EB` |
+| Division accent | Emerald `#22C55E` |
+
+Use one approved corporate logo, with preserved proportions, and the product in text. The approved design-system path is `assets/corporate/hephzibah-behulah-official.jpg` at revision `a9b35f4739111ca75e9ba0360b303d853e445416`, blob `f7b0e4a650d861fb9d52ed91ea894edec030e03b`. Verify authorized access and use. If the approved artwork or a suitable approved variant is unavailable, use the corporate text fallback. Use approved typography when verified and a system stack otherwise. Use accessible semantic warning, focus, selection, grid and handle colors. Dark is the initial review appearance. Cover Light and Automatic through the same tokens. Preserve editor theme and appearance as distinct settings. Place the shared user sign-in icon, English/Deutsch/Yorùbá/Nigerian Pidgin selector, and Dark/Light/Automatic theme selector at top right. Place the standard non-modal Adigun BOT launcher at bottom right. Apply the pinned floating-window design component and wire confirmed capabilities only. Authentication and AI chat need verified adapters. Use the four locales and translation structure defined below. Record any unreviewed locale coverage privately.
+
+### Six workspace zones
+
+1. **Header and menus.** Include one brand group, editable “Untitled Diagram” title, conditional “Unsaved changes. Click here to save.” action and Share. The pasted design's 40 px header and 26 px menu row are compact reference measurements. Menus show submenu arrows, shortcuts and toggle indicators. Use accessible keyboard navigation including Escape, arrow keys and focus return. Share opens its inspectable dialog with inactive link/embed output controls and no fake output.
+2. **Main toolbar.** Use the original compact 34 px reference and 16 px icon scale where readable. Include all controls in the Section 9 inventory, including format/fullscreen/header controls. Use 100% at startup, with 25%, 50%, 75%, 100%, 125%, 150%, 200%, Fit Window and Page Width. Provide a working 8×8 table hover/focus picker, insert and connector menus, color controls and a freehand panel layout. Implement view controls in memory; expose deferred commands using standard disabled states.
+3. **Left palette.** Use 240 px as the initial desktop width. Make the sidebar resizable, collapsible and independently scrollable. Start with General expanded and a four-column grid of roughly 36 px previews. Include Rectangle, Rounded Rectangle, Text, Ellipse, Square, Circle, Process, Diamond, Parallelogram, Hexagon, Triangle, Cylinder/Database, Cloud, Document, Note, Card, Step, Callout, Actor, Swimlane/Container, Cube, Folder, Horizontal Line, Vertical Line, Directional Arrow and Double Arrow in addition to all Section 9 inventory entries. Show a named 96 px preview on hover and keyboard focus. Provide live search by shape, category and tags, keyboard insertion, click placement and drag-and-drop onto the review canvas. Pin More Shapes to the bottom and open a working in-memory category chooser. Use licensed or original domain-appropriate previews. Aim for the draft's 6–12 preview items per populated group where verified assets support it. Keep unavailable assets and coverage gaps in the private review matrix.
+4. **Canvas.** Provide an independently designed dark grid with minor and major intervals of 10 and 50 world units, about 20 px rulers with 100-unit reference ticks and a cursor hairline, a page boundary and working preview zoom and pan. Open on a blank page by default, including after reload. Keep review fixtures behind an explicit developer action. Save stores a snapshot in the browser without automatically reopening it. Open Recent and Open from Browser are how users resume saved work. Clear Canvas empties the current page, resets its viewport and tools, and leaves saved snapshots intact until Save is invoked. When a shape is selected, show its frame, resize and rotation handles, and any applicable parameter handle. Show the directional connection arrows on hover or focus. A node click selects it and switches the inspector. A blank-canvas click clears selection and reveals Diagram mode. Preview shapes can be placed and selected in memory. Render preset edges and handles accurately for review.
+5. **Format inspector.** Use 260 px as the initial desktop width. In selection mode include Style, Text and Arrange. Use a paginated swatch grid, fill/stroke, gradient directions, line styles, width, perimeter, opacity, effects, styles, text family/weight/format/wrap/alignment/spacing and arrange controls. Include all inspector fields from the embedded source, with assessable fixture values and type-appropriate controls. Provide local visual feedback where practical. In Diagram mode show Diagram and Style, grid/background controls, connection arrows and points, guides, A4 (210×297 mm), A3, Letter, Legal and Custom, orientation, theme presets and Sketch. Inspect selection and no-selection modes, including connector-specific controls. Use original licensed font options or verified fallbacks for the draft's font examples.
+6. **Page bar.** Use the 28 px reference where it supports accessible sizing. Provide add, page list, active tab, rename, duplicate, delete, reorder and a keyboard-shortcuts entry. Keep at least one page and isolate each page's in-memory fixture data.
+
+Treat the desktop measurements as review references. Keep the canvas usable at narrow widths through drawers or compact controls, preserve keyboard access, avoid document-level overflow, and allow internal scrolling where needed. Test both appearance modes and responsive layouts.
+
+### Command surface and submenu coverage
+
+Use named commands and shared definitions for menus, toolbar, keyboard hints and command search. The table below preserves the current product taxonomy and the Section 9 inventory provides the exact reference wording and order. Treat functional outcomes as future behavior contracts. For this phase, menus and submenu navigation work, stateful view options work in memory, and deferred command execution stays disabled. Use the shortcut hints from the source draft where they match the platform and command registry, including Ctrl+S, Ctrl+Shift+S, Ctrl+P, Ctrl+Z, Ctrl+Y, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+D, Ctrl+M, Ctrl+E, Ctrl+A, Ctrl+L, Ctrl+G, Ctrl+Shift+G, Ctrl+Shift+P and Ctrl+Shift+L. Review collisions and use Cmd equivalents where appropriate.
+
+| Surface | Required command families and outcomes |
+| --- | --- |
+| File | New, Open from, Open Recent, Save, Save As, Share, Rename, Make a Copy, Import from, Export, Export as, Embed, Publish, New Library, Open Library from, Properties, Page Setup, Print, Close. Open from Device and browser-local diagrams, let users manage recent entries without exposing content, and handle dirty documents with Save, Discard or Cancel. Export opens options; Export as selects a format. Rename updates title and preserves identity; Make a Copy creates an independent document. Publish provides a local portable artifact or share link and identifies who can see it. Close returns to the product entry or document picker. |
+| Edit | Undo, Redo, Cut, Copy, Copy as Image, Paste, Delete, Duplicate, Edit Data, Edit Tooltip, Edit Style, Edit Geometry, Edit Link, Select Vertices, Select Edges, Select All, Select None, Lock/Unlock. Copy selected cells and internal links, remap IDs on paste, and preserve internal clipboard use when browser clipboard access fails. Edit dialogs validate before applying and commit atomically. |
+| View | Format Panel, Outline, Layers, Tags, Search Shapes, Scratchpad, Shapes, Page View, Page Scale, Scrollbars, Tooltips, Ruler, Grid, Guides, Shadow, Connection Arrows, Connection Points, Zoom In, Zoom Out, Fullscreen. Outline shows and moves the viewport; layers support add, rename, reorder, show/hide and lock; tags filter without deleting content. |
+| Arrange | To Front, To Back, Bring Forward, Send Backward; Direction with horizontal/vertical flip and rotation; Align Left, Center, Right, Top, Middle, Bottom; Distribute Horizontal/Vertical; Home, Enter Group, Exit Group, Group, Ungroup, Remove from Group, Clear Waypoints, Autosize. Apply edits within the current layer or group constraints. |
+| Arrange → Insert | Rectangle, Ellipse, Rhombus, Text, Link, Image, Freehand, Template, Mermaid, SQL, CSV, From Text. Insert at visible focus or pointer position, select the result and make the insertion undoable. |
+| Arrange → Layout | Horizontal Flow, Vertical Flow, Tree, Radial Tree, Circle, Organic, Mindmap, Org Chart. Handle disconnected graphs and cycles, preserve stable ordering where possible, respect locks, and apply a layout in one undoable transaction. |
+| Extras | Language, Theme (Classic, Simple, Minimal, Sketch), Appearance, Mathematical Typesetting, Copy on Connect, Collapse/Expand, Autosave, Edit Diagram, Tags and Configuration. Theme options select original workspace presets. Validate source/config edits and never execute arbitrary plugin code. |
+| Help | Search commands, Quickstart, User Manual, Keyboard Shortcuts, Support and About AdigunDrawSheet. Use real local docs or verified support destinations. |
+
+Check the earlier source options listed in NEWPROMPT.MD section 10, including provider destinations, clipboard and selection, layout types, import/export and embed variants, math dialects, Plugins, and Desktop App. Carry each into the internal coverage matrix. The screenshots do not reveal every submenu's children. Use documented product options where confirmed. Record unknown names and unavailable dependencies internally, with no invented public integration or working-state claim.
+
+### Private review handoff and acceptance
+
+- Verify the development server and production compilation locally. Exercise all top menus and nested menus with mouse and keyboard, and check every inventory entry against its command or field mapping.
+- Test expandable groups, cross-library search, More Shapes, keyboard and pointer insertion, preview popovers, selected and empty inspector states, blank startup, saved-document reopening, rulers, zoom/pan, table picker, page tabs and focus behavior. Inspect desktop and narrow layouts, contrast and theme switching. Record any locale gaps privately.
+- Check that user-facing copy, page metadata, runtime assets and public build output contain no review annotations or fixture metadata and that unavailable persistence, import/export, sharing and server actions do not claim success.
+- Hand off local run instructions, actual test results, and a developer-only checklist of every menu, submenu, sidebar library, inspector field, unresolved label, asset dependency and deferred action. Stop after the UI review deliverable. Continue the functional build only under its separate scope.
+
 ## 1. Sources and repository boundaries
 
 - Work in the existing selected AdigunDrawSheet project folder. Verify its location, GitHub remote, branch, pending changes, available tools, package manager, lockfile, and dependency cache before edits or installation. Keep all product code, tests, assets, documentation and release configuration in [AdigunDrawSheet](https://github.com/HephzibahBehulahHQ/AdigunDrawSheet). Preserve user changes and the screenshot inventory. Avoid extra clones, worktrees or hosted workspaces.
@@ -80,6 +157,18 @@ Inventory every remaining compare-only item from the old prompt, including provi
 - Provide keyboard alternatives to dragging, visible focus, semantic menu/dialog navigation, screen reader announcements for selection and changes, accessible names for icons, reduced-motion support, and responsive behavior without hiding essential commands.
 
 ## 6. Shapes and custom libraries
+
+### Required reference verification for every built-in library
+
+Keep implementation and verification focused on sidebar shapes until all built-in libraries and sublibraries have been addressed, from the first sidebar menu through the last. Close gaps in libraries already started and verify each library before switching to unrelated editor work.
+
+Before implementing or changing a sidebar library, review the corresponding palette in the [draw.io source repository](https://github.com/jgraph/drawio), consult the [draw.io documentation](https://www.drawio.com/docs/) for behavior, and use [GitDiagram](https://gitdiagram.com/jgraph/drawio) when tracing how palette definitions connect to rendering and editor actions. Use the upstream palette and stencil definitions as the source of truth for the inventory. Record the reference revision in internal developer notes so the comparison can be repeated.
+
+At 100% canvas zoom, verify that inserted shapes have a legible outline, readable text where applicable, and a selection target large enough to move and resize comfortably. Preserve each shape's proportions and distinctive geometry when increasing its default size. Insert editable diagram objects from the sidebar. For entries that represent nodes, verify that a connector can attach and stays attached when the node moves. For entries that represent connectors, verify that their endpoints can attach and be reassigned.
+
+For every palette and subpalette, including Misc, Clipart, and Network, enumerate its entries in reference order and compare the source and implementation counts. Keep separately defined variants that share a display name. Verify each thumbnail and each inserted object against the reference geometry, aspect ratio, styling, and labels. Exercise insertion and the applicable editing behavior on the canvas, including cell editing, link actions, connector routing, grouping, or image aspect handling when the reference entry supports them. A generic block does not satisfy an entry with distinct geometry or behavior.
+
+Record missing entries, visual differences, and behavioral differences in internal developer notes. Treat each mismatch as incomplete and verify the specific entry after fixing it. Keep the AdigunDrawSheet interface under HB Trading branding and follow the applicable license for any reused upstream source or assets.
 
 Use a data-driven catalog with stable category and stencil IDs, source/license provenance, exact display label, tags, dimensions, preview geometry, insertion geometry, style defaults and supported parameters. Search across installed libraries by localized display names, original identifiers and tags. Support pointer insertion and keyboard insertion, hover/focus previews, expandable categories, remembered enablement, and an editable Scratchpad. More Shapes must enable/disable categories and manage imported XML libraries. New Library creates a reusable library with item add/remove, rename, save and reimport.
 
