@@ -164,13 +164,18 @@ function render(){const {nodes,seed,orientation,edges=[],strokes=[]}=pages[page]
   if(type==='Link')attributes['stroke-dasharray']='6 4';
   drawing.append(svg('path',attributes));
  }
+ const eraseTargets=[];
  for(const [index,stroke] of strokes.entries()){
-  const ink=svg('path',{class:'freehand-stroke',d:'M'+stroke.points.map(point=>point.join(' ')).join('L'),fill:'none',stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'stroke-linecap':'round','stroke-linejoin':'round'});
-  ink.onpointerdown=event=>{
-   if(!freehand?.erase||event.button!==0)return;
+  const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
+  const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
+  drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
+  if(!freehand?.erase)continue;
+  const target=svg('path',{class:'freehand-erase-target',d,...outline,stroke:'transparent','stroke-width':Math.max(18,stroke.width*zoom+8),'vector-effect':'non-scaling-stroke','pointer-events':'stroke'});
+  target.onpointerdown=event=>{
+   if(event.button!==0||event.altKey)return;
    event.preventDefault();event.stopPropagation();checkpoint();strokes.splice(index,1);render();
   };
-  drawing.append(ink);
+  eraseTargets.push(target);
  }
  nodes.forEach((n,i)=>{
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
@@ -223,6 +228,7 @@ function render(){const {nodes,seed,orientation,edges=[],strokes=[]}=pages[page]
    e.preventDefault();checkpoint();const step=e.shiftKey?10:1;n.x+=movement[0]*step;n.y+=movement[1]*step;selected=i;render();drawing.querySelectorAll('.node')[i]?.focus();return;
   }
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
+ drawing.append(...eraseTargets);
  renderInspector();
 }
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
@@ -432,7 +438,7 @@ function downloadDiagram(){
 function buildStandaloneSvg(){
  const artwork=drawing.cloneNode(true);
  artwork.removeAttribute('id');
- artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide').forEach(node=>node.remove());
+ artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target').forEach(node=>node.remove());
  for(const node of artwork.querySelectorAll('[tabindex],[role],[aria-label]'))for(const attr of ['tabindex','role','aria-label'])node.removeAttribute(attr);
  const labelColor=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#0b1220';
  for(const label of artwork.querySelectorAll('.shape-label text')){
