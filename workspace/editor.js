@@ -64,7 +64,20 @@ function checkpoint(){past.push(snapshot());future.length=0;$('save').hidden=fal
 function restore(state){pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
 function history(from,to){if(from.length){to.push(snapshot());restore(from.pop());$('save').hidden=false;}}
 function deleteShape(){if(selected===null||!pages[page].nodes[selected])return;checkpoint();pages[page].nodes.splice(selected,1);selected=null;render();}
-function duplicateShape(){const node=pages[page].nodes[selected];if(!node)return;checkpoint();pages[page].nodes.push({...node,seedKey:undefined,x:node.x+24,y:node.y+24});selected=pages[page].nodes.length-1;render();}
+let shapeClipboard=null;
+function copyShape(){const node=pages[page].nodes[selected];if(node)shapeClipboard=structuredClone(node);}
+function cutShape(){if(!pages[page].nodes[selected])return;copyShape();deleteShape();}
+function pasteShape(){if(shapeClipboard)placeShapeCopy(shapeClipboard);}
+function duplicateShape(){const node=pages[page].nodes[selected];if(node)placeShapeCopy(node);}
+function placeShapeCopy(node){
+ checkpoint();
+ const copied=structuredClone(node);
+ delete copied.seedKey;
+ copied.x+=24;copied.y+=24;
+ pages[page].nodes.push(copied);
+ selected=pages[page].nodes.length-1;
+ render();
+}
 const hiddenLibraries=new Set();
 const toggles=new Set(['Ruler','Grid','Page View','Guides','Connection Arrows','Connection Points','Format Panel','Shapes']);
 const main=document.querySelector('main'), canvas=$('canvas'), drawing=$('drawing');
@@ -199,7 +212,7 @@ $('title').oninput=()=>$('save').hidden=false;
 $('save').onclick=()=>openSave();
 function openSave(){const save=button('Save');save.disabled=true;dialog('Save',[property('Name',$('title').value),save]);}
 $('share').onclick=()=>{const link=property('Link',''),embed=property('Embed','');link.lastChild.disabled=true;embed.lastChild.disabled=true;dialog('Share',[link,embed]);};
-const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':openSave,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':openSave,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 function editSelection(change){const node=pages[page].nodes[selected];if(!node)return;checkpoint();change(node);render();}
 function reorderSelection(target){
  const nodes=pages[page].nodes;
@@ -296,7 +309,8 @@ for(const r of document.querySelectorAll('.ruler'))for(let n=0;n<=900;n+=100)r.a
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
  const mod=e.ctrlKey||e.metaKey;
- const command=e.key==='Delete'?'Delete':mod&&e.key.toLowerCase()==='z'?(e.shiftKey?'Redo':'Undo'):mod&&e.key.toLowerCase()==='y'?'Redo':mod&&e.key.toLowerCase()==='d'?'Duplicate':null;
+ const key=e.key.toLowerCase();
+ const command=key==='delete'?'Delete':mod?({z:e.shiftKey?'Redo':'Undo',y:'Redo',d:'Duplicate',x:'Cut',c:'Copy',v:'Paste'})[key]:null;
  if(command){e.preventDefault();actions[command]();}
 });
 renderLibraries();renderPages();render();
