@@ -179,7 +179,23 @@ function render(){const {nodes,seed,orientation,edges=[]}=pages[page];canvas.set
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  const outline=geometry(n.kind,style);
  g.append(outline,shapeLabel(n,sx,sy));
- if(i===selected){const frame=svg('g',{class:'selection-handles'});frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3'}));for(const [cx,cy] of [[-5,-5],[80,-5],[165,-5],[-5,32],[165,32],[-5,69],[80,69],[165,69]])frame.append(svg('circle',{cx,cy,r:4,fill:'#22c55e',stroke:'#0b1220'}));frame.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e'}),svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e'}));if(n.kind==='Card')frame.append(svg('path',{d:'M15 6l5 5-5 5-5-5Z',fill:'#d4af37'}));g.append(frame);}
+ if(i===selected){
+  const frame=svg('g',{class:'selection-handles'});
+  frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
+  for(const [cx,cy,hx,hy] of [[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]]){
+   const handle=svg('circle',{cx,cy,r:5,fill:'#22c55e',stroke:'#0b1220',class:'resize-handle','data-edge':hx+','+hy});
+   handle.style.cursor=hx&&hy?(hx===hy?'nwse-resize':'nesw-resize'):hx?'ew-resize':'ns-resize';
+   handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
+   frame.append(handle);
+  }
+  frame.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e','pointer-events':'none'}));
+  const rotate=svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e',class:'rotate-handle'});
+  rotate.style.cursor='grab';rotate.onpointerdown=e=>beginTransform(e,n,'rotate');
+  frame.append(rotate);
+  if(n.kind==='Card')frame.append(svg('path',{d:'M15 6l5 5-5 5-5-5Z',fill:'#d4af37','pointer-events':'none'}));
+  g.append(frame);
+ }
+
  if(toggles.has('Connection Arrows')){const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});for(const d of ['M75 -14l5 -8 5 8Z','M75 79l5 8 5 -8Z','M-14 27l-8 5 8 5Z','M174 27l8 5-8 5Z'])arrows.append(svg('path',{d}));g.append(arrows);}
  g.onpointerdown=e=>{
   if(e.button!==0||e.altKey||n.locked||connectionSource)return;
@@ -256,6 +272,34 @@ function connectTo(target){
  documentPage.edges.push({from:source.nodeId,to:target.nodeId,...nextConnection});
  selected=nodes.indexOf(target);render();
 }
+function beginTransform(event,node,mode,hx=0,hy=0){
+ if(event.button!==0||node.locked||connectionSource)return;
+ const origin=canvasPoint(event);if(!origin)return;
+ event.stopPropagation();event.preventDefault();
+ const width=node.width??160,height=node.height??64,angle=node.angle??0;
+ drag={mode,id:event.pointerId,shape:node,origin,hx,hy,width,height,angle,x:node.x,y:node.y,before:snapshot(),original:{x:node.x,y:node.y,width:node.width,height:node.height,angle:node.angle}};
+ canvas.setPointerCapture(event.pointerId);
+}
+function resizeBounds(state,point,lockAspect){
+ const angle=state.angle*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ const dx=point.x-state.origin.x,dy=point.y-state.origin.y;
+ const dw=state.hx*(dx*cos+dy*sin),dh=state.hy*(-dx*sin+dy*cos);
+ let width=Math.max(12,state.width+dw),height=Math.max(12,state.height+dh);
+ if(lockAspect){
+  const factor=state.hx&&(!state.hy||Math.abs(dw/state.width)>=Math.abs(dh/state.height))?width/state.width:height/state.height;
+  const scale=Math.max(factor,12/state.width,12/state.height);
+  width=state.width*scale;height=state.height*scale;
+ }
+ const shiftX=state.hx*(width-state.width)/2,shiftY=state.hy*(height-state.height)/2;
+ return {width,height,x:state.x+state.width/2+shiftX*cos-shiftY*sin-width/2,y:state.y+state.height/2+shiftX*sin+shiftY*cos-height/2};
+}
+function transformShape(state,point,shift){
+ if(state.mode==='resize')return resizeBounds(state,point,shift||state.shape.aspectLocked);
+ const cx=state.x+state.width/2,cy=state.y+state.height/2;
+ const start=Math.atan2(state.origin.y-cy,state.origin.x-cx),end=Math.atan2(point.y-cy,point.x-cx);
+ const angle=state.angle+(end-start)*180/Math.PI;
+ return {angle:shift?Math.round(angle/15)*15:angle};
+}
 function canvasPoint(event){
  const matrix=canvas.getScreenCTM();
  return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;
@@ -273,6 +317,11 @@ canvas.onpointermove=e=>{
  if(drag.mode==='pan'){
   drag.moved=true;pan={x:drag.origin.x-(e.clientX-drag.x)*900/(canvas.clientWidth*zoom),y:drag.origin.y-(e.clientY-drag.y)*650/(canvas.clientHeight*zoom)};render();return;
  }
+ if(drag.mode==='resize'||drag.mode==='rotate'){
+  const point=canvasPoint(e);if(!point)return;
+  if(!drag.moved&&Math.hypot(point.x-drag.origin.x,point.y-drag.origin.y)<1)return;
+  drag.moved=true;Object.assign(drag.shape,transformShape(drag,point,e.shiftKey));render();return;
+ }
  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
  const point=canvasPoint(e);if(!point)return;
  if(!drag.moved){
@@ -283,13 +332,13 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return;
- if(drag.mode==='shape'&&drag.moved&&(drag.shape.x!==drag.x||drag.shape.y!==drag.y))checkpoint(drag.before);
+ if(drag.moved&&drag.mode!=='pan'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y))checkpoint(drag.before);
  const finished=drag;
  setTimeout(()=>{if(drag===finished)drag=null;},0);
 };
 canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
- if(drag.mode==='shape'&&drag.moved){drag.shape.x=drag.x;drag.shape.y=drag.y;render();}
+ if(drag.moved&&drag.mode!=='pan'){Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});render();}
  drag=null;
 };
 function changeZoom(value){zoom=Math.min(4,Math.max(.25,value));const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
