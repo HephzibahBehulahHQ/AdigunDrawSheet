@@ -126,7 +126,17 @@ function render(){const {nodes,seed,orientation}=pages[page];canvas.setAttribute
  const cx=(n.width??160)/2,cy=(n.height??64)/2;
  const transform=`translate(${n.x+cx} ${n.y+cy}) rotate(${n.angle??0}) scale(${sx} ${sy}) translate(-80 -32)`;
  const g=svg('g',{class:'node',transform,tabindex:0,role:'button','aria-label':n.name});
- const style={fill:n.fillEnabled===false?'none':n.fill,stroke:n.lineEnabled===false?'none':i===selected?'#22c55e':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,opacity:(n.opacity??100)/100};
+ let fill=n.fill;
+ if(n.gradient&&n.fillEnabled!==false){
+  const directions={South:[0,0,0,1],North:[0,1,0,0],East:[0,0,1,0],West:[1,0,0,0]};
+  const [x1,y1,x2,y2]=directions[n.gradientDirection||'South'];
+  const id='shape-gradient-'+i;
+  const gradient=svg('linearGradient',{id,x1,y1,x2,y2});
+  gradient.append(svg('stop',{offset:0,'stop-color':n.fill}),svg('stop',{offset:1,'stop-color':n.gradientColor||'#0b1220'}));
+  const defs=svg('defs',{});defs.append(gradient);g.append(defs);fill='url(#'+id+')';
+ }
+ const dash={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
+ const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  const outline=geometry(n.kind,style);
  g.append(outline,shapeLabel(n,sx,sy));
  if(i===selected){g.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3'}));for(const [cx,cy] of [[-5,-5],[80,-5],[165,-5],[-5,32],[165,32],[-5,69],[80,69],[165,69]])g.append(svg('circle',{cx,cy,r:4,fill:'#22c55e',stroke:'#0b1220'}));g.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e'}),svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e'}));if(n.kind==='Card')g.append(svg('path',{d:'M15 6l5 5-5 5-5-5Z',fill:'#d4af37'}));}
@@ -142,8 +152,8 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  else if(!active)settings={Sketch:false};
  else if(tab==='Text')settings={Text:active.name,Font:['System','Arial','Georgia','Monospace'],Size:12,Bold:false,Italic:false,Underline:false,Strikethrough:false,Alignment:['Center','Left','Right'],Vertical:['Middle','Top','Bottom'],'Font Color':'#f8fafc','Background Color':'#0b1220','Border Color':'#0b1220','Word Wrap':true,'Formatted Text':false,'Writing Direction':['Automatic','Left to Right','Right to Left'],Top:0,Bottom:0,Left:0,Right:0};
  else if(tab==='Arrange')settings={Width:active.width??160,Height:active.height??64,'Constrain Proportions':active.aspectLocked??false,X:active.x,Y:active.y,Angle:active.angle??0,'Flip Horizontal':active.flipX??false,'Flip Vertical':active.flipY??false};
- else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:false,'Gradient Color':'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:false,Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
- for(const [k,v] of Object.entries(settings)){const row=property(k,v);if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{if(!active&&typeof v==='boolean'&&toggles.has(k)!==e.target.checked)toggle(k);const key={'Fill':'fillEnabled','Fill Color':'fill','Line':'lineEnabled','Stroke Color':'stroke','Opacity':'opacity','Width':'lineWidth'}[k];
+ else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:active.gradient??false,'Gradient Color':active.gradientColor||'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:false,Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
+ for(const [k,v] of Object.entries(settings)){const row=property(k,v);if(active&&tab==='Style'&&k==='Gradient Direction')row.lastChild.value=active.gradientDirection||'South';if(active&&tab==='Style'&&k==='Pattern')row.lastChild.value=active.pattern||'Solid';if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{if(!active&&typeof v==='boolean'&&toggles.has(k)!==e.target.checked)toggle(k);const key={'Fill':'fillEnabled','Fill Color':'fill','Line':'lineEnabled','Stroke Color':'stroke','Gradient':'gradient','Gradient Color':'gradientColor','Gradient Direction':'gradientDirection','Pattern':'pattern','Opacity':'opacity','Width':'lineWidth'}[k];
  if(active&&tab==='Style'&&key){const field=e.target;const value=field.type==='checkbox'?field.checked:field.type==='number'?field.valueAsNumber:field.value;if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Opacity'&&value>100)){field.value=v;return;}checkpoint();active[key]=value;render();}
  if(active&&tab==='Text'){
   const field=e.target;
