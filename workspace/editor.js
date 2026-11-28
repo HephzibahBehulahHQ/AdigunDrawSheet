@@ -24,6 +24,12 @@ const miscTables={
  'Table with Title 1':{columns:3,rows:3,width:180,height:150,titleHeight:30},
  'Table with Title 2':{columns:2,rows:3,width:180,height:120,titleHeight:30,columnWidths:[40,140],cells:['1','Value 1','2','Value 2','3','Value 3']},
 };
+const miscSketches={
+ 'Rectangle Sketch':{geometry:'Rounded Rectangle',color:'#1ba1e2'},
+ 'Ellipse Sketch':{geometry:'Ellipse',color:'#990000'},
+ 'Diamond Sketch':{geometry:'Diamond',color:'#006600'},
+};
+let sketchPatternSequence=0;
 function miscTableCells(template){
  return template.cells?.slice()??Array.from({length:template.columns*template.rows},(_,index)=>template.numbered?'Value '+(index+1):'');
 }
@@ -31,7 +37,7 @@ const libraryShapes={
  General:general,
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
  Advanced:['Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
- Misc:['Note',...Object.keys(miscTables),...Object.keys(miscOutlines),'Horizontal Line','Vertical Line','Waypoint'],
+ Misc:['Note',...Object.keys(miscTables),...Object.keys(miscSketches),...Object.keys(miscOutlines),'Horizontal Line','Vertical Line','Waypoint'],
  Arrows:['Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'],
  Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
@@ -48,6 +54,18 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ if(Object.hasOwn(miscSketches,shape)){
+  const sketch=miscSketches[shape];
+  if(style.fill==='none')return geometry(sketch.geometry,style);
+  const id='misc-sketch-'+(++sketchPatternSequence);
+  const color=style.fill==='var(--sub)'?sketch.color:style.fill;
+  const pattern=svg('pattern',{id,width:9,height:9,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
+  if(shape==='Ellipse Sketch')pattern.append(svg('circle',{cx:4.5,cy:4.5,r:1.9,fill:color}));
+  else pattern.append(svg('path',{d:shape==='Diamond Sketch'?'M0 4.5H9 M4.5 0V9':'M0 4.5H9',stroke:color,'stroke-width':shape==='Diamond Sketch'?1.5:4}));
+  const defs=svg('defs',{});defs.append(pattern);
+  const group=svg('g',{});group.append(defs,geometry(sketch.geometry,{...style,fill:'url(#'+id+')'}));
+  return group;
+ }
  if(Object.hasOwn(miscOutlines,shape)){
   const filled=shape==='Isometric Cube'||shape==='Isometric Square';
   return svg('path',{d:miscOutlines[shape],...style,fill:filled?style.fill:'none'});
@@ -231,6 +249,7 @@ function insert(name,x=350,y=180,attributes={}){
   const {columns,rows,width,height}=template;
   attributes={width,height,aspectLocked:false,table:{columns,rows,cells:miscTableCells(template)},...attributes,name:template.titleHeight?'Table':name};
  }
+ if(Object.hasOwn(miscSketches,name))attributes={width:120,height:60,fill:miscSketches[name].color,lineWidth:2,name:'',...attributes};
  checkpoint();additionalSelection.clear();tagFilter=null;revealActiveLayer(pages[page]);
  pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId:pages[page].activeLayer||'background',name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y});
  selected=pages[page].nodes.length-1;tab='Style';render();
