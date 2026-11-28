@@ -217,8 +217,8 @@ function localDocuments(){
  if(!Array.isArray(value)||value.some(item=>!item||typeof item.id!=='string'||typeof item.title!=='string'||!Array.isArray(item.pages)||!item.pages[item.page]||item.pages.some(page=>!Array.isArray(page.nodes))))throw new Error('Invalid saved document list.');
  return value;
 }
-function openSave(copy=false){
- const name=property('Name',$('title').value),message=make('p');
+function openSave(copy=false,suggestedTitle=$('title').value){
+ const name=property('Name',suggestedTitle),message=make('p');
  message.setAttribute('role','status');
  const save=button('Save',()=>{
   const title=name.lastChild.value.trim();
@@ -325,35 +325,63 @@ function validateDiagram(file){
  // Keep only document data; importing a file never adopts a saved browser document identity.
  return {title:source.title,pages:source.pages,page:source.page};
 }
-function openFromDevice(){
+function replaceDocument(state,id=null,dirty=false){
+ restore(state);activeDocumentId=id;past.length=0;future.length=0;$('save').hidden=!dirty;
+}
+function newDiagram(){
+ const name=property('Name','Untitled Diagram');
+ const create=button('Create',()=>{
+  const title=name.lastChild.value.trim()||'Untitled Diagram';
+  if(!$('save').hidden&&!window.confirm('Create a new diagram and discard unsaved changes?'))return;
+  replaceDocument({title,page:0,pages:[{name:'Page-1',nodes:[],seed:false}]});
+  $('dialog').close();
+ });
+ dialog('New...', [name,create]);name.lastChild.focus();name.lastChild.select();
+}
+function importPages(state){
+ const count=pages.reduce((sum,p)=>sum+p.nodes.length,0)+state.pages.reduce((sum,p)=>sum+p.nodes.length,0);
+ if(pages.length+state.pages.length>100||count>5000)throw new Error('Import would exceed 100 pages or 5,000 shapes.');
+ const used=new Set(pages.map(p=>p.name));
+ for(const next of state.pages){
+  const name=next.name;
+  let suffix=2;while(used.has(next.name)){next.name=name+' ('+suffix+')';suffix++;}
+  used.add(next.name);
+ }
+ checkpoint();const first=pages.length;pages.push(...state.pages);switchPage(first);
+}
+function openFromDevice(append=false){
  const picker=make('input');picker.type='file';picker.accept='.json,application/json';picker.setAttribute('aria-label','Diagram file');
  const message=make('p');message.setAttribute('role','status');
- const open=button('Open',async()=>{
+ const open=button(append?'Import':'Open',async()=>{
   const file=picker.files[0];if(!file)return;
   open.disabled=true;
   try{
    if(file.size>maxDiagramBytes)throw new Error('Choose a diagram under 2 MB.');
    let data;try{data=JSON.parse(await file.text());}catch{throw new Error('The file is not valid JSON.');}
    const state=validateDiagram(data);
-   if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
-   restore(state);activeDocumentId=null;past.length=0;future.length=0;$('save').hidden=false;$('dialog').close();
+   if(append)importPages(state);
+   else{
+    if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
+    replaceDocument(state,null,true);
+   }
+   $('dialog').close();
   }catch(error){message.textContent=error.message;}finally{open.disabled=false;}
  });
  open.disabled=true;picker.onchange=()=>{open.disabled=!picker.files.length;message.textContent='';};
- dialog('Open from Device',[picker,message,open]);picker.focus();
+ dialog(append?'Import from Device':'Open from Device',[picker,message,open]);picker.focus();
 }
 function openSaved(){
  let documents;
  try{documents=localDocuments();}catch{dialog('Open from Browser',[make('p','Saved diagrams could not be read.')]);return;}
  const contents=documents.map(state=>button(state.title,()=>{
   if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
-  restore(structuredClone(state));activeDocumentId=state.id;past.length=0;future.length=0;$('save').hidden=true;$('dialog').close();
+  replaceDocument(structuredClone(state),state.id);$('dialog').close();
  }));
  dialog('Open from Browser',contents.length?contents:[make('p','No diagrams have been saved.')]);
 }
 
 $('share').onclick=()=>{const link=property('Link',''),embed=property('Embed','');link.lastChild.disabled=true;embed.lastChild.disabled=true;dialog('Share',[link,embed]);};
-const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 function editSelection(change){const node=pages[page].nodes[selected];if(!node)return;checkpoint();change(node);render();}
 function reorderSelection(target){
  const nodes=pages[page].nodes;
