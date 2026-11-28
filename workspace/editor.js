@@ -324,6 +324,17 @@ const androidWidgets=new Map([
  ['Android: Indeterminate Spinner',{width:60,height:60,aspectLocked:true}],
  ['Android: Keyboard',{width:185,height:100}],
 ]);
+const androidProgress=new Map([
+ ['Android: Progress Bar',{percent:60,buffer:80}],
+ ['Android: Progress Scrubber Disabled',{percent:30,thumb:'disabled'}],
+ ['Android: Progress Scrubber Focused',{percent:30,thumb:'focused'}],
+ ['Android: Progress Scrubber Pressed',{percent:30,thumb:'pressed'}],
+]);
+function progressValue(data,key,fallback){
+ const raw=data?.find(([name])=>name===key)?.[1];
+ const value=raw?.trim()?Number(raw):NaN;
+ return Number.isFinite(value)?Math.max(0,Math.min(100,value)):fallback;
+}
 const androidMenus=new Map(['Dark','Bright'].map(theme=>{
  const dark=theme==='Dark';
  return ['Android: Menu bar ('+theme+')',{
@@ -477,7 +488,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
- Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys()],
+ Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -490,8 +501,28 @@ const libraryShapes={
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
-function geometry(kind,style,chamfer=16){
+function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
+ const progress=androidProgress.get(shape);
+ if(progress){
+  const group=svg('g',{opacity:style.opacity??1});
+  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+  const position=value=>5+150*value/100;
+  const fill=style.fill==='none'?style.stroke:style.fill;
+  const x=position(progressValue(data,'Progress',progress.percent));
+  group.append(svg('path',{d:'M5 32H155',stroke:'#444444','stroke-width':8}));
+  if(progress.buffer!==undefined){
+   const buffered=Math.max(x,position(progressValue(data,'Buffered',progress.buffer)));
+   group.append(svg('path',{d:`M5 32H${buffered}`,stroke:'#657986','stroke-width':8}));
+  }
+  group.append(svg('path',{d:`M5 32H${x}`,stroke:progress.thumb==='disabled'?'#8898a3':fill,'stroke-width':8}));
+  if(progress.thumb){
+   const active=progress.thumb!=='disabled';
+   if(active)group.append(svg('ellipse',{cx:x,cy:32,rx:8,ry:23,fill,opacity:progress.thumb==='pressed'?.5:.26}));
+   group.append(svg('ellipse',{cx:x,cy:32,rx:4.5,ry:13,fill:active?fill:'#8898a3',stroke:progress.thumb==='pressed'?'#b3ecff':'none','stroke-width':1}));
+  }
+  return group;
+ }
  if(androidWidgets.has(shape)){
   const group=svg('g',{opacity:style.opacity??1});
   group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
@@ -716,7 +747,7 @@ function stencilPreview(shape){
   return el;
  }
  const control=androidControls.get(shape),contextBar=androidContextBars.get(shape),badge=androidBadges.get(shape);
- const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:badge?{fill:'#294353',stroke:'#33b5e5','stroke-width':3}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
+ const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:badge?{fill:'#294353',stroke:'#33b5e5','stroke-width':3}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)?{fill:'#33b5e5',stroke:'#33b5e5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
  const previewSize=libraryStencils.get(shape)||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
@@ -985,6 +1016,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  const widget=androidWidgets.get(name);
  if(widget)attributes={...widget,name:'',stroke:'#33b5e5',fill:'#283647',...attributes};
+ if(androidProgress.has(name))attributes={width:185,height:28,name:'',fill:'#33b5e5',stroke:'#33b5e5',...attributes};
  const stencil=libraryStencils.get(name);
  const navigation=androidNavigationStencils.get(name);
  if(navigation){
@@ -1211,8 +1243,31 @@ function editAndroidSelection(node){
  })]);
  fields[0].label.focus();
 }
+function editAndroidProgress(node){
+ const template=androidProgress.get(node.kind);
+ const defaults=template.buffer===undefined?[['Progress',template.percent]]:[['Progress',template.percent],['Buffered',template.buffer]];
+ const fields=defaults.map(([name,fallback])=>{
+  const row=property(name,progressValue(node.data,name,fallback));
+  const input=row.lastChild;
+  input.min=0;input.max=100;input.step=1;
+  return {name,row,input,fallback};
+ });
+ dialog('Edit Progress',[...fields.map(({row})=>row),button('Apply',()=>{
+  const updates=new Map(fields.map(({name,input,fallback})=>[name,progressValue([[name,input.value]],name,fallback)]));
+  if(updates.has('Buffered'))updates.set('Buffered',Math.max(updates.get('Progress'),updates.get('Buffered')));
+  if(fields.some(({name,fallback})=>updates.get(name)!==progressValue(node.data,name,fallback))){
+   checkpoint();
+   const data=new Map(node.data);
+   for(const [name,value] of updates)data.set(name,String(value));
+   node.data=[...data];render();
+  }
+  $('dialog').close();
+ })]);
+ fields[0].input.focus();
+}
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(androidProgress.has(node.kind)){editAndroidProgress(node);return;}
  if(node.table){
   if(androidSelection.has(node.kind))editAndroidSelection(node);else editTable(node);
   return;
@@ -1421,7 +1476,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const dash={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
- const outline=geometry(n.kind,style,n.chamfer);
+ const outline=geometry(n.kind,style,n.chamfer,n.data);
  if(n.image)g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
