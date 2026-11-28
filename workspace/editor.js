@@ -1016,7 +1016,10 @@ const entityRelationTables={
  'ER: Table Row 2':{columns:2,rows:1,width:180,height:32,columnWidths:[30,150],cells:['FK','UniqueID']},
  'ER: Table Row 3':{columns:2,rows:1,width:180,height:32,columnWidths:[30,150],cells:['PK','UniqueID'],keyRowCount:1},
  'ER: List':{...advancedList,width:160,grid:false,leftAlign:true},
- 'ER: Entity with Attributes':{columns:1,rows:1,width:160,height:120,titleHeight:50,title:'Entity',grid:false,leftAlign:true,cells:['+Attribute1\n+Attribute2\n+Attribute3']},
+ 'ER: List Item 1':{columns:1,rows:1,width:64,height:30,grid:false,frameless:true,leftAlign:true,cells:['Item']},
+ 'ER: List Item 2':{columns:2,rows:1,width:90,height:30,columnWidths:[30,60],grid:false,frameless:true,dashedDivider:true,leftAlign:true,cells:['','Item']},
+ 'ER: Entity with Attributes':{columns:1,rows:1,width:160,height:120,titleHeight:50,title:'Entity',grid:false,leftAlign:true,multiline:true,cells:['+Attribute1\n+Attribute2\n+Attribute3']},
+ 'ER: Hierarchy':{columns:2,rows:1,width:100,height:100,grid:false,hierarchy:true,cells:['main','sub']},
 };
 const isListShape=kind=>kind==='List'||kind==='Advanced List'||kind==='ER: List';
 function tableTemplate(kind){
@@ -1095,6 +1098,7 @@ const dataFlowShapes=new Map([
  'DFD: '+name+(variant?' ('+variant+')':''),{name,width,height,base,path},
 ]));
 const entityRelationShapes=new Map([
+ ['List Item 3',60,24,'Horizontal Line',''],
  ['Entity',100,40,'Rectangle'],
  ['Entity (Rounded)',100,40,'Rounded Rectangle','Entity'],
  ['Weak Entity',100,40,'Double Rectangle','Entity'],
@@ -1129,7 +1133,10 @@ const libraryShapes={
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
- 'Entity Relation':[...Object.keys(entityRelationTables),...entityRelationShapes.keys()],
+ 'Entity Relation':[
+  ...Object.keys(entityRelationTables).slice(0,8),'ER: List Item 3','ER: Entity with Attributes',
+  ...[...entityRelationShapes.keys()].slice(1,-1),'ER: Hierarchy','ER: Note',
+ ],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
  'UML 2.5':['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
  'BPMN 2.0 General':['Start Event','End Event','Exclusive Gateway','Swimlane/Container'],
@@ -1318,6 +1325,7 @@ function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
  const entity=entityRelationShapes.get(shape);
  if(entity){
+  if(entity.name==='List Item 3')return svg('path',{d:'M0 32H160',...style,fill:'none'});
   const outline=geometry(entity.base,entity.name==='Derived Attribute'?{...style,'stroke-dasharray':'7 5'}:style);
   if(entity.name!=='Associative Entity'&&entity.name!=='Identifying Relationship')return outline;
   const group=svg('g',{});
@@ -2153,11 +2161,15 @@ function drawTable(node,style){
  const template=tableTemplate(node.kind);
  const titleHeight=template?.titleHeight?64*template.titleHeight/(isListShape(node.kind)?template.height+(rows-3)*(template.height-template.titleHeight)/3:template.height):0;
  const table=svg('g',{class:'diagram-table'});
- table.append(svg('rect',{width:160,height:64,...style}));
+ table.append(svg('rect',{width:160,height:64,...style,...(template?.frameless?{fill:'transparent',stroke:'none'}:{}),...(template?.hierarchy?{rx:8,ry:4}:{})}));
  const widths=template?.columnWidths?.map(value=>160*value/template.width)??Array(columns).fill(160/columns);
  const boundaries=[0];for(const width of widths)boundaries.push(boundaries.at(-1)+width);
  const h=(64-titleHeight)/rows;
  const line=d=>svg('path',{d,fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width']});
+ if(template?.dashedDivider){
+  const divider=line(`M${boundaries[1]} 0V64`);divider.setAttribute('stroke-dasharray','5 4');table.append(divider);
+ }
+ if(template?.hierarchy)table.append(svg('rect',{x:80,y:3.2,width:72,height:57.6,rx:8,ry:4,...style}));
  if(titleHeight){
   table.append(line(`M0 ${titleHeight}H160`));
   const title=svg('text',{x:80,y:titleHeight*.69,'text-anchor':'middle','font-size':titleHeight*.55,class:'table-cell-label'});
@@ -2172,7 +2184,7 @@ function drawTable(node,style){
   const col=index%columns,w=widths[col];
   const lines=cells[index].split('\n');
   const size=Math.min(12,h*.56,h/(lines.length*1.35)),limit=Math.max(2,Math.floor((w-3)/(size*.55)));
-  const leftAligned=template?.textColor||template?.leftAlign||(Object.hasOwn(entityRelationTables,node.kind)&&col>0);
+  const leftAligned=template?.textColor||template?.leftAlign||(Object.hasOwn(entityRelationTables,node.kind)&&!template?.hierarchy&&col>0);
   const x=leftAligned?boundaries[col]+5:boundaries[col]+w/2,y=titleHeight+(Math.floor(index/columns)+.5)*h+size*.32;
   const bold=template?.header&&index<columns||col===0&&index<columns*(template?.keyRowCount??0);
   const text=svg('text',{x,y:y-(lines.length-1)*size*.6,'text-anchor':leftAligned?'start':'middle','font-family':'system-ui','font-size':size,'font-weight':bold?'700':'400',class:'table-cell-label'});
