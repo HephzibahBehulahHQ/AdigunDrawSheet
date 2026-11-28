@@ -34,10 +34,36 @@ const miscText={
  'Autosize Text':{name:'Text',width:60,height:30,text:{'Word Wrap':false}},
  'Autosize Title':{name:'Autosize Title',width:160,height:40,text:{Size:25,Bold:true,'Word Wrap':false}},
  Link:{name:'Link',width:60,height:40,text:{Underline:true},link:'https://www.draw.io/'},
+ 'Curved Text':{name:'Curved Text',width:70,height:50},
  'Slanted Text Left':{name:'Text',width:100,height:60,transform:'skewY(30)'},
  'Slanted Text Right':{name:'Text',width:100,height:60,transform:'skewY(-30)'},
  'Slanted Text Top':{name:'Text',width:100,height:60,transform:'matrix(.866 -.5 .866 .5 0 0)'},
+ Variable:{name:'%name% Text',width:100,height:24,data:[['name','Variable']]},
+ Timestamp:{name:'%date{ddd mmm dd yyyy HH:MM:ss}%',width:220,height:24,text:{'Word Wrap':false}},
+ 'Unordered List':{name:'Value 1\nValue 2\nValue 3',width:100,height:80,text:{Alignment:'Left',Vertical:'Top'}},
+ 'Ordered List':{name:'Value 1\nValue 2\nValue 3',width:100,height:80,text:{Alignment:'Left',Vertical:'Top'}},
+ 'Vertical List':{name:'Item 1\nItem 2\nItem 3\nItem 4',width:80,height:80,text:{Alignment:'Left',Vertical:'Top'}},
 };
+let curvedLabelSequence=0;
+const timestampFormat=new Intl.DateTimeFormat('en-GB',{weekday:'short',month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
+function miscLabelLines(node){
+ let value=node.name;
+ if(node.kind==='Variable'){
+  const data=new Map(node.data||[]);
+  value=value.replace(/%([^%]+)%/g,(token,key)=>data.get(key)??token);
+ }else if(node.kind==='Timestamp'){
+  const parts=Object.fromEntries(timestampFormat.formatToParts().map(({type,value})=>[type,value]));
+  value=value.replaceAll('%date{ddd mmm dd yyyy HH:MM:ss}%',`${parts.weekday} ${parts.month} ${parts.day} ${parts.year} ${parts.hour}:${parts.minute}:${parts.second}`);
+ }
+ return value.split('\n').map((line,index)=>node.kind==='Ordered List'?`${index+1}. ${line}`:node.kind==='Unordered List'?'• '+line:line);
+}
+function curvedLabel(label,value,x,y,width,height){
+ const id='misc-curve-'+(++curvedLabelSequence);
+ const defs=svg('defs',{});
+ defs.append(svg('path',{id,d:`M${x-width*.45} ${y+height*.28} Q${x} ${y-height*.78} ${x+width*.45} ${y+height*.28}`}));
+ const textPath=svg('textPath',{href:'#'+id,startOffset:'50%','text-anchor':'middle'});
+ textPath.textContent=value;label.append(textPath);return defs;
+}
 function miscTableCells(template){
  return template.cells?.slice()??Array.from({length:template.columns*template.rows},(_,index)=>template.numbered?'Value '+(index+1):'');
 }
@@ -151,7 +177,13 @@ function stencilPreview(shape){
   const template=miscText[shape];
   const label=svg('text',{x:80,y:32,'dominant-baseline':'central','text-anchor':'middle',fill:'var(--green)','font-size':20,'font-weight':template.text?.Bold?'700':'400','text-decoration':template.text?.Underline?'underline':'none'});
   if(template.transform)label.setAttribute('transform',`translate(80 32) ${template.transform} translate(-80 -32)`);
-  label.textContent=template.name;el.append(label);
+  const lines=miscLabelLines({...template,kind:shape});
+  if(shape==='Curved Text')el.append(curvedLabel(label,lines[0],80,37,132,49));
+  else if(lines.length>1){
+   label.setAttribute('font-size',12);
+   lines.forEach((line,index)=>{const part=svg('tspan',{x:80,y:15+index*14});part.textContent=line;label.append(part);});
+  }else{label.textContent=lines[0];if(shape==='Timestamp')label.setAttribute('font-size',10);}
+  el.append(label);
  }
  return el;
 }
@@ -290,8 +322,9 @@ function shapeLabel(node,sx,sy){
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
- const lines=node.name.split('\n').flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
- lines.forEach((line,index)=>{const part=svg('tspan',{x,dy:index===0?0:size*1.18});part.textContent=line;label.append(part);});
+ const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
+ if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
+ else lines.forEach((line,index)=>{const part=svg('tspan',{x,dy:index===0?0:size*1.18});part.textContent=line;label.append(part);});
  if(fmt['Background Color']||fmt['Border Color']){
   const length=Math.min(width,Math.max(...lines.map(line=>line.length),1)*size*.58+8);
   const left=align==='Left'?x-4:align==='Right'?x-length+4:x-length/2;
