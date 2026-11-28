@@ -237,6 +237,59 @@ function openSave(copy=false){
  dialog(copy?'Save as...':'Save',[name,message,save]);
  name.lastChild.focus();name.lastChild.select();
 }
+const diagramMime='application/json';
+const maxDiagramBytes=2_000_000;
+const diagramFormat='AdigunDrawSheet';
+function downloadDiagram(){
+ const data=JSON.stringify({format:diagramFormat,version:1,diagram:snapshot()},null,2);
+ const blob=new Blob([data],{type:diagramMime});
+ const url=URL.createObjectURL(blob),link=make('a');
+ link.href=url;link.download=($('title').value.trim().replace(/[^\p{Letter}\p{Number} ._-]/gu,'-').slice(0,90)||'diagram')+'.adigundrawsheet.json';
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function validateDiagram(file){
+ const source=file?.diagram;
+ if(file?.format!==diagramFormat||file.version!==1||typeof source?.title!=='string'||source.title.length>250||
+    !Array.isArray(source.pages)||!source.pages.length||source.pages.length>100||
+    !Number.isInteger(source.page)||!source.pages[source.page])throw new Error('Choose a valid AdigunDrawSheet diagram.');
+ let total=0;
+ const color=/^#[0-9a-f]{6}$/i;
+ for(const page of source.pages){
+  if(typeof page?.name!=='string'||page.name.length>250||!Array.isArray(page.nodes))throw new Error('The file contains an invalid page.');
+  total+=page.nodes.length;
+  if(total>5000)throw new Error('This diagram has too many shapes.');
+  for(const node of page.nodes){
+   if(typeof node?.name!=='string'||node.name.length>10000||typeof node.kind!=='string'||node.kind.length>250||
+      !Number.isFinite(node.x)||!Number.isFinite(node.y)||!color.test(node.fill)||
+      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<12))||
+      (node.gradientDirection!==undefined&&!['South','North','East','West'].includes(node.gradientDirection))||
+      ['stroke','gradientColor'].some(key=>node[key]!==undefined&&!color.test(node[key]))||
+      (node.text!==undefined&&(!node.text||Array.isArray(node.text)||typeof node.text!=='object'||
+       ['Font Color','Background Color','Border Color'].some(key=>node.text[key]!==undefined&&!color.test(node.text[key]))||
+       (node.text.Size!==undefined&&(!Number.isFinite(node.text.Size)||node.text.Size<6||node.text.Size>120)))))
+    throw new Error('The file contains an invalid shape.');
+  }
+ }
+ // Keep only document data; importing a file never adopts a saved browser document identity.
+ return {title:source.title,pages:source.pages,page:source.page};
+}
+function openFromDevice(){
+ const picker=make('input');picker.type='file';picker.accept='.json,application/json';picker.setAttribute('aria-label','Diagram file');
+ const message=make('p');message.setAttribute('role','status');
+ const open=button('Open',async()=>{
+  const file=picker.files[0];if(!file)return;
+  open.disabled=true;
+  try{
+   if(file.size>maxDiagramBytes)throw new Error('Choose a diagram under 2 MB.');
+   let data;try{data=JSON.parse(await file.text());}catch{throw new Error('The file is not valid JSON.');}
+   const state=validateDiagram(data);
+   if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
+   restore(state);activeDocumentId=null;past.length=0;future.length=0;$('save').hidden=false;$('dialog').close();
+  }catch(error){message.textContent=error.message;}finally{open.disabled=false;}
+ });
+ open.disabled=true;picker.onchange=()=>{open.disabled=!picker.files.length;message.textContent='';};
+ dialog('Open from Device',[picker,message,open]);picker.focus();
+}
 function openSaved(){
  let documents;
  try{documents=localDocuments();}catch{dialog('Open from Browser',[make('p','Saved diagrams could not be read.')]);return;}
@@ -248,7 +301,7 @@ function openSaved(){
 }
 
 $('share').onclick=()=>{const link=property('Link',''),embed=property('Embed','');link.lastChild.disabled=true;embed.lastChild.disabled=true;dialog('Share',[link,embed]);};
-const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'Open from / Browser':openSaved,'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Export as / AdigunDrawSheet JSON':downloadDiagram,'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 function editSelection(change){const node=pages[page].nodes[selected];if(!node)return;checkpoint();change(node);render();}
 function reorderSelection(target){
  const nodes=pages[page].nodes;
