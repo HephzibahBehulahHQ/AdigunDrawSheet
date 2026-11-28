@@ -129,7 +129,7 @@ function property(name,value){const row=make('label');row.className='property';r
  else{el=make('input');el.type=typeof value==='boolean'?'checkbox':typeof value==='number'?'number':/^#[0-9a-f]{6}$/i.test(value)?'color':'text';if(typeof value==='boolean')el.checked=value;else el.value=value;}
  el.setAttribute('aria-label',name);row.append(el);return row;
 }
-function resetView(){pan={x:0,y:0};changeZoom(1);}
+function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 function insert(name,x=350,y=180,attributes={}){checkpoint();pages[page].nodes.push({kind:name,fill:'#163a32',...attributes,name,x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
 function shapeLabel(node,sx,sy){
@@ -214,7 +214,37 @@ function connectorPath(source,target,routing){
  }
  return `${from}H${midpoint}V${y2}H${x2}`;
 }
-function render(){const {nodes,seed,orientation,edges=[],strokes=[]}=pages[page];canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));canvas.querySelector(':scope > rect').style.visibility=toggles.has('Grid')?'visible':'hidden';drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
+function updateViewport(){
+ canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));
+ const grid=canvas.querySelector(':scope > rect');
+ for(const [key,value] of Object.entries({x:pan.x-900/zoom,y:pan.y-650/zoom,width:2700/zoom,height:1950/zoom}))grid.setAttribute(key,value);
+ grid.style.visibility=toggles.has('Grid')?'visible':'hidden';
+ updateRulers();
+}
+function updateRulers(){
+ const matrix=canvas.getScreenCTM();
+ if(!matrix||!matrix.a||!matrix.d)return;
+ for(const [selector,horizontal,scale,origin] of [['.ruler.top',true,matrix.a,matrix.e],['.ruler.left',false,matrix.d,matrix.f]]){
+  const ruler=document.querySelector(selector);
+  const bounds=ruler.getBoundingClientRect(),start=horizontal?bounds.left:bounds.top,length=horizontal?bounds.width:bounds.height;
+  const unit=70/Math.abs(scale),power=10**Math.floor(Math.log10(unit));
+  const step=[1,2,5,10].find(size=>size*power>=unit)*power;
+  const first=Math.ceil((start-origin)/scale/step)*step;
+  const ticks=[];
+  for(let value=first;value*scale+origin<=start+length;value+=step){
+   const tick=make('span',String(Math.round(value*100)/100));
+   const offset=value*scale+origin-start;
+   Object.assign(tick.style,{position:'absolute',left:horizontal?offset+'px':'2px',top:horizontal?'3px':offset+'px'});
+   ticks.push(tick);
+  }
+  ruler.replaceChildren(...ticks);
+ }
+}
+function zoomFromAnchor(view,anchor,oldZoom,newZoom){
+ const ratio=oldZoom/newZoom;
+ return {x:anchor.x-(anchor.x-view.x)*ratio,y:anchor.y-(anchor.y-view.y)*ratio};
+}
+function render(){const {nodes,seed,orientation,edges=[],strokes=[]}=pages[page];updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
  canvas.style.cursor=freehand?'crosshair':'';
  if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',x:48,y:56,width:orientation==='Landscape'?805:530,height:orientation==='Landscape'?480:530,rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
@@ -403,7 +433,7 @@ function canvasPoint(event){
  return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;
 }
 canvas.onclick=()=>{if(drag?.moved||freehand)return;connectionSource=null;selected=null;tab='Diagram';render();};
-canvas.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.1:.9));};
+canvas.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();changeZoom(zoom*Math.exp(-e.deltaY*.002),canvasPoint(e));};
 canvas.onpointerdown=e=>{
  if(freehand&&e.button===0&&!e.altKey){
   if(freehand.erase)return;
@@ -415,7 +445,7 @@ canvas.onpointerdown=e=>{
  }
  if(e.button!==1&&!e.altKey)return;
  e.preventDefault();
- drag={mode:'pan',id:e.pointerId,x:e.clientX,y:e.clientY,origin:{...pan}};
+ const matrix=canvas.getScreenCTM();if(!matrix)return;drag={mode:'pan',id:e.pointerId,x:e.clientX,y:e.clientY,origin:{...pan},scaleX:matrix.a,scaleY:matrix.d};
  canvas.setPointerCapture(e.pointerId);
 };
 canvas.onpointermove=e=>{
@@ -426,7 +456,7 @@ canvas.onpointermove=e=>{
   return;
  }
  if(drag.mode==='pan'){
-  drag.moved=true;pan={x:drag.origin.x-(e.clientX-drag.x)*900/(canvas.clientWidth*zoom),y:drag.origin.y-(e.clientY-drag.y)*650/(canvas.clientHeight*zoom)};render();return;
+  drag.moved=true;pan={x:drag.origin.x-(e.clientX-drag.x)*1/drag.scaleX,y:drag.origin.y-(e.clientY-drag.y)*1/drag.scaleY};render();return;
  }
  if(['resize','rotate','chamfer'].includes(drag.mode)){
   const point=canvasPoint(e);if(!point)return;
@@ -454,7 +484,7 @@ canvas.onpointercancel=e=>{
  else if(drag.moved&&drag.mode!=='pan'){Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});render();}
  drag=null;
 };
-function changeZoom(value){zoom=Math.min(4,Math.max(.25,value));const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
+function changeZoom(value,anchor={x:pan.x+450/zoom,y:pan.y+325/zoom}){const next=Math.min(4,Math.max(.25,value));if(anchor)pan=zoomFromAnchor(pan,anchor,zoom,next);zoom=next;const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
 function renderPages(){$('pages').replaceChildren(...pages.map((p,i)=>{const b=button(p.name,()=>switchPage(i));b.classList.toggle('current',i===page);return b;}));}
 function switchPage(i){connectionSource=null;freehand=null;page=i;selected=null;tab='Diagram';renderPages();resetView();}
 $('addPage').onclick=()=>{let n=1;while(pages.some(p=>p.name==='Page-'+n))n++;checkpoint();pages.push({name:'Page-'+n,nodes:[],seed:false});switchPage(pages.length-1);};
@@ -853,7 +883,7 @@ function connectionOption(name,key,options){
 }
 const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>dialog('Fill Color',[property('Fill Color','#163a32')])],['Line Color','╱',()=>dialog('Line Color',[property('Line Color','#7890a8')])],['Shadow','◫',()=>toggle('Shadow')],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',()=>dialog('Insert',['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',freehandOptions],['Auto-Layout','⋮',layoutDialog],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
 for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(handler===beginConnection)item.id='connect-shapes';if(handler===freehandOptions)item.id='freehand-tool';}
-for(const r of document.querySelectorAll('.ruler'))for(let n=0;n<=900;n+=100)r.append(make('span',n));
+new ResizeObserver(updateRulers).observe(canvas);
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
  const mod=e.ctrlKey||e.metaKey;
