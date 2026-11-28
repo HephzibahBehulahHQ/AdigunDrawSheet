@@ -1172,6 +1172,8 @@ const iosMessagePanels=new Map([
  ['iOS UI: Action Sheet (2)',{name:'Action Sheet',height:115,fill:'#d2d3d5',tiles:true,captions:['Message','Mail','Open in App','Open Link','Cancel']}],
  ['iOS UI: Cell list',{name:'Cell list',height:120,fill:'#ffffff',listRows:6,markers:['#ff9501','#ff3b2f','#4cda64','#007aff','#5855d6','#8f8e94'],captions:Array(6).fill('Label')}],
  ['iOS UI: Cell list (2)',{name:'Cell list',height:120,fill:'#ffffff',listRows:3,captions:Array(6).fill('Label')}],
+ ['iOS UI: Message (2)',{name:'Message',layout:'inbox',height:35,fill:'#ffffff',captions:['Peter Gilles','22:45','I just got a new friend','You know I wanted a dog. Yesterday I got a puppy ...']}],
+ ['iOS UI: Message (3)',{name:'Message',layout:'conversation',height:100,fill:'#ffffff',captions:['Saturday 10:12 AM','Hey man, got a sec?','Hi Tim, of course, just give me a couple minutes to finish breakfast.','Read Friday']}],
 ]);
 for(const [name,width,height,viewWidth,viewHeight,parts] of iosIconRows){
  const key='iOS Icon: '+name;
@@ -1492,9 +1494,15 @@ function drawIosMessagePanel(panel,style,data){
  const group=svg('g',{transform:`scale(${160/164} ${64/height})`,opacity:style.opacity??1});
  const values=new Map(data);
  const rect=(x,y,width,height,fill,rx=0,stroke='none')=>group.append(svg('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':.6}));
- const label=(index,x,y,size,fill,anchor='middle')=>{
+ const label=(index,x,y,size,fill,anchor='middle',maxCharacters)=>{
   const text=svg('text',{x,y,fill,'font-size':size,'text-anchor':anchor,'dominant-baseline':'central'});
-  text.textContent=values.get('Caption '+(index+1))??captions[index];group.append(text);
+  const caption=values.get('Caption '+(index+1))??captions[index];
+  if(maxCharacters){
+   wrapLabel(caption,maxCharacters).forEach((line,lineIndex)=>{
+    const span=svg('tspan',{x,dy:lineIndex?size*1.2:0});span.textContent=line;text.append(span);
+   });
+  }else text.textContent=caption;
+  group.append(text);
  };
  const icon=(name,x,y,w,h,fill,stroke)=>{
   const glyph=svg('g',{transform:`translate(${x} ${y}) scale(${w/160} ${h/64})`});
@@ -1512,6 +1520,19 @@ function drawIosMessagePanel(panel,style,data){
  }else if(panel.name==='Status'){
   label(0,82,5,5,'#000000');label(1,82,15,5,'#bbbbbb');
   icon('Compose',144,5,15,15,'none','#0080f0');
+ }else if(panel.layout==='inbox'){
+  group.append(svg('circle',{cx:10,cy:10,r:5,fill:'#007ff8'}));
+  group.append(svg('path',{d:'M149 5l5 5-5 5',fill:'none',stroke:'#666666'}));
+  label(0,17,10,8,'#000000','start');label(1,145,10,8,'#999999','end');
+  label(2,17,20,7,'#000000','start');label(3,17,30,5,'#808080','start');
+ }else if(panel.layout==='conversation'){
+  const callout=(x,y,w,h,fill,flipped)=>{
+   const d=`M15 ${h-3}A20 10 0 0 1 0 ${h}A15 15 0 0 0 10 ${h-10}V10A10 10 0 0 1 20 0H${w-10}A10 10 0 0 1 ${w} 10V${h-10}A10 10 0 0 1 ${w-10} ${h}H20A10 10 0 0 1 15 ${h-3}Z`;
+   group.append(svg('path',{d,fill,transform:flipped?`translate(${x+w} ${y}) scale(-1 1)`:`translate(${x} ${y})`}));
+  };
+  callout(5,15,90,20,'#e7e6ec',false);callout(57.4,40,100,35,'#0680ff',true);
+  label(0,82,5,5,'#999999');label(1,22,25,6,'#000000','start',24);
+  label(2,62,49,6,'#ffffff','start',25);label(3,162,85,5,'#999999','end');
  }else if(panel.name==='Message'){
   rect(25,3,114,14,'#fbfbfb',3,'#b3b3b3');label(0,29,10,8,'#b3b3b3','start');
   icon('Camera',5,5.5,15,9,'#666666','#f7f7f7');
