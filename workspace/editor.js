@@ -195,7 +195,7 @@ const androidNavigationStencils=registerStencils('Android',[
  ["Navigation Bar 6",174,30,[[1,{"stroke":"none"},null,null,"rect",0,0,174,30],["#999999",{"stroke":"none"},null,null,"path","M46 0 A25 25 0 0 1 46 30 L16 30 A25 25 0 0 1 16 0 Z"],[0,null,null,null,"path","M85 8 L100 13 L100 22 L70 22 L70 13 Z M132 6 L158 6 L158 16"],[0,null,null,null,"rect",128,10,26,11],[0,{"stroke":"#ffffff"},null,null,"path","M22 13 L31 18 L40 13"]]],
 ]);
 const libraryStencils=new Map([...basicStencils,...arrowStencils,...flowchartStencils,...androidNavigationStencils]);
-const clipartBase='https://raw.githubusercontent.com/jgraph/drawio/44dc33fb1ec64c9675b4346e667191a4e0de24de/src/main/webapp/img/lib/clip_art/';
+const diagramAssetBase='https://raw.githubusercontent.com/jgraph/drawio/44dc33fb1ec64c9675b4346e667191a4e0de24de/src/main/webapp/img/lib/';
 const clipartFiles = {
  Computer:["computers",["Antivirus","Data_Filtering","Database","Database_Add","Database_Minus","Database_Move_Stack","Database_Remove","Fujitsu_Tablet","Harddrive","IBM_Tablet","Laptop","MacBook","Mainframe","Monitor","Monitor_Tower","Monitor_Tower_Behind","Netbook","Network","Network_2","Printer","Printer_Commercial","Secure_System","Server","Server_Rack","Server_Rack_Empty","Server_Rack_Partial","Server_Tower","Software","Stylus","Touch","USB_Hub","Virtual_Application","Virtual_Machine","Virus","Workstation","iMac","iPad"]],
  Finance:["finance",["Arrow_Down","Arrow_Up","Coins","Credit_Card","Dollar","Graph","Pie_Chart","Piggy_Bank","Safe","Shopping_Cart","Stock_Down","Stock_Up"]],
@@ -279,7 +279,7 @@ const libraryImageEntries=new Map();
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
-  libraryImageEntries.set(key,{name,url:clipartBase+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
+  libraryImageEntries.set(key,{name,url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
   return key;
  });
  return ['Clipart / '+category,keys];
@@ -287,8 +287,31 @@ const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([cat
 const activeDirectoryKeys=activeDirectoryFiles.map(([name,file,width,height,points])=>{
  const baseKey='Active Directory: '+name;
  const key=libraryImageEntries.has(baseKey)?baseKey+' ('+file.slice(0,-4)+')':baseKey;
- const url=clipartBase.replace('clip_art/','active_directory/')+encodeURIComponent(file);
+ const url=diagramAssetBase+'active_directory/'+encodeURIComponent(file);
  libraryImageEntries.set(key,{name,url,width,height,points,svg:true});
+ return key;
+});
+const atlassianLegacyLogos=[
+ ['Atlassian','Atlassian_Logo.svg',66,66],
+ ['Bamboo','Bamboo_Logo.svg',64,74],
+ ['Bitbucket','Bitbucket_Logo.svg',57,50],
+ ['Clover','Clover_Logo.svg',71,71],
+ ['Confluence','Confluence_Logo.svg',63,57],
+ ['Crowd','Crowd_Logo.svg',66,65],
+ ['Crucible','Crucible_Logo.svg',61,61],
+ ['Fisheye','Fisheye_Logo.svg',71,59],
+ ['Hipchat','Hipchat_Logo.svg',66,62],
+ ['Jira','Jira_Logo.svg',72,72],
+ ['Jira Core','Jira_Core_Logo.svg',55,66],
+ ['Jira Service Desk','Jira_Service_Desk_Logo.svg',59,76],
+ ['Jira Software','Jira_Software_Logo.svg',74,76],
+ ['Sourcetree','Sourcetree_Logo.svg',57,71],
+ ['Statuspage','Statuspage_Logo.svg',75,52],
+ ['Stride','Stride_Logo.svg',69,57],
+ ['Trello','Trello_Logo.svg',70,70],
+].map(([name,file,width,height])=>{
+ const key='Atlassian: '+name;
+ libraryImageEntries.set(key,{name,url:diagramAssetBase+'atlassian/'+file,width,height,svg:true});
  return key;
 });
 const androidDevices={
@@ -577,6 +600,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
+ Atlassian:atlassianLegacyLogos,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
