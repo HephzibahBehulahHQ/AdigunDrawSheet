@@ -3,6 +3,11 @@
 // Artwork terms: https://github.com/jgraph/drawio/blob/v31.4.2/README.md#license
 // Keyboard vectors derived from jgraph/drawio shapes/mockup/mxMockupiOS.js at 44dc33f.
 // Legacy device vectors use the same upstream drawing source.
+const ios6LocationArtwork=[
+{"name":"Delete app","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M4.5 4.5L10.5 10.5M4.5 10.5L10.5 4.5","none","#ffffff",2.5,1]],"gradients":[["#cccccc","#000000",0,15,1,1]]},
+{"name":"Direction","width":100,"height":100,"parts":[["ellipse",0,0,100,100,"none","#008cff",0.5,1],["path","M29 20L50 50L71 20",0,"#008cff",0.5,1],["ellipse",47,47,6,6,1,"#006cdf",0.5,1],["ellipse",48.25,48.25,1.5,1.5,"#ffffff","none",0.5,0.8]],"gradients":[["#ffffff","#ffffff",50,20,1,0],["#ffffff","#007cef",47,53,1,1]]},
+{"name":"Location bar","width":155,"height":32.5,"parts":[["path","M0 2.5A2.5 2.5 0 0 1 2.5 0L152.5 0A2.5 2.5 0 0 1 155 2.5L155 22.5A2.5 2.5 0 0 1 152.5 25L125.5 25L118 32.5L110.5 25L2.5 25A2.5 2.5 0 0 1 0 22.5Z",0,"#000000",0.5,0.7],["ellipse",0,0,15,15,1,"#ffffff",1.5,1],["path","M6 3.3L9.75 7.5L6 11.7","none","#ffffff",2.5,1]],"gradients":[["#000000","#888888",32.5,0,1,1],["#8BbEff","#135Ec8",0,15,1,1]]},
+];
 const ios6IconArtwork=[
 {"name":"Lock button","width":174,"height":50,"parts":[["rect",0,0,174,50,0,0,0,"none",1,0.7],["rect",10,10,154,30,7.5,7.5,1,"none",1,0.8],["rect",12.5,12.5,40,25,5,5,2,"none",1,1],["path","M20 21.5L35 21.5L35 17.5L45 25L35 32.5L35 28.5L20 28.5Z",3,"#aabbbb",0.5,0.8]],"gradients":[["#4A4F56","#70757B",50,0,1,1],["#18232D","#1F2933",40,10,1,1],["#E9F3FD","#ADB7C1",12.5,37.5,1,1],["#AEB7C1","#667079",17.5,32.5,1,1]],"caption":"slide to unlock"},
 {"name":"Arrow","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M6 3.3L9.75 7.5L6 11.7","none","#ffffff",2.5,1]],"gradients":[["#8bbeff","#135ec8",0,15,1,1]]},
