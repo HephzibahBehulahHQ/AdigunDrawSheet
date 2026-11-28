@@ -375,6 +375,28 @@ function applyShapeStyle(node,style){
  for(const key of Object.keys(extractShapeStyle(node)))delete node[key];
  Object.assign(node,{fill:'#163a32'},style);
 }
+function editShapeStyle(){
+ const node=pages[page].nodes[selected];if(!node)return;
+ const fields=[
+  ['fillEnabled','Fill',node.fillEnabled??true],['fill','Fill Color',node.fill||'#163a32'],
+  ['gradient','Gradient',node.gradient??false],['gradientColor','Gradient Color',node.gradientColor||'#0b1220'],
+  ['gradientDirection','Gradient Direction',['South','North','East','West']],
+  ['lineEnabled','Line',node.lineEnabled??true],['stroke','Stroke Color',node.stroke||'#7890a8'],
+  ['pattern','Pattern',['Solid','Dashed','Dotted','Dash-Dot']],
+  ['lineWidth','Width',node.lineWidth??1.5],['opacity','Opacity',node.opacity??100]
+ ].map(([key,label,value])=>{
+  const row=property(label,value),input=row.lastChild;
+  if(Array.isArray(value))input.value=node[key]||value[0];
+  if(input.type==='number'){input.required=true;input.min=0;input.max=100;input.step='any';}
+  return {key,row,input};
+ });
+ const apply=button('Apply',()=>{
+  if(fields.some(({input})=>!input.reportValidity()))return;
+  const values=Object.fromEntries(fields.map(({key,input})=>[key,input.type==='checkbox'?input.checked:input.type==='number'?input.valueAsNumber:input.value]));
+  checkpoint();applyShapeStyle(node,extractShapeStyle(values));$('dialog').close();render();
+ });
+ dialog('Edit Style', [...fields.map(({row})=>row),apply]);
+}
 function useShapeStyle(kind){
  const node=pages[page].nodes[selected];if(!node)return;
  if(kind==='copy'){styleClipboard=extractShapeStyle(node);renderInspector();return;}
@@ -411,7 +433,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  if(active&&tab==='Arrange'){
   for(const name of ['To Front','To Back','Bring Forward','Send Backward','Autosize'])panel.append(button(name,actions[name]));
  }
- if(active&&tab==='Style'){const edit=button('Edit Style...');edit.disabled=true;panel.append(edit);
+ if(active&&tab==='Style'){panel.append(button('Edit Style...',editShapeStyle));
  const copy=button('Copy Style',()=>useShapeStyle('copy')),paste=button('Paste Style',()=>useShapeStyle('paste')),asDefault=button('Set as Default Style',()=>useShapeStyle('default'));
  paste.disabled=!styleClipboard;panel.append(copy,paste,asDefault);
  const details=make('details');details.append(make('summary','Property / Value'));const checked=new Set(['Connectable','Allow Arrows','Resize Children','Expand','Editable']);const flags=new Set(['Hide Label','Rotate Constraint','Connectable','Allow Arrows','Snap to Point','Fixed Dash','Container','Drop Target','Collapsible','Resize Children','Expand','Contract','Editable','Edit Icon','Move Icon']);const samples={Search:'',ID:'shape-'+(selected+1),Shape:active.kind,Size:20,'Arc Size':20,'Fill Opacity':100,'Stroke Opacity':100,'Text Overflow':'Visible','Text Flow Shape':'Automatic','Text Flow Padding':2,Direction:'East',Constraint:'None','Outline Connect':'Default',Perimeter:'Rectangle'};
@@ -807,7 +829,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
@@ -974,7 +996,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
  const mod=e.ctrlKey||e.metaKey;
  const key=e.key.toLowerCase();
- const command=key==='delete'?'Delete':mod?({z:e.shiftKey?'Redo':'Undo',y:'Redo',d:'Duplicate',x:'Cut',c:'Copy',v:'Paste',l:'Lock/Unlock',p:'Print...',s:e.shiftKey?'Save as...':'Save'})[key]:null;
+ const command=key==='delete'?'Delete':mod?({z:e.shiftKey?'Redo':'Undo',y:'Redo',d:'Duplicate',x:'Cut',c:'Copy',v:'Paste',l:'Lock/Unlock',e:'Edit Style',p:'Print...',s:e.shiftKey?'Save as...':'Save'})[key]:null;
  if(command){e.preventDefault();actions[command]();}
 });
 renderLibraries();renderPages();render();
