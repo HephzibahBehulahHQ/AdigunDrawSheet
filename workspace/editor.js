@@ -38,6 +38,9 @@ const generalPrimitives={
  Step:{width:120,height:80,name:''},
  Trapezoid:{width:120,height:60,name:''},
  Tape:{width:120,height:100,name:''},
+ Note:{width:80,height:100,name:''},
+ Card:{width:80,height:100,name:''},
+ Callout:{width:120,height:80,name:''},
  'Wedge Callout':{width:120,height:80,name:''},
  Or:{width:60,height:80,name:''},
  And:{width:60,height:80,name:''},
@@ -2309,7 +2312,7 @@ function drawMockupForm(template,style,data){
  }
  return group;
 }
-function geometry(kind,style,chamfer=16,data,dimensions){
+function geometry(kind,style,chamfer,data,dimensions){
  const shape=aliases[kind]||kind;
  const form=mockupForms.get(shape);
  if(form)return drawMockupForm(form,style,data);
@@ -2636,14 +2639,31 @@ function geometry(kind,style,chamfer=16,data,dimensions){
   );
   return group;
  }
+ if(shape==='Note'||shape==='Card'){
+  const width=dimensions?.width??80,height=dimensions?.height??100;
+  const corner=Math.min(width,height,chamfer===undefined?30:chamfer*width/160);
+  const x=160*corner/width,y=64*corner/height;
+  if(shape==='Card')return svg('path',{d:'M'+x+' 0H160V64H0V'+y+'Z',...style});
+  const group=svg('g',{});
+  group.append(
+   svg('path',{d:'M0 0H'+(160-x)+'L160 '+y+'V64H0Z',...style}),
+   svg('path',{d:'M'+(160-x)+' 0V'+y+'H160Z',fill:'#000','fill-opacity':0.05,opacity:style.opacity??1}),
+   svg('path',{d:'M'+(160-x)+' 0V'+y+'H160',...style,fill:'none'})
+  );
+  return group;
+ }
  const paths={
-  Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
+  Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M0 0L160 32L0 64Z',
   Hexagon:(()=>{const inset=Math.min(80,3200/(dimensions?.width??120));return 'M'+inset+' 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H'+inset+'L0 32Z';})(),
   Parallelogram:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 64L'+inset+' 0H160L'+(160-inset)+' 64Z';})(),
   Trapezoid:(()=>{const inset=Math.min(80,3200/(dimensions?.width??120));return 'M0 64L'+inset+' 0H'+(160-inset)+'L160 64Z';})(),
   Tape:'M0 12.8Q40 35.84 80 12.8Q120 -10.24 160 12.8V51.2Q120 28.16 80 51.2Q40 74.24 0 51.2Z',
-  'Wedge Callout':'M3 3H157V51H102L39 63L56 51H3Z',
+  'Wedge Callout':(()=>{
+   const halfBase=Math.min(80,1600/(dimensions?.width??120));
+   const center=Math.max(halfBase,Math.min(160-halfBase,60));
+   return 'M0 0H160V64H'+(center+halfBase)+'L40 96L'+(center-halfBase)+' 64H0Z';
+  })(),
   'Data Storage':'M22 2H157C131 17 131 47 157 62H22C-5 47 -5 17 22 2Z',
   Container:'M1 1H159V63H1Z',
   'Vertical Container':'M1 1H159V63H1Z M1 10H159',
@@ -2653,9 +2673,13 @@ function geometry(kind,style,chamfer=16,data,dimensions){
   And:'M20 3H80C159 3 159 61 80 61H20Z',
   'Cylinder/Database':'M0 13C0 -4 160 -4 160 13V53C160 70 0 70 0 53ZM0 13C0 30 160 30 160 13',
   Cloud:'M40 16C8 16 0 32 25.6 35.2C0 42.24 28.8 57.6 49.6 51.2C64 64 112 64 128 51.2C160 51.2 160 38.4 140 32C160 19.2 128 6.4 100 12.8C80 3.2 48 3.2 40 16Z',
-  Document:'M0 0H160V54.4Q120 37.12 80 54.4Q40 71.68 0 54.4V9.6Z',Note:'M18 3H115L145 26V61H18Z M115 3V26H145',
+  Document:'M0 0H160V54.4Q120 37.12 80 54.4Q40 71.68 0 54.4V9.6Z',
   Folder:'M4 12H57L69 24H156V61H4Z',
-  Callout:'M4 4H156V48H93L70 63V48H4Z',Step:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H0L'+inset+' 32Z';})(),
+  Callout:(()=>{
+   const bottom=64-Math.min(64,1920/(dimensions?.height??80));
+   const base=Math.min(160,80+3200/(dimensions?.width??120));
+   return 'M0 0H160V'+bottom+'H'+base+'L80 64V'+bottom+'H0Z';
+  })(),Step:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H0L'+inset+' 32Z';})(),
   'Swimlane/Container':'M4 4H156V60H4Z M4 21H156',
   'Collaboration Pool':'M4 2H156V62H4Z M20 2V62 M20 32H156',
   'Choreography Task':'M15 2H145Q154 2 154 11V53Q154 62 145 62H15Q6 62 6 53V11Q6 2 15 2Z M6 17H154 M6 47H154',
@@ -2752,11 +2776,11 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
-  fit.append(geometry(shape,{fill:'var(--sub)',stroke:'var(--green)','stroke-width':2},16,undefined,{width:w,height:h}));
+  fit.append(geometry(shape,{fill:'var(--sub)',stroke:'var(--green)','stroke-width':2},undefined,undefined,{width:w,height:h}));
   if(shape==='Text'||shape==='Textbox'){
    const template=generalPrimitives[shape];
    fit.append(shapeLabel({...template,kind:shape,text:{...template.text,'Font Color':'var(--green)'}},w/160,h/64,true));
@@ -3883,7 +3907,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   rotate.style.cursor='grab';rotate.onpointerdown=e=>beginTransform(e,n,'rotate');
   frame.append(rotate);
   if(n.kind==='Card'){
-   const handle=svg('path',{d:`M${n.chamfer??16} 6l5 5-5 5-5-5Z`,fill:'#d4af37',class:'chamfer-handle'});
+   const handle=svg('path',{d:`M${n.chamfer??Math.min(160,4800/(n.width??80))} 6l5 5-5 5-5-5Z`,fill:'#d4af37',class:'chamfer-handle'});
    handle.style.cursor=n.locked?'not-allowed':'ew-resize';
    handle.onpointerdown=e=>beginTransform(e,n,'chamfer');frame.append(handle);
   }
@@ -4292,7 +4316,7 @@ function transformShape(state,point,shift){
   const angle=state.angle*Math.PI/180;
   const localX=(point.x-state.origin.x)*Math.cos(angle)+(point.y-state.origin.y)*Math.sin(angle);
   const change=localX*160/state.width*(state.shape.flipX?-1:1);
-  return {chamfer:Math.min(48,Math.max(0,(state.original.chamfer??16)+change))};
+  return {chamfer:Math.min(160,Math.max(0,(state.original.chamfer??Math.min(160,4800/state.width))+change))};
  }
  if(state.mode==='resize')return resizeBounds(state,point,shift||state.shape.aspectLocked);
  const cx=state.x+state.width/2,cy=state.y+state.height/2;
@@ -4725,7 +4749,7 @@ function validateDiagram(file){
       (node.table!==undefined&&(!node.table||!Number.isInteger(node.table.columns)||node.table.columns<1||node.table.columns>8||
        !Number.isInteger(node.table.rows)||node.table.rows<1||node.table.rows>8||!Array.isArray(node.table.cells)||
        node.table.cells.length!==node.table.columns*node.table.rows||node.table.cells.some(cell=>typeof cell!=='string'||cell.length>200)))||
-      (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>48))||
+      (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>160))||
       ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<12))||
       (node.gradientDirection!==undefined&&!['South','North','East','West'].includes(node.gradientDirection))||
       ['stroke','gradientColor'].some(key=>node[key]!==undefined&&!color.test(node[key]))||
