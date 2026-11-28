@@ -1065,6 +1065,36 @@ function freehandOptions(){
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
 const actions={Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
+function alignSelection(mode){
+ const shapes=selectedShapes();if(shapes.length<2)return;
+ const [axis,anchor]=alignmentModes[mode];
+ const anchors=shapes.map(node=>({node,value:alignmentAnchors(node)[axis][anchor]}));
+ const locked=anchors.find(item=>item.node.locked);
+ const values=anchors.map(item=>item.value);
+ const target=locked?.value??(anchor===0?Math.min(...values):anchor===2?Math.max(...values):values.reduce((a,b)=>a+b,0)/values.length);
+ const moving=anchors.filter(({node,value})=>!node.locked&&Math.abs(target-value)>1e-8);
+ if(!moving.length)return;
+ checkpoint();for(const {node,value} of moving)node[axis]+=target-value;render();
+}
+function distributeSelection(axis){
+ const shapes=selectedShapes();
+ if(shapes.length<3)return;
+ const ordered=shapes.map(node=>({node,bounds:alignmentAnchors(node)[axis]})).sort((a,b)=>a.bounds[0]-b.bounds[0]);
+ const first=ordered[0],last=ordered[ordered.length-1],middle=ordered.slice(1,-1);
+ if(middle.some(({node})=>node.locked))return;
+ const occupied=ordered.reduce((sum,{bounds})=>sum+bounds[2]-bounds[0],0);
+ const gap=(last.bounds[2]-first.bounds[0]-occupied)/(ordered.length-1);
+ let cursor=first.bounds[2]+gap;
+ const displacements=middle.map(({node,bounds})=>{
+  const offset=cursor-bounds[0];cursor+=bounds[2]-bounds[0]+gap;return {node,offset};
+ });
+ if(!displacements.some(({offset})=>Math.abs(offset)>1e-8))return;
+ checkpoint();for(const {node,offset} of displacements)node[axis]+=offset;render();
+}
+for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
+actions['Distribute / Horizontal']=()=>distributeSelection('x');
+actions['Distribute / Vertical']=()=>distributeSelection('y');
 const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
