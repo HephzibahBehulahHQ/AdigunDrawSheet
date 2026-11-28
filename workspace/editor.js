@@ -1174,6 +1174,9 @@ const iosMessagePanels=new Map([
  ['iOS UI: Cell list (2)',{name:'Cell list',height:120,fill:'#ffffff',listRows:3,captions:Array(6).fill('Label')}],
  ['iOS UI: Message (2)',{name:'Message',layout:'inbox',height:35,fill:'#ffffff',captions:['Peter Gilles','22:45','I just got a new friend','You know I wanted a dog. Yesterday I got a puppy ...']}],
  ['iOS UI: Message (3)',{name:'Message',layout:'conversation',height:100,fill:'#ffffff',captions:['Saturday 10:12 AM','Hey man, got a sec?','Hi Tim, of course, just give me a couple minutes to finish breakfast.','Read Friday']}],
+ ['iOS UI: Alert',{name:'Alert',layout:'alert',width:120,height:70,fill:'#f6f6f8',captions:["A dialog text that notifies you of something of which you don't need to make a decision, just to acknowledge it by pressing the close button.",'Close']}],
+ ['iOS UI: Dialog',{name:'Dialog',layout:'dialog',width:120,height:70,fill:'#f6f6f8',captions:['A dialog title','A dialog text that notifies you of something and you need to decide which action to take.','Action 1','Action 2']}],
+ ['iOS UI: Action Dialog',{name:'Action Dialog',layout:'action-dialog',height:60,fill:'#a0a0a0',captions:['Action','Cancel']}],
 ]);
 for(const [name,width,height,viewWidth,viewHeight,parts] of iosIconRows){
  const key='iOS Icon: '+name;
@@ -1490,8 +1493,8 @@ function drawIosSearchPanel(panel,style,data){
  return group;
 }
 function drawIosMessagePanel(panel,style,data){
- const {height,tiles,captions}=panel;
- const group=svg('g',{transform:`scale(${160/164} ${64/height})`,opacity:style.opacity??1});
+ const {width=164,height,tiles,captions,layout}=panel;
+ const group=svg('g',{transform:`scale(${160/width} ${64/height})`,opacity:style.opacity??1});
  const values=new Map(data);
  const rect=(x,y,width,height,fill,rx=0,stroke='none')=>group.append(svg('rect',{x,y,width,height,rx,fill,stroke,'stroke-width':.6}));
  const label=(index,x,y,size,fill,anchor='middle',maxCharacters)=>{
@@ -1508,8 +1511,16 @@ function drawIosMessagePanel(panel,style,data){
   const glyph=svg('g',{transform:`translate(${x} ${y}) scale(${w/160} ${h/64})`});
   glyph.append(drawIosArtwork(iosIcons.get('iOS Icon: '+name),{fill,stroke,'stroke-width':1}));group.append(glyph);
  };
- rect(0,0,164,height,style.fill);
- if(panel.listRows){
+ rect(0,0,width,height,style.fill,width===120?10.5:0);
+ if(layout==='alert'){
+  label(0,60,8,7,'#333333','middle',27);label(1,60,61.5,8,'#0680ff');
+ }else if(layout==='dialog'){
+  label(0,60,7,8,'#333333');label(1,60,23,7,'#333333','middle',28);
+  label(2,30,60,8,'#0680ff');label(3,90,60,8,'#0680ff');
+ }else if(layout==='action-dialog'){
+  rect(8,6,148,21,'#e0e0e0',3);rect(8,33,148,21,'#e0e0e0',3);
+  label(0,82,16.5,14,'#0080f0');label(1,82,43.5,14,'#0080f0');
+ }else if(panel.listRows){
   for(let index=0;index<panel.listRows;index++){
    const y=10+20*index;
    if(panel.markers)rect(5,y-7.5,15,15,panel.markers[index],3);
@@ -1971,7 +1982,7 @@ function stencilPreview(shape){
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'#8c9ca7','stroke-width':1}:style);
  const searchPanel=iosSearchPanels.get(shape);
  const messagePanel=iosMessagePanels.get(shape);
- const previewSize=(messagePanel?{width:164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
+ const previewSize=(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
  if(previewSize){
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
@@ -2246,7 +2257,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const iosPanel=iosSearchPanels.get(name);
  if(iosPanel)attributes={width:246,height:30,name:'',fill:iosPanel.fill,lineEnabled:false,data:iosPanel.captions.map((caption,index)=>['Caption '+(index+1),caption]),...attributes};
  const iosMessage=iosMessagePanels.get(name);
- if(iosMessage)attributes={width:246,height:iosMessage.height*1.5,name:'',fill:iosMessage.fill,lineEnabled:false,data:iosMessage.captions.map((caption,index)=>['Caption '+(index+1),caption]),...attributes};
+ if(iosMessage)attributes={width:(iosMessage.width??164)*1.5,height:iosMessage.height*1.5,name:'',fill:iosMessage.fill,lineEnabled:false,data:iosMessage.captions.map((caption,index)=>['Caption '+(index+1),caption]),...attributes};
  const iosSegmentedBar=iosSegmentedBars.get(name);
  if(iosSegmentedBar){
   const {width,height,field,captions}=iosSegmentedBar,scale=Math.max(1,24/height);
