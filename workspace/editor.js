@@ -23,7 +23,8 @@ const generalPrimitives={
  Ellipse:{width:120,height:80,name:''},
  Square:{width:80,height:80,name:'',aspectLocked:true},
  Circle:{width:80,height:80,name:'',aspectLocked:true},
- Textbox:{width:180,height:120,name:'Text',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
+ Text:{width:60,height:30,name:'Text',fillEnabled:false,lineEnabled:false,text:{'Word Wrap':false}},
+ Textbox:{width:180,height:120,name:'Heading\nLorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
  Cylinder:{width:60,height:80,name:''},
  'Internal Storage':{width:80,height:80,name:''},
  Trapezoid:{width:120,height:60,name:''},
@@ -2707,11 +2708,15 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
   fit.append(geometry(shape,{fill:'var(--sub)',stroke:'var(--green)','stroke-width':2},16,undefined,{width:w,height:h}));
+  if(shape==='Text'||shape==='Textbox'){
+   const template=generalPrimitives[shape];
+   fit.append(shapeLabel({...template,kind:shape,text:{...template.text,'Font Color':'var(--green)'}},w/160,h/64,true));
+  }
   el.append(fit);return el;
  }
  const form=mockupForms.get(shape);
@@ -2850,10 +2855,7 @@ function stencilPreview(shape){
   const label=svg('text',{x:80,y:38,fill:spinner.textColor,'font-size':16,'text-anchor':'middle'});
   label.textContent='Item';el.append(label);
  }
- if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
- if(shape==='Textbox'){
-  el.append(svg('path',{d:'M22 10H138V54H22Z M34 22H112 M34 32H125 M34 42H100',...style,fill:'none'}));
- }
+
  if(Object.hasOwn(generalConnectors,shape)&&generalConnectors[shape].caption){
   const label=svg('text',{x:80,y:38,'text-anchor':'middle',fill:'var(--green)','font-size':17});
   label.textContent=generalConnectors[shape].caption.split('\n')[0];el.append(label);
@@ -3301,7 +3303,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(dropPoint)setShapeContainer(node,dropPoint);
  selected=nodes.length-1;tab='Style';render();
 }
-function shapeLabel(node,sx,sy){
+function shapeLabel(node,sx,sy,preview=false){
  const fmt=node.text||{},width=node.width??160,height=node.height??64;
  let size=fmt.Size??12;
  if(node.kind==='Autosize Title'){
@@ -3327,7 +3329,22 @@ function shapeLabel(node,sx,sy){
  if(diagramComposites.has(node.kind)||node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
- if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
+ if(node.kind==='Textbox'&&node.name.includes('\n')){
+  const [heading,...paragraphs]=node.name.split('\n');
+  const headingSize=size*2;
+  let baseline=y+size;
+  for(const line of wrapLabel(heading,Math.max(5,Math.floor(max/2)))){
+   const part=svg('tspan',{x,y:baseline,'font-size':headingSize,'font-weight':700});
+   part.textContent=line;label.append(part);baseline+=headingSize*1.18;
+  }
+  baseline+=size*.35;
+  for(const line of paragraphs.flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max))){
+   if(!preview&&baseline>32+height/2-(fmt.Bottom??0))break;
+   const part=svg('tspan',{x,y:baseline});part.textContent=line;label.append(part);
+   baseline+=size*1.18;
+  }
+ }
+ else if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
  else if(androidDetailShapes.has(node.kind)){
   const detail=androidDetailShapes.get(node.kind),captions=node.name.split('\n');
   detail.positions.forEach(([px,py],index)=>{
@@ -3593,7 +3610,7 @@ function editLabel(index){
  const apply=()=>{
   if(input.value!==node.name){
    checkpoint();node.name=input.value;
-   if(node.kind==='Autosize Text'){
+   if(node.kind==='Autosize Text'||node.kind==='Text'){
     const lines=node.name.split('\n'),size=node.text?.Size??12;
     const context=make('canvas').getContext('2d');
     context.font=(node.text?.Bold?'bold ':'')+size+'px '+(node.text?.Font==='System'||!node.text?.Font?'system-ui':node.text.Font);
