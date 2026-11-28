@@ -103,12 +103,12 @@ const advancedPrimitives={
  'Off Page Connector':{width:80,height:80,flowOutline:true},
  Delay:{width:80,height:40,flowOutline:true},
  Display:{width:80,height:40,flowOutline:true},
- 'Arrow Left':{width:100,height:60,path:'M4 32L58 3V19H156V45H58V61Z'},
- 'Arrow Right':{width:100,height:60,path:'M156 32L102 3V19H4V45H102V61Z'},
- 'Arrow Up':{width:60,height:100,path:'M80 2L4 24H48V62H112V24H156Z'},
- 'Arrow Down':{width:60,height:100,path:'M80 62L4 40H48V2H112V40H156Z'},
- 'Double Arrow':{width:100,height:60},
- 'Double Arrow Vertical':{width:60,height:100,path:'M80 2L4 20H48V44H4L80 62L156 44H112V20H156Z'},
+ 'Arrow Left':{width:100,height:60,arrowAngle:180},
+ 'Arrow Right':{width:100,height:60,arrowAngle:0},
+ 'Arrow Up':{width:60,height:100,arrowAngle:270},
+ 'Arrow Down':{width:60,height:100,arrowAngle:90},
+ 'Double Arrow':{width:100,height:60,arrowAngle:0,twoHeads:true},
+ 'Double Arrow Vertical':{width:60,height:100,arrowAngle:90,twoHeads:true},
  User:{width:40,height:60,path:'M50 17A30 15 0 1 1 110 17A30 15 0 0 1 50 17Z M10 62C10 23 150 23 150 62Z'},
  Cross:{width:80,height:80,path:'M58 2H102V21H157V43H102V62H58V43H3V21H58Z'},
  Corner:{width:80,height:80,path:'M3 2H50V43H157V62H3Z'},
@@ -2632,6 +2632,14 @@ function geometry(kind,style,chamfer,data,dimensions){
   }else group.append(svg('path',{d:paths[shape],...style}));
   return group;
  }
+ if(advanced?.arrowAngle!==undefined){
+  const twoHeads=advanced.twoHeads;
+  const right=[[80,35],[80,0],[100,50],[80,100],[80,65]];
+  const points=twoHeads?[[0,50],[20,0],[20,35],...right,[20,65],[20,100]]:[[0,35],...right,[0,65]];
+  const transform={0:([x,y])=>[x,y],90:([x,y])=>[100-y,x],180:([x,y])=>[100-x,100-y],270:([x,y])=>[y,100-x]}[advanced.arrowAngle];
+  const d='M'+points.map(point=>{const [x,y]=transform(point);return x*1.6+' '+y*.64;}).join('L')+'Z';
+  return svg('path',{d,...style});
+ }
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
   const group=svg('g',{});
@@ -2927,7 +2935,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
- if(advanced?.doubleOutline||advanced?.flowOutline){
+ if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined){
   const {width,height}=advancedPrimitives[shape];
   const ratio=Math.min(152/width,60/height);
   const thumbnail=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
