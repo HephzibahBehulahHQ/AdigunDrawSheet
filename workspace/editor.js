@@ -18,6 +18,11 @@ const generalConnectors={
  'Connector with Symbol':{width:100,height:24,path:'M4 32H61M99 32H149 M61 21H99V43H61Z M61 21L80 35L99 21',head:'M156 32L139 22L144 32L139 42Z'},
 };
 const generalPrimitives={
+ Process:{width:120,height:60,name:''},
+ Diamond:{width:80,height:80,name:''},
+ Parallelogram:{width:120,height:60,name:''},
+ Hexagon:{width:120,height:80,name:''},
+ Triangle:{width:60,height:80,name:''},
  Rectangle:{width:120,height:60,name:''},
  'Rounded Rectangle':{width:120,height:60,name:''},
  Ellipse:{width:120,height:80,name:''},
@@ -1419,7 +1424,7 @@ const libraryShapes={
  'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway','Event-Based Gateway','Complex Gateway'],
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
-const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
+const aliases={'Use Case':'Ellipse',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function drawAtlassianGlyph(template,style){
   const {tile,outline,hex,scale,vector}=template;
   const group=svg('g',{});
@@ -2599,8 +2604,9 @@ function geometry(kind,style,chamfer=16,data,dimensions){
  if(shape==='Shape Group Triangle')return svg('path',{d:'M4 4L156 32L4 60Z',...style});
  const paths={
   Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
-  Triangle:'M80 3L154 61H6Z',Hexagon:'M25 0H135L160 32L135 64H25L0 32Z',
-  Parallelogram:'M25 0H160L135 64H0Z',
+  Triangle:'M0 0L160 32L0 64Z',
+  Hexagon:(()=>{const inset=Math.min(80,3200/(dimensions?.width??120));return 'M'+inset+' 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H'+inset+'L0 32Z';})(),
+  Parallelogram:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 64L'+inset+' 0H160L'+(160-inset)+' 64Z';})(),
   'Internal Storage':'M2 2H158V62H2Z M25 2V62 M2 15H158',
   Trapezoid:'M32 2H128L158 62H2Z',
   Tape:'M2 10C34 -15 107 31 158 7V53C110 81 54 34 2 59Z',
@@ -2673,6 +2679,11 @@ function geometry(kind,style,chamfer=16,data,dimensions){
   const glyphs={'User Task':'M19 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0M10 22v-1c0-5 12-5 12 0v1Z','Service Task':'M15 9h4v3l3 2l3-1v4l-3 1l-1 3l1 3h-4l-1-3l-3-1l-3 1v-4l3-1Z','Manual Task':'M10 19v-5h3v4v-8h3v7v-9h3v9v-7h3v8l3-2v5l-4 5h-7Z','Script Task':'M11 9H22V23H11Z M13 13H20 M13 16H20 M13 19H18'};
   if(glyphs[shape])g.append(svg('path',{d:glyphs[shape],...style,fill:'none'}));return g;
  }
+ if(shape==='Process'){
+  const process=svg('g',{});
+  process.append(svg('rect',{width:160,height:64,...style}),svg('path',{d:'M16 0V64M144 0V64',...style,fill:'none'}));
+  return process;
+ }
  if(shape==='Square')return svg('rect',{width:160,height:64,...style});
  if(shape==='Rounded Rectangle'&&dimensions){
   const {width,height}=dimensions,radius=Math.min(width,height)*.15;
@@ -2708,7 +2719,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
