@@ -32,6 +32,19 @@ const generalPrimitives={
  'Horizontal Container':{width:200,height:200,text:{Alignment:'Left'}},
  'List Item':{width:140,height:30,text:{Alignment:'Left'}},
 };
+const advancedPrimitives={
+ 'Double Rectangle':{width:120,height:80,base:'Rectangle'},
+ 'Double Rounded Rectangle':{width:120,height:80,base:'Rounded Rectangle'},
+ 'Double Ellipse':{width:100,height:60,base:'Ellipse'},
+ 'Double Square':{width:80,height:80,base:'Rectangle',aspectLocked:true},
+ 'Double Circle':{width:80,height:80,base:'Ellipse',aspectLocked:true},
+ 'Tape Data':{width:80,height:80,path:'M20 32A60 30 0 1 1 80 62H150V55H107A60 30 0 0 1 20 32Z'},
+ 'Manual Input':{width:80,height:80},
+ 'Loop Limit':{width:100,height:80,path:'M28 2H132L158 17V62H2V17Z'},
+ 'Off Page Connector':{width:80,height:80,path:'M3 2H157V39L80 62L3 39Z'},
+ Delay:{width:80,height:40},
+ Display:{width:80,height:40,path:'M28 2H113C141 2 156 19 158 32C156 45 141 62 113 62H28L2 32Z'},
+};
 const miscOutlines={
  'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
  'Isometric Square':'M80 8L137 32L80 56L23 32Z',
@@ -124,7 +137,7 @@ function miscTableCells(template){
 const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
- Advanced:['Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
+ Advanced:[...Object.keys(advancedPrimitives),'Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
  Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
   'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
   'Horizontal Line','Vertical Line','Horizontal Backbone','Vertical Backbone','Horizontal Crossbar','Vertical Crossbar',...Object.keys(miscImages),
@@ -146,6 +159,14 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
+ if(advanced?.path)return svg('path',{d:advanced.path,...style});
+ if(advanced?.base){
+  const group=svg('g',{});
+  const inner=geometry(advanced.base,{...style,fill:'none'});
+  inner.setAttribute('transform','translate(10 4) scale(.875 .875)');
+  group.append(geometry(advanced.base,style),inner);return group;
+ }
  if(Object.hasOwn(miscImages,shape)){
   const {glyph,frame}=miscImages[shape];
   const [x,y,width,height]=glyph;
@@ -452,6 +473,10 @@ function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
+ if(Object.hasOwn(advancedPrimitives,name)||name==='Double Arrow'){
+  const {width,height,aspectLocked}=advancedPrimitives[name]||{width:100,height:60};
+  attributes={width,height,aspectLocked:aspectLocked??false,name:'',...attributes};
+ }
  const template=tableTemplate(name);
  if(template&&!attributes.table){
   const {columns,rows,width,height}=template;
