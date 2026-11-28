@@ -315,7 +315,11 @@ const androidContextBars=new Map([
  ['Contextual Action Bar (Bright)',185,'#e6e6e6','#333333'],
  ['Contextual Action Bar Landscape',320,'#002e3e','#ffffff'],
  ['Contextual Action Bar Landscape (Bright)',320,'#e6e6e6','#333333'],
-].map(([name,width,fill,textColor])=>['Android: '+name,{name,width,height:30,fill,textColor}]));
+ ['Contextual Split Action Bar',185,'#002e3e','#ffffff',true],
+ ['Contextual Split Action Bar (Bright)',185,'#e6e6e6','#333333',true],
+ ['Contextual Split Action Bar Landscape',320,'#002e3e','#ffffff',true],
+ ['Contextual Split Action Bar Landscape (Bright)',320,'#e6e6e6','#333333',true],
+].map(([name,width,fill,textColor,split=false])=>['Android: '+name,{name,width,height:split?70:30,fill,textColor,split}]));
 function androidSelectionTable(template){
  return {columns:2,rows:4,cells:Array.from({length:4},(_,index)=>[template.prefix+' '+(index+1),index===2?'1':'0']).flat()};
 }
@@ -474,6 +478,11 @@ function geometry(kind,style,chamfer=16){
  const contextBar=androidContextBars.get(shape);
  if(contextBar){
   const group=svg('g',{opacity:style.opacity??1});
+  if(contextBar.split){
+   group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+   group.append(svg('rect',{width:160,height:27.4,...style}),svg('rect',{y:36.6,width:160,height:27.4,...style}));
+   return group;
+  }
   group.append(svg('rect',{width:160,height:64,...style}));
   const x=contextBar.width>200?4:7;
   group.append(svg('path',{d:`M${x} 32l4 8 7-16`,fill:'none',stroke:contextBar.textColor,'stroke-width':2.5,'stroke-linecap':'round'}));
@@ -672,8 +681,11 @@ function stencilPreview(shape){
   caption.textContent=control.label;el.append(caption);
  }
  if(contextBar){
-  const label=svg('text',{x:contextBar.width>200?22:34,y:39,fill:contextBar.textColor,'font-size':18,'font-weight':'700'});
-  label.textContent='Action';el.append(label);
+  const captions=contextBar.split?[[80,19,'Contextual'],[80,55,'Action']]:[[contextBar.width>200?22:34,39,'Action']];
+  for(const [x,y,value] of captions){
+   const label=svg('text',{x,y,fill:contextBar.textColor,'font-size':contextBar.split?13:18,'font-weight':'700','text-anchor':contextBar.split?'middle':'start'});
+   label.textContent=value;el.append(label);
+  }
  }
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  if(shape==='Textbox'){
@@ -918,8 +930,9 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  const contextBar=androidContextBars.get(name);
  if(contextBar){
-  const {width,height,fill,textColor}=contextBar;
-  attributes={width,height,name:'Action',fill,lineEnabled:false,text:{Alignment:'Left',Left:32,Size:13,Bold:true,'Font Color':textColor},...attributes};
+  const {width,height,fill,textColor,split}=contextBar;
+  const text={Alignment:split?'Center':'Left',Left:split?0:32,Size:13,Bold:true,'Font Color':textColor};
+  attributes={width,height,name:split?'Contextual\nAction':'Action',fill,lineEnabled:false,text,...attributes};
  }
  const stencil=libraryStencils.get(name);
  if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
@@ -1005,6 +1018,13 @@ function shapeLabel(node,sx,sy){
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
  if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
+ else if(androidContextBars.get(node.kind)?.split){
+  const separator=node.name.indexOf('\n');
+  const captions=separator<0?[node.name,'']:[node.name.slice(0,separator),node.name.slice(separator+1).replaceAll('\n',' ')];
+  captions.forEach((value,index)=>{
+   const part=svg('tspan',{x,y:32+(index===0?-1:1)*height*(2/7)+size*.32});part.textContent=value;label.append(part);
+  });
+ }
  else if(node.kind==='Connector with Labels'){
   const [center,source='',target='']=node.name.split('\n');
   for(const [tx,ty,value] of [[80,32+size*.32,center],[80-width*.35,32-size*.6,source],[80+width*.35,32-size*.6,target]]){
