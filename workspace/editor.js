@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 const make = (tag, content) => {const el=document.createElement(tag);if(content!==undefined)el.textContent=content;return el;};
 const button = (label, action, icon) => {const el=make('button',icon||label);el.type='button';el.title=label;el.setAttribute('aria-label',label);if(action)el.onclick=action;return el;};
 const svg = (tag, attrs) => {const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
-const general=['Rectangle','Rounded Rectangle','Text','Textbox','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Swimlane/Container','Folder','Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'];
+const general=['Rectangle','Rounded Rectangle','Text','Textbox','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List','List Item','Folder','Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'];
 const generalPrimitives={
  Textbox:{width:180,height:120,name:'Text',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
  Cylinder:{width:60,height:80,name:''},
@@ -13,6 +13,10 @@ const generalPrimitives={
  Or:{width:60,height:80,name:''},
  And:{width:60,height:80,name:''},
  'Data Storage':{width:100,height:80,name:''},
+ Container:{width:200,height:200,name:''},
+ 'Vertical Container':{width:200,height:200,text:{Vertical:'Top'}},
+ 'Horizontal Container':{width:200,height:200,text:{Alignment:'Left'}},
+ 'List Item':{width:140,height:30,text:{Alignment:'Left'}},
 };
 const miscOutlines={
  'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
@@ -56,6 +60,10 @@ const miscTables={
  'Table (Grid)':{columns:3,rows:3,width:180,height:140,numbered:true,fillEnabled:false},
  'HTML Table 4':{columns:1,rows:3,width:180,height:180,header:true,fillEnabled:false,multiline:true,cells:['Title','Section 1.1\nSection 1.2\nSection 1.3','Section 2.1\nSection 2.2\nSection 2.3']},
 };
+const generalList={columns:1,rows:3,width:140,height:120,titleHeight:30,title:'List',cells:['Item 1','Item 2','Item 3']};
+function tableTemplate(kind){
+ return kind==='List'?generalList:Object.hasOwn(miscTables,kind)?miscTables[kind]:null;
+}
 const miscSketches={
  'Rectangle Sketch':{geometry:'Rounded Rectangle',color:'#1ba1e2'},
  'Ellipse Sketch':{geometry:'Ellipse',color:'#990000'},
@@ -169,6 +177,10 @@ function geometry(kind,style,chamfer=16){
   Tape:'M2 10C34 -15 107 31 158 7V53C110 81 54 34 2 59Z',
   'Wedge Callout':'M3 3H157V51H102L39 63L56 51H3Z',
   'Data Storage':'M22 2H157C131 17 131 47 157 62H22C-5 47 -5 17 22 2Z',
+  Container:'M1 1H159V63H1Z',
+  'Vertical Container':'M1 1H159V63H1Z M1 10H159',
+  'Horizontal Container':'M1 1H159V63H1Z M23 1V63',
+  'List Item':'M1 1H159V63H1Z',
   And:'M20 3H80C159 3 159 61 80 61H20Z',
   'Cylinder/Database':'M0 13C0 -4 160 -4 160 13V53C160 70 0 70 0 53ZM0 13C0 30 160 30 160 13',
   Cloud:'M34 55C7 55 2 28 29 24C36 4 67 1 83 17C110 2 138 16 138 29C164 29 163 55 139 55Z',
@@ -236,11 +248,17 @@ function geometry(kind,style,chamfer=16){
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
  const style={fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
- const template=Object.hasOwn(miscTables,shape)?miscTables[shape]:null;
+ const template=tableTemplate(shape);
  el.append(template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style));
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  if(shape==='Textbox'){
   el.append(svg('path',{d:'M22 10H138V54H22Z M34 22H112 M34 32H125 M34 42H100',...style,fill:'none'}));
+ }
+ if(['Vertical Container','Horizontal Container','List Item'].includes(shape)){
+  const horizontal=shape==='Horizontal Container';
+  const caption=svg('text',{x:horizontal?12:80,y:horizontal?32:shape==='List Item'?36:8,'text-anchor':'middle',fill:'var(--green)','font-size':horizontal?7:shape==='List Item'?15:8});
+  if(horizontal)caption.setAttribute('transform','rotate(-90 12 32)');
+  caption.textContent=shape;el.append(caption);
  }
  if(Object.hasOwn(miscText,shape)){
   const template=miscText[shape];
@@ -371,7 +389,7 @@ function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add
 function insert(name,x=350,y=180,attributes={}){
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
- const template=Object.hasOwn(miscTables,name)?miscTables[name]:null;
+ const template=tableTemplate(name);
  if(template&&!attributes.table){
   const {columns,rows,width,height}=template;
   const appearance={};
@@ -423,11 +441,17 @@ function shapeLabel(node,sx,sy){
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
  const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
+ if(node.kind==='Horizontal Container'){
+  const headerX=80-width*.428;
+  label.setAttribute('x',headerX);
+  label.setAttribute('text-anchor','middle');
+  label.setAttribute('transform',`rotate(-90 ${headerX} ${y})`);
+ }
  if(node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
  if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
- else lines.forEach((line,index)=>{const part=svg('tspan',{x,dy:index===0?0:size*1.18});part.textContent=line;label.append(part);});
+ else lines.forEach((line,index)=>{const part=svg('tspan',{x:node.kind==='Horizontal Container'?80-width*.428:x,dy:index===0?0:size*1.18});part.textContent=line;label.append(part);});
  if(fmt['Background Color']||fmt['Border Color']){
   const length=Math.min(width,Math.max(...lines.map(line=>line.length),1)*size*.58+8);
   const left=align==='Left'?x-4:align==='Right'?x-length+4:x-length/2;
@@ -446,7 +470,7 @@ function wrapLabel(line,max){
 }
 function drawTable(node,style){
  const {columns,rows,cells}=node.table;
- const template=Object.hasOwn(miscTables,node.kind)?miscTables[node.kind]:null;
+ const template=tableTemplate(node.kind);
  const titleHeight=template?.titleHeight?64*template.titleHeight/template.height:0;
  const table=svg('g',{class:'diagram-table'});
  table.append(svg('rect',{width:160,height:64,...style}));
@@ -482,7 +506,7 @@ function editTable(node){
  const {columns,rows,cells}=node.table;
  const form=make('div');form.className='table-cell-editor';
  const fields=cells.map((value,index)=>{
-  const multiline=miscTables[node.kind]?.multiline;
+  const multiline=tableTemplate(node.kind)?.multiline;
   const input=make(multiline?'textarea':'input');
   if(multiline)input.rows=3;else input.type='text';
   input.maxLength=200;input.value=value;
@@ -491,7 +515,7 @@ function editTable(node){
  });
  form.style.display='grid';form.style.gap='4px';form.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
  fields.forEach(input=>{input.style.minWidth=0;form.append(input);});
- const title=miscTables[node.kind]?.titleHeight?property('Title',node.name):null;
+ const title=tableTemplate(node.kind)?.titleHeight?property('Title',node.name):null;
  const titleInput=title?.lastChild;
  dialog('Edit Table',[...(title?[title]:[]),form,button('Apply',()=>{
   const update=fields.map(input=>input.value);
