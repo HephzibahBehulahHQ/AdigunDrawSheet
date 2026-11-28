@@ -2,7 +2,18 @@ const $ = id => document.getElementById(id);
 const make = (tag, content) => {const el=document.createElement(tag);if(content!==undefined)el.textContent=content;return el;};
 const button = (label, action, icon) => {const el=make('button',icon||label);el.type='button';el.title=label;el.setAttribute('aria-label',label);if(action)el.onclick=action;return el;};
 const svg = (tag, attrs) => {const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
-const general=['Rectangle','Rounded Rectangle','Text','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder/Database','Cloud','Document','Note','Card','Step','Callout','Actor','Swimlane/Container','Cube','Folder','Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'];
+const general=['Rectangle','Rounded Rectangle','Text','Textbox','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Swimlane/Container','Folder','Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'];
+const generalPrimitives={
+ Textbox:{width:180,height:120,name:'Text',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
+ Cylinder:{width:60,height:80,name:''},
+ 'Internal Storage':{width:80,height:80,name:''},
+ Trapezoid:{width:120,height:60,name:''},
+ Tape:{width:120,height:100,name:''},
+ 'Wedge Callout':{width:120,height:80,name:''},
+ Or:{width:60,height:80,name:''},
+ And:{width:60,height:80,name:''},
+ 'Data Storage':{width:100,height:80,name:''},
+};
 const miscOutlines={
  'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
  'Isometric Square':'M80 8L137 32L80 56L23 32Z',
@@ -110,7 +121,7 @@ const libraryShapes={
  'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway','Event-Based Gateway','Complex Gateway'],
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
-const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
+const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
  if(Object.hasOwn(miscImages,shape)){
@@ -153,6 +164,12 @@ function geometry(kind,style,chamfer=16){
   Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M80 3L154 61H6Z',Hexagon:'M25 0H135L160 32L135 64H25L0 32Z',
   Parallelogram:'M25 0H160L135 64H0Z',
+  'Internal Storage':'M2 2H158V62H2Z M25 2V62 M2 15H158',
+  Trapezoid:'M32 2H128L158 62H2Z',
+  Tape:'M2 10C34 -15 107 31 158 7V53C110 81 54 34 2 59Z',
+  'Wedge Callout':'M3 3H157V51H102L39 63L56 51H3Z',
+  'Data Storage':'M22 2H157C131 17 131 47 157 62H22C-5 47 -5 17 22 2Z',
+  And:'M20 3H80C159 3 159 61 80 61H20Z',
   'Cylinder/Database':'M0 13C0 -4 160 -4 160 13V53C160 70 0 70 0 53ZM0 13C0 30 160 30 160 13',
   Cloud:'M34 55C7 55 2 28 29 24C36 4 67 1 83 17C110 2 138 16 138 29C164 29 163 55 139 55Z',
   Document:'M4 4H156V53C118 73 43 38 4 60Z',Note:'M18 3H115L145 26V61H18Z M115 3V26H145',
@@ -186,7 +203,12 @@ function geometry(kind,style,chamfer=16){
   shell.append(svg('circle',{cx:80,cy:32,r:shape==='Initial State'?12:17,...style,fill:shape==='Initial State'?style.stroke:'none'}));
   if(shape==='Final State')shell.append(svg('circle',{cx:80,cy:32,r:11,fill:style.stroke}));return shell;
  }
- if(shape==='Text'||Object.hasOwn(miscText,shape))return svg('rect',{width:160,height:64,fill:'transparent'});
+ if(shape==='Text'||shape==='Textbox'||Object.hasOwn(miscText,shape))return svg('rect',{width:160,height:64,fill:'transparent'});
+ if(shape==='Or'){
+  const group=svg('g',{});
+  group.append(svg('path',{d:'M20 3Q101 0 145 32Q101 64 20 61Q54 32 20 3Z',...style}),svg('path',{d:'M9 3Q43 32 9 61',...style,fill:'none'}));
+  return group;
+ }
  if(paths[shape])return svg('path',{d:paths[shape],...style});
  if(shape.endsWith(' Event')){
   const g=svg('g',{});
@@ -197,7 +219,7 @@ function geometry(kind,style,chamfer=16){
   if(shape==='Signal Event')g.append(svg('path',{d:'M80 18L96 44H64Z',...style,fill:'none'}));
   return g;
  }
- if(['Circle','Or','Ellipse'].includes(shape))return svg('ellipse',{cx:80,cy:32,rx:shape==='Ellipse'?79:30,ry:30,...style});
+ if(['Circle','Ellipse'].includes(shape))return svg('ellipse',{cx:80,cy:32,rx:shape==='Ellipse'?79:30,ry:30,...style});
  if(shape.endsWith(' Gateway')){
   const g=svg('g',{});g.append(geometry('Diamond',style));
   const symbols={'Exclusive Gateway':'×','Parallel Gateway':'+','Inclusive Gateway':'○','Event-Based Gateway':'◇','Complex Gateway':'✳'};
@@ -217,6 +239,9 @@ function stencilPreview(shape){
  const template=Object.hasOwn(miscTables,shape)?miscTables[shape]:null;
  el.append(template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style));
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
+ if(shape==='Textbox'){
+  el.append(svg('path',{d:'M22 10H138V54H22Z M34 22H112 M34 32H125 M34 42H100',...style,fill:'none'}));
+ }
  if(Object.hasOwn(miscText,shape)){
   const template=miscText[shape];
   const label=svg('text',{x:80,y:32,'dominant-baseline':'central','text-anchor':'middle',fill:'var(--green)','font-size':20,'font-weight':template.text?.Bold?'700':'400','text-decoration':template.text?.Underline?'underline':'none'});
@@ -345,6 +370,7 @@ function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 function insert(name,x=350,y=180,attributes={}){
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
+ if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
  const template=Object.hasOwn(miscTables,name)?miscTables[name]:null;
  if(template&&!attributes.table){
   const {columns,rows,width,height}=template;
