@@ -109,10 +109,10 @@ const advancedPrimitives={
  'Arrow Down':{width:60,height:100,arrowAngle:90},
  'Double Arrow':{width:100,height:60,arrowAngle:0,twoHeads:true},
  'Double Arrow Vertical':{width:60,height:100,arrowAngle:90,twoHeads:true},
- User:{width:40,height:60,path:'M50 17A30 15 0 1 1 110 17A30 15 0 0 1 50 17Z M10 62C10 23 150 23 150 62Z'},
- Cross:{width:80,height:80,path:'M58 2H102V21H157V43H102V62H58V43H3V21H58Z'},
- Corner:{width:80,height:80,path:'M3 2H50V43H157V62H3Z'},
- Tee:{width:80,height:80,path:'M3 2H157V21H104V62H56V21H3Z'},
+ User:{width:40,height:60,profile:true},
+ Cross:{width:80,height:80,profile:true},
+ Corner:{width:80,height:80,profile:true},
+ Tee:{width:80,height:80,profile:true},
  'Advanced Data Store':{width:60,height:60,path:'M3 2H157V62H3 M28 2V62'},
  'Advanced Or':{width:80,height:80,base:'Ellipse',divider:'M24 11L136 53 M136 11L24 53'},
  Sum:{width:80,height:80,base:'Ellipse',divider:'M1 32H159 M80 2V62'},
@@ -2640,6 +2640,21 @@ function geometry(kind,style,chamfer,data,dimensions){
   const d='M'+points.map(point=>{const [x,y]=transform(point);return x*1.6+' '+y*.64;}).join('L')+'Z';
   return svg('path',{d,...style});
  }
+ if(advanced?.profile){
+  const width=dimensions?.width??advanced.width,height=dimensions?.height??advanced.height;
+  const thickness=Math.min(width,height)/5;
+  const left=(width-thickness)/2,right=(width+thickness)/2;
+  const top=(height-thickness)/2,bottom=(height+thickness)/2;
+  const dx=Math.min(width,20),dy=Math.min(height,20);
+  const mid=width/2,head=height*2/5;
+  const paths={
+   User:'M0 '+height+'C0 '+height*3/5+' 0 '+head+' '+mid+' '+head+'C'+width/6+' '+head+' '+width/6+' 0 '+mid+' 0C'+width*5/6+' 0 '+width*5/6+' '+head+' '+mid+' '+head+'C'+width+' '+head+' '+width+' '+height*3/5+' '+width+' '+height+'Z',
+   Cross:'M0 '+top+'H'+left+'V0H'+right+'V'+top+'H'+width+'V'+bottom+'H'+right+'V'+height+'H'+left+'V'+bottom+'H0Z',
+   Corner:'M0 0H'+width+'V'+dy+'H'+dx+'V'+height+'H0Z',
+   Tee:'M0 0H'+width+'V'+dy+'H'+(width+dx)/2+'V'+height+'H'+(width-dx)/2+'V'+dy+'H0Z',
+  };
+  return svg('path',{d:paths[shape],...style,transform:'scale('+160/width+' '+64/height+')'});
+ }
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
   const group=svg('g',{});
@@ -2935,7 +2950,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
- if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined){
+ if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined||advanced?.profile){
   const {width,height}=advancedPrimitives[shape];
   const ratio=Math.min(152/width,60/height);
   const thumbnail=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
