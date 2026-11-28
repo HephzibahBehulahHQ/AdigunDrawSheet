@@ -63,7 +63,7 @@ const advancedPrimitives={
  Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
  Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
 };
-// Basic stencil geometry adapted from jgraph/drawio, src/main/webapp/js/stencils.min.js.
+// Basic and Arrows stencil geometry adapted from jgraph/drawio, src/main/webapp/js/stencils.min.js.
 // Upstream stencil license: the icon sets and stencil libraries included in this
 // software, and any derivatives thereof (including conversions to other formats,
 // traced reproductions, substantially similar visual representations, or AI-generated
@@ -105,7 +105,46 @@ const basicStencilData=[
  ["Wave",98,56.7,[[1,null,null,null,"path","M0 8.7 A20 20 0 0 1 33 8.7 A20 20 0 0 0 65 8.7 A20 20 0 0 1 98 8.7 L98 48.7 A20 20 0 0 0 65 48.7 A20 20 0 0 1 33 48.7 A20 20 0 0 0 0 48.7 Z"]]],
  ["X",96,98,[[1,null,null,null,"path","M0 0 L28 0 L48 29 L68 0 L96 0 L62 49 L96 98 L68 98 L48 69 L28 98 L0 98 L32 49 Z"]]],
 ];
-const basicStencils=new Map(basicStencilData.map(([name,width,height,parts])=>['Basic: '+name,{width,height,parts}]));
+const registerStencils=(library,data)=>new Map(data.map(([name,width,height,parts])=>[library+': '+name,{width,height,parts,name}]));
+const basicStencils=registerStencils('Basic',basicStencilData);
+const arrowStencilData=[
+ ["Arrow Down",70,97.5,[[1,null,null,null,"path","M20 0 L20 59 L0 59 L35 97.5 L70 59 L50 59 L50 0 Z"]]],
+ ["Arrow Left",97.5,70,[[1,null,null,null,"path","M97.5 20 L38.5 20 L38.5 0 L0 35 L38.5 70 L38.5 50 L97.5 50 Z"]]],
+ ["Arrow Right",97.5,70,[[1,null,null,null,"path","M0 20 L59 20 L59 0 L97.5 35 L59 70 L59 50 L0 50 Z"]]],
+ ["Arrow Up",70,97.5,[[1,null,null,null,"path","M20 97.5 L20 38.5 L0 38.5 L35 0 L70 38.5 L50 38.5 L50 97.5 Z"]]],
+ ["Bent Left Arrow",97.01,97,[[1,null,null,null,"path","M68 97 L68 48 A5 5 0 0 0 63 43 L38 43 L38 56 L0 28 L38 0 L38 13 L63 13 A35 35 0 0 1 97 48 L97 97 Z"]]],
+ ["Bent Right Arrow",97.01,97,[[1,null,null,null,"path","M29.01 97 L29.01 48 A5 5 0 0 1 34.01 43 L59.01 43 L59.01 56 L97.01 28 L59.01 0 L59.01 13 L34.01 13 A35 35 0 0 0 0.01 48 L0.01 97 Z"]]],
+ ["Bent Up Arrow",97,83.5,[[1,null,null,null,"path","M0 53.5 L54 53.5 L54 23.5 L42 23.5 L69 0 L97 23.5 L84 23.5 L84 83.5 L0 83.5 Z"]]],
+ ["Callout Double Arrow",50,97.5,[[1,null,null,null,"path","M15 24 L15 19 L6 19 L25 0 L44 19 L35 19 L35 24 L50 24 L50 74 L35 74 L35 79 L44 79 L25 97.5 L6 79 L15 79 L15 74 L0 74 L0 24 Z"]]],
+ ["Callout Quad Arrow",97,97,[[1,null,null,null,"path","M38.5 23.5 L38.5 18.5 L29.5 18.5 L48.5 0 L67.5 18.5 L58.5 18.5 L58.5 23.5 L73.5 23.5 L73.5 38.5 L78.5 38.5 L78.5 29.5 L97 48.5 L78.5 67.5 L78.5 58.5 L73.5 58.5 L73.5 73.5 L58.5 73.5 L58.5 78.5 L67.5 78.5 L48.5 97 L29.5 78.5 L38.5 78.5 L38.5 73.5 L23.5 73.5 L23.5 58.5 L18.5 58.5 L18.5 67.5 L0 48.5 L18.5 29.5 L18.5 38.5 L23.5 38.5 L23.5 23.5 Z"]]],
+ ["Callout Up Arrow",60,98,[[1,null,null,null,"path","M20 39 L20 19 L11 19 L30 0 L49 19 L40 19 L40 39 L60 39 L60 98 L0 98 L0 39 Z"]]],
+ ["Chevron Arrow",96,60,[[1,null,null,null,"path","M30 30 L0 0 L66 0 L96 30 L66 60 L0 60 Z"]]],
+ ["Circular Arrow",97,69.5,[[1,null,null,null,"path","M0 44.5 A44.5 44.5 0 0 1 89 44.5 L97 44.5 L77 69.5 L57 44.5 L65 44.5 A20.5 20.5 0 0 0 24 44.5 Z"]]],
+ ["Jump-in Arrow 1",96,99.41,[[1,null,"round",null,"path","M30 60.41 L48 60.41 A60 60 0 0 0 0 2.41 A75 75 0 0 1 78 60.41 L96 60.41 L63 99.41 Z"]]],
+ ["Jump-in Arrow 2",96,99.41,[[1,null,"round",null,"path","M66 60.41 L48 60.41 A60 60 0 0 1 96 2.41 A75 75 0 0 0 18 60.41 L0 60.41 L33 99.41 Z"]]],
+ ["Left and Up Arrow",96.5,96.5,[[1,null,null,null,"path","M23.5 53.5 L53.5 53.5 L53.5 23.5 L41.5 23.5 L68.5 0 L96.5 23.5 L83.5 23.5 L83.5 83.5 L23.5 83.5 L23.5 96.5 L0 68.5 L23.5 41.5 Z"]]],
+ ["Left Sharp Edged Head Arrow",97.5,60,[[1,null,null,null,"path","M97.5 20 L18.5 20 L30.5 0 L18.5 0 L0 30 L18.5 60 L30.5 60 L18.5 40 L97.5 40 Z"]]],
+ ["Notched Signal-in Arrow",96.5,30,[[1,null,null,null,"path","M0 0 L83 0 L96.5 15 L83 30 L0 30 L13 15 Z"]]],
+ ["Quad Arrow",97.5,97.5,[[1,null,null,null,"path","M39 39 L39 19 L30 19 L49 0 L68 19 L59 19 L59 39 L79 39 L79 30 L97.5 49 L79 68 L79 59 L59 59 L59 79 L68 79 L49 97.5 L30 79 L39 79 L39 59 L19 59 L19 68 L0 49 L19 30 L19 39 Z"]]],
+ ["Right Notched Arrow",96.5,70,[[1,null,null,null,"path","M0 20 L58 20 L58 0 L96.5 35 L58 70 L58 50 L0 50 L13 35 Z"]]],
+ ["Sharp Edged Arrow",97.5,60,[[1,null,null,null,"path","M97.5 20 L18.5 20 L27.5 5 L18.5 0 L0 30 L18.5 60 L27.5 55 L18.5 40 L97.5 40 Z"]]],
+ ["Signal-in Arrow",97.5,30,[[1,null,null,null,"path","M0 0 L84 0 L97.5 15 L84 30 L0 30 Z"]]],
+ ["Slender Left Arrow",97.5,60,[[1,null,null,null,"path","M97.5 20 L18.5 20 L18.5 0 L0 30 L18.5 60 L18.5 40 L97.5 40 Z"]]],
+ ["Slender Two Way Arrow",97.5,60,[[1,null,null,null,"path","M78.5 20 L18.5 20 L18.5 0 L0 30 L18.5 60 L18.5 40 L78.5 40 L78.5 60 L97.5 30 L78.5 0 Z"]]],
+ ["Slender Wide Tailed Arrow",96.5,60,[[1,null,null,null,"path","M58.5 20 L18.5 20 L18.5 0 L0 30 L18.5 60 L18.5 40 L58.5 40 L73.5 60 L96.5 60 L76.5 30 L96.5 0 L73.5 0 Z"]]],
+ ["Striped Arrow",97.5,70,[[1,null,null,null,"path","M24 20 L59 20 L59 0 L97.5 35 L59 70 L59 50 L24 50 Z"],[1,null,null,null,"rect",8,20,12,30],[1,null,null,null,"rect",0,20,4,30]]],
+ ["Stylised Notched Arrow",96.5,60,[[1,null,null,8,"path","M0 5 L68 20 L58 0 L96.5 30 L58 60 L68 45 L0 55 L13 30 Z"]]],
+ ["Triad Arrow",97.5,68,[[1,null,null,null,"path","M39 39 L39 19 L30 19 L49 0 L68 19 L59 19 L59 39 L79 39 L79 30 L97.5 49 L79 68 L79 59 L39 59 L19 59 L19 68 L0 49 L19 30 L19 39 Z"]]],
+ ["Two Way Arrow Horizontal",96,60,[[1,null,null,null,"path","M63 15 L63 0 L96 30 L63 60 L63 45 L33 45 L33 60 L0 30 L33 0 L33 15 Z"]]],
+ ["Two Way Arrow Vertical",60,96,[[1,null,null,null,"path","M15 63 L0 63 L30 96 L60 63 L45 63 L45 33 L60 33 L30 0 L0 33 L15 33 Z"]]],
+ ["U Turn Arrow",97,98,[[1,null,null,null,"path","M0 44.5 A44.5 44.5 0 0 1 89 44.5 L97 44.5 L77 69.5 L57 44.5 L65 44.5 A20.5 20.5 0 0 0 24 44.83 L24 98 L0 98 Z"]]],
+ ["U Turn Down Arrow",97,62,[[1,null,null,null,"path","M97 62 L97 32 A30 30 0 0 0 33 32 L46 32 L23 62 L0 32 L13 32 A32 32 0 0 1 45 0 L65 0 A30 30 0 0 0 53 3 A30 30 0 0 1 78 32 L78 62 Z"]]],
+ ["U Turn Left Arrow",62,97,[[1,null,null,null,"path","M0 0 L30 0 A30 30 0 0 1 30 64 L30 51 L0 74 L30 97 L30 84 A32 32 0 0 0 62 52 L62 32 A30 30 0 0 1 59 44 A30 30 0 0 0 30 19 L0 19 Z"]]],
+ ["U Turn Right Arrow",62,97,[[1,null,null,null,"path","M62 0 L32 0 A30 30 0 0 0 32 64 L32 51 L62 74 L32 97 L32 84 A32 32 0 0 1 0 52 L0 32 A30 30 0 0 0 3 44 A30 30 0 0 1 32 19 L62 19 Z"]]],
+ ["U Turn Up Arrow",97,62,[[1,null,null,null,"path","M97 0 L97 30 A30 30 0 0 1 33 30 L46 30 L23 0 L0 30 L13 30 A32 32 0 0 0 45 62 L65 62 A30 30 0 0 1 53 59 A30 30 0 0 0 78 30 L78 0 Z"]]],
+];
+const arrowStencils=registerStencils('Arrows',arrowStencilData);
+const libraryStencils=new Map([...basicStencils,...arrowStencils]);
 const basicPartialRectangles={
  'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
  'Basic: Partial Rectangle (Left)':'M2 2V62',
@@ -212,7 +251,7 @@ const libraryShapes={
   'Horizontal Line','Vertical Line','Horizontal Backbone','Vertical Backbone','Horizontal Crossbar','Vertical Crossbar',...Object.keys(miscImages),
   'Shape Group','Partial Rectangle (Top and Bottom)','Partial Rectangle (Left and Right)','Partial Rectangle (Open Top)','Waypoint',
   'Manual Line','Filled Edge','Tapered Arrow','Horizontal Elbow','Vertical Elbow','Arc','Zigzag'],
- Arrows:['Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'],
+ Arrows:[...arrowStencils.keys()],
  Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
@@ -228,7 +267,7 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
- const stencil=basicStencils.get(shape);
+ const stencil=libraryStencils.get(shape);
  if(stencil){
   const {width,height,parts}=stencil;
   const group=svg('g',{transform:`scale(${160/width} ${64/height})`});
@@ -370,7 +409,7 @@ function stencilPreview(shape){
  const style={fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
- const stencil=basicStencils.get(shape);
+ const stencil=libraryStencils.get(shape);
  if(stencil){
   const width=Math.min(160,64*stencil.width/stencil.height),height=width*stencil.height/stencil.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
@@ -582,7 +621,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
  if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
- const stencil=basicStencils.get(name);
+ const stencil=libraryStencils.get(name);
  if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
@@ -1191,7 +1230,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':shape.startsWith('Basic: ')?shape.slice(7):shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':libraryStencils.get(shape)?.name||shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
