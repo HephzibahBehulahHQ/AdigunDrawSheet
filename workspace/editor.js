@@ -63,7 +63,55 @@ const advancedPrimitives={
  Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
  Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
 };
-const basicStars={'4 Point Star':4,'6 Point Star':6,'8 Point Star':8,Star:5};
+// Basic stencil geometry adapted from jgraph/drawio, src/main/webapp/js/stencils.min.js.
+// Upstream stencil license: the icon sets and stencil libraries included in this
+// software, and any derivatives thereof (including conversions to other formats,
+// traced reproductions, substantially similar visual representations, or AI-generated
+// images created using these icons as reference or training input), may not be used
+// as software assets in, distributed for use with, or incorporated into Atlassian
+// products or products distributed through the Atlassian marketplace or plugin
+// ecosystem, without explicit written permission.
+// This restriction does not apply to end-user diagram output (such as exported
+// images or documents) created using this software.
+const basicStencilData=[
+ ["4 Point Star",92,92,[[1,null,null,null,"path","M46 0 L56 36 L92 46 L56 56 L46 92 L36 56 L0 46 L36 36 Z"]]],
+ ["6 Point Star",96,84.5,[[1,null,null,null,"path","M23 28.9 L23 0 L48 14.4 L73 0 L73 28.9 L96 42.2 L73 55.6 L73 84.5 L48 70 L23 84.5 L23 55.6 L0 42.2 Z"]]],
+ ["8 Point Star",96,96,[[1,null,null,null,"path","M28 28 L28 0 L48 20 L68 0 L68 28 L96 28 L76 48 L96 68 L68 68 L68 96 L48 76 L28 96 L28 68 L0 68 L20 48 L0 28 Z"]]],
+ ["Banner",96,50,[[1,null,null,null,"path","M0 50 L38 50 A2.5 2.5 0 0 0 40.5 47.5 L40.5 40 L55.5 40 L55.5 47.5 A2.5 2.5 0 0 0 58 50 L96 50 L83 30 L96 10 L70.5 10 L70.5 2.5 A2.5 2.5 0 0 0 68 0 L28 0 A2.5 2.5 0 0 0 25.5 2.5 L25.5 10 L0 10 L13 30 Z"],[0,null,null,null,"path","M40.5 47.5 A2.5 2.5 0 0 0 38 45 L28 45 A2.5 2.5 0 1 1 28 40 L68 40 A2.5 2.5 0 0 1 68 45 L58 45 A2.5 2.5 0 0 0 55.5 47.5 M25.5 42.5 L25.5 10 M70.5 42.5 L70.5 10"]]],
+ ["Cloud Callout",90.41,61.4,[[1,null,"round",null,"path","M12.1 31.8 A8 8 0 1 1 12.1 16.8 A12 12 0 0 1 33.1 8.8 A14 14 0 0 1 59.1 8.8 A12 12 0 0 1 79.1 16.8 A8 8 0 1 1 79.1 31.8 A12 12 0 0 1 58.1 38.8 A14 14 0 0 1 34.1 38.8 A10 8 0 0 1 12.1 31.8 Z"],[0,null,null,null,"rect",0,0,0,0],[1,null,null,null,"ellipse",9.1,46.1,12,5.4],[1,null,null,null,"ellipse",4.3,53.5,7.6,3.6],[1,null,null,null,"ellipse",0,58.8,4.8,2.6]]],
+ ["Cloud Rect",212.54,175.05,[[1,null,null,null,"path","M8.46 0 C3.79 0 0 3.79 0 8.46 C0 11.02 1.17 13.44 3.16 15.05 C1.16 16.65 0 19.08 0 21.64 C0 24.2 1.17 26.62 3.16 28.22 C1.16 29.83 0 32.25 0 34.81 C0 37.38 1.17 39.8 3.16 41.4 C1.16 43.01 0 45.43 0 47.99 C0 50.55 1.17 52.98 3.16 54.58 C1.16 56.18 0 58.61 0 61.17 C0 63.73 1.17 66.15 3.16 67.76 C1.16 69.36 0 71.79 0 74.35 C0 76.91 1.17 79.33 3.16 80.93 C1.16 82.54 0 84.96 0 87.53 C0 90.09 1.17 92.51 3.16 94.11 C1.16 95.71 0 98.14 0 100.7 C0 103.26 1.17 105.68 3.16 107.29 C1.16 108.89 0 111.32 0 113.88 C0 116.44 1.17 118.86 3.16 120.47 C1.16 122.07 0 124.49 0 127.06 C0 129.62 1.17 132.04 3.16 133.64 C1.16 135.25 0 137.67 0 140.23 C0 142.79 1.17 145.22 3.16 146.82 C1.16 148.42 0 150.85 0 153.41 C0 155.97 1.17 158.39 3.16 160 C1.16 161.6 0 164.03 0 166.59 C0 171.26 3.79 175.05 8.46 175.05 C11.29 175.05 13.94 173.63 15.5 171.27 C17.07 173.63 19.71 175.05 22.55 175.05 C25.34 175.05 27.95 173.67 29.53 171.37 C31.1 173.67 33.71 175.05 36.5 175.05 C39.29 175.05 41.9 173.67 43.48 171.37 C45.05 173.67 47.66 175.05 50.45 175.05 C53.24 175.05 55.85 173.67 57.43 171.37 C59 173.67 61.61 175.05 64.4 175.05 C67.19 175.05 69.8 173.67 71.38 171.37 C72.95 173.67 75.56 175.05 78.35 175.05 C81.14 175.05 83.75 173.67 85.33 171.37 C86.91 173.67 89.51 175.05 92.3 175.05 C95.09 175.05 97.7 173.67 99.28 171.37 C100.86 173.67 103.46 175.05 106.25 175.05 C109.04 175.05 111.65 173.67 113.23 171.37 C114.81 173.67 117.41 175.05 120.2 175.05 C122.99 175.05 125.61 173.67 127.18 171.37 C128.76 173.67 131.36 175.05 134.15 175.05 C136.94 175.05 139.56 173.67 141.13 171.37 C142.71 173.67 145.32 175.05 148.1 175.05 C150.9 175.05 153.51 173.67 155.08 171.37 C156.66 173.67 159.27 175.05 162.06 175.05 C164.85 175.05 167.46 173.67 169.03 171.37 C170.61 173.67 173.22 175.05 176 175.05 C178.8 175.05 181.41 173.67 182.98 171.37 C184.56 173.67 187.17 175.05 189.96 175.05 C192.8 175.05 195.45 173.61 197.02 171.24 C198.58 173.62 201.23 175.05 204.08 175.05 C208.75 175.05 212.54 171.26 212.54 166.59 C212.54 164.03 211.38 161.61 209.38 160 C211.38 158.4 212.54 155.97 212.54 153.41 C212.54 150.85 211.38 148.43 209.38 146.83 C211.38 145.22 212.54 142.8 212.54 140.23 C212.54 137.67 211.38 135.25 209.38 133.65 C211.38 132.04 212.54 129.62 212.54 127.06 C212.54 124.5 211.38 122.08 209.38 120.47 C211.38 118.87 212.54 116.44 212.54 113.88 C212.54 111.32 211.38 108.9 209.38 107.29 C211.38 105.69 212.54 103.26 212.54 100.7 C212.54 98.14 211.38 95.72 209.38 94.12 C211.38 92.51 212.54 90.09 212.54 87.53 C212.54 84.97 211.38 82.54 209.38 80.94 C211.38 79.33 212.54 76.91 212.54 74.35 C212.54 71.79 211.38 69.37 209.38 67.76 C211.38 66.16 212.54 63.73 212.54 61.17 C212.54 58.61 211.38 56.19 209.38 54.58 C211.38 52.98 212.54 50.56 212.54 47.99 C212.54 45.43 211.38 43.01 209.38 41.41 C211.38 39.8 212.54 37.38 212.54 34.81 C212.54 32.25 211.38 29.83 209.38 28.23 C211.38 26.62 212.54 24.2 212.54 21.64 C212.54 19.08 211.38 16.66 209.38 15.05 C211.38 13.45 212.54 11.02 212.54 8.46 C212.54 3.79 208.75 0 204.08 0 C201.24 0 198.58 1.44 197.02 3.81 C195.46 1.43 192.8 0 189.96 0 C187.16 0 184.55 1.38 182.98 3.68 C181.4 1.38 178.79 0 176 0 C173.21 0 170.6 1.38 169.02 3.68 C167.45 1.38 164.84 0 162.06 0 C159.26 0 156.65 1.38 155.07 3.68 C153.5 1.38 150.89 0 148.1 0 C145.31 0 142.7 1.38 141.12 3.68 C139.55 1.38 136.94 0 134.15 0 C131.36 0 128.75 1.38 127.17 3.68 C125.6 1.38 122.99 0 120.2 0 C117.41 0 114.8 1.38 113.22 3.68 C111.65 1.38 109.04 0 106.25 0 C103.46 0 100.85 1.38 99.27 3.68 C97.7 1.38 95.09 0 92.3 0 C89.51 0 86.9 1.38 85.32 3.68 C83.75 1.38 81.14 0 78.35 0 C75.56 0 72.95 1.38 71.37 3.68 C69.79 1.38 67.19 0 64.4 0 C61.61 0 59 1.38 57.42 3.68 C55.84 1.38 53.24 0 50.45 0 C47.66 0 45.05 1.38 43.47 3.68 C41.89 1.38 39.29 0 36.5 0 C33.71 0 31.09 1.38 29.52 3.68 C27.94 1.38 25.34 0 22.55 0 C19.71 0 17.07 1.42 15.5 3.78 C13.94 1.42 11.29 0 8.46 0 Z"]]],
+ ["Cone",99,96.91,[[1,null,null,null,"path","M49.5 0 L99 88 A25 4.5 0 1 1 0 88 Z"],[1,null,null,null,"path","M0 88 A25 4.5 0 1 1 99 88"]]],
+ ["Cross",98,98,[[1,null,null,null,"path","M0 34 L34 34 L34 0 L64 0 L64 34 L98 34 L98 64 L64 64 L64 98 L34 98 L34 64 L0 64 Z"]]],
+ ["Document",99,98,[[1,null,null,null,"path","M98 14 L98 98 L0 98 L0 0 L84 0 Z"],[0,null,null,null,"path","M84 0 A18 10 0 0 1 79 9 L98 14.3"]]],
+ ["Flash",60,95.5,[[1,null,null,6,"path","M0 95.5 L20 75.5 L3 61.5 L20 49.5 L3 31.5 L34 0 L60 25.5 L36 39.5 L50 53.5 L29 65.5 L42 76.5 Z"]]],
+ ["Half Circle",98,49,[[1,null,null,null,"path","M0 0 A44.5 44.5 0 1 0 98 0 Z"]]],
+ ["Heart",103.89,94.74,[[1,null,null,null,"path","M51.94 94.74 C55.79 90.78 77.8 68.16 91.56 54.03 C103.89 41.37 103.62 22.91 92.42 11.46 C81.21 0 63.09 0.05 51.94 11.56 C40.79 0.05 22.67 0 11.47 11.45 C0.26 22.9 0 41.36 12.32 54.03 C26.08 68.16 48.09 90.78 51.94 94.74 Z"]]],
+ ["Loud Callout",93.3,59.9,[[1,null,null,10,"path","M14.9 43.9 L9.3 46.7 L11.1 40.9 L6.6 43.9 L8.3 39.2 L2.8 40.8 L6.6 36.4 L0.9 36.2 L5.8 32.7 L0 30.8 L5.3 28.2 L0.3 25.6 L5.9 24.19 L0.8 19.9 L6.5 19.8 L2.8 15.1 L8.2 16.1 L5.9 11.3 L11.5 13.2 L10.2 8.7 L15.7 10.6 L14.9 6.15 L19.2 9.3 L19.8 4.3 L23.4 8 L23.8 3.4 L28.5 6.9 L30.3 1.3 L33.3 6.2 L34.7 0.6 L38.2 6 L40.6 0 L42.8 5.8 L45.6 0 L47.1 6 L51.3 1 L50.8 6.3 L55.4 0.6 L55.1 6.6 L60.5 1.4 L61.1 7.1 L66.1 2.7 L66.2 8.7 L71.9 4.4 L70.5 10 L77.6 6.2 L74.9 11.8 L83.9 7.8 L80.1 13.6 L88.1 11.9 L85.2 17 L91.2 16.9 L87 20.1 L93.3 21.2 L87.9 24 L93.2 25.8 L86.8 26.8 L92.4 30.3 L86.6 30.8 L90.9 34.8 L84.2 33.5 L87.8 38.8 L82 36.6 L84.7 41.7 L79.2 40.7 L79.8 46 L76.3 42.9 L75.6 48.6 L72 44.7 L71.7 51.2 L68 46 L66.2 52.1 L63.7 46.6 L61.2 53.7 L59.7 47.6 L56.9 53.8 L55 48.1 L52.8 53.9 L50.9 48.1 L48.4 54.5 L47 48.1 L44.4 53.7 L43.2 47.4 L40.1 54.2 L38.8 47.4 L36.3 54.7 L35.6 47.8 L32.4 55.1 L30.9 46.6 L28.6 53.3 L26.8 47.8 L3.8 59.9 Z"]]],
+ ["Moon",77.05,103.05,[[1,null,null,null,"path","M37.05 0 A48 48 0 1 0 77.05 92 A60 60 0 0 1 37.05 0 Z"]]],
+ ["No Symbol",100,100,[[1,null,null,null,"path","M0 50 A35 35 0 0 1 100 50 A35 35 0 0 1 0 50 Z M78.95 69.7 A35 35 0 0 0 30.3 21.05 Z M21.15 30.3 A35 35 0 0 0 69.7 79 Z"]]],
+ ["Octagon",98,98,[[1,null,null,null,"path","M0 29 L29 0 L69 0 L98 29 L98 69 L69 98 L29 98 L0 69 Z"]]],
+ ["Orthogonal Triangle",97,97,[[1,null,null,null,"path","M0 97 L0 0 L97 97 Z"]]],
+ ["Oval Callout",109.43,63.15,[[1,null,null,15,"path","M20.53 46.15 A49 25 0 1 1 31.53 50.15 A30 30 0 0 1 9.03 63.15 A30 30 0 0 0 20.53 46.15 Z"]]],
+ ["Parallelepiped",97,60,[[1,null,null,null,"path","M0 60 L23.5 0 L97 0 L73.5 60 Z"]]],
+ ["Pentagon",97,90,[[1,null,null,null,"path","M18.5 90 L0 33 L48.5 0 L97 33 L78.5 90 Z"]]],
+ ["Pointed Oval",50.93,100,[[1,null,null,null,"path","M25.46 0 A75 75 0 0 0 25.46 100 A75 75 0 0 0 25.46 0 Z"]]],
+ ["Rectangular Callout",98,60,[[1,null,null,10,"path","M15 43 L0 43 L0 0 L98 0 L98 43 L29 43 L4 60 Z"]]],
+ ["Rounded Rectangular Callout",98,60,[[1,null,null,15,"path","M15.5 43 L5 43 A5 5 0 0 1 0 38 L0 5 A5 5 0 0 1 5 0 L93 0 A5 5 0 0 1 98 5 L98 38 A5 5 0 0 1 93 43 L29 43 A30 30 0 0 1 4 60 A30 30 0 0 0 15.5 43 Z"]]],
+ ["Smiley",98,98,[[1,null,null,null,"ellipse",0,0,98,98],[0,2,null,null,"path","M11 54 A38 27 0 1 0 87 54"],[0,null,null,null,"rect",0,0,0,0],[1,null,null,null,"path","M16 51 L6 57"],[1,null,null,null,"path","M82 51 L92 57"],[1,6,null,null,"ellipse",24,27,6,16],[1,6,null,null,"ellipse",68,27,6,16]]],
+ ["Star",95,90,[[1,null,null,null,"path","M0 33 L36.4 33 L47.5 0 L58.6 33 L95 33 L66 55.1 L77.5 90 L47.5 68.4 L17.5 90 L29 55.1 Z"]]],
+ ["Sun",95,95,[[1,null,null,null,"ellipse",17.5,17.5,60,60],[1,null,null,null,"path","M42.5 14.5 L47.5 0 L52.5 14.5 Z"],[1,null,null,null,"path","M42.5 80.5 L47.5 95 L52.5 80.5 Z"],[1,null,null,null,"path","M14.5 42.5 L0 47.5 L14.5 52.5 Z"],[1,null,null,null,"path","M80.5 42.5 L95 47.5 L80.5 52.5 Z"],[1,null,null,null,"path","M67.5 20.5 L81.2 13.9 L74.5 27.5 Z"],[1,null,null,null,"path","M67.5 74.5 L81.2 81.1 L74.5 67.5 Z"],[1,null,null,null,"path","M27.5 20.5 L13.8 13.9 L20.5 27.5 Z"],[1,null,null,null,"path","M27.5 74.5 L13.8 81.1 L20.5 67.5 Z"]]],
+ ["Tick",84.4,97.54,[[1,null,null,null,"path","M0.36 66.69 A12 12 0 0 1 16.36 58.69 A20 20 0 0 1 26.36 69.69 A200 200 0 0 1 63.36 5.69 A18 18 0 0 1 80.36 1.69 A4.5 4.5 0 0 1 83.36 8.69 A230 230 0 0 0 35.36 94.69 A20 20 0 0 1 17.36 94.69 A100 100 0 0 0 0.36 68.69 A2 2 0 0 1 0.36 66.69 Z"]]],
+ ["Trapezoid",97,98,[[1,null,null,null,"path","M0 98 L23.5 0 L73.5 0 L97 98 Z"]]],
+ ["Wave",98,56.7,[[1,null,null,null,"path","M0 8.7 A20 20 0 0 1 33 8.7 A20 20 0 0 0 65 8.7 A20 20 0 0 1 98 8.7 L98 48.7 A20 20 0 0 0 65 48.7 A20 20 0 0 1 33 48.7 A20 20 0 0 0 0 48.7 Z"]]],
+ ["X",96,98,[[1,null,null,null,"path","M0 0 L28 0 L48 29 L68 0 L96 0 L62 49 L96 98 L68 98 L48 69 L28 98 L0 98 L32 49 Z"]]],
+];
+const basicStencils=new Map(basicStencilData.map(([name,width,height,parts])=>['Basic: '+name,{width,height,parts}]));
+const basicPartialRectangles={
+ 'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
+ 'Basic: Partial Rectangle (Left)':'M2 2V62',
+ 'Basic: Partial Rectangle (Top and Left)':'M2 62V2H158',
+ 'Basic: Partial Rectangle (Right and Bottom)':'M158 2V62H2',
+};
 const miscOutlines={
  'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
  'Isometric Square':'M80 8L137 32L80 56L23 32Z',
@@ -157,7 +205,7 @@ function miscTableCells(template){
 }
 const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
- Basic:[...Object.keys(basicStars),'Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
+ Basic:[...basicStencils.keys(),...Object.keys(basicPartialRectangles)],
  Advanced:[...Object.keys(advancedPrimitives),'Process Bar','Advanced Container','Advanced List','Advanced List Item'],
  Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
   'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
@@ -180,14 +228,19 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
- if(Object.hasOwn(basicStars,shape)){
-  const points=basicStars[shape];
-  const vertices=Array.from({length:points*2},(_,index)=>{
-   const angle=index*Math.PI/points-Math.PI/2,radius=index%2?.42:1;
-   return [80+77*radius*Math.cos(angle),32+30*radius*Math.sin(angle)].join(',');
-  });
-  return svg('polygon',{points:vertices.join(' '),...style});
+ const stencil=basicStencils.get(shape);
+ if(stencil){
+  const {width,height,parts}=stencil;
+  const group=svg('g',{transform:`scale(${160/width} ${64/height})`});
+  for(const [filled,strokeWidth,join,miter,tag,...geometry] of parts){
+   const [x,y,w,h]=geometry;
+   const coords=tag==='path'?{d:x}:tag==='ellipse'?{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2}:{x,y,width:w,height:h};
+   group.append(svg(tag,{...coords,...style,fill:filled?style.fill:'none','stroke-width':strokeWidth??style['stroke-width'],
+    ...(join?{'stroke-linejoin':join}:{}),...(miter?{'stroke-miterlimit':miter}:{})}));
+  }
+  return group;
  }
+ if(Object.hasOwn(basicPartialRectangles,shape))return svg('path',{d:basicPartialRectangles[shape],...style,fill:'none'});
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
@@ -316,7 +369,13 @@ function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
  const style={fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
- el.append(template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style));
+ const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
+ const stencil=basicStencils.get(shape);
+ if(stencil){
+  const width=Math.min(160,64*stencil.width/stencil.height),height=width*stencil.height/stencil.width;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(outline);el.append(fit);
+ }else el.append(outline);
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  if(shape==='Textbox'){
   el.append(svg('path',{d:'M22 10H138V54H22Z M34 22H112 M34 32H125 M34 42H100',...style,fill:'none'}));
@@ -523,7 +582,9 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
  if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
- if(Object.hasOwn(basicStars,name))attributes={width:92,height:92,aspectLocked:true,name:'',...attributes};
+ const stencil=basicStencils.get(name);
+ if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
+ if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
   const {width,height,aspectLocked}=advancedPrimitives[name];
   attributes={width,height,aspectLocked:aspectLocked??false,name:'',...attributes};
@@ -1130,7 +1191,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':shape.startsWith('Basic: ')?shape.slice(7):shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
