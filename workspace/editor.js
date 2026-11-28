@@ -1158,6 +1158,10 @@ const iosUtilityControls=new Map([
  ['iOS UI: Icon grid',{name:'Icon grid',width:175,height:280,fill:'#c0c0c0',layout:'grid',fields:[['Columns','3'],['Rows','3']]}],
  ['iOS UI: On-off button (On)',{name:'On-off button (On)',width:43.5,height:15,fill:'#38d145',layout:'switch',fields:[['State','On']]}],
  ['iOS UI: On-off button (Off)',{name:'On-off button (Off)',width:43.5,height:15,fill:'#38d145',layout:'switch',fields:[['State','Off']]}],
+ ['iOS UI: Icon',{name:'Icon',width:40,height:36,fill:'#0080f0',layout:'icon',fields:[['Caption','Icon']]}],
+ ['iOS UI: Page control',{name:'Page control',width:50,height:5,fill:'#222222',layout:'page',fields:[['Page','5']]}],
+ ['iOS UI: Volume Control',{name:'Volume Control',width:160,height:14,fill:'#0680ff',layout:'volume',fields:[['Position','60']]}],
+ ['iOS UI: Picker',{name:'Picker',width:175,height:160,fill:'none',layout:'picker',fields:Array.from({length:5},(_,i)=>['Item '+(i+1),'Item '+(i+1)])}],
 ]);
 const iosAppBars=new Map([
  ['iOS UI: App Bar (portrait)',{name:'App Bar (portrait)',width:175,height:15}],
@@ -1230,8 +1234,11 @@ const libraryShapes={
   ...iosDevices.keys(),...iosAppBars.keys(),...iosControls.keys(),...iosSegmentedBars.keys(),...iosSearchPanels.keys(),
   ...[...iosMessagePanels.keys()].filter(key=>key!=='iOS UI: Action Dialog'),
   ...iosSettingsArtwork.map(([name])=>'iOS UI: '+name),'iOS UI: URL','iOS UI: Icon grid','iOS UI: Action Dialog',
-  ...iosKeyboards.keys(),...iosMiscArtwork.flatMap(([name])=>name==='Misc Bar'?
-   ['iOS UI: Misc Bar','iOS UI: On-off button (On)','iOS UI: On-off button (Off)']:['iOS UI: '+name]),
+  ...iosKeyboards.keys(),...iosMiscArtwork.flatMap(([name])=>{
+   if(name==='Misc Bar')return ['iOS UI: Misc Bar','iOS UI: On-off button (On)','iOS UI: On-off button (Off)','iOS UI: Icon'];
+   if(name==='Circle')return ['iOS UI: Circle','iOS UI: Page control'];
+   return ['iOS UI: '+name];
+  }),'iOS UI: Volume Control','iOS UI: Picker',
  ],
  'Entity Relation':[
   ...Object.keys(entityRelationTables).slice(0,8),'ER: List Item 3','ER: Entity with Attributes',
@@ -1625,7 +1632,31 @@ function drawIosUtilityControl(control,style,data){
  const values=new Map(data??fields);
  const group=svg('g',{transform:`scale(${160/w} ${64/h})`,opacity:style.opacity??1});
  const rect=(x,y,width,height,fill,rx=0,stroke='none')=>group.append(svg('rect',{x,y,width,height,rx,fill,stroke}));
- if(layout==='grid'){
+ const label=(value,x,y,size,fill)=>{
+  const text=svg('text',{x,y,'text-anchor':'middle','dominant-baseline':'central','font-size':size,fill});
+  text.textContent=value;group.append(text);
+ };
+ if(layout==='icon'){
+  const id='ios-icon-fill-'+(++keyboardGradientSequence),defs=svg('defs',{}),paint=svg('linearGradient',{id,x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
+  paint.append(svg('stop',{offset:'0%','stop-color':'#00d0f0'}),svg('stop',{offset:'100%','stop-color':style.fill}));defs.append(paint);group.append(defs);
+  group.append(svg('rect',{width:w,height:h,rx:w*.1,ry:h*.1,fill:`url(#${id})`}));
+  label(values.get('Caption')??'Icon',w/2,h/2,8,'#ffffff');
+ }else if(layout==='page'){
+  const active=Math.min(5,Math.max(1,Number.parseInt(values.get('Page'),10)||5));
+  rect(0,0,w,h,'transparent');
+  for(let index=0;index<5;index++)group.append(svg('circle',{cx:2.5+index*11.25,cy:2.5,r:2.5,fill:index+1===active?style.fill:'#aaaaaa'}));
+ }else if(layout==='volume'){
+  const position=18+116*progressValue(data,'Position',60)/100;
+  rect(0,0,w,h,'transparent');
+  group.append(svg('path',{d:'M0 32H35L64 0V100L35 68H0Z',fill:'#666666',transform:'translate(0 3) scale(.09375 .08)'}));
+  group.append(svg('path',{d:'M0 39H22L41 18V82L22 61H0Z M47 38L50 33A22 22 0 0 1 50 70L47 65A16 16 0 0 0 47 38Z M56.5 20L60 14A42 42 0 0 1 60 86L56.5 81A36 36 0 0 0 56.5 20Z M66 5L70 0A60 60 0 0 1 70 100L66 95A55 55 0 0 0 66 5Z',fill:'#666666',transform:'translate(146 0) scale(.14458 .14)'}));
+  group.append(svg('path',{d:'M18 7H134',stroke:'#bbbbbb'}),svg('path',{d:`M18 7H${position}`,stroke:style.fill}));
+  group.append(svg('circle',{cx:position,cy:7,r:7,fill:'#ffffff',stroke:'#bbbbbb'}));
+ }else if(layout==='picker'){
+  rect(0,0,w,h,'transparent');
+  group.append(svg('path',{d:'M0 64H172 M0 96H172',stroke:'#a0a0a0','stroke-width':2}));
+  fields.forEach(([key,fallback],i)=>label(values.get(key)??fallback,i===2?86:87.5,16+32*i,15,i===2?'#222222':'#a0a0a0'));
+ }else if(layout==='grid'){
   const count=key=>Math.max(1,Math.min(20,Number.parseInt(values.get(key),10)||3));
   const columns=count('Columns'),rows=count('Rows');
   const cellWidth=w/(columns+(columns-1)*.1),cellHeight=h/(rows+(rows-1)*.1);
