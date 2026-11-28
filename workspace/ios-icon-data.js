@@ -3,6 +3,11 @@
 // Artwork terms: https://github.com/jgraph/drawio/blob/v31.4.2/README.md#license
 // Keyboard vectors derived from jgraph/drawio shapes/mockup/mxMockupiOS.js at 44dc33f.
 // Legacy device vectors use the same upstream drawing source.
+const ios6FormArtwork=[
+{"name":"Combobox","width":58,"height":15,"parts":[["rect",0,0,58,15,2.5,2.5,"#ffffff","#444444",1,1],["path","M43 0L55.5 0A2.5 2.5 0 0 1 58 2.5L58 12.5A2.5 2.5 0 0 1 55.5 15L43 15Z",0,"#444444",1,1],["path","M47 5L50.5 10L54 5","#ffffff","none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Option 1","x":4},
+{"name":"On-off button","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,7.5,7.5,0,"#444444",1,1],["ellipse",28.5,0,15,15,1,"#444444",1,1]],"gradients":[["#E2FFEB","#008215",0,15,1,1],["#ffffff","#888888",0,15,1,1]],"caption":"ON","x":14.75},
+{"name":"On-off button (Off)","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,7.5,7.5,0,"#444444",1,1],["ellipse",0,0,15,15,1,"#444444",1,1]],"gradients":[["#cc9999","#881100",0,15,1,1],["#ffffff","#888888",0,15,1,1]],"caption":"OFF","x":28.75},
+];
 const ios6NavigationArtwork=[
 {"name":"Button","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,2.5,2.5,0,"none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Button","x":21.75},
 {"name":"Back button","width":43.5,"height":15,"parts":[["path","M43.5 2.5A2.5 2.5 0 0 0 41 0L10 0L0.87 6.75A2.5 2.5 0 0 0 0.87 8.25L10 15L41 15A2.5 2.5 0 0 0 43.5 12.5Z",0,"none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Button","x":26.75},
