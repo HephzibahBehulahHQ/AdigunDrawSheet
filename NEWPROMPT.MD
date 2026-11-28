@@ -7,7 +7,7 @@ Build and verify **AdigunDrawSheet**, a local-first browser diagram editor and w
 - Work in the existing selected AdigunDrawSheet project folder. Verify its location, GitHub remote, branch, pending changes, available tools, package manager, lockfile, and dependency cache before edits or installation. Keep all product code, tests, assets, documentation and release configuration in [AdigunDrawSheet](https://github.com/HephzibahBehulahHQ/AdigunDrawSheet). Preserve user changes and the screenshot inventory. Avoid extra clones, worktrees or hosted workspaces.
 - Corporate hierarchy and public identity come from the [corporate website repository](https://github.com/HephzibahBehulahHQ/HephzibahBehulahHQ.github.io/tree/378150cbaae3af800c7706e3a955a2a580b6414c). Use [HB Trading](https://github.com/HephzibahBehulahHQ/hb-trading/tree/65b28cfc20925494b056321d57955e304eb09ac7) for division attribution and accent. Trading calculators, brokerage, market feeds and financial advice are outside this diagram editor's scope.
 - Use the [design system](https://github.com/HephzibahBehulahHQ/hb-design-system/tree/a9b35f4739111ca75e9ba0360b303d853e445416) for tokens, assets, naming and the universal product template. Use [HB-AI-ENGINEERING-001 v2.0](https://github.com/HephzibahBehulahHQ/hb-AI-policy/tree/d42d4e04ac6ab77ebafa1d4fccb724a4dde8d02e) for authorized implementation, verification, recovery and reporting. Read the applicable pinned sections. Record explicit product adoption details using its product AGENTS template when authorized. Treat shared repositories as read-only references and verify publication rights before transferring any private asset to the public product.
-- The [menu and feature inventory](ADIGUNDRAWSHEET%20MENU%20LIST.md) is the required coverage checklist for all 21 reference images. Inspect its linked images for ambiguous placements or labels. The [previous prompt at its immutable revision](https://github.com/HephzibahBehulahHQ/AdigunDrawSheet/blob/c71e103594d2eb319cbabaa9f41c3df06cc338ae/prompt.md) preserves the earlier requirements and exploratory snippets. Use this specification to resolve contradictory examples, repetitions, malformed snippets and unsupported integration claims.
+- Section 9 embeds the full [menu and feature inventory](ADIGUNDRAWSHEET%20MENU%20LIST.md), the required coverage checklist for all 21 reference images. Section 10 reconciles the original prompt and its technical addenda. Inspect its linked images for ambiguous placements or labels. The [previous prompt at its immutable revision](https://github.com/HephzibahBehulahHQ/AdigunDrawSheet/blob/c71e103594d2eb319cbabaa9f41c3df06cc338ae/prompt.md) preserves the earlier requirements and exploratory snippets. Use this specification to resolve contradictory examples, repetitions, malformed snippets and unsupported integration claims.
 - Use official draw.io documentation for behavioral reference. Implement an independently designed editor using authorized assets and original styling. [Editor](https://www.drawio.com/docs/getting-started/), [menus](https://www.drawio.com/docs/manual/editor/menus/), [panels](https://www.drawio.com/docs/manual/editor/panels/), [shortcuts](https://www.drawio.com/docs/reference/shortcuts/).
 - Maintain a product coverage matrix from the outset. Record every inventory item, its exact source label, intended behavior, command or library ID, acceptance check, and status. Distinguish screenshot evidence, earlier product requirements and external reference features. A collapsed menu, icon without a tooltip or clipped label requires corroboration. If sources do not resolve it, record the ambiguity and continue independent work. Preserve duplicate visible labels until their identities are verified.
 
@@ -112,3 +112,437 @@ Run the package manager's actual format/lint, typecheck, unit, integration, prod
 Keep product README setup and run commands, architecture, support matrix, user quickstart, test receipts, asset/dependency attributions, known limits and deployment state current. Follow the pinned policy for one durable status location, authorized scoped checkpoints within five minutes of changed work, verified remote receipts, recovery handling and full gates on the exact candidate revision. If a sync issue reaches the policy's ten-minute boundary, follow the documented offline exception or stop new feature work while preserving changes. Never push secrets or force-push. Verify release in the intended browser and hosting environment when authorized.
 
 Conclude with the policy's STATUS format and distinguish saved, synchronized, verified, integrated and deployed. Include the app location, tested revision, accepted flows and specific unresolved dependencies. Claim completion only when the agreed coverage and release evidence support it.
+
+## 9. Full menu and screenshot inventory
+
+This section embeds the complete inventory as part of the implementation input. Use every File entry, toolbar control, inspector property, sidebar row and screenshot entry in the coverage matrix. Section 4 defines product behavior; the transcription below retains evidence, including truncation, duplicate rows and sample values.
+
+### AdigunDrawSheet Menu List
+
+Reviewed all 21 PNGs on main at 6875729b893c0a21e23061122d650f75d5573d36. Source numbers refer to the screenshot index below. Three dots within sidebar labels preserve screenshot truncation. Sidebar libraries are collapsed in the screenshots.
+
+### Header and top menu
+
+- Header [1, 2, 16, 20] — Untitled Diagram, Unsaved changes. Click here to save., Share.
+- Menu bar [1, 2, 16, 20] — File, Edit, View, Arrange, Extras, Help.
+- File [1], in order
+  1. New...
+  2. Open from >
+  3. Open Recent >
+  4. Save (Ctrl+S)
+  5. Save as... (Ctrl+Shift+S)
+  6. Share...
+  7. Rename...
+  8. Make a Copy...
+  9. Import from >
+  10. Export...
+  11. Export as >
+  12. Embed >
+  13. Publish >
+  14. New Library >
+  15. Open Library from >
+  16. Properties...
+  17. Page Setup...
+  18. Print... (Ctrl+P)
+  19. Close
+
+The arrows mark collapsed submenus. The screenshots show the names of Edit, View, Arrange, Extras and Help with their menus closed. The repository's product specification supplies additional menu names and options in the appendix.
+
+### Toolbar, canvas and footer
+
+[2, 16, 20] show the main toolbar. The visible zoom value is **100%**. Icon labels below describe the controls using the repository specification or their visible symbols where a tooltip is absent.
+
+- Left sidebar toggle, zoom dropdown, Zoom In, Zoom Out.
+- Undo, Redo, Delete, To Front, To Back.
+- Fill Color, Line Color, Shadow.
+- Connection Type, Waypoint Routing.
+- Quick Insert (+), overlapping circle and square icon, Table, Freehand, AI / Magic Layout, Auto-Layout.
+- Fullscreen, Format Panel, Collapse/Expand Header.
+- Canvas with horizontal and vertical rulers and grid. Selected shape with blue handles, a yellow adjustment handle and a rotation handle [2, 3, 16, 20].
+- Page bar with plus button, page list button and Page-1 dropdown. GitHub mark at lower right [2, 16].
+
+### Right format panel
+
+- Tabs [2, 16] — Style, Text, Arrange. Style is open.
+- Style [2, 16] — palette swatches with arrows and page indicators; Fill, Automatic, color control, Gradient; Line, color control, pattern, width (1 pt), Perimeter (0 pt); Opacity (100%); Effects; Edit dropdown, Copy Style, Set as Default Style; Property and Value.
+- Expanded Property / Value [20], in order — Search, ID, Shape (topLimit), Size (20), Arc Size (20), Fill Opacity (100), Stroke Opacity (100), Text Overflow (Visible), Text Flow Shape (Automatic), Text Flow Padding (2), Hide Label, Direction (East), Constraint (None), Rotate Constraint, Connectable, Allow Arrows, Snap to Point, Outline Connect (Default), Perimeter (Rectangle), Fixed Dash, Container, Drop Target, Collapsible, Resize Children, Expand, Contract, Editable, Edit Icon, Move Icon. Connectable, Allow Arrows, Resize Children, Expand and Editable are checked.
+
+### Left shapes sidebar
+
+Search reads **Type / to search** [2]. **+ More Shapes** is visible at the bottom. Each row groups visible library labels by family. Duplicate labels within the same scroll capture are noted where visible.
+
+| Family | Library labels | Screenshots |
+| --- | --- | --- |
+| Core | General, Misc, Advanced, Basic, Arrows, Flowchart | 2 |
+| Clipart | Computer, Finance, Various, Networking, People, Telecommunication | 2 |
+| Standalone | Active Directory, Android | 2 |
+| Atlassian | Atlassian, Apps, Work Types, Logos | 2, 17 |
+| Standalone | Bootstrap, Data Flow Diagram, Entity Relation, iOS Icons, iOS UI, iOS6, Kubernetes, Sitemap | 17 |
+| Mockup | Mockup Buttons, Mockup Containers, Mockup Forms, Mockup Graphics, Mockup Markup, Mockup Misc, Mockup Navigation, Mockup Text | 17 |
+| Salesforce | Components, Product, Platform, Industry | 17, 19 |
+| Standalone | UML 2.5, UML, Alibaba Cloud | 19 |
+| Allied Telesis | Buildings, Computer and..., Media Conver..., Security, Storage, Switch, Wireless | 19 |
+| AWS17 | Analytics, Application Services, Artificial Intelligence, Business Productivity, Compute, Contact Center, Database, Desktop and App St..., Developer Tools, Game Development, General, Groups, Internet of Things, Management Tools, Messaging, Migration, Mobile Services, Network and Conte..., On-Demand Workfo..., SDK, Security Identity an..., Storage | 15, 19 |
+| AWS18 | Arrows | 15 |
+| Azure | Identity, Integration, Intune, IoT, Management and Go..., Menu, Migrate, Mixed Reality, Mobile, Monitor, Networking, Other, Power Platform, Preview, Security, Storage, Web | 8 |
+| CAE | Companies, Enterprise (flat), Intune (flat), OMS (flat), System Center (flat), AI and ML Service, Analytics Service, Compute Service, Compute Service VM, Container Service, Databases Service, DevOps Service, General Service, Identity Service, Integration Service, Internet of Things Serv..., Intune Service, Management and Gov..., Management and Gov... (two separate visible rows) | 8, 21 |
+| Cisco | Servers, Storage, Switches, Wireless | 11 |
+| Cisco Safe | Architecture, Business Icons, Capability, Design, IoT Things Icons, People, Places, T..., Security Icons, Technology Icons, Threat | 11 |
+| Standalone | Cumulus | 11 |
+| Citrix | Locations, Users and Devices, Cloud Services, Components, Resources, NetScaler, Networking, Authentication, Citrix (legacy) | 9, 11 |
+| Dynamics365 | App, Mixed Reality, Product Family, Sub App | 9 |
+| GCP | GCP Categories, GCP Core Products, Paths, Zones, Service Cards, User and Device Cards, Compute, API Management, Security, Data Analytics, Data Transfer, AI and Machine Learni..., Internet of Things, Databases, Storage, Operations, Networking, CI - CD, Expanded Product Cards, Product Cards, General Icons | 9, 12 |
+| GCP Icons | AI and Machine ... (two visible occurrences), Compute (two), Serverless, Analytics, Operations, Networking (two), CI/CD, Integration Servi..., API Management (two), Internet of Things (two), Databases (two), Storage (two), Security (two), Migration (two), Hybrid and Multi..., Open Source Icons, Data Analytics, Developer Tools, Expanded Produ..., Generic, Management To... | 12–14 |
+| IBM | Analytics, Applications, Blockchain, Data, DevOps, Infrastructure, Management, Miscellaneous, Security, Social, Users, VPC, Boxes, Connectors, Groups, Actors, AI, Compute, Containers, Data, DevOps, Network, Observability, Security, Storage, Connectors | 14, 18 |
+| Network | Network 2025, Network 2018 | 3, 18 |
+| SAP | Annotations and Interf..., Connectors, Foundational, Integration Suite, App Dev Automation, Data Analytics, AI, BTP SaaS, Other, Generic Icons, Essentials, Components, Default Connectors, Area Shapes, Default Shapes, Numbers, Brand Names, Build Workzone, Semantic Accent, Text Elements | 3, 4 |
+| Office | Clouds, Communications, Concepts, Databases, Devices, Security, Servers, Services, Sites, Users | 4 |
+| OpenStack | Blue, Grey, Green, Red | 4 |
+| Rack | General, APC, Cisco, Dell, F5, HP, HPE Aruba / Gateways..., HPE Aruba / Security, HPE Aruba / Switches, IBM, Oracle | 4, 5, 7 |
+| Veeam | Auxiliary, Data Center, Features, General, Products and Comp..., Software, States, Storage, 3D | 5–7 |
+| ArchiMate 4 | Common, Relationships ..., Motivation, Strategy, Business, Application, Technology, Implementatio... | 6 |
+| Archimate 3.2 | Generic, Relationships, Motivation, Strategy, Business, Application, Technology, Implementat... | 6, 10 |
+| Standalone | ArchiMate 2.1 | 10 |
+| BPMN 2.0 | BPMN 2.0 General, BPMN 2.0 Tasks, BPMN 2.0 Choreographies, BPMN 2.0 Events, BPMN 2.0 Gateways | 10, 16, 20 |
+| SysML | Model Elements, Blocks, Ports and Flows, Constraint Blocks, Activities, Interactions, State Machines, UseCases, Allocations, Requirements, Profiles, Stereotypes | 1, 10, 16, 20 |
+| Standalone | Value Stream Mapping | 1, 16, 20 |
+
+### Screenshot index
+
+1. [image.png](image.png) — Expanded File menu
+2. [interface 1.png](interface%201.png) — Full editor, initial libraries and Style panel
+3. [side bar menu 14.png](side%20bar%20menu%2014.png) — Network 2018 and SAP libraries
+4. [side bar menu 19.png](side%20bar%20menu%2019.png) — SAP, Office, OpenStack and first Rack library
+5. [side bar menu 21.png](side%20bar%20menu%2021.png) — Rack and Veeam
+6. [side bar menu 32.png](side%20bar%20menu%2032.png) — Veeam and ArchiMate
+7. [side bar menu.png](side%20bar%20menu.png) — Byte-identical to screenshot 5, visually reviewed
+8. [side bart menu 7.png](side%20bart%20menu%207.png) — Azure and CAE Companies
+9. [side menu bar 10.png](side%20menu%20bar%2010.png) — Citrix, Dynamics365 and GCP
+10. [side menu bar 67.png](side%20menu%20bar%2067.png) — ArchiMate, BPMN and SysML
+11. [side mnue bar 8.png](side%20mnue%20bar%208.png) — Cisco, Cisco Safe, Cumulus and Citrix
+12. [sidebar menu 11.png](sidebar%20menu%2011.png) — GCP and GCP Icons
+13. [sidebar menu 12.png](sidebar%20menu%2012.png) — GCP Icons, middle section
+14. [sidebar menu 13.png](sidebar%20menu%2013.png) — GCP Icons and IBM
+15. [sidebar menu 3.png](sidebar%20menu%203.png) — AWS17 and AWS18
+16. [sidebar menu 345.png](sidebar%20menu%20345.png) — Full editor with BPMN, SysML and Value Stream Mapping
+17. [sidebar menu.png](sidebar%20menu.png) — Atlassian, general libraries, mockups and Salesforce
+18. [sidebar menu14.png](sidebar%20menu14.png) — IBM and Network
+19. [sidebar menu2.png](sidebar%20menu2.png) — Salesforce, Allied Telesis and AWS17
+20. [sidebarr.png](sidebarr.png) — Full editor with expanded Property / Value inspector
+21. [sidemenu bar 8.png](sidemenu%20bar%208.png) — CAE service libraries
+
+### Appendix — Options named in the product specification
+
+These names come from [the original prompt](https://github.com/HephzibahBehulahHQ/AdigunDrawSheet/blob/c71e103594d2eb319cbabaa9f41c3df06cc338ae/prompt.md). Consult the screenshot index for the visible draw.io reference.
+
+| Menu | Commands and submenu options |
+| --- | --- |
+| File | New, Open from Device (.drawio/.xml/.json), Save, Save As, Import from (Mermaid, CSV, XML), Export as (PNG, JPEG, SVG, PDF, XML, HTML), Embed (HTML, SVG, IFrame), Page Setup, Print |
+| Edit | Undo, Redo, Cut, Copy, Copy as Image, Paste, Delete, Duplicate, Edit Data, Edit Tooltip, Edit Style, Select Vertices, Select Edges, Select All, Select None, Lock/Unlock |
+| View | Format Panel, Outline, Layers, Tags, Shapes, Page View, Ruler, Grid, Guides, Shadow, Connection Arrows, Connection Points, Zoom In, Zoom Out, Fullscreen |
+| Arrange | To Front, To Back, Bring Forward, Send Backward, Direction (Flip H/V, Rotate 90°), Align (Left, Center, Right, Top, Middle, Bottom), Distribute (Horizontal, Vertical), Group, Ungroup, Autosize, Insert (Rectangle, Ellipse, Rhombus, Text, Image, Freehand, Mermaid, SQL, From Text), Layout (Horizontal Flow, Vertical Flow, Tree, Radial Tree, Circle, Organic) |
+| Extras | Theme (Classic, Simple, Minimal, Sketch), Appearance (Dark, Light), Mathematical Typesetting, Copy on Connect, Autosave, Edit Diagram |
+| Help | Keyboard Shortcuts, Quickstart, About adigundrawsheet |
+
+- **Zoom** — 25%, 50%, 75%, 100%, 125%, 150%, 200%, Fit Window, Page Width.
+- **Connection Type** — Line, Directional Arrow, Bidirectional Arrow, Link. **Waypoint Routing** — Straight, Orthogonal / Right-Angle, Curved, Entity-Relation.
+- **Quick Insert** — Rectangle, Ellipse, Rhombus, Text, Image, Template, Mermaid Diagram, From Text. **Freehand** — color, stroke width, opacity, erase. **Table** — grid selector for tables or swimlanes.
+- **General shapes** — Rectangle, Rounded Rect, Text, Ellipse, Square, Circle, Triangle, Rhombus, Parallelogram, Hexagon, Cylinder/Database, Cloud, Actor, Note, Document, Card, Step, Callout, Swimlane/Container.
+- **Flowchart shapes** — Process, Decision, Terminator, Data, Predefined Process, Manual Input, Delay, Merge, Or.
+- **More Shapes** — library checkboxes and custom XML library import.
+- **Diagram panel** — Grid (size, color), Page View, Background (color, image URL), Connection Arrows, Connection Points, Guides, Paper Size (A4, A3, Letter, Legal, Custom), Portrait, Landscape. Canvas Style offers theme presets and Sketch.
+- **Selection Style** — Gradient direction (North, South, East, West), Line Pattern (Solid, Dashed, Dotted, Dash-Dot), Rounded, Glass, Shadow, Sketch, Line Start, Line End, Waypoints (Straight, Orthogonal, Curved), Line Jumps (None, Arc, Gap, Sharp), Edit Style.
+- **Text** — Font, Style (B, I, U, S), Size, Alignment (Left, Center, Right, Top, Middle, Bottom), Font Color, Background Color, Border Color, Word Wrap, Formatted Text, Writing Direction, Spacing (Top, Bottom, Left, Right).
+- **Arrange panel** — To Front, To Back, Bring Forward, Send Backward, Width, Height, Constrain Proportions, Autosize, Left (X), Top (Y), rotation angle, Flip Horizontal, Flip Vertical, Group, Ungroup.
+- **Page menu** — Rename, Duplicate, Delete, Move Left, Move Right.
+
+## 10. Original prompt reconciliation and implementation details
+
+The original source is preserved in full at the immutable revision cited in section 1. The following requirements carry forward its architecture, both addenda, and the detailed editor reference. Where source snippets conflict, implement the behavior specified here and in sections 1–8. Use the snippets to recover shapes, properties and interaction intent. Validate code through compiling, browser flows and export fixtures.
+
+### Original architecture and shell details
+
+- Preserve the intended modular responsibilities of `src/types/graph.ts`, `src/engine/OrthogonalRouter.ts`, `src/engine/AlignmentEngine.ts`, `src/components/CanvasViewport.tsx`, `src/stencils/stencilTypes.ts`, `src/stencils/stencilRegistry.ts`, and `src/io/` for format adapters and export. The original named TopHeader, MenuBar, MainToolbar, LeftSidebar, RightFormatPanel, BottomPageBar and floating dialogs for Layers, Outline and More Shapes. Follow the existing repo organization when integrating.
+- Original desktop sizing targets were a 48 px header/menu, 36 px toolbar, 240 px resizable shape panel, 260 px format panel and 30 px page bar. Use these as layout reference points, with room for the approved corporate identity, translation, zoom and accessible controls. Use token-derived styling and original presentation. Preserve “Untitled Diagram” as the default document title and the clickable “Unsaved changes. Click here to save.” behavior. Keep menus available when the working viewport is constrained.
+- The original architecture allows browser-only React/TypeScript or modular JavaScript and calls for SVG with Canvas where helpful, local IndexedDB/localStorage, multi-page state, and a command-pattern UndoManager. Undo history should not impose a silent fixed operation count; handle memory pressure explicitly. Choose and verify libraries needed for compressed formats, PDF, Mermaid and math, including the original candidates JSZip, jsPDF, Mermaid and KaTeX. Do not add them when an existing dependency or native API satisfies the requirement.
+- Preserve the original editor's native default shape styling as a document concern independent of the host shell. Persist style defaults when setting them and preserve them in exported documents where supported. Match the original behavior of palette pagination and mixed selection without copying reference branding.
+
+### Canvas and routing addendum
+
+- Use typed points, geometry, vertices and edges or an equivalent discriminated cell model. Store parent, layer, style, rotation, selection eligibility and source/target connection information. Connection endpoints may select fixed anchors on eight perimeter directions, local offsets, a floating perimeter point or a free canvas point. Keep authored waypoints distinct from computed bend points.
+- Resolve anchors in world coordinates, including rotated shapes. Use actual shape boundaries where supported and a documented fallback for other shapes. Use bounds with clearance for right-angle routing around source and target. Choose sensible exit/entry directions, remove duplicate/collinear segments and render the path with line and arrow styles. Test each cardinal orientation, manual edits, reverse directions, tight clearances, overlaps, disconnected ends, and redirected endpoints. Retain geometry after zoom and page changes.
+- Compute snapping against edges and centers on both axes and show the matched guides. Use one consistent screen-to-world transform. Show a ruler cursor hairline, adaptive numbered ticks, distinct major/minor grids and zoom limits. The prior reference includes a 25%–400% continuous zoom range and 100-unit ruler labels at typical zoom. Preserve Ctrl/Cmd+wheel zoom and wheel/space/middle-button navigation.
+- Fixed anchors have visible point indicators; floating attachment highlights the whole eligible shape. Hover arrows appear in all four directions. Support drag-to-connect and an undoable clone-and-connect operation with the source-stated directional spacing. Restore pointer state after cancellation. Rotation snaps by 15 degrees with Shift; resize supports proportional and free scaling; chamfer, radius, cylinder depth and arrowhead width are adjusted by shape-specific handles.
+- Selection uses a visible bounding frame, eight handles and a separate rotation handle. Use branded, high-contrast selection styling. Draw parametrically shaped geometry and labels from the same model used by exports. Support alignment and resize across zoom, rich label editing on shapes and connectors, focus restoration, and snapping tests with transformed groups.
+
+### Explicit original command options and compatibility
+
+| Area | Original detail to implement or disposition |
+| --- | --- |
+| Open from | Device, Browser and URL, plus Google Drive, OneDrive, Dropbox, GitHub and GitLab as named provider candidates. Document real authorized provider access or mark it unavailable. |
+| Import | Mermaid, CSV, XML, Visio VSDX, Gliffy and Lucidchart. Preserve and test the advertised supported subset of each enabled adapter. |
+| Export and embed | PNG, JPEG, SVG, PDF, XML, HTML, URL and HTML/SVG/IFrame embeds. Treat URL export as snapshot sharing. Include high-DPI raster rendering, optional transparent PNG, and standalone SVG with correctly embedded licensed assets or portable fallbacks. |
+| Document and print | File Properties, Page Setup, Print and any page-animation option the source actually supports. Record the animation reference explicitly and verify scope before offering it. |
+| Insert and layout | Link, Image, Template, Freehand, Mermaid, PlantUML, SQL, CSV, From Text, table/swimlane grids, Mindmap and Org Chart in addition to basic shapes and layout modes. Use real parsers for supported input. |
+| Extras | Language, mathematical typesetting for LaTeX and AsciiMath, Copy on Connect, Autosave, collapse/expand, raw XML/JSON, configuration and Plugins. Disposition Plugins explicitly within the local security model. |
+| Help | Search, Quickstart, User Manual, Keyboard Shortcuts, Support, Download Desktop App and About. Record Desktop App availability accurately. |
+| Whiteboard | Paged view and virtual pages beyond the initial sheet, infinite drawing mode, layer ordering/visibility/locking, draggable Outline minimap, reusable Scratchpad and Tags filtering. |
+| Engineering | Floorplans; Electrical with logic gates, resistors, capacitors, switches, transistors and instruments; PID with valves, pumps, vessels and heat exchangers; Cabinet with server racks and patch panels. |
+| Visual libraries | Infographics, Signs (Healthcare, Safety, Transportation, Sports), Web Icons, EIP and Threat Modeling. Also account for the source's Material Design and AWS19+ references. |
+
+### Stencil schema and named seeds from the original addendum
+
+Preserve the intent of `StencilItem` and `StencilCategory`. Item fields include stable ID, name, tags, default width, default height, default style, vector preview and optional parameter kind (`chamfer`, `cornerRadius`, `cylinderDepth`, `arrowHead`). Categories carry an ID, group, title, enablement and items. Ensure preview and placed geometry agree. Use these seed definitions as concrete coverage examples, with verified license and suitable default tokens.
+
+| Category | Named seed stencils |
+| --- | --- |
+| General | Rectangle (120×60), Rounded Rectangle (120×60), Snip Single/Double Corner Rectangle (120×80), Ellipse (100×60), Diamond / Decision (90×90), Database / Cylinder (70×90), Swimlane / Container (240×160). Include all remaining General shapes listed in the embedded inventory. |
+| BPMN 2.0 General | Start Event, End Event, Exclusive Gateway (XOR). Preserve differentiating event borders and gateway glyphs. |
+| AWS17 / Compute | EC2 Instance, AWS Lambda, ECS Container. |
+| Azure / Networking | Virtual Network, Load Balancer. |
+| GCP Icons / Compute | Compute Engine, Cloud Run. |
+| SAP / Integration Suite | Cloud Integration, SAP HANA DB. |
+| Cisco / Switches | Layer 3 Switch, ASA Firewall (the starter places this seed here; verify intended category before final placement). |
+
+### Original starter manifest
+
+The lists below preserve the original starter manifest in order. Use its union with the full screenshot inventory and original addendum sections above. An entry here can supply a candidate full name for an abbreviated screenshot label. Confirm identity before merging duplicates. The starter manifest described 120+ accordion sections; the actual source inventory and accepted scope govern coverage.
+
+- General
+- Misc
+- Advanced
+- Basic
+- Arrows
+- Flowchart
+- Entity Relation
+- BPMN 2.0 General
+- BPMN 2.0 Tasks
+- BPMN 2.0 Choreographies
+- BPMN 2.0 Events
+- BPMN 2.0 Gateways
+- SysML / Model Elements
+- SysML / Blocks
+- SysML / Ports and Flows
+- SysML / Constraint Blocks
+- SysML / Activities
+- SysML / Interactions
+- SysML / State Machines
+- SysML / UseCases
+- SysML / Allocations
+- SysML / Requirements
+- SysML / Profiles
+- SysML / Stereotypes
+- Value Stream Mapping
+- Data Flow Diagram
+- UML
+- UML 2.5
+- Sitemap
+- Bootstrap
+- iOS Icons
+- iOS UI
+- iOS6
+- Android
+- Kubernetes
+- Mockup Buttons
+- Mockup Containers
+- Mockup Forms
+- Mockup Graphics
+- Mockup Markup
+- Mockup Misc
+- Mockup Navigation
+- Mockup Text
+- Salesforce / Components
+- Salesforce / Product
+- Salesforce / Platform
+- Salesforce / Industry
+- Alibaba Cloud
+- Allied Telesis / Buildings
+- Allied Telesis / Computer and Terminals
+- Allied Telesis / Media Converters
+- Allied Telesis / Security
+- Allied Telesis / Storage
+- Allied Telesis / Switch
+- Allied Telesis / Wireless
+- AWS17 / Analytics
+- AWS17 / Application Services
+- AWS17 / Artificial Intelligence
+- AWS17 / Business Productivity
+- AWS17 / Compute
+- AWS17 / Contact Center
+- AWS17 / Database
+- AWS17 / Desktop and App Streaming
+- AWS17 / Developer Tools
+- AWS17 / Game Development
+- AWS17 / General
+- AWS17 / Groups
+- AWS17 / Internet of Things
+- AWS17 / Management Tools
+- AWS17 / Messaging
+- AWS17 / Migration
+- AWS17 / Mobile Services
+- AWS17 / Network and Content Delivery
+- AWS17 / On-Demand Workforce
+- AWS17 / SDK
+- AWS17 / Security Identity and Compliance
+- AWS17 / Storage
+- AWS18 / Arrows
+- Cisco / Servers
+- Cisco / Storage
+- Cisco / Switches
+- Cisco / Wireless
+- Cisco Safe / Architecture
+- Cisco Safe / Business Icons
+- Cisco Safe / Capability
+- Cisco Safe / Design
+- Cisco Safe / IoT Things Icons
+- Cisco Safe / People, Places, Things
+- Cisco Safe / Security Icons
+- Cisco Safe / Technology Icons
+- Cisco Safe / Threat
+- Cumulus
+- Citrix / Locations
+- Citrix / Users and Devices
+- Citrix / Cloud Services
+- Citrix / Components
+- Citrix / Resources
+- Citrix / NetScaler
+- Citrix / Networking
+- Citrix / Authentication
+- GCP / Data Analytics
+- GCP / Data Transfer
+- GCP / AI and Machine Learning
+- GCP / Internet of Things
+- GCP / Databases
+- GCP / Storage
+- GCP / Operations
+- GCP / Networking
+- GCP / CI - CD
+- GCP / Expanded Product Cards
+- GCP / Product Cards
+- GCP / General Icons
+- GCP Icons / AI and Machine Learning
+- GCP Icons / Compute
+- GCP Icons / Serverless
+- GCP Icons / Analytics
+- GCP Icons / Operations
+- GCP Icons / Networking
+- GCP Icons / CI/CD
+- GCP Icons / Integration Services
+- GCP Icons / API Management
+- GCP Icons / Internet of Things
+- GCP Icons / Databases
+- GCP Icons / Storage
+- GCP Icons / Security
+- GCP Icons / Migration
+- GCP Icons / Hybrid and Multi-Cloud
+- GCP Icons / Open Source Icons
+- GCP Icons / Developer Tools
+- GCP Icons / Generic
+- GCP Icons / Management Tools
+- IBM / Analytics
+- IBM / Applications
+- IBM / Blockchain
+- IBM / Data
+- IBM / DevOps
+- IBM / Infrastructure
+- IBM / Management
+- IBM / Miscellaneous
+- IBM / Security
+- IBM / Social
+- IBM / Users
+- IBM / VPC
+- IBM / Boxes
+- IBM / Connectors
+- IBM / Groups
+- IBM / Actors
+- IBM / AI
+- IBM / Compute
+- IBM / Containers
+- IBM / Network
+- IBM / Observability
+- IBM / Storage
+- Network 2025
+- Network 2018
+- Archimate 3.2 / Implementation and Migration
+- ArchiMate 2.1
+- ArchiMate 4
+- Active Directory
+- Atlassian / Apps
+- Atlassian / Work Types
+- Atlassian / Logos
+- SAP / Annotations and Interfaces
+- SAP / Connectors
+- SAP / Foundational
+- SAP / Integration Suite
+- SAP / App Dev Automation
+- SAP / Data Analytics
+- SAP / AI
+- SAP / BTP SaaS
+- SAP / Generic Icons
+- SAP / Essentials
+- SAP / Components
+- SAP / Area Shapes
+- SAP / Build Workzone
+- SAP / Semantic Accent
+- SAP / Text Elements
+- Office / Clouds
+- Office / Communications
+- Office / Concepts
+- Office / Databases
+- Office / Devices
+- Office / Security
+- Office / Servers
+- Office / Services
+- Office / Sites
+- Office / Users
+- OpenStack / Blue
+- OpenStack / Grey
+- OpenStack / Green
+- OpenStack / Red
+- Rack / General
+- Rack / APC
+- Rack / Cisco
+- Rack / Dell
+- Rack / F5
+- Rack / HP
+- Rack / HPE Aruba
+- Rack / IBM
+- Rack / Oracle
+- Veeam / Auxiliary
+- Veeam / Data Center
+- Veeam / Features
+- Veeam / General
+- Veeam / Products and Components
+- Veeam / Software
+- Veeam / States
+- Veeam / Storage
+- Veeam / 3D
+- Azure / Identity
+- Azure / Integration
+- Azure / Intune
+- Azure / IoT
+- Azure / Management and Governance
+- Azure / Migrate
+- Azure / Mixed Reality
+- Azure / Mobile
+- Azure / Monitor
+- Azure / Networking
+- Azure / Power Platform
+- Azure / Security
+- Azure / Storage
+- Azure / Web
+- CAE / Companies
+- Dynamics365
+
+### Source coverage for the original prompt
+
+| Original lines | Requirements reviewed and where they are carried forward |
+| --- | --- |
+| 1–160 | Product identity, technology, shell, format controls, interactions, file formats and modular delivery → sections 1–8, 10. |
+| 162–480 | Stencil domains, schema, sample stencils and category manifest → sections 6, 9, 10. |
+| 483–1149 | Graph data, anchor and perimeter math, routing, snapping, viewport, interaction and handle examples → sections 5, 10. |
+| 1150–1272 | Extended menu, toolbar, panels, pages and workflow reference → sections 4, 9, 10. |
+| 1273–1759 | Repeated specification, stencil definitions and manifest → consolidated in sections 1–10. |
+| 1760–3512 | Alternate and repeated geometry, routing and viewport examples, plus a proposed exporter module → sections 5, 7, 10. Use the original revision to inspect implementation examples where needed. |
+
+Expand the coverage matrix for every named row and command in sections 9–10. Retain an explicit record for source-only examples, conflicting examples, unavailable external dependencies and unresolved truncated labels. Demonstrate passed behavior through the normal editor UI before marking an item complete.
