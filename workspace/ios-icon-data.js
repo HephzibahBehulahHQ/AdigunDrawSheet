@@ -3,6 +3,15 @@
 // Artwork terms: https://github.com/jgraph/drawio/blob/v31.4.2/README.md#license
 // Keyboard vectors derived from jgraph/drawio shapes/mockup/mxMockupiOS.js at 44dc33f.
 // Legacy device vectors use the same upstream drawing source.
+const ios6IconArtwork=[
+{"name":"Lock button","width":174,"height":50,"parts":[["rect",0,0,174,50,0,0,0,"none",1,0.7],["rect",10,10,154,30,7.5,7.5,1,"none",1,0.8],["rect",12.5,12.5,40,25,5,5,2,"none",1,1],["path","M20 21.5L35 21.5L35 17.5L45 25L35 32.5L35 28.5L20 28.5Z",3,"#aabbbb",0.5,0.8]],"gradients":[["#4A4F56","#70757B",50,0,1,1],["#18232D","#1F2933",40,10,1,1],["#E9F3FD","#ADB7C1",12.5,37.5,1,1],["#AEB7C1","#667079",17.5,32.5,1,1]],"caption":"slide to unlock"},
+{"name":"Arrow","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M6 3.3L9.75 7.5L6 11.7","none","#ffffff",2.5,1]],"gradients":[["#8bbeff","#135ec8",0,15,1,1]]},
+{"name":"Delete","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M3.75 7.5L11.25 7.5","none","#ffffff",2.5,1]],"gradients":[["#e8878e","#bd1421",0,15,1,1]]},
+{"name":"Add","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M3.75 7.5L11.25 7.5M7.5 3.75L7.5 11.25","none","#ffffff",2.5,1]],"gradients":[["#7adf78","#1a9917",0,15,1,1]]},
+{"name":"Info","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M7.05 5.01A1.5 2.25 60 0 1 9.15 6.3L7.65 10.5A0.39 0.45 30 0 0 8.1 11.1L9.12 10.26A0.3 0.225 0 0 1 9.57 10.59A6.75 6.75 0 0 1 6.3 12.975A1.5 1.2 -15 0 1 4.875 11.55L5.37 9.9L6.525 6.9A0.345 0.45 0 0 0 6 6.45L5.07 7.26A0.15 0.225 45 0 1 4.65 7.05A4.5 4.5 0 0 1 7.05 5.01","#ffffff","none",2.5,1],["path","M8.157 2.115A1.164 1.347 40 0 1 10.0065 3.462A1.164 1.347 40 0 1 8.157 2.115Z","#ffffff","none",2.5,1]],"gradients":[["#8bbeff","#135ec8",0,15,1,1]]},
+{"name":"Sort/find","width":15,"height":15,"parts":[["rect",0,0,15,15,1.5,1.5,0,"#ffffff",1.5,1],["path","M1.5 3.75L13.5 3.75M1.5 6L13.5 6M1.5 8.25L9 8.25M1.5 10.5L7.5 10.5","none","#ffffff",0.75,1],["ellipse",9,9,3,3,"none","#ffffff",0.75,1],["path","M11.55 11.55L12.75 12.75","none","#ffffff",0.75,1]],"gradients":[["#8bbeff","#135ec8",0,15,1,1]]},
+{"name":"Check","width":15,"height":15,"parts":[["ellipse",0,0,15,15,0,"#ffffff",1.5,1],["path","M3.75 7.5L7.5 9.75L11.25 3.75","none","#ffffff",2.5,1]],"gradients":[["#e8878e","#bd1421",0,15,1,1]]},
+];
 const ios6FormArtwork=[
 {"name":"Combobox","width":58,"height":15,"parts":[["rect",0,0,58,15,2.5,2.5,"#ffffff","#444444",1,1],["path","M43 0L55.5 0A2.5 2.5 0 0 1 58 2.5L58 12.5A2.5 2.5 0 0 1 55.5 15L43 15Z",0,"#444444",1,1],["path","M47 5L50.5 10L54 5","#ffffff","none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Option 1","x":4},
 {"name":"On-off button","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,7.5,7.5,0,"#444444",1,1],["ellipse",28.5,0,15,15,1,"#444444",1,1]],"gradients":[["#E2FFEB","#008215",0,15,1,1],["#ffffff","#888888",0,15,1,1]],"caption":"ON","x":14.75},
