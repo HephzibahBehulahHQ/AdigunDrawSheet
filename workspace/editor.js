@@ -1805,6 +1805,23 @@ function useShapeStyle(kind){
  if(kind==='default'){checkpoint();defaultStyle=extractShapeStyle(node);renderInspector();return;}
  if(kind==='paste'&&styleClipboard){checkpoint();applyShapeStyle(node,styleClipboard);render();}
 }
+function applyArrangeValue(active,label,initial,field){
+ if(active.locked){renderInspector();return;}
+ const key=({'Constrain Proportions':'aspectLocked','Flip Horizontal':'flipX','Flip Vertical':'flipY'})[label]||label.toLowerCase();
+ const next=field.type==='checkbox'?field.checked:field.valueAsNumber;
+ const size=key==='width'||key==='height';
+ if(typeof next==='number'&&(!Number.isFinite(next)||(size&&next<12))){field.value=initial;return;}
+ const previous=active[key]??initial;
+ if(next===previous)return;
+ checkpoint();
+ if(active.aspectLocked&&key==='width')active.height=(active.height??64)*next/(active.width??160);
+ if(active.aspectLocked&&key==='height')active.width=(active.width??160)*next/(active.height??64);
+ if(key==='x'||key==='y'){
+  const delta=next-previous;
+  for(const node of movingShapes(active))if(node!==active&&!node.locked)node[key]+=delta;
+ }
+ active[key]=next;render();
+}
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(t,()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style'){const sw=make('div');sw.className='swatches';for(const c of ['#163a32','#19334d','#322c24','#593345','#323870','#195c54','#7c5626','#364153']){const b=button(c,()=>{if(active){checkpoint();active.fill=c;render();}});b.style.background=c;sw.append(b);}panel.append(sw);}
@@ -1837,16 +1854,14 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
   if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Size'&&(value<6||value>120))){field.value=active.text?.[k]??v;return;}
   checkpoint();if(k==='Text')active.name=value;else{active.text??={};active.text[k]=value;}render();return;
  }
- if(active&&tab==='Arrange'){
-  if(active.locked){renderInspector();return;}
-  const field=e.target, key=({'Constrain Proportions':'aspectLocked','Flip Horizontal':'flipX','Flip Vertical':'flipY'})[k]||k.toLowerCase();
-  const next=field.type==='checkbox'?field.checked:field.valueAsNumber;
-  if(field.type!=='checkbox'&&(!Number.isFinite(next)||(['width','height'].includes(key)&&next<12))){field.value=v;return;}
-  checkpoint();
-  if(active.aspectLocked&&key==='width')active.height=(active.height??64)*next/(active.width??160);
-  if(active.aspectLocked&&key==='height')active.width=(active.width??160)*next/(active.height??64);
-  active[key]=next;render();
- }};panel.append(row);}
+ if(active&&tab==='Arrange')applyArrangeValue(active,k,v,e.target);
+ };
+ if(active&&tab==='Arrange'&&typeof v==='number')row.lastChild.onkeydown=e=>{
+  if(e.key!=='Enter')return;
+  e.preventDefault();e.stopPropagation();
+  applyArrangeValue(active,k,v,e.currentTarget);
+ };
+ panel.append(row);}
  if(!active&&tab==='Diagram'){
   const controls=make('div');controls.className='property';controls.append(make('span','Background Image'));
   controls.append(button(pageState.backgroundImage?'Replace Image':'Choose Image',choosePageImage));
