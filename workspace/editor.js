@@ -66,6 +66,9 @@ function history(from,to){if(from.length){to.push(snapshot());restore(from.pop()
 function deleteShape(){if(selected===null||!pages[page].nodes[selected])return;checkpoint();const [removed]=pages[page].nodes.splice(selected,1);pages[page].edges=pages[page].edges?.filter(edge=>edge.from!==removed.nodeId&&edge.to!==removed.nodeId);connectionSource=null;selected=null;render();}
 let shapeClipboard=null;
 let connectionSource=null;
+const connectionTypes=['Line','Directional Arrow','Bidirectional Arrow','Link'];
+const routingTypes=['Straight','Orthogonal','Curved','Entity-Relation'];
+const nextConnection={type:'Directional Arrow',routing:'Orthogonal'};
 function copyShape(){const node=pages[page].nodes[selected];if(node)shapeClipboard=structuredClone(node);}
 function cutShape(){if(!pages[page].nodes[selected])return;copyShape();deleteShape();}
 function pasteShape(){if(shapeClipboard)placeShapeCopy(shapeClipboard);}
@@ -127,20 +130,36 @@ function editLabel(index){
  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply();}};
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
+function connectorPath(source,target,routing){
+ const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
+ const forward=source.x+sw/2<=target.x+tw/2;
+ const x1=source.x+(forward?sw:0),y1=source.y+sh/2,x2=target.x+(forward?0:tw),y2=target.y+th/2;
+ const from=`M${x1} ${y1}`;
+ if(routing==='Straight')return `${from}L${x2} ${y2}`;
+ const midpoint=(x1+x2)/2;
+ if(routing==='Curved')return `${from}C${midpoint} ${y1} ${midpoint} ${y2} ${x2} ${y2}`;
+ if(routing==='Entity-Relation'){
+  const lead=Math.min(30,Math.abs(x2-x1)/3)*(forward?1:-1);
+  return `${from}H${x1+lead}L${x2-lead} ${y2}H${x2}`;
+ }
+ return `${from}H${midpoint}V${y2}H${x2}`;
+}
 function render(){const {nodes,seed,orientation,edges=[]}=pages[page];canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));canvas.querySelector(':scope > rect').style.visibility=toggles.has('Grid')?'visible':'hidden';drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',x:48,y:56,width:orientation==='Landscape'?805:530,height:orientation==='Landscape'?480:530,rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
  const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
- const links=edges.map(edge=>[byId.get(edge.from),byId.get(edge.to)]);
+ const links=edges.map(edge=>[byId.get(edge.from),byId.get(edge.to),edge]);
  if(seed){
   const bySeed=new Map(nodes.filter(node=>node.seedKey).map(node=>[node.seedKey,node]));
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
  }
- for(const [source,target] of links){
+ for(const [source,target,edge={}] of links){
   if(!source||!target)continue;
-  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
-  const forward=source.x+sw/2<=target.x+tw/2;
-  const x1=source.x+(forward?sw:0),y1=source.y+sh/2,x2=target.x+(forward?0:tw),y2=target.y+th/2,mid=(x1+x2)/2;
-  drawing.append(svg('path',{class:'diagram-connector',d:`M${x1} ${y1}H${mid}V${y2}H${x2}`,fill:'none',stroke:'#8da4b9','stroke-width':2,'marker-end':'url(#arrow)'}));
+  const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
+  const attributes={class:'diagram-connector',d:connectorPath(source,target,routing),fill:'none',stroke:'#8da4b9','stroke-width':2};
+  if(type==='Directional Arrow'||type==='Bidirectional Arrow')attributes['marker-end']='url(#arrow)';
+  if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
+  if(type==='Link')attributes['stroke-dasharray']='6 4';
+  drawing.append(svg('path',attributes));
  }
  nodes.forEach((n,i)=>{
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
@@ -234,7 +253,7 @@ function connectTo(target){
   node.nodeId='shape-'+next;ids.add(node.nodeId);
  }
  documentPage.edges??=[];
- documentPage.edges.push({from:source.nodeId,to:target.nodeId});
+ documentPage.edges.push({from:source.nodeId,to:target.nodeId,...nextConnection});
  selected=nodes.indexOf(target);render();
 }
 function canvasPoint(event){
@@ -336,7 +355,7 @@ function buildStandaloneSvg(){
  const defs=svg('defs',{}),marker=canvas.querySelector('#arrow').cloneNode(true);
  marker.id='export-arrow';
  defs.append(marker);
- for(const path of artwork.querySelectorAll('[marker-end="url(#arrow)"]'))path.setAttribute('marker-end','url(#export-arrow)');
+ for(const attr of ['marker-start','marker-end'])for(const path of artwork.querySelectorAll('['+attr+'="url(#arrow)"]'))path.setAttribute(attr,'url(#export-arrow)');
  output.append(defs,artwork);
  const host=make('div');Object.assign(host.style,{position:'fixed',visibility:'hidden',pointerEvents:'none'});host.append(output);document.body.append(host);
  let bounds;
@@ -387,7 +406,7 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
-     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to))))
+     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing)))))
    throw new Error('A page has invalid connectors.');
   total+=page.nodes.length;
   if(total>5000)throw new Error('This diagram has too many shapes.');
@@ -552,8 +571,12 @@ function control(label,icon,handler){const b=button(label,handler,icon);b.disabl
 control('Shapes','◧',()=>toggle('Shapes'));
 const zoomList=make('select');zoomList.setAttribute('aria-label','Zoom');for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));zoomList.value='100%';zoomList.onchange=()=>changeZoom(parseInt(zoomList.value,10)/100||1);$('tools').append(zoomList);
 const zoomText=make('span','100%');zoomText.id='zoom';zoomText.hidden=true;$('tools').append(zoomText);
-function optionDialog(name,options){const c=property(name,options);dialog(name,[c,button('OK',()=>$('dialog').close())]);}
-const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>dialog('Fill Color',[property('Fill Color','#163a32')])],['Line Color','╱',()=>dialog('Line Color',[property('Line Color','#7890a8')])],['Shadow','◫',()=>toggle('Shadow')],['Connection Type','→',()=>optionDialog('Connection Type',['Line','Directional Arrow','Bidirectional Arrow','Link'])],['Waypoint Routing','⌝',()=>optionDialog('Waypoint Routing',['Straight','Orthogonal','Curved','Entity-Relation'])],['Insert','＋',()=>dialog('Insert',['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',()=>dialog('Freehand',[property('Color','#22c55e'),property('Width',2),property('Opacity',100),property('Erase',false)])],['Auto-Layout','⋮'],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
+function connectionOption(name,key,options){
+ const field=property(name,options);
+ field.lastChild.value=nextConnection[key];
+ dialog(name,[field,button('OK',()=>{nextConnection[key]=field.lastChild.value;$('dialog').close();})]);
+}
+const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>dialog('Fill Color',[property('Fill Color','#163a32')])],['Line Color','╱',()=>dialog('Line Color',[property('Line Color','#7890a8')])],['Shadow','◫',()=>toggle('Shadow')],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',()=>dialog('Insert',['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',()=>dialog('Freehand',[property('Color','#22c55e'),property('Width',2),property('Opacity',100),property('Erase',false)])],['Auto-Layout','⋮'],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
 for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(handler===beginConnection)item.id='connect-shapes';}
 for(const r of document.querySelectorAll('.ruler'))for(let n=0;n<=900;n+=100)r.append(make('span',n));
 document.addEventListener('keydown',e=>{
