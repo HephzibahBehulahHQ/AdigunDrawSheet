@@ -1034,6 +1034,32 @@ function standalonePage(){
  return '<!doctype html>'+output.documentElement.outerHTML;
 }
 function downloadHtml(){downloadBlob(standalonePage(),'text/html;charset=utf-8','.html');}
+function iframeMarkup(html,title){
+ const frame=make('iframe');
+ frame.title=title||'AdigunDrawSheet diagram';
+ frame.setAttribute('sandbox','');
+ frame.setAttribute('loading','lazy');
+ frame.setAttribute('width','100%');
+ frame.setAttribute('height','480');
+ frame.srcdoc=html;
+ return frame.outerHTML;
+}
+function embedDiagram(kind){
+ const area=make('textarea');area.rows=8;area.readOnly=true;area.setAttribute('aria-label','Embed code');
+ const status=make('p');status.setAttribute('role','status');
+ const copy=button('Copy Code',async()=>{
+  try{await navigator.clipboard.writeText(area.value);status.textContent='Embed code copied.';}
+  catch{area.focus();area.select();status.textContent='Select and copy the embed code.';}
+ });
+ try{
+  if(kind==='SVG')area.value=buildStandaloneSvg();
+  else{
+   const html=standalonePage();
+   area.value=kind==='IFrame'?iframeMarkup(html,$('title').value):html;
+  }
+ }catch{status.textContent='This page could not be embedded.';copy.disabled=true;}
+ dialog('Embed '+kind,[area,status,copy]);
+}
 function printDiagram(){
  const preview=document.createElement('iframe');
  preview.title='Print diagram';preview.setAttribute('sandbox','allow-same-origin allow-modals');
@@ -1365,7 +1391,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
