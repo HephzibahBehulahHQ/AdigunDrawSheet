@@ -34,6 +34,7 @@ const catalog = {
       "Export...",
       [
         "Export as",
+        "AdigunDrawSheet JSON",
         "PNG",
         "JPEG",
         "SVG",
