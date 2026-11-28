@@ -1030,6 +1030,7 @@ const miscImages={
  'Label 2':{width:120,height:80,glyph:[54,5,52,37],frame:true,caption:'Label',vertical:'Bottom'},
 };
 const miscTables={
+ 'Vertical List':{columns:1,rows:4,width:60,height:60,grid:false,frameless:true,leftAlign:true,cells:['Item 1','Item 2','Item 3','Item 4']},
  'Table 1':{columns:3,rows:3,width:180,height:120},
  'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true},
  'Table with Title 1':{columns:3,rows:3,width:180,height:150,titleHeight:30},
@@ -1067,16 +1068,15 @@ let sketchPatternSequence=0;
 const miscText={
  'Autosize Text':{name:'Text',width:60,height:30,text:{'Word Wrap':false}},
  'Autosize Title':{name:'Autosize Title',width:160,height:40,text:{Size:25,Bold:true,'Word Wrap':false}},
- Link:{name:'Link',width:60,height:40,text:{Underline:true},link:'https://www.draw.io/'},
+ Link:{name:'Link',width:60,height:40,text:{Underline:true,'Font Color':'#0000ee'},link:'https://www.draw.io'},
  'Curved Text':{name:'Curved Text',width:70,height:50},
  'Slanted Text Left':{name:'Text',width:100,height:60,transform:'skewY(30)'},
  'Slanted Text Right':{name:'Text',width:100,height:60,transform:'skewY(-30)'},
  'Slanted Text Top':{name:'Text',width:100,height:60,transform:'matrix(.866 -.5 .866 .5 0 0)'},
- Variable:{name:'%name% Text',width:100,height:24,data:[['name','Variable']]},
- Timestamp:{name:'%date{ddd mmm dd yyyy HH:MM:ss}%',width:220,height:24,text:{'Word Wrap':false}},
- 'Unordered List':{name:'Value 1\nValue 2\nValue 3',width:100,height:80,text:{Alignment:'Left',Vertical:'Top'}},
- 'Ordered List':{name:'Value 1\nValue 2\nValue 3',width:100,height:80,text:{Alignment:'Left',Vertical:'Top'}},
- 'Vertical List':{name:'Item 1\nItem 2\nItem 3\nItem 4',width:80,height:80,text:{Alignment:'Left',Vertical:'Top'}},
+ Variable:{name:'%name% Text',width:80,height:20,data:[['name','Variable']]},
+ Timestamp:{name:'%date{ddd mmm dd yyyy HH:MM:ss}%',width:160,height:20,text:{'Word Wrap':false}},
+ 'Unordered List':{name:'Value 1\nValue 2\nValue 3',width:100,height:80,text:{Alignment:'Left'}},
+ 'Ordered List':{name:'Value 1\nValue 2\nValue 3',width:100,height:80,text:{Alignment:'Left'}},
 };
 let curvedLabelSequence=0;
 const timestampFormat=new Intl.DateTimeFormat('en-GB',{weekday:'short',month:'short',day:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit',second:'2-digit',hourCycle:'h23'});
@@ -1405,7 +1405,7 @@ const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
  Basic:[...basicStencils.keys(),...Object.keys(basicPartialRectangles)],
  Advanced:[...Object.keys(advancedPrimitives),'Process Bar','Advanced Container','Advanced List','Advanced List Item'],
- Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
+ Misc:[...Object.keys(miscText),'Vertical List','Note',...Object.keys(miscTables).filter(kind=>kind!=='Vertical List'),...Object.keys(miscSketches),
   'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
   'Horizontal Line','Vertical Line','Horizontal Backbone','Vertical Backbone','Horizontal Crossbar','Vertical Crossbar',...Object.keys(miscImages),
   'Shape Group','Partial Rectangle (Top and Bottom)','Partial Rectangle (Left and Right)','Partial Rectangle (Open Top)','Waypoint',
@@ -3956,7 +3956,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
   frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
-  for(const [cx,cy,hx,hy] of [[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]]){
+  for(const [cx,cy,hx,hy] of (n.kind==='Autosize Text'?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
    const handle=svg('circle',{cx,cy,r:5,fill:'#22c55e',stroke:'#0b1220',class:'resize-handle','data-edge':hx+','+hy});
    handle.style.cursor=hx&&hy?(hx===hy?'nwse-resize':'nesw-resize'):hx?'ew-resize':'ns-resize';
    handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
