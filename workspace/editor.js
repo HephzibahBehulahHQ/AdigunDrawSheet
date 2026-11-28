@@ -387,6 +387,32 @@ function openShapeLink(node){
  const url=shapeLink(node.link);
  if(url)window.open(url,'_blank','noopener,noreferrer');
 }
+function editShapeGeometry(){
+ const node=pages[page].nodes[selected];if(!node)return;
+ const fields=[
+  ['x','X',node.x],['y','Y',node.y],['width','Width',node.width??160],
+  ['height','Height',node.height??64],['angle','Angle',node.angle??0]
+ ].map(([key,label,value])=>{
+  const row=property(label,value),input=row.lastChild;
+  input.required=true;input.step='any';input.disabled=Boolean(node.locked);
+  input.min=['width','height'].includes(key)?12:-1000000;
+  input.max=1000000;
+  return {key,row,input,value};
+ });
+ const apply=button('Apply',()=>{
+  if(node.locked||fields.some(({input})=>!input.reportValidity()))return;
+  const changes=fields.filter(({input,value})=>input.valueAsNumber!==value);
+  if(changes.length){
+   checkpoint();
+   for(const {key,input} of changes)node[key]=input.valueAsNumber;
+   render();
+  }
+  $('dialog').close();
+ });
+ apply.disabled=Boolean(node.locked);
+ dialog('Edit Geometry',[...fields.map(({row})=>row),apply]);
+ if(!node.locked){fields[0].input.focus();fields[0].input.select();}
+}
 function editShapeLink(){
  const node=pages[page].nodes[selected];if(!node)return;
  const row=property('Link',node.link||''),input=row.lastChild,message=make('p');
@@ -489,6 +515,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
   active[key]=next;render();
  }};panel.append(row);}
  if(active&&tab==='Arrange'){
+  panel.append(button('Edit Geometry',editShapeGeometry));
   for(const name of ['To Front','To Back','Bring Forward','Send Backward','Autosize'])panel.append(button(name,actions[name]));
  }
  if(active&&tab==='Style'){panel.append(button('Edit Style...',editShapeStyle));
@@ -893,7 +920,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
