@@ -42,6 +42,7 @@ const generalPrimitives={
  Card:{width:80,height:100,name:''},
  Callout:{width:120,height:80,name:''},
  'Wedge Callout':{width:120,height:80,name:''},
+ Actor:{width:30,height:60,name:'Actor',text:{'Word Wrap':false}},
  Or:{width:60,height:80,name:''},
  And:{width:60,height:80,name:''},
  'Data Storage':{width:100,height:80,name:''},
@@ -2652,6 +2653,14 @@ function geometry(kind,style,chamfer,data,dimensions){
   );
   return group;
  }
+ if(shape==='Actor'){
+  const actor=svg('g',{});
+  actor.append(
+   svg('ellipse',{cx:80,cy:8,rx:40,ry:8,...style}),
+   svg('path',{d:'M80 16V'+(128/3)+'M0 '+(64/3)+'H160M0 64L80 '+(128/3)+'L160 64',...style,fill:'none'})
+  );
+  return actor;
+ }
  const paths={
   Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M0 0L160 32L0 64Z',
@@ -2664,13 +2673,17 @@ function geometry(kind,style,chamfer,data,dimensions){
    const center=Math.max(halfBase,Math.min(160-halfBase,60));
    return 'M0 0H160V64H'+(center+halfBase)+'L40 96L'+(center-halfBase)+' 64H0Z';
   })(),
-  'Data Storage':'M22 2H157C131 17 131 47 157 62H22C-5 47 -5 17 22 2Z',
+  'Data Storage':(()=>{
+   const inset=Math.min(160,3200/(dimensions?.width??100));
+   return 'M'+inset+' 0H160Q'+(160-2*inset)+' 32 160 64H'+inset+'Q'+(-inset)+' 32 '+inset+' 0Z';
+  })(),
   Container:'M1 1H159V63H1Z',
   'Vertical Container':'M1 1H159V63H1Z M1 10H159',
   'Advanced Container':'M1 1H159V63H1Z M1 10H159',
   'Horizontal Container':'M1 1H159V63H1Z M23 1V63',
   'List Item':'M1 1H159V63H1Z',
-  And:'M20 3H80C159 3 159 61 80 61H20Z',
+  Or:'M0 0Q160 0 160 32Q160 64 0 64Q80 32 0 0Z',
+  And:'M0 0Q160 0 160 32Q160 64 0 64Z',
   'Cylinder/Database':'M0 13C0 -4 160 -4 160 13V53C160 70 0 70 0 53ZM0 13C0 30 160 30 160 13',
   Cloud:'M40 16C8 16 0 32 25.6 35.2C0 42.24 28.8 57.6 49.6 51.2C64 64 112 64 128 51.2C160 51.2 160 38.4 140 32C160 19.2 128 6.4 100 12.8C80 3.2 48 3.2 40 16Z',
   Document:'M0 0H160V54.4Q120 37.12 80 54.4Q40 71.68 0 54.4V9.6Z',
@@ -2691,7 +2704,6 @@ function geometry(kind,style,chamfer,data,dimensions){
   Activation:'M69 2H91V62H69Z',
   'Predefined Process':'M4 4H156V60H4Z M23 4V60M137 4V60',
   'Manual Input':'M5 17L155 4V60H5Z',Delay:'M5 4H100C162 4 162 60 100 60H5Z',
-  Actor:'M80 21V42M60 29H100M80 42L62 61M80 42L98 61 M89 12A9 9 0 1 0 71 12A9 9 0 1 0 89 12',
   'Horizontal Line':'M6 32H154','Vertical Line':'M80 3V61',
   'Directional Arrow':'M6 24H115V9L154 32L115 55V40H6Z',
   'Double Arrow':'M5 32L40 9V24H120V9L155 32L120 55V40H40V55Z',
@@ -2710,11 +2722,6 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  if(shape==='Text'||shape==='Textbox'||Object.hasOwn(miscText,shape))return svg('rect',{width:160,height:64,fill:'transparent'});
  if(shape==='Process Bar'||shape==='Advanced List Item')return svg('rect',{width:160,height:64,fill:'transparent'});
- if(shape==='Or'){
-  const group=svg('g',{});
-  group.append(svg('path',{d:'M20 3Q101 0 145 32Q101 64 20 61Q54 32 20 3Z',...style}),svg('path',{d:'M9 3Q43 32 9 61',...style,fill:'none'}));
-  return group;
- }
  if(paths[shape])return svg('path',{d:paths[shape],...style});
  if(shape.endsWith(' Event')){
   const g=svg('g',{});
@@ -2776,7 +2783,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
@@ -3381,7 +3388,7 @@ function shapeLabel(node,sx,sy,preview=false){
  }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const x=align==='Left'?80-width/2+8+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=node.kind==='Icon'?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const y=['Icon','Actor'].includes(node.kind)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
