@@ -1336,7 +1336,35 @@ const mockupContainers=new Map([
  'Mockup Containers: '+name+(type==='message'?' (message)':''),{name,width,height,type,fields},
 ]));
 const mockupContainerColors={fill:'#ffffff',stroke:'#666666'};
+const numberedFormFields=(prefix,count)=>Array.from({length:count},(_,i)=>[prefix+' '+(i+1),prefix+' '+(i+1)]);
+const mockupForms=new Map([
+ ['Checkbox',105,24,'checkbox',[['Option 1','Option 1'],['Checked','']]],
+ ['Checkboxes',150,120,'checkbox',[...numberedFormFields('Option',4),['Checked','3']]],
+ ['Radiobutton',105,24,'radio',[['Setting 1','Setting 1'],['Selected','0']]],
+ ['Radiobutton Group',150,120,'radio',[...numberedFormFields('Setting',4),['Selected','3']]],
+ ['Color Picker',40,40,'color',[['Color','#aaddff']]],
+ ['Combo Box',150,30,'combo',[['Text','Option 1']],'#ddeeff'],
+ ['Spinner',150,60,'spinner',[['Value','100']],'#aaddff'],
+ ['Menu Bar',540,30,'menu',['File','Edit','Options','Tools','Window','Help'].map((name,i)=>['Item '+(i+1),name])],
+ ['Horizontal Slider',150,30,'slider',[['Position','20']]],
+ ['Vertical Slider',30,150,'slider',[['Position','20']]],
+ ['List Box',150,200,'list',[['Title','Title'],...numberedFormFields('Item',4),['Selected','3']]],
+ ['Password Field',150,30,'password',[['Text','********']]],
+ ['Horizontal Splitter',350,10,'splitter',[]],
+ ['Vertical Splitter',10,350,'splitter',[]],
+ ['Wedge Bar',230,30,'wedge',mockupTabs],
+ ['Formatting Toolbar 1',136,31,'toolbar1',[]],
+ ['Formatting Toolbar 2',235,31,'toolbar2',[]],
+ ['Formatting Toolbar 3',176,38,'toolbar3',[]],
+ ['Search Box',150,30,'search',[['Text','Search']]],
+ ['Sign In',200,300,'SignIn',mockupFormComposites.SignIn.filter(cell=>cell.field).map(cell=>[cell.field,cell.value])],
+ ['Calendar',160,175,'Calendar',[['Month','October 2014'],['Selected day','24']]],
+ ['Email',400,300,'Email',mockupFormComposites.Email.filter(cell=>cell.field).map(cell=>[cell.field,cell.value])],
+].map(([name,width,height,type,fields,fill='#ffffff'])=>[
+ 'Mockup Forms: '+name,{name,width,height,type,fields,fill,stroke:'#999999'},
+]));
 const libraryShapes={
+ 'Mockup Forms':[...mockupForms.keys()],
  'Mockup Containers':[...mockupContainers.keys()],
  'Mockup Buttons':[...mockupButtons.keys()],
  Sitemap:[...sitemapStencils.keys()],
@@ -2140,8 +2168,136 @@ function drawMockupContainer(template,style,data){
  }
  return group;
 }
+function drawMockupFormComposite(group,cells,style,get,calendar){
+ for(const {x,y,w,h,type,field,value,style:original} of cells){
+  let paint=original;
+  if(calendar&&y>=48&&y<=128&&(y<128||x<=50)&&/^\d+$/.test(value)){
+   const active=Number(value)===Number(get('Selected day'));
+   paint={...paint,fillColor:active?'#008cff':'#ffffff',strokeColor:active?'#ff0000':'#999999',
+    fontColor:active?'#ffffff':'#999999',strokeWidth:active?2:1};
+  }
+  if(type==='line'){
+   group.append(svg('path',{d:`M${x} ${y+h/2}H${x+w}`,stroke:paint.strokeColor,'stroke-width':paint.strokeWidth??1}));
+   continue;
+  }
+  if(type==='rrect'){
+   const base=x===0&&y===0;
+   group.append(svg('rect',{x,y,width:w,height:h,rx:paint.rSize??0,fill:base?style.fill:paint.fillColor??'#ffffff',
+    stroke:base?style.stroke:paint.strokeColor??'none','stroke-width':paint.strokeWidth??1}));
+  }
+  const content=field?get(field):value;
+  if(!content)continue;
+  const {align='center',fontSize=12,verticalAlign}=paint;
+  const tx=align==='left'?x+Number(paint.spacingLeft??0):align==='right'?x+w-Number(paint.spacingRight??0):x+w/2;
+  const label=svg('text',{x:tx,y:verticalAlign==='top'?y+3:y+h/2,'font-size':fontSize,fill:paint.fontColor??'#666666',
+   'text-anchor':{left:'start',right:'end',center:'middle'}[align],'dominant-baseline':verticalAlign==='top'?'hanging':'central',
+   'font-weight':Number(paint.fontStyle)&1?700:400,'text-decoration':Number(paint.fontStyle)&4?'underline':'none'});
+  if(verticalAlign==='top'){
+   const lines=content.split('\n').flatMap(line=>wrapLabel(line,Math.floor((w-8)/(fontSize*.58))));
+   lines.slice(0,Math.floor((h-5)/(fontSize*1.2))).forEach((line,i)=>{
+    const span=svg('tspan',{x:tx,dy:i?fontSize*1.2:0});span.textContent=line;label.append(span);
+   });
+  }else label.textContent=content;
+  group.append(label);
+ }
+}
+function drawMockupForm(template,style,data){
+ const {width,height,type,fields}=template;
+ const group=svg('g',{transform:`scale(${160/width} ${64/height})`,opacity:style.opacity??1});
+ const vertical=height>width&&(type==='slider'||type==='splitter');
+ const surface=vertical?svg('g',{transform:`translate(0 ${height}) rotate(-90)`}):group;
+ if(vertical)group.append(surface);
+ const w=vertical?height:width,h=vertical?width:height;
+ const {fill,stroke}=style;
+ const get=key=>data?.find(([name])=>name===key)?.[1]??fields.find(([name])=>name===key)?.[1];
+ const rect=(x,y,width,height,attrs={})=>surface.append(svg('rect',{x,y,width,height,fill,stroke,...attrs}));
+ const path=(d,attrs={})=>surface.append(svg('path',{d,fill:'none',stroke,...attrs}));
+ const circle=(cx,cy,r,attrs={})=>surface.append(svg('circle',{cx,cy,r,fill,stroke,...attrs}));
+ const text=(key,x,y,attrs={})=>{
+  const label=svg('text',{x,y,fill:'#666666','font-size':17,'dominant-baseline':'central',...attrs});
+  label.textContent=get(key);surface.append(label);
+ };
+ rect(0,0,w,h,{fill:'transparent',stroke:'none'});
+ if(mockupFormComposites[type]){
+  drawMockupFormComposite(group,mockupFormComposites[type],style,get,type==='Calendar');
+ }else if(type.startsWith('toolbar')){
+  for(const [tag,attrs,content] of mockupFormattingArtwork[Number(type.at(-1))-1]){
+   const element=svg(tag,attrs);
+   if(content!==undefined)element.textContent=content;
+   group.append(element);
+  }
+ }else if(type==='wedge'){
+  const active=Math.min(3,Math.max(1,Math.trunc(Number(get('Selected tab'))||2)));
+  for(let i=1;i<=3;i++){
+   const x=10+(i-1)*75;
+   path(`M${x} 30V0H${x+70}V30`,{fill:i===active?'#008cff':fill,stroke:i===active?'#008cff':'#666666'});
+   text('Tab '+i,x+5,15,i===active?{fill:'#ffffff'}:{});
+  }
+ }else if(type==='checkbox'||type==='radio'){
+  const radio=type==='radio',count=fields.length-1,row=h/count;
+  const checked=radio?[Number(get('Selected'))]:get('Checked').split(',').map(Number);
+  for(let i=1;i<=count;i++){
+   const y=(i-.5)*row,active=checked.includes(i);
+   const mark={fill:active?'#aaaaaa':'#eeeeee',stroke:active?'#444444':stroke};
+   if(radio){
+    circle(7.5,y,7.5,mark);
+    if(active)circle(7.5,y,4.5,{fill:'#444444',stroke:'none'});
+   }else{
+    rect(0,y-7.5,15,15,mark);
+    if(active)path(`M3 ${y}l3 3 6 -6`,{stroke:'#444444','stroke-width':2});
+   }
+   text((radio?'Setting ':'Option ')+i,19,y);
+  }
+ }else if(type==='color'){
+  const color=get('Color');
+  rect(0,0,w,h,{rx:2});
+  rect(4,4,32,32,{fill:/^#[\da-f]{6}$/i.test(color)?color:'#aaddff',stroke:'none'});
+  path('M30 30H40V38Q40 40 38 40H30Z',{fill:'#ffffff',stroke:'none'});
+  path('M30.8 30.8L35 39.2L39.2 30.8Z',{fill:'#999999',stroke:'none'});
+  rect(0,0,w,h,{rx:2,fill:'none'});
+ }else if(type==='slider'){
+  const position=progressValue(data,'Position',20)/100;
+  path(`M0 15H${w}`);path(`M0 15H${w*position}`,{stroke:'#ddeeff'});
+  circle(5+(w-10)*position,15,10);
+ }else if(type==='splitter'){
+  rect(0,0,w,h,{stroke:'none'});path(`M0 0H${w}M0 10H${w}`);
+  for(const x of [w/2-15,w/2,w/2+15])circle(x,5,2,{fill:stroke,stroke:'none'});
+ }else{
+  rect(0,0,w,h,{rx:type==='combo'?5:0});
+  if(type==='menu'){
+   fields.forEach(([key],i)=>{
+    if(i)path(`M${i*90} 0V30`);
+    text(key,45+i*90,15,{'text-anchor':'middle'});
+   });
+  }else if(type==='list'){
+   path('M0 30H150');text('Title',75,15,{fill:'#008cff','text-anchor':'middle'});
+   for(let i=1;i<=4;i++){
+    if(Number(get('Selected'))===i)rect(1,10+i*20,148,20,{fill:'#ddeeff',stroke:'none'});
+    text('Item '+i,7,20+i*20);
+   }
+  }else if(type==='spinner'){
+   rect(0,0,127.5,60,{fill:'#ffffff'});
+   path('M127.5 30H150');
+   path('M132 20L138.75 10L145.5 20ZM132 40L138.75 50L145.5 40Z',{fill:'#ffffff',stroke:'none'});
+   text('Value',63.75,30,{'text-anchor':'middle'});
+  }else{
+   if(type==='combo'){
+    path('M120 0H145Q150 0 150 5V25Q150 30 145 30H120Z',{fill:'#aaddff'});
+    path('M128 10L135 20L142 10Z',{fill:'#ffffff',stroke:'none'});
+   }
+   if(type==='search'){
+    circle(w-10,h/2-3,5,{fill:'none',stroke:'#008cff'});
+    path(`M${w-19} ${h/2+9}L${w-13} ${h/2+1}`,{stroke:'#008cff'});
+   }
+   text('Text',5,h/2);
+  }
+ }
+ return group;
+}
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
+ const form=mockupForms.get(shape);
+ if(form)return drawMockupForm(form,style,data);
  const mockupContainer=mockupContainers.get(shape);
  if(mockupContainer)return drawMockupContainer(mockupContainer,style,data);
  const mockup=mockupButtons.get(shape);
@@ -2542,6 +2698,13 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+ const form=mockupForms.get(shape);
+ if(form){
+  const width=Math.min(160,64*form.width/form.height),height=width*form.height/form.width;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(drawMockupForm(form,form));el.append(fit);
+  return el;
+ }
  const container=mockupContainers.get(shape);
  if(container){
   const width=Math.min(160,64*container.width/container.height),height=width*container.height/container.width;
@@ -2899,6 +3062,11 @@ async function insertLibraryShape(kind,point){
  }
 }
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
+ const form=mockupForms.get(name);
+ if(form){
+  const {width,height,fill,stroke,fields}=form;
+  attributes={width,height,name:'',fill,stroke,lineWidth:1,data:fields.map(pair=>[...pair]),...attributes};
+ }
  const container=mockupContainers.get(name);
  if(container)attributes={width:container.width,height:container.height,name:'',lineWidth:1,
   ...mockupContainerColors,data:container.fields.map(pair=>[...pair]),...attributes};
@@ -3382,6 +3550,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(mockupForms.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupContainers.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupButtons.has(node.kind)){editShapeData(node);return;}
  if(kubernetesStencils.get(node.kind)?.label){editShapeData(node);return;}
@@ -3745,7 +3914,7 @@ function editShapeData(node=pages[page].nodes[selected]){
  function add(key='',value=''){
   if(fields.length>=40)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
-  const k=make('input'),v=make((ios6Dialogs.has(node.kind)&&key==='Description'||mockupContainers.has(node.kind)&&key==='Message')?'textarea':'input');
+  const k=make('input'),v=make((ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
    input.value=initial;input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=max;input.style.minWidth=0;
   }
@@ -3867,7 +4036,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
