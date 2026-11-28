@@ -279,6 +279,12 @@ const activeDirectoryKeys=activeDirectoryFiles.map(([name,file,width,height,poin
  libraryImageEntries.set(key,{name,url,width,height,points,svg:true});
  return key;
 });
+const androidDevices={
+ 'Android: Phone':{width:200,height:390,phone:true},
+ 'Android: Phone (landscape)':{width:390,height:200,phone:true,landscape:true},
+ 'Android: Tab':{width:472,height:686},
+ 'Android: Tab (landscape)':{width:686,height:472,landscape:true},
+};
 const basicPartialRectangles={
  'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
  'Basic: Partial Rectangle (Left)':'M2 2V62',
@@ -389,6 +395,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
+ Android:Object.keys(androidDevices),
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -403,6 +410,20 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ if(Object.hasOwn(androidDevices,shape)){
+  const {phone,landscape}=androidDevices[shape];
+  const group=svg('g',{});
+  const insetX=landscape?10:7,insetY=landscape?3:6;
+  group.append(
+   svg('rect',{x:1,y:1,width:158,height:62,rx:phone?10:5,ry:phone?5:3,...style}),
+   svg('rect',{x:insetX,y:insetY,width:160-insetX*2,height:64-insetY*2,rx:1,fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width'],opacity:style.opacity??1})
+  );
+  if(phone){
+   const speaker=landscape?'M5 26V38':'M68 3.5H92';
+   group.append(svg('path',{d:speaker,fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width'],'stroke-linecap':'round'}));
+  }
+  return group;
+ }
  const stencil=libraryStencils.get(shape);
  if(stencil){
   const {width,height,parts}=stencil;
@@ -553,9 +574,9 @@ function stencilPreview(shape){
  const style={fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
- const stencil=libraryStencils.get(shape);
- if(stencil){
-  const width=Math.min(160,64*stencil.width/stencil.height),height=width*stencil.height/stencil.width;
+ const previewSize=libraryStencils.get(shape)||androidDevices[shape];
+ if(previewSize){
+  const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
   fit.append(outline);el.append(fit);
  }else el.append(outline);
@@ -784,6 +805,10 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
  if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
+ if(Object.hasOwn(androidDevices,name)){
+  const {width,height}=androidDevices[name];
+  attributes={width,height,name:'',aspectLocked:true,fillEnabled:false,lineWidth:1.5,...attributes};
+ }
  const stencil=libraryStencils.get(name);
  if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
@@ -1413,7 +1438,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':libraryStencils.get(shape)?.name||libraryImageEntries.get(shape)?.name||shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':libraryStencils.get(shape)?.name||libraryImageEntries.get(shape)?.name||(shape.startsWith('Android: ')?shape.slice(9):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
