@@ -2,7 +2,21 @@ const $ = id => document.getElementById(id);
 const make = (tag, content) => {const el=document.createElement(tag);if(content!==undefined)el.textContent=content;return el;};
 const button = (label, action, icon) => {const el=make('button',icon||label);el.type='button';el.title=label;el.setAttribute('aria-label',label);if(action)el.onclick=action;return el;};
 const svg = (tag, attrs) => {const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
-const general=['Rectangle','Rounded Rectangle','Text','Textbox','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List','List Item','Folder','Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'];
+const general=['Rectangle','Rounded Rectangle','Text','Textbox','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List','List Item'];
+const generalConnectors={
+ Curve:{width:50,height:50,path:'M3 61C158 61 2 3 148 3',head:'M155 3L137 0L141 3L137 10Z'},
+ 'Bidirectional Arrow':{width:100,height:100,path:'M6 59L34 39L38 47L121 12L115 4L154 3L127 25L124 17L41 53L45 61Z',solid:true},
+ Arrow:{width:50,height:50,path:'M6 54L116 10L108 4L154 3L129 28L122 19L11 62Z',solid:true},
+ 'Dashed Line':{width:50,height:50,path:'M4 61L156 3',pattern:'Dashed'},
+ 'Dotted Line':{width:50,height:50,path:'M4 61L156 3',pattern:'Dotted'},
+ Line:{width:50,height:50,path:'M4 61L156 3'},
+ 'Bidirectional Connector':{width:50,height:50,path:'M8 59L148 5',head:'M155 2L135 5L140 8L143 14Z M4 62L25 59L20 55L17 50Z'},
+ 'Directional Connector':{width:50,height:50,path:'M4 61L148 5',head:'M155 2L135 5L140 8L143 14Z'},
+ 'Link Connector':{width:100,height:12,path:'M5 25H155M5 39H155'},
+ 'Connector with Label':{width:100,height:24,path:'M4 32H55M105 32H149',head:'M156 32L139 22L144 32L139 42Z',caption:'Label'},
+ 'Connector with Labels':{width:160,height:40,path:'M4 32H55M105 32H149',head:'M156 32L139 22L144 32L139 42Z',caption:'Label\nSource\nTarget'},
+ 'Connector with Symbol':{width:100,height:24,path:'M4 32H61M99 32H149 M61 21H99V43H61Z M61 21L80 35L99 21',head:'M156 32L139 22L144 32L139 42Z'},
+};
 const generalPrimitives={
  Textbox:{width:180,height:120,name:'Text',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
  Cylinder:{width:60,height:80,name:''},
@@ -108,7 +122,7 @@ function miscTableCells(template){
  return template.cells?.slice()??Array.from({length:template.columns*template.rows},(_,index)=>template.numbered?'Value '+(index+1):'');
 }
 const libraryShapes={
- General:general,
+ General:[...general,...Object.keys(generalConnectors)],
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
  Advanced:['Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
  Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
@@ -141,9 +155,10 @@ function geometry(kind,style,chamfer=16){
   gear.append(svg('path',{d:'M19 2H29L31 9L35 11L42 9L47 17L42 22V26L47 31L42 39L35 37L31 39L29 46H19L17 39L13 37L6 39L1 31L6 26V22L1 17L6 9L13 11L17 9Z M31 24A7 7 0 1 0 17 24A7 7 0 1 0 31 24Z',fill:'#d4af37','fill-rule':'evenodd',stroke:'#956418','stroke-width':1.5}));
   group.append(gear);return group;
  }
- if(Object.hasOwn(miscConnectors,shape)){
-  const connector=miscConnectors[shape];
-  const path=svg('path',{d:connector.path,...style,fill:connector.solid?style.fill:'none'});
+ const connector=Object.hasOwn(generalConnectors,shape)?generalConnectors[shape]:Object.hasOwn(miscConnectors,shape)?miscConnectors[shape]:null;
+ if(connector){
+  const dash=connector.pattern==='Dashed'?'8 5':connector.pattern==='Dotted'?'2 4':'none';
+  const path=svg('path',{d:connector.path,'stroke-dasharray':dash,...style,fill:connector.solid?style.fill:'none'});
   if(!connector.head)return path;
   const group=svg('g',{});
   group.append(path,svg('path',{d:connector.head,fill:style.stroke,opacity:style.opacity??1}));
@@ -253,6 +268,16 @@ function stencilPreview(shape){
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  if(shape==='Textbox'){
   el.append(svg('path',{d:'M22 10H138V54H22Z M34 22H112 M34 32H125 M34 42H100',...style,fill:'none'}));
+ }
+ if(Object.hasOwn(generalConnectors,shape)&&generalConnectors[shape].caption){
+  const label=svg('text',{x:80,y:38,'text-anchor':'middle',fill:'var(--green)','font-size':17});
+  label.textContent=generalConnectors[shape].caption.split('\n')[0];el.append(label);
+  if(shape==='Connector with Labels'){
+   for(const [x,value] of [[20,'Source'],[136,'Target']]){
+    const terminal=svg('text',{x,y:18,'text-anchor':'middle',fill:'var(--green)','font-size':12});
+    terminal.textContent=value;el.append(terminal);
+   }
+  }
  }
  if(['Vertical Container','Horizontal Container','List Item'].includes(shape)){
   const horizontal=shape==='Horizontal Container';
@@ -401,6 +426,10 @@ function insert(name,x=350,y=180,attributes={}){
   const {width,height}=miscConnectors[name];
   attributes={width,height,name:'',...attributes};
  }
+ if(Object.hasOwn(generalConnectors,name)){
+  const {width,height,caption,pattern}=generalConnectors[name];
+  attributes={width,height,name:caption||'',...(pattern?{pattern}:{}),...attributes};
+ }
  if(Object.hasOwn(miscImages,name)){
   const {width,height,aspectLocked,caption,alignment,vertical}=miscImages[name];
   const text={Alignment:alignment||'Center',Vertical:vertical||'Middle'};
@@ -451,6 +480,12 @@ function shapeLabel(node,sx,sy){
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
  if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
+ else if(node.kind==='Connector with Labels'){
+  const [center,source='',target='']=node.name.split('\n');
+  for(const [tx,ty,value] of [[80,32+size*.32,center],[80-width*.35,32-size*.6,source],[80+width*.35,32-size*.6,target]]){
+   const part=svg('tspan',{x:tx,y:ty,'text-anchor':'middle'});part.textContent=value;label.append(part);
+  }
+ }
  else lines.forEach((line,index)=>{const part=svg('tspan',{x:node.kind==='Horizontal Container'?80-width*.428:x,dy:index===0?0:size*1.18});part.textContent=line;label.append(part);});
  if(fmt['Background Color']||fmt['Border Color']){
   const length=Math.min(width,Math.max(...lines.map(line=>line.length),1)*size*.58+8);
@@ -967,7 +1002,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
