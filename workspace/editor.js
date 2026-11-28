@@ -44,6 +44,24 @@ const advancedPrimitives={
  'Off Page Connector':{width:80,height:80,path:'M3 2H157V39L80 62L3 39Z'},
  Delay:{width:80,height:40},
  Display:{width:80,height:40,path:'M28 2H113C141 2 156 19 158 32C156 45 141 62 113 62H28L2 32Z'},
+ 'Arrow Left':{width:100,height:60,path:'M4 32L58 3V19H156V45H58V61Z'},
+ 'Arrow Right':{width:100,height:60,path:'M156 32L102 3V19H4V45H102V61Z'},
+ 'Arrow Up':{width:60,height:100,path:'M80 2L4 24H48V62H112V24H156Z'},
+ 'Arrow Down':{width:60,height:100,path:'M80 62L4 40H48V2H112V40H156Z'},
+ 'Double Arrow':{width:100,height:60},
+ 'Double Arrow Vertical':{width:60,height:100,path:'M80 2L4 20H48V44H4L80 62L156 44H112V20H156Z'},
+ User:{width:40,height:60,path:'M50 17A30 15 0 1 1 110 17A30 15 0 0 1 50 17Z M10 62C10 23 150 23 150 62Z'},
+ Cross:{width:80,height:80,path:'M58 2H102V21H157V43H102V62H58V43H3V21H58Z'},
+ Corner:{width:80,height:80,path:'M3 2H50V43H157V62H3Z'},
+ Tee:{width:80,height:80,path:'M3 2H157V21H104V62H56V21H3Z'},
+ 'Advanced Data Store':{width:60,height:60,path:'M3 2H157V62H3 M28 2V62'},
+ 'Advanced Or':{width:80,height:80,base:'Ellipse',divider:'M24 11L136 53 M136 11L24 53'},
+ Sum:{width:80,height:80,base:'Ellipse',divider:'M1 32H159 M80 2V62'},
+ 'Ellipse with horizontal divider':{width:80,height:80,base:'Ellipse',divider:'M1 32H159'},
+ 'Ellipse with vertical divider':{width:80,height:80,base:'Ellipse',divider:'M80 2V62'},
+ Sort:{width:80,height:80,path:'M80 2L157 32L80 62L3 32Z M3 32H157'},
+ Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
+ Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
 };
 const miscOutlines={
  'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
@@ -163,8 +181,8 @@ function geometry(kind,style,chamfer=16){
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
   const group=svg('g',{});
-  const inner=geometry(advanced.base,{...style,fill:'none'});
-  inner.setAttribute('transform','translate(10 4) scale(.875 .875)');
+  const inner=advanced.divider?svg('path',{d:advanced.divider,...style,fill:'none'}):geometry(advanced.base,{...style,fill:'none'});
+  if(!advanced.divider)inner.setAttribute('transform','translate(10 4) scale(.875 .875)');
   group.append(geometry(advanced.base,style),inner);return group;
  }
  if(Object.hasOwn(miscImages,shape)){
@@ -473,8 +491,8 @@ function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
- if(Object.hasOwn(advancedPrimitives,name)||name==='Double Arrow'){
-  const {width,height,aspectLocked}=advancedPrimitives[name]||{width:100,height:60};
+ if(Object.hasOwn(advancedPrimitives,name)){
+  const {width,height,aspectLocked}=advancedPrimitives[name];
   attributes={width,height,aspectLocked:aspectLocked??false,name:'',...attributes};
  }
  const template=tableTemplate(name);
@@ -1068,7 +1086,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
