@@ -1002,7 +1002,7 @@ function buildStandaloneSvg(){
  return new XMLSerializer().serializeToString(output);
 }
 function exportOptions(){
- const choices=['AdigunDrawSheet JSON','SVG','PNG','JPEG','HTML','URL'];
+ const choices=['AdigunDrawSheet JSON','SVG','PNG','JPEG','PDF','HTML','URL'];
  const format=property('Format',choices);
  const download=button('Download',()=>{
   const action=actions['Export as / '+format.lastChild.value];
@@ -1045,26 +1045,57 @@ function printDiagram(){
  };
  preview.srcdoc=standalonePage();document.body.append(preview);
 }
-async function downloadRaster(type,extension){
- let source;
+async function renderRaster(){
+ const source=URL.createObjectURL(new Blob([buildStandaloneSvg()],{type:'image/svg+xml'}));
  try{
-  source=URL.createObjectURL(new Blob([buildStandaloneSvg()],{type:'image/svg+xml'}));
   const image=new Image();image.src=source;await image.decode();
   const scale=Math.min(2,4096/Math.max(image.naturalWidth,image.naturalHeight));
   const raster=make('canvas');
-  raster.width=Math.max(1,Math.round(image.naturalWidth*scale));
-  raster.height=Math.max(1,Math.round(image.naturalHeight*scale));
-  const context=raster.getContext('2d');
-  if(!context)throw new Error('Canvas rendering unavailable');
-  context.drawImage(image,0,0,raster.width,raster.height);
-  const blob=await new Promise(resolve=>raster.toBlob(resolve,type,.92));
-  if(!blob||blob.type!==type)throw new Error('Requested image format unavailable');
-  downloadBlob(blob,type,extension);
- }catch{
-  if(!$('dialog').open)dialog('Export',[make('p','The page could not be exported as an image.')]);
- }finally{
-  if(source)URL.revokeObjectURL(source);
- }
+  raster.width=Math.max(1,Math.round(image.naturalWidth*scale));raster.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=raster.getContext('2d');if(!context)throw new Error('Canvas rendering unavailable');
+  context.drawImage(image,0,0,raster.width,raster.height);return raster;
+ }finally{URL.revokeObjectURL(source);}
+}
+async function encodeRaster(raster,type){
+ const blob=await new Promise(resolve=>raster.toBlob(resolve,type,.92));
+ if(!blob||blob.type!==type)throw new Error('Requested image format unavailable');
+ return blob;
+}
+async function downloadRaster(type,extension){
+ try{downloadBlob(await encodeRaster(await renderRaster(),type),type,extension);}
+ catch{if(!$('dialog').open)dialog('Export',[make('p','The page could not be exported as an image.')]);}
+}
+function pdfWithJpeg(bytes,width,height,pageWidth,pageHeight){
+ const encoder=new TextEncoder(),parts=[],offsets=[0];
+ let length=0;
+ const append=value=>{const data=typeof value==='string'?encoder.encode(value):value;parts.push(data);length+=data.byteLength;};
+ const object=(index,body,stream)=>{
+  offsets[index]=length;append(index+' 0 obj\n'+body);
+  if(stream){append('\nstream\n');append(stream);append('\nendstream');}
+  append('\nendobj\n');
+ };
+ const margin=24,ratio=Math.min((pageWidth-2*margin)/width,(pageHeight-2*margin)/height);
+ const w=width*ratio,h=height*ratio;
+ const matrix=[w,0,0,h,(pageWidth-w)/2,(pageHeight-h)/2].map(value=>value.toFixed(3)).join(' ');
+ const paint=encoder.encode('q\n'+matrix+' cm\n/Artwork Do\nQ');
+ append('%PDF-1.4\n');append(Uint8Array.from([37,226,227,207,211,10]));
+ object(1,'<< /Type /Catalog /Pages 2 0 R >>');
+ object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+ object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageWidth.toFixed(3)+' '+pageHeight.toFixed(3)+'] /Resources << /XObject << /Artwork 4 0 R >> >> /Contents 5 0 R >>');
+ object(4,'<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.byteLength+' >>',bytes);
+ object(5,'<< /Length '+paint.byteLength+' >>',paint);
+ const xref=length;
+ append('xref\n0 6\n0000000000 65535 f \n');
+ for(const offset of offsets.slice(1))append(String(offset).padStart(10,'0')+' 00000 n \n');
+ append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ return new Blob(parts,{type:'application/pdf'});
+}
+async function downloadPdf(){
+ try{
+  const paper=pageBox(),points=72/(25.4*2.5);
+  const raster=await renderRaster(),jpg=await encodeRaster(raster,'image/jpeg'),bytes=new Uint8Array(await jpg.arrayBuffer());
+  downloadBlob(pdfWithJpeg(bytes,raster.width,raster.height,paper.width*points,paper.height*points),'application/pdf','.pdf');
+ }catch{if(!$('dialog').open)dialog('Export',[make('p','The page could not be exported as PDF.')]);}
 }
 const imageTypes=['image/png','image/jpeg','image/webp'];
 function diagramImage(value){
@@ -1334,7 +1365,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
