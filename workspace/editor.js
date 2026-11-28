@@ -27,6 +27,9 @@ const attachableGeneralConnectors={
  'Bidirectional Connector':'Bidirectional Arrow',
  'Directional Connector':'Directional Arrow',
  'Link Connector':'Line',
+ 'Connector with Label':'Directional Arrow',
+ 'Connector with Labels':'Directional Arrow',
+ 'Connector with Symbol':'Directional Arrow',
 };
 const generalPrimitives={
  Process:{width:120,height:60,name:''},
@@ -3913,6 +3916,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
   }
   drawing.append(path);
+  drawGeneralConnectorDetails(path,edge);
  }
  const eraseTargets=[];
  for(const [index,stroke] of strokes.entries()){
@@ -4304,6 +4308,30 @@ function beginConnection(){
  render();
  if(connectionSource)drawing.querySelectorAll('.node')[selected]?.focus();
 }
+function connectorLabels(kind){
+ if(kind==='Connector with Label')return ['Label'];
+ if(kind==='Connector with Labels')return ['Label','Source','Target'];
+ return [];
+}
+function drawGeneralConnectorDetails(path,edge){
+ const names=connectorLabels(edge.paletteKind);
+ if(!names.length&&edge.paletteKind!=='Connector with Symbol')return;
+ const length=path.getTotalLength();
+ const midpoint=path.getPointAtLength(length/2);
+ const overlay=svg('g',{class:'connector-details','pointer-events':'none'});
+ if(edge.paletteKind==='Connector with Symbol'){
+  const {x,y}=midpoint;
+  overlay.append(svg('rect',{x:x-10,y:y-7,width:20,height:14,fill:'var(--sub)',stroke:'#8da4b9'}));
+  overlay.append(svg('path',{d:'M'+(x-10)+' '+(y-7)+'L'+x+' '+y+'L'+(x+10)+' '+(y-7),fill:'none',stroke:'#8da4b9'}));
+ }
+ for(const [index,name] of names.entries()){
+  const point=index===0?midpoint:path.getPointAtLength(index===1?0:length);
+  const text=svg('text',{x:point.x,y:point.y+(index===0?4:-5),'text-anchor':['middle','start','end'][index],'font-size':12,fill:'var(--text)',stroke:'var(--sub)','stroke-width':4,'paint-order':'stroke'});
+  text.textContent=edge.labels?.[index]??name;
+  overlay.append(text);
+ }
+ drawing.append(overlay);
+}
 function editConnectorEndpoints(edge){
  const documentPage=pages[page];
  const candidates=documentPage.nodes.filter(node=>shapeVisible(node,documentPage));
@@ -4316,17 +4344,22 @@ function editConnectorEndpoints(edge){
   field.append(select);return {field,select};
  };
  const from=endpoint('Source',edge.from),to=endpoint('Target',edge.to);
+ const labels=connectorLabels(edge.paletteKind).map((name,index)=>{const field=property(name,'');field.lastChild.value=edge.labels?.[index]??name;return field;});
+ for(const field of labels)field.lastChild.maxLength=200;
  const save=button('Apply',()=>{
   const source=candidates[Number(from.select.value)],target=candidates[Number(to.select.value)];
   if(!source||!target||source===target)return;
-  if(source.nodeId!==edge.from||target.nodeId!==edge.to){
+  const values=labels.map(field=>field.lastChild.value);
+  const changed=values.some((value,index)=>value!==(edge.labels??connectorLabels(edge.paletteKind))[index]);
+  if(source.nodeId!==edge.from||target.nodeId!==edge.to||changed){
    checkpoint();edge.from=ensureNodeId(source,documentPage.nodes);edge.to=ensureNodeId(target,documentPage.nodes);
+   if(changed)edge.labels=values;
   }
   $('dialog').close();render();
  });
  const update=()=>{save.disabled=from.select.value===to.select.value;};
  from.select.onchange=to.select.onchange=update;update();
- dialog('Connector endpoints',[from.field,to.field,save,button('Cancel',()=>$('dialog').close())]);
+ dialog('Connector endpoints',[from.field,to.field,...labels,save,button('Cancel',()=>$('dialog').close())]);
 }
 function connectTo(target){
  const pending=connectionSource;
@@ -4769,7 +4802,7 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
-     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachableGeneralConnectors,edge.paletteKind)||edge.type!==attachableGeneralConnectors[edge.paletteKind]||edge.routing!==(edge.paletteKind==='Curve'?'Curved':'Straight')))||(edge.relation!==undefined&&(!entityRelationEdges.has(edge.relation)||edge.routing!==(entityRelationEdges.get(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
+     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachableGeneralConnectors,edge.paletteKind)||edge.type!==attachableGeneralConnectors[edge.paletteKind]||edge.routing!==(edge.paletteKind==='Curve'?'Curved':'Straight')))||(edge.relation!==undefined&&(!entityRelationEdges.has(edge.relation)||edge.routing!==(entityRelationEdges.get(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
