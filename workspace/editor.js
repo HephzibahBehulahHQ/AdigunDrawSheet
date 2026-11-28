@@ -92,8 +92,7 @@ function stencilPreview(shape){
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  return el;
 }
-const sample=[{name:'API Gateway',seedKey:'gateway',kind:'Card',x:125,y:210,fill:'#163a32'},{name:'Service Node',seedKey:'service',kind:'Rounded Rectangle',x:375,y:320,fill:'#19334d'},{name:'Database',seedKey:'database',kind:'Cylinder/Database',x:625,y:210,fill:'#322c24'}];
-let pages=[{name:'Page-1',nodes:sample,seed:true}], page=0, selected=0, tab='Style', zoom=1, pan={x:0,y:0}, drag=null;
+let pages=[{name:'Page-1',nodes:[],seed:false}], page=0, selected=null, tab='Diagram', zoom=1, pan={x:0,y:0}, drag=null;
 const past=[], future=[];
 const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value,defaultStyle:structuredClone(defaultStyle)});
 function checkpoint(state=snapshot()){past.push(state);future.length=0;$('save').hidden=false;}
@@ -854,6 +853,14 @@ function validateDiagram(file){
 function replaceDocument(state,id=null,dirty=false){
  restore(state);activeDocumentId=id;past.length=0;future.length=0;$('save').hidden=!dirty;
 }
+function clearCanvas(){
+ const current=pages[page];
+ if(current.nodes.length||current.edges?.length||current.strokes?.length){
+  checkpoint();current.nodes=[];current.edges=[];current.strokes=[];current.seed=false;
+ }
+ connectionSource=null;freehand=null;selected=null;tab='Diagram';drag=null;
+ resetView();
+}
 function newDiagram(){
  const name=property('Name','Untitled Diagram');
  const create=button('Create',()=>{
@@ -920,7 +927,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
