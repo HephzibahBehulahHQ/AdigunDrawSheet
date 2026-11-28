@@ -61,10 +61,11 @@ let pages=[{name:'Page-1',nodes:sample,seed:true}], page=0, selected=0, tab='Sty
 const past=[], future=[];
 const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value});
 function checkpoint(state=snapshot()){past.push(state);future.length=0;$('save').hidden=false;}
-function restore(state){pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
+function restore(state){connectionSource=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
 function history(from,to){if(from.length){to.push(snapshot());restore(from.pop());$('save').hidden=false;}}
-function deleteShape(){if(selected===null||!pages[page].nodes[selected])return;checkpoint();pages[page].nodes.splice(selected,1);selected=null;render();}
+function deleteShape(){if(selected===null||!pages[page].nodes[selected])return;checkpoint();const [removed]=pages[page].nodes.splice(selected,1);pages[page].edges=pages[page].edges?.filter(edge=>edge.from!==removed.nodeId&&edge.to!==removed.nodeId);connectionSource=null;selected=null;render();}
 let shapeClipboard=null;
+let connectionSource=null;
 function copyShape(){const node=pages[page].nodes[selected];if(node)shapeClipboard=structuredClone(node);}
 function cutShape(){if(!pages[page].nodes[selected])return;copyShape();deleteShape();}
 function pasteShape(){if(shapeClipboard)placeShapeCopy(shapeClipboard);}
@@ -72,7 +73,7 @@ function duplicateShape(){const node=pages[page].nodes[selected];if(node)placeSh
 function placeShapeCopy(node){
  checkpoint();
  const copied=structuredClone(node);
- delete copied.seedKey;
+ delete copied.seedKey;delete copied.nodeId;
  copied.x+=24;copied.y+=24;
  pages[page].nodes.push(copied);
  selected=pages[page].nodes.length-1;
@@ -126,13 +127,20 @@ function editLabel(index){
  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply();}};
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
-function render(){const {nodes,seed,orientation}=pages[page];canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));canvas.querySelector(':scope > rect').style.visibility=toggles.has('Grid')?'visible':'hidden';drawing.replaceChildren();
+function render(){const {nodes,seed,orientation,edges=[]}=pages[page];canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));canvas.querySelector(':scope > rect').style.visibility=toggles.has('Grid')?'visible':'hidden';drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',x:48,y:56,width:orientation==='Landscape'?805:530,height:orientation==='Landscape'?480:530,rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
- if(seed)for(const [sourceKey,targetKey] of [['gateway','service'],['service','database']]){
-  const source=nodes.find(node=>node.seedKey===sourceKey),target=nodes.find(node=>node.seedKey===targetKey);
+ const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
+ const links=edges.map(edge=>[byId.get(edge.from),byId.get(edge.to)]);
+ if(seed){
+  const bySeed=new Map(nodes.filter(node=>node.seedKey).map(node=>[node.seedKey,node]));
+  links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
+ }
+ for(const [source,target] of links){
   if(!source||!target)continue;
-  const x1=source.x+(source.width??160),y1=source.y+(source.height??64)/2,x2=target.x,y2=target.y+(target.height??64)/2,mid=(x1+x2)/2;
-  drawing.append(svg('path',{d:`M${x1} ${y1}H${mid}V${y2}H${x2}`,fill:'none',stroke:'#8da4b9','stroke-width':2,'marker-end':'url(#arrow)'}));
+  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
+  const forward=source.x+sw/2<=target.x+tw/2;
+  const x1=source.x+(forward?sw:0),y1=source.y+sh/2,x2=target.x+(forward?0:tw),y2=target.y+th/2,mid=(x1+x2)/2;
+  drawing.append(svg('path',{class:'diagram-connector',d:`M${x1} ${y1}H${mid}V${y2}H${x2}`,fill:'none',stroke:'#8da4b9','stroke-width':2,'marker-end':'url(#arrow)'}));
  }
  nodes.forEach((n,i)=>{
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
@@ -155,11 +163,11 @@ function render(){const {nodes,seed,orientation}=pages[page];canvas.setAttribute
  if(i===selected){const frame=svg('g',{class:'selection-handles'});frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3'}));for(const [cx,cy] of [[-5,-5],[80,-5],[165,-5],[-5,32],[165,32],[-5,69],[80,69],[165,69]])frame.append(svg('circle',{cx,cy,r:4,fill:'#22c55e',stroke:'#0b1220'}));frame.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e'}),svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e'}));if(n.kind==='Card')frame.append(svg('path',{d:'M15 6l5 5-5 5-5-5Z',fill:'#d4af37'}));g.append(frame);}
  if(toggles.has('Connection Arrows')){const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});for(const d of ['M75 -14l5 -8 5 8Z','M75 79l5 8 5 -8Z','M-14 27l-8 5 8 5Z','M174 27l8 5-8 5Z'])arrows.append(svg('path',{d}));g.append(arrows);}
  g.onpointerdown=e=>{
-  if(e.button!==0||e.altKey||n.locked)return;
+  if(e.button!==0||e.altKey||n.locked||connectionSource)return;
   const origin=canvasPoint(e);
   if(origin)drag={mode:'shape',id:e.pointerId,shape:n,index:i,origin,x:n.x,y:n.y,startX:e.clientX,startY:e.clientY};
  };
- const choose=()=>{if(selected!==i)tab='Style';selected=i;render();};g.onclick=e=>{e.stopPropagation();if(selected!==i)choose();};g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
+ const choose=()=>{if(connectionSource){connectTo(n);return;}if(selected!==i)tab='Style';selected=i;render();};g.onclick=e=>{e.stopPropagation();if(connectionSource||selected!==i)choose();};g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!n.locked){
    e.preventDefault();checkpoint();const step=e.shiftKey?10:1;n.x+=movement[0]*step;n.y+=movement[1]*step;selected=i;render();drawing.querySelectorAll('.node')[i]?.focus();return;
@@ -205,11 +213,35 @@ function renderLibraries(){const query=$('search').value.trim().toLowerCase(), l
 $('search').oninput=renderLibraries;
 $('more').onclick=()=>dialog('More Shapes',catalog.libs.map((name,index)=>{const row=property(name,!hiddenLibraries.has(index));row.lastChild.onchange=e=>{e.target.checked?hiddenLibraries.delete(index):hiddenLibraries.add(index);renderLibraries();};return row;}));
 canvas.ondragover=e=>e.preventDefault();canvas.ondrop=e=>{e.preventDefault();const name=e.dataTransfer.getData('text/plain');if(!knownShapes.has(name))return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse());insert(name,pt.x,pt.y);};
+function beginConnection(){
+ const source=pages[page].nodes[selected];
+ if(!source)return;
+ connectionSource=connectionSource===source?null:source;
+ render();
+ if(connectionSource)drawing.querySelectorAll('.node')[selected]?.focus();
+}
+function connectTo(target){
+ const source=connectionSource;
+ connectionSource=null;
+ if(!source||source===target){render();return;}
+ const documentPage=pages[page], nodes=documentPage.nodes;
+ if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to)){render();return;}
+ checkpoint();
+ const ids=new Set(nodes.map(node=>node.nodeId));
+ let next=1;
+ for(const node of [source,target])if(!node.nodeId){
+  while(ids.has('shape-'+next))next++;
+  node.nodeId='shape-'+next;ids.add(node.nodeId);
+ }
+ documentPage.edges??=[];
+ documentPage.edges.push({from:source.nodeId,to:target.nodeId});
+ selected=nodes.indexOf(target);render();
+}
 function canvasPoint(event){
  const matrix=canvas.getScreenCTM();
  return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;
 }
-canvas.onclick=()=>{if(drag?.moved)return;selected=null;tab='Diagram';render();};
+canvas.onclick=()=>{if(drag?.moved)return;connectionSource=null;selected=null;tab='Diagram';render();};
 canvas.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();changeZoom(zoom*(e.deltaY<0?1.1:.9));};
 canvas.onpointerdown=e=>{
  if(e.button!==1&&!e.altKey)return;
@@ -243,7 +275,7 @@ canvas.onpointercancel=e=>{
 };
 function changeZoom(value){zoom=Math.min(4,Math.max(.25,value));const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
 function renderPages(){$('pages').replaceChildren(...pages.map((p,i)=>{const b=button(p.name,()=>switchPage(i));b.classList.toggle('current',i===page);return b;}));}
-function switchPage(i){page=i;selected=null;tab='Diagram';renderPages();resetView();}
+function switchPage(i){connectionSource=null;page=i;selected=null;tab='Diagram';renderPages();resetView();}
 $('addPage').onclick=()=>{let n=1;while(pages.some(p=>p.name==='Page-'+n))n++;checkpoint();pages.push({name:'Page-'+n,nodes:[],seed:false});switchPage(pages.length-1);};
 $('listPages').onclick=()=>dialog('Pages',pages.map((p,i)=>button(p.name,()=>{$('dialog').close();switchPage(i);})));
 $('pageOptions').onclick=()=>{const rename=property('Name',pages[page].name);const action=(name,fn)=>button(name,()=>{$('dialog').close();fn();});dialog('Page options',[rename,action('Rename',()=>{checkpoint();pages[page].name=rename.lastChild.value.trim()||pages[page].name;renderPages();}),action('Duplicate',()=>{checkpoint();const p=structuredClone(pages[page]);p.name+=' Copy';pages.splice(page+1,0,p);switchPage(page+1);}),action('Delete',()=>{if(pages.length>1){checkpoint();pages.splice(page,1);switchPage(Math.min(page,pages.length-1));}}),...[-1,1].map(d=>action(d<0?'Move Left':'Move Right',()=>{const to=page+d;if(to>=0&&to<pages.length){checkpoint();[pages[page],pages[to]]=[pages[to],pages[page]];switchPage(to);}}))]);};
@@ -349,6 +381,14 @@ function validateDiagram(file){
  const color=/^#[0-9a-f]{6}$/i;
  for(const page of source.pages){
   if(typeof page?.name!=='string'||page.name.length>250||!Array.isArray(page.nodes))throw new Error('The file contains an invalid page.');
+  const ids=new Set();
+  for(const node of page.nodes)if(node?.nodeId!==undefined){
+   if(typeof node.nodeId!=='string'||!/^shape-[0-9]+$/.test(node.nodeId)||ids.has(node.nodeId))throw new Error('A page has invalid shape identifiers.');
+   ids.add(node.nodeId);
+  }
+  if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
+     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to))))
+   throw new Error('A page has invalid connectors.');
   total+=page.nodes.length;
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
@@ -479,7 +519,7 @@ function scratchpad(){
  const active=pages[page].nodes[selected];
  const add=button('Add Selection',()=>{scratch.push(structuredClone(active));$('dialog').close();scratchpad();});add.disabled=!active;
  const entries=scratch.map(node=>{
-  const item=button(node.name,()=>{$('dialog').close();insert(node.name,350,180,{...node,seedKey:undefined});});
+  const item=button(node.name,()=>{$('dialog').close();insert(node.name,350,180,{...node,seedKey:undefined,nodeId:undefined});});
   item.prepend(stencilPreview(node.kind));return item;
  });
  const list=make('div');list.className='scratch-list';list.append(...entries);
@@ -506,15 +546,15 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup();if(wasOpen)return;popup=make('div');popup.className='popup';popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');popup.querySelector('button:not(:disabled),summary')?.focus();}
 for(const [name,list] of Object.entries(catalog.menus)){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
 document.addEventListener('click',e=>{if(!e.target.closest('#menus,.popup'))closePopup();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup){const owner=popup.parentElement.firstElementChild;closePopup();owner.focus();}if(popup&&['ArrowDown','ArrowUp'].includes(e.key)){const items=[...popup.querySelectorAll('summary,button:not(:disabled)')].filter(el=>el.getClientRects().length);if(items.length){e.preventDefault();const i=items.indexOf(document.activeElement);items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&connectionSource){connectionSource=null;render();}if(e.key==='Escape'&&popup){const owner=popup.parentElement.firstElementChild;closePopup();owner.focus();}if(popup&&['ArrowDown','ArrowUp'].includes(e.key)){const items=[...popup.querySelectorAll('summary,button:not(:disabled)')].filter(el=>el.getClientRects().length);if(items.length){e.preventDefault();const i=items.indexOf(document.activeElement);items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}}});
 function table(){const grid=make('div');grid.className='table-picker';for(let i=0;i<64;i++){const x=i%8+1,y=Math.floor(i/8)+1;const b=button(x+' × '+y,()=>{$('dialog').close();insert(x+' × '+y+' Table');},'·');const light=()=>[...grid.children].forEach((c,j)=>c.classList.toggle('lit',j%8<x&&Math.floor(j/8)<y));b.onmouseenter=light;b.onfocus=light;grid.append(b);}dialog('Table',[grid]);}
 function control(label,icon,handler){const b=button(label,handler,icon);b.disabled=!handler;$('tools').append(b);return b;}
 control('Shapes','◧',()=>toggle('Shapes'));
 const zoomList=make('select');zoomList.setAttribute('aria-label','Zoom');for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));zoomList.value='100%';zoomList.onchange=()=>changeZoom(parseInt(zoomList.value,10)/100||1);$('tools').append(zoomList);
 const zoomText=make('span','100%');zoomText.id='zoom';zoomText.hidden=true;$('tools').append(zoomText);
 function optionDialog(name,options){const c=property(name,options);dialog(name,[c,button('OK',()=>$('dialog').close())]);}
-const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>dialog('Fill Color',[property('Fill Color','#163a32')])],['Line Color','╱',()=>dialog('Line Color',[property('Line Color','#7890a8')])],['Shadow','◫',()=>toggle('Shadow')],['Connection Type','→',()=>optionDialog('Connection Type',['Line','Directional Arrow','Bidirectional Arrow','Link'])],['Waypoint Routing','⌝',()=>optionDialog('Waypoint Routing',['Straight','Orthogonal','Curved','Entity-Relation'])],['Insert','＋',()=>dialog('Insert',['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Table','▦',table],['Freehand','∿',()=>dialog('Freehand',[property('Color','#22c55e'),property('Width',2),property('Opacity',100),property('Erase',false)])],['Auto-Layout','⋮'],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
-for(const [label,icon,handler] of tools)control(label,icon,handler);
+const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>dialog('Fill Color',[property('Fill Color','#163a32')])],['Line Color','╱',()=>dialog('Line Color',[property('Line Color','#7890a8')])],['Shadow','◫',()=>toggle('Shadow')],['Connection Type','→',()=>optionDialog('Connection Type',['Line','Directional Arrow','Bidirectional Arrow','Link'])],['Waypoint Routing','⌝',()=>optionDialog('Waypoint Routing',['Straight','Orthogonal','Curved','Entity-Relation'])],['Insert','＋',()=>dialog('Insert',['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',()=>dialog('Freehand',[property('Color','#22c55e'),property('Width',2),property('Opacity',100),property('Erase',false)])],['Auto-Layout','⋮'],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
+for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(handler===beginConnection)item.id='connect-shapes';}
 for(const r of document.querySelectorAll('.ruler'))for(let n=0;n<=900;n+=100)r.append(make('span',n));
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
