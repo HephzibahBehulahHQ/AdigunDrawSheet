@@ -1148,7 +1148,7 @@ const iosDevices=new Map(iosDeviceRows.map(([name,width,height,parts])=>[
 const iosControls=new Map([
  ['iOS UI: Slider',{name:'Slider',width:150,height:28,position:20}],
  ['iOS UI: Download bar',{name:'Download bar',width:150,height:32,position:30,label:'Downloading 2 of 6'}],
- ['iOS UI: Adjust',{name:'Adjust',width:80,height:26}],
+ ['iOS UI: Adjust',{name:'Adjust',width:80,height:24}],
 ]);
 for(const [name,width,height,viewWidth,viewHeight,parts] of iosIconRows){
  const key='iOS Icon: '+name;
@@ -1379,21 +1379,24 @@ function drawIosArtwork(icon,style){
  }
  return group;
 }
+// iOS control geometry follows the upstream iOS 7 palette and SVG output.
 function drawIosControl(control,style,data){
  const group=svg('g',{opacity:style.opacity??1});
  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
  if(control.position===undefined){
-  group.append(svg('rect',{x:1,y:1,width:158,height:62,rx:16,ry:20,...style,opacity:1}));
-  group.append(svg('path',{d:'M80 1V63',fill:'none',stroke:style.stroke,'stroke-width':2}));
-  group.append(svg('path',{d:'M25 32H55 M105 32H135 M120 13V51',fill:'none',stroke:'#0080f0','stroke-width':6}));
+  group.append(svg('rect',{width:160,height:64,rx:16,ry:64/3,...style,opacity:1,'vector-effect':'non-scaling-stroke'}));
+  group.append(svg('path',{d:'M80 0V64',fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width'],'vector-effect':'non-scaling-stroke'}));
+  for(const [x,y,width,height] of [[8,6.5,9,2],[36.5,3,2,9],[33,6.5,9,2]]){
+   group.append(svg('rect',{x:x*3.2,y:y*64/15,width:width*3.2,height:height*64/15,fill:'#0080f0'}));
+  }
   return group;
  }
  const pos=160*progressValue(data,'Position',control.position)/100;
- const y=control.label?47:32;
+ const y=32;
  const track=stroke=>({fill:'none',stroke,'stroke-width':2,'vector-effect':'non-scaling-stroke'});
- group.append(svg('path',{d:`M0 ${y}H160`,...track(control.label?style.fill:style.stroke)}));
- if(control.label)group.append(svg('path',{d:`M0 ${y}H${pos}`,...track(style.stroke)}));
- else group.append(svg('ellipse',{cx:pos,cy:y,rx:5.33,ry:11.43,fill:style.fill,stroke:'#a0a0a0','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
+ group.append(svg('path',{d:`M0 ${y}H160`,...track(control.label?style.fill:'#bbbbbb')}));
+ group.append(svg('path',{d:`M0 ${y}H${pos}`,...track(style.stroke)}));
+ if(!control.label)group.append(svg('ellipse',{cx:pos,cy:y,rx:800/control.width,ry:320/control.height,fill:style.fill,stroke:'#bbbbbb','stroke-width':2,'vector-effect':'non-scaling-stroke'}));
  return group;
 }
 function geometry(kind,style,chamfer=16,data){
@@ -2074,7 +2077,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const iosDevice=iosDevices.get(name);
  if(iosDevice)attributes={width:iosDevice.width,height:iosDevice.height,name:'',aspectLocked:true,fill:'#ffffff',stroke:'#c0c0c0',lineWidth:1,...attributes};
  const iosControl=iosControls.get(name);
- if(iosControl)attributes={width:iosControl.width,height:iosControl.height,name:iosControl.label||'',fill:iosControl.label?'#aaaaaa':'#ffffff',stroke:iosControl.position===undefined?'#c0c0c0':'#0080f0',lineWidth:1,...(iosControl.label?{text:{Vertical:'Top',Size:11,Bold:true}}:{}),...attributes};
+ if(iosControl)attributes={width:iosControl.width,height:iosControl.height,name:iosControl.label||'',fill:iosControl.label?'#aaaaaa':'#ffffff',stroke:iosControl.position===undefined?'#000000':'#0080f0',lineWidth:1,...(iosControl.label?{text:{Vertical:'Top',Size:11,Bold:true}}:{}),...attributes};
  if(iosIcon){
   const {width,height}=iosIcon,scale=Math.max(76/Math.max(width,height),32/Math.min(width,height));
   attributes={width:width*scale,height:height*scale,name:'',aspectLocked:true,fillEnabled:false,stroke:'#0080f0',lineWidth:2,...attributes};
