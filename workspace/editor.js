@@ -34,6 +34,8 @@ const generalPrimitives={
  Cloud:{width:120,height:80,name:''},
  Document:{width:120,height:80,name:''},
  'Internal Storage':{width:80,height:80,name:''},
+ Cube:{width:120,height:80,name:''},
+ Step:{width:120,height:80,name:''},
  Trapezoid:{width:120,height:60,name:''},
  Tape:{width:120,height:100,name:''},
  'Wedge Callout':{width:120,height:80,name:''},
@@ -2620,13 +2622,27 @@ function geometry(kind,style,chamfer=16,data,dimensions){
   shapeGroup.append(svg('rect',{width:160,height:64,...style}),svg('path',{d:'M0 '+row+'H160M'+column+' 0V64',...style,fill:'none'}));
   return shapeGroup;
  }
+ if(shape==='Cube'){
+  const width=dimensions?.width??120;
+  const height=dimensions?.height??80;
+  const depth=Math.min(width,height,20);
+  const x=160*depth/width,y=64*depth/height;
+  const group=svg('g',{});
+  group.append(
+   svg('path',{d:'M0 0H'+(160-x)+'L160 '+y+'V64H'+x+'L0 '+(64-y)+'Z',...style}),
+   svg('path',{d:'M0 0H'+(160-x)+'L160 '+y+'H'+x+'Z',fill:'#000','fill-opacity':0.05,opacity:style.opacity??1}),
+   svg('path',{d:'M0 0L'+x+' '+y+'V64L0 '+(64-y)+'Z',fill:'#000','fill-opacity':0.1,opacity:style.opacity??1}),
+   svg('path',{d:'M'+x+' 64V'+y+'L0 0M'+x+' '+y+'H160',...style,fill:'none'})
+  );
+  return group;
+ }
  const paths={
   Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M0 0L160 32L0 64Z',
   Hexagon:(()=>{const inset=Math.min(80,3200/(dimensions?.width??120));return 'M'+inset+' 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H'+inset+'L0 32Z';})(),
   Parallelogram:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 64L'+inset+' 0H160L'+(160-inset)+' 64Z';})(),
-  Trapezoid:'M32 2H128L158 62H2Z',
-  Tape:'M2 10C34 -15 107 31 158 7V53C110 81 54 34 2 59Z',
+  Trapezoid:(()=>{const inset=Math.min(80,3200/(dimensions?.width??120));return 'M0 64L'+inset+' 0H'+(160-inset)+'L160 64Z';})(),
+  Tape:'M0 12.8Q40 35.84 80 12.8Q120 -10.24 160 12.8V51.2Q120 28.16 80 51.2Q40 74.24 0 51.2Z',
   'Wedge Callout':'M3 3H157V51H102L39 63L56 51H3Z',
   'Data Storage':'M22 2H157C131 17 131 47 157 62H22C-5 47 -5 17 22 2Z',
   Container:'M1 1H159V63H1Z',
@@ -2638,8 +2654,8 @@ function geometry(kind,style,chamfer=16,data,dimensions){
   'Cylinder/Database':'M0 13C0 -4 160 -4 160 13V53C160 70 0 70 0 53ZM0 13C0 30 160 30 160 13',
   Cloud:'M40 16C8 16 0 32 25.6 35.2C0 42.24 28.8 57.6 49.6 51.2C64 64 112 64 128 51.2C160 51.2 160 38.4 140 32C160 19.2 128 6.4 100 12.8C80 3.2 48 3.2 40 16Z',
   Document:'M0 0H160V54.4Q120 37.12 80 54.4Q40 71.68 0 54.4V9.6Z',Note:'M18 3H115L145 26V61H18Z M115 3V26H145',
-  Folder:'M4 12H57L69 24H156V61H4Z',Cube:'M27 16L76 1L133 16V49L76 63L27 49Z M27 16L76 30L133 16M76 30V63',
-  Callout:'M4 4H156V48H93L70 63V48H4Z',Step:'M6 3H130L155 32L130 61H6Z',
+  Folder:'M4 12H57L69 24H156V61H4Z',
+  Callout:'M4 4H156V48H93L70 63V48H4Z',Step:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H0L'+inset+' 32Z';})(),
   'Swimlane/Container':'M4 4H156V60H4Z M4 21H156',
   'Collaboration Pool':'M4 2H156V62H4Z M20 2V62 M20 32H156',
   'Choreography Task':'M15 2H145Q154 2 154 11V53Q154 62 145 62H15Q6 62 6 53V11Q6 2 15 2Z M6 17H154 M6 47H154',
@@ -2736,7 +2752,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
