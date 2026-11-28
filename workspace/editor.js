@@ -280,6 +280,19 @@ function connectorPath(source,target,routing){
 function updateViewport(){
  canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));
  const grid=canvas.querySelector(':scope > rect');
+ const settings=pages[page],size=settings.gridSize??20,large=size*5;
+ const minor=$('minor'),major=$('major');
+ for(const [pattern,interval] of [[minor,size],[major,large]]){
+  pattern.setAttribute('width',interval);pattern.setAttribute('height',interval);
+  pattern.querySelector('path').setAttribute('d',`M${interval} 0H0V${interval}`);
+ }
+ const largerTile=major.querySelector('rect');largerTile.setAttribute('width',large);largerTile.setAttribute('height',large);
+ minor.querySelector('path').style.stroke=settings.gridColor||'';
+ major.querySelector('path').style.stroke=settings.gridColor||'';
+ major.querySelector('path').style.strokeOpacity=settings.gridColor?'0.8':'';
+ minor.querySelector('path').style.strokeOpacity=settings.gridColor?'0.38':'';
+ canvas.parentElement.style.backgroundColor=settings.background||'';
+
  for(const [key,value] of Object.entries({x:pan.x-900/zoom,y:pan.y-650/zoom,width:2700/zoom,height:1950/zoom}))grid.setAttribute(key,value);
  grid.style.visibility=toggles.has('Grid')?'visible':'hidden';
  updateRulers();
@@ -574,13 +587,29 @@ function useShapeStyle(kind){
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(t,()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style'){const sw=make('div');sw.className='swatches';for(const c of ['#163a32','#19334d','#322c24','#593345','#323870','#195c54','#7c5626','#364153']){const b=button(c,()=>{if(active){checkpoint();active.fill=c;render();}});b.style.background=c;sw.append(b);}panel.append(sw);}
+ const pageState=pages[page];
+ const pageFields={'Grid Size':'gridSize','Grid Color':'gridColor','Background':'background','Paper Size':'paper','Orientation':'orientation','Page Width (mm)':'paperWidth','Page Height (mm)':'paperHeight'};
  let settings;
- if(!active&&tab==='Diagram')settings={Grid:toggles.has('Grid'),'Grid Size':10,'Page View':toggles.has('Page View'),Background:'#0d1727','Background Image':'','Connection Arrows':toggles.has('Connection Arrows'),'Connection Points':true,Guides:true,'Paper Size':['A4','A3','Letter','Legal','Custom'],Orientation:['Portrait','Landscape']};
+ if(!active&&tab==='Diagram')settings={Grid:toggles.has('Grid'),'Grid Size':pageState.gridSize??20,'Grid Color':pageState.gridColor||'#24384b','Page View':toggles.has('Page View'),Background:pageState.background||getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()||'#0d1727','Background Image':'','Connection Arrows':toggles.has('Connection Arrows'),'Connection Points':toggles.has('Connection Points'),Guides:toggles.has('Guides'),'Paper Size':['A4','A3','Letter','Legal','Custom'],Orientation:['Portrait','Landscape']};
  else if(!active)settings={Sketch:false};
  else if(tab==='Text')settings={Text:active.name,Font:['System','Arial','Georgia','Monospace'],Size:12,Bold:false,Italic:false,Underline:false,Strikethrough:false,Alignment:['Center','Left','Right'],Vertical:['Middle','Top','Bottom'],'Font Color':'#f8fafc','Background Color':'#0b1220','Border Color':'#0b1220','Word Wrap':true,'Formatted Text':false,'Writing Direction':['Automatic','Left to Right','Right to Left'],Top:0,Bottom:0,Left:0,Right:0};
  else if(tab==='Arrange')settings={Width:active.width??160,Height:active.height??64,'Constrain Proportions':active.aspectLocked??false,X:active.x,Y:active.y,Angle:active.angle??0,'Flip Horizontal':active.flipX??false,'Flip Vertical':active.flipY??false};
  else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:active.gradient??false,'Gradient Color':active.gradientColor||'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:false,Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
- for(const [k,v] of Object.entries(settings)){const row=property(k,v);if(active&&tab==='Style'&&k==='Gradient Direction')row.lastChild.value=active.gradientDirection||'South';if(active&&tab==='Style'&&k==='Pattern')row.lastChild.value=active.pattern||'Solid';if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{if(!active&&typeof v==='boolean'&&toggles.has(k)!==e.target.checked)toggle(k);const key={'Fill':'fillEnabled','Fill Color':'fill','Line':'lineEnabled','Stroke Color':'stroke','Gradient':'gradient','Gradient Color':'gradientColor','Gradient Direction':'gradientDirection','Pattern':'pattern','Opacity':'opacity','Width':'lineWidth'}[k];
+ if(!active&&tab==='Diagram'&&pageState.paper==='Custom')Object.assign(settings,{'Page Width (mm)':pageState.paperWidth??210,'Page Height (mm)':pageState.paperHeight??297});
+ for(const [k,v] of Object.entries(settings)){const row=property(k,v);
+ if(!active&&tab==='Diagram'){
+  if(Array.isArray(v))row.lastChild.value=pageState[pageFields[k]]||v[0];
+  if(k==='Background Image')row.lastChild.disabled=true;
+ }if(active&&tab==='Style'&&k==='Gradient Direction')row.lastChild.value=active.gradientDirection||'South';if(active&&tab==='Style'&&k==='Pattern')row.lastChild.value=active.pattern||'Solid';if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{
+ if(!active&&tab==='Diagram'&&pageFields[k]){
+  const field=e.target, value=field.type==='number'?field.valueAsNumber:field.value;
+  if(field.type==='number'){
+   const [min,max]=k==='Grid Size'?[2,200]:[25,2000];
+   if(!Number.isFinite(value)||value<min||value>max){field.value=v;return;}
+  }
+  checkpoint();pageState[pageFields[k]]=value;render();return;
+ }
+ if(!active&&typeof v==='boolean'&&toggles.has(k)!==e.target.checked)toggle(k);const key={'Fill':'fillEnabled','Fill Color':'fill','Line':'lineEnabled','Stroke Color':'stroke','Gradient':'gradient','Gradient Color':'gradientColor','Gradient Direction':'gradientDirection','Pattern':'pattern','Opacity':'opacity','Width':'lineWidth'}[k];
  if(active&&tab==='Style'&&key){const field=e.target;const value=field.type==='checkbox'?field.checked:field.type==='number'?field.valueAsNumber:field.value;if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Opacity'&&value>100)){field.value=v;return;}checkpoint();active[key]=value;render();}
  if(active&&tab==='Text'){
   const field=e.target;
@@ -858,7 +887,7 @@ canvas.onpointercancel=e=>{
 function pageBox(){
  const {orientation='Portrait',paper='A4'}=pages[page];
  const sizes={A4:[210,297],A3:[297,420],Letter:[216,279],Legal:[216,356]};
- const [w,h]=sizes[paper]||sizes.A4;
+ const [w,h]=paper==='Custom'?[pages[page].paperWidth??210,pages[page].paperHeight??297]:(sizes[paper]||sizes.A4);
  const factor=2.5;
  return {x:48,y:56,width:(orientation==='Landscape'?h:w)*factor,height:(orientation==='Landscape'?w:h)*factor};
 }
@@ -950,7 +979,7 @@ function buildStandaloneSvg(){
  const width=Math.ceil(Math.max(1,bounds.width)+padding*2),height=Math.ceil(Math.max(1,bounds.height)+padding*2);
  output.setAttribute('viewBox',[bounds.x-padding,bounds.y-padding,width,height].join(' '));
  output.setAttribute('width',width);output.setAttribute('height',height);
- output.prepend(svg('rect',{x:bounds.x-padding,y:bounds.y-padding,width,height,fill:getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()||'#ffffff'}));
+ output.prepend(svg('rect',{x:bounds.x-padding,y:bounds.y-padding,width,height,fill:pages[page].background||getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()||'#ffffff'}));
  return new XMLSerializer().serializeToString(output);
 }
 function exportOptions(){
@@ -1094,6 +1123,10 @@ function validateDiagram(file){
   if((page.activeLayer!==undefined&&!layerIds.has(page.activeLayer))||
      [...page.nodes,...(Array.isArray(page.strokes)?page.strokes:[])].some(item=>item?.layerId!==undefined&&!layerIds.has(item.layerId)))
     throw new Error('A page refers to an unknown layer.');
+  if(['background','gridColor'].some(key=>page[key]!==undefined&&!color.test(page[key]))||
+    (page.gridSize!==undefined&&(!Number.isFinite(page.gridSize)||page.gridSize<2||page.gridSize>200))||
+    ['paperWidth','paperHeight'].some(key=>page[key]!==undefined&&(!Number.isFinite(page[key])||page[key]<25||page[key]>2000)))
+   throw new Error('A page has invalid appearance settings.');
   total+=page.nodes.length;
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
