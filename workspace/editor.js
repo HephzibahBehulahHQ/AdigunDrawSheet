@@ -30,6 +30,14 @@ const miscSketches={
  'Diamond Sketch':{geometry:'Diamond',color:'#006600'},
 };
 let sketchPatternSequence=0;
+const miscText={
+ 'Autosize Text':{name:'Text',width:60,height:30,text:{'Word Wrap':false}},
+ 'Autosize Title':{name:'Autosize Title',width:160,height:40,text:{Size:25,Bold:true,'Word Wrap':false}},
+ Link:{name:'Link',width:60,height:40,text:{Underline:true},link:'https://www.draw.io/'},
+ 'Slanted Text Left':{name:'Text',width:100,height:60,transform:'skewY(30)'},
+ 'Slanted Text Right':{name:'Text',width:100,height:60,transform:'skewY(-30)'},
+ 'Slanted Text Top':{name:'Text',width:100,height:60,transform:'matrix(.866 -.5 .866 .5 0 0)'},
+};
 function miscTableCells(template){
  return template.cells?.slice()??Array.from({length:template.columns*template.rows},(_,index)=>template.numbered?'Value '+(index+1):'');
 }
@@ -37,7 +45,7 @@ const libraryShapes={
  General:general,
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
  Advanced:['Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
- Misc:['Note',...Object.keys(miscTables),...Object.keys(miscSketches),...Object.keys(miscOutlines),'Horizontal Line','Vertical Line','Waypoint'],
+ Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),...Object.keys(miscOutlines),'Horizontal Line','Vertical Line','Waypoint'],
  Arrows:['Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'],
  Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
@@ -108,7 +116,7 @@ function geometry(kind,style,chamfer=16){
   shell.append(svg('circle',{cx:80,cy:32,r:shape==='Initial State'?12:17,...style,fill:shape==='Initial State'?style.stroke:'none'}));
   if(shape==='Final State')shell.append(svg('circle',{cx:80,cy:32,r:11,fill:style.stroke}));return shell;
  }
- if(shape==='Text')return svg('rect',{width:160,height:64,fill:'transparent'});
+ if(shape==='Text'||Object.hasOwn(miscText,shape))return svg('rect',{width:160,height:64,fill:'transparent'});
  if(paths[shape])return svg('path',{d:paths[shape],...style});
  if(shape.endsWith(' Event')){
   const g=svg('g',{});
@@ -139,6 +147,12 @@ function stencilPreview(shape){
  const template=Object.hasOwn(miscTables,shape)?miscTables[shape]:null;
  el.append(template?drawTable({kind:shape,name:'Table',table:{...template,cells:miscTableCells(template)}},style):geometry(shape,style));
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
+ if(Object.hasOwn(miscText,shape)){
+  const template=miscText[shape];
+  const label=svg('text',{x:80,y:32,'dominant-baseline':'central','text-anchor':'middle',fill:'var(--green)','font-size':20,'font-weight':template.text?.Bold?'700':'400','text-decoration':template.text?.Underline?'underline':'none'});
+  if(template.transform)label.setAttribute('transform',`translate(80 32) ${template.transform} translate(-80 -32)`);
+  label.textContent=template.name;el.append(label);
+ }
  return el;
 }
 let pages=[{name:'Page-1',nodes:[],seed:false}], page=0, selected=null, tab='Diagram', zoom=1, pan={x:0,y:0}, drag=null;
@@ -250,18 +264,30 @@ function insert(name,x=350,y=180,attributes={}){
   attributes={width,height,aspectLocked:false,table:{columns,rows,cells:miscTableCells(template)},...attributes,name:template.titleHeight?'Table':name};
  }
  if(Object.hasOwn(miscSketches,name))attributes={width:120,height:60,fill:miscSketches[name].color,lineWidth:2,name:'',...attributes};
+ if(Object.hasOwn(miscText,name)){
+  const {transform,...template}=structuredClone(miscText[name]);
+  attributes={...template,fillEnabled:false,lineEnabled:false,...attributes};
+ }
  checkpoint();additionalSelection.clear();tagFilter=null;revealActiveLayer(pages[page]);
  pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId:pages[page].activeLayer||'background',name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y});
  selected=pages[page].nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy){
- const fmt=node.text||{},size=fmt.Size??12,width=node.width??160,height=node.height??64;
+ const fmt=node.text||{},width=node.width??160,height=node.height??64;
+ let size=fmt.Size??12;
+ if(node.kind==='Autosize Title'){
+  const lines=node.name.split('\n');
+  const longest=Math.max(1,...lines.map(line=>line.length));
+  size=Math.min(size,Math.max(1,(width-12)/(longest*.66)),Math.max(1,(height-8)/(lines.length*1.18)));
+ }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const x=align==='Left'?80-width/2+8+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
  const y=vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
+ const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
+ if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=node.name.split('\n').flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
@@ -333,7 +359,20 @@ function editTable(node){
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;if(node.table){editTable(node);return;}
  const input=make('textarea');input.setAttribute('aria-label','Text');input.rows=3;input.value=node.name;
- const apply=()=>{if(input.value!==node.name){checkpoint();node.name=input.value;render();renderLibraries();}$('dialog').close();drawing.querySelectorAll('.node')[index]?.focus();};
+ const apply=()=>{
+  if(input.value!==node.name){
+   checkpoint();node.name=input.value;
+   if(node.kind==='Autosize Text'){
+    const lines=node.name.split('\n'),size=node.text?.Size??12;
+    const context=make('canvas').getContext('2d');
+    context.font=(node.text?.Bold?'bold ':'')+size+'px '+(node.text?.Font==='System'||!node.text?.Font?'system-ui':node.text.Font);
+    node.width=Math.max(24,Math.ceil(Math.max(...lines.map(line=>context.measureText(line).width)))+16);
+    node.height=Math.max(30,Math.ceil(lines.length*size*1.18)+12);
+   }
+   render();renderLibraries();
+  }
+  $('dialog').close();drawing.querySelectorAll('.node')[index]?.focus();
+ };
  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply();}};
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
