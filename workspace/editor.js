@@ -285,6 +285,24 @@ const androidDevices={
  'Android: Tab':{width:472,height:686},
  'Android: Tab (landscape)':{width:686,height:472,landscape:true},
 };
+const androidControls=new Map([
+ ['Action Bar',185,30,'','#1a1a1a',null,'#ffffff',2],
+ ['Action Bar (Bright)',185,30,'','#e6e6e6',null,'#333333',2],
+ ['Action Bar Landscape',320,30,'','#1a1a1a',null,'#ffffff',2],
+ ['Action Bar Landscape (Bright)',320,30,'','#e6e6e6',null,'#333333',2],
+ ['Button (Normal)',105.5,16.88,'Normal','#666666','#4d4d4d','#ffffff',1],
+ ['Button (Focused)',105.5,16.88,'Focused','#666666','#999999','#ffffff',1],
+ ['Button (Pressed)',105.5,16.88,'Pressed','#999999','#666666','#ffffff',2],
+ ['Button (Focused, Disabled)',105.5,16.88,'Focused disabled','#333333','#4d4d4d','#666666',1],
+ ['Button (Disabled)',105.5,16.88,'Disabled','#333333','#333333','#666666',1],
+ ['Button (Normal, Bright)',105.5,16.88,'Normal','#e6e6e6','#e6e6e6','#333333',1],
+ ['Button (Focused, Bright)',105.5,16.88,'Focused','#e6e6e6','#b3b3b3','#333333',1],
+ ['Button (Pressed, Bright)',105.5,16.88,'Pressed','#b3b3b3','#e6e6e6','#333333',2],
+ ['Button (Focused, Disabled, Bright)',105.5,16.88,'Focused disabled','#f4f4f4','#e6e6e6','#cccccc',1],
+ ['Button (Disabled, Bright)',105.5,16.88,'Disabled','#f4f4f4','#f4f4f4','#cccccc',1],
+].map(([name,width,height,label,fill,stroke,textColor,lineWidth])=>[
+ 'Android: '+name,{name,width,height,label,fill,stroke,textColor,lineWidth},
+]));
 const basicPartialRectangles={
  'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
  'Basic: Partial Rectangle (Left)':'M2 2V62',
@@ -395,7 +413,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
- Android:Object.keys(androidDevices),
+ Android:[...Object.keys(androidDevices),...androidControls.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -410,6 +428,17 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ const androidControl=androidControls.get(shape);
+ if(androidControl){
+  if(androidControl.label)return svg('rect',{x:1,y:5,width:158,height:54,rx:7,...style});
+  const artwork=svg('g',{});
+  artwork.append(svg('rect',{width:160,height:64,...style}));
+  const glyph={fill:'none',stroke:androidControl.textColor,'stroke-width':2,'stroke-linecap':'round'};
+  const landscape=androidControl.width>200;
+  artwork.append(svg('path',{d:landscape?'M4 32h10 m-5 -10l-5 10 5 10 M135 18v28':'M7 32h13 m-7 -11l-6 11 6 11 M133 18v28',...glyph}));
+  for(const cy of [20,32,44])artwork.append(svg('circle',{cx:150,cy,r:1.6,fill:androidControl.textColor}));
+  return artwork;
+ }
  if(Object.hasOwn(androidDevices,shape)){
   const {phone,landscape}=androidDevices[shape];
   const group=svg('g',{});
@@ -571,15 +600,20 @@ function stencilPreview(shape){
   el.append(svg('image',{x:(160-width)/2,y:(64-height)/2,width,height,href:clipart.url}));
   return el;
  }
- const style={fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
+ const control=androidControls.get(shape);
+ const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
- const previewSize=libraryStencils.get(shape)||androidDevices[shape];
+ const previewSize=libraryStencils.get(shape)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
  if(previewSize){
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
   fit.append(outline);el.append(fit);
  }else el.append(outline);
+ if(control?.label){
+  const caption=svg('text',{x:80,y:39,'text-anchor':'middle',fill:control.textColor,'font-size':18});
+  caption.textContent=control.label;el.append(caption);
+ }
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  if(shape==='Textbox'){
   el.append(svg('path',{d:'M22 10H138V54H22Z M34 22H112 M34 32H125 M34 42H100',...style,fill:'none'}));
@@ -808,6 +842,11 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(Object.hasOwn(androidDevices,name)){
   const {width,height}=androidDevices[name];
   attributes={width,height,name:'',aspectLocked:true,fillEnabled:false,lineWidth:1.5,...attributes};
+ }
+ const control=androidControls.get(name);
+ if(control){
+  const {width,height,label,fill,stroke,textColor,lineWidth}=control;
+  attributes={width,height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:12,'Font Color':textColor},...attributes};
  }
  const stencil=libraryStencils.get(name);
  if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
