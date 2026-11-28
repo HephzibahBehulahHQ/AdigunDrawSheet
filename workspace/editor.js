@@ -503,6 +503,52 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
 });
 const issueShape='Atlassian: Issue';
 const defaultIssueData=[['ID','ID'],['Type','Story'],['Priority','Blocker'],['Status','In progress']];
+const bootstrapPrimitiveData=[
+ ["Alert",800.0,40.0,"A simple primary alert!","#CCE7FE","#B8DCFE","#004583",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple secondary alert!","#E2E3E5","#D6D8DB","#383D41",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple success alert!","#E0F0D6","none","#59B958",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple danger alert!","#F8D6DA","#F4C5CB","#711623",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple warning alert!","#FFF1CF","#FFECBC","#856110",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple info alert!","#D1EDF1","#BFE6EB","#0E5560",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple light alert!","#FEFEFE","#FDFDFE","#818182",0.0,5.0,"left",10.0,false],
+ ["Alert",800.0,40.0,"A simple dark alert!","#D6D8D9","#C6C8CA","#1B1E21",0.0,5.0,"left",10.0,false],
+ ["Badge",60.0,40.0,"New","#6C767D","none","#FFFFFF",18.0,5.0,"left",10.0,true],
+ ["Badge, primary",60.0,20.0,"Primary","#0085FC","none","#FFFFFF",14.0,5.0,"left",0.0,true],
+ ["Badge, secondary",80.0,20.0,"Secondary","#6C767D","none","#FFFFFF",14.0,5.0,"left",0.0,true],
+ ["Badge, success",65.0,20.0,"Success","#33A64C","none","#FFFFFF",14.0,5.0,"left",0.0,true],
+ ["Badge, danger",60.0,20.0,"Danger","#DB2843","none","#FFFFFF",14.0,5.0,"left",0.0,true],
+ ["Badge, warning",65.0,20.0,"Warning","#FFBC26","none","#000000",14.0,5.0,"left",0.0,true],
+ ["Badge, info",35.0,20.0,"Info","#1CA5B8","none","#FFFFFF",14.0,5.0,"left",0.0,true],
+ ["Badge, light",45.0,20.0,"Light","#F8F9FA","none","#000000",14.0,5.0,"left",0.0,true],
+ ["Badge, dark",40.0,20.0,"Dark","#343A40","none","#FFFFFF",14.0,5.0,"left",0.0,true],
+ ["Breadcrumb, one level",800.0,40.0,"Home","#E9ECEF","none","#6C757D",14.0,5.0,"left",0.0,false],
+ ["Breadcrumb, two level",800.0,40.0,"Home / Library","#E9ECEF","none","#6C757D",14.0,5.0,"left",0.0,false],
+ ["Breadcrumb, three level",800.0,40.0,"Home / Library / Data","#E9ECEF","none","#6C757D",14.0,5.0,"left",0.0,false],
+ ["Button, primary",80.0,40.0,"Primary","#0085FC","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Button, secondary",100.0,40.0,"Secondary","#6C767D","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Button, success",90.0,40.0,"Success","#33A64C","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Button, danger",80.0,40.0,"Danger","#DB2843","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Button, warning",90.0,40.0,"Warning","#FFBC26","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Button, info",50.0,40.0,"Info","#1CA5B8","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Button, light",60.0,40.0,"Light","#F8F9FA","none","#000000",16.0,5.0,"center",0.0,false],
+ ["Button, dark",60.0,40.0,"Dark","#343A40","none","#ffffff",16.0,5.0,"center",0.0,false],
+ ["Button, link",60.0,40.0,"Link","none","none","#0085FC",16.0,5.0,"center",0.0,false],
+ ["Button, primary",80.0,40.0,"Primary","none","#0085FC","#0085FC",16.0,5.0,"center",0.0,false],
+ ["Button, secondary",100.0,40.0,"Secondary","none","#6C767D","#6C767D",16.0,5.0,"center",0.0,false],
+ ["Button, success",90.0,40.0,"Success","none","#33A64C","#33A64C",16.0,5.0,"center",0.0,false],
+ ["Button, danger",80.0,40.0,"Danger","none","#DB2843","#DB2843",16.0,5.0,"center",0.0,false],
+ ["Button, warning",90.0,40.0,"Warning","none","#FFBC26","#FFBC26",16.0,5.0,"center",0.0,false],
+ ["Button, info",50.0,40.0,"Info","none","#1CA5B8","#1CA5B8",16.0,5.0,"center",0.0,false],
+ ["Button, light",60.0,40.0,"Light","none","#F8F9FA","#F8F9FA",16.0,5.0,"center",0.0,false],
+ ["Button, dark",60.0,40.0,"Dark","none","#343A40","#343A40",16.0,5.0,"center",0.0,false],
+ ["Block level button",800.0,40.0,"Block level button","#0085FC","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Block level button",800.0,40.0,"Block level button","#6C767D","none","#FFFFFF",16.0,5.0,"center",0.0,false],
+ ["Readonly input",800.0,40.0,"Readonly input here...","#E9ECEF","#CED4DA","#505050",14.0,5.0,"left",10.0,false],
+];
+const bootstrapPrimitives=new Map(bootstrapPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,radius,align,spacing,bold],index)=>[
+ 'Bootstrap: '+name+' '+(index+1),{name,width,height,label,fill,stroke,color,size:size||14,radius,align,spacing,bold},
+]));
+const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 const androidDevices={
  'Android: Phone':{width:200,height:390,phone:true},
  'Android: Phone (landscape)':{width:390,height:200,phone:true,landscape:true},
@@ -793,6 +839,7 @@ const libraryShapes={
  'Atlassian / Apps':[...atlassianApps.keys()],
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
  'Atlassian / Logos':[...atlassianLogos.keys()],
+ Bootstrap:[...bootstrapPrimitives.keys()],
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
@@ -897,7 +944,7 @@ function geometry(kind,style,chamfer=16,data){
   }
   return group;
  }
- const atlassian=atlassianTemplate(shape);
+ const atlassian=diagramPrimitive(shape);
  if(atlassian){
   if(atlassian.badge){
    const group=svg('g',{});
@@ -913,7 +960,9 @@ function geometry(kind,style,chamfer=16,data){
    return group;
   }
   if(atlassian.ellipse)return svg('ellipse',{cx:80,cy:32,rx:78,ry:30,...style});
-  return svg('rect',{x:1,y:1,width:158,height:62,rx:atlassian.rounded?5:0,...style});
+  const rx=atlassian.radius?Math.min(79,160*atlassian.radius/atlassian.width):atlassian.rounded?5:0;
+  const ry=atlassian.radius?Math.min(31,64*atlassian.radius/atlassian.height):rx;
+  return svg('rect',{x:1,y:1,width:158,height:62,rx,ry,...style});
  }
  const androidFinal=androidFinalShapes.get(shape);
  if(androidFinal)return drawAndroidFinalShape(androidFinal,style);
@@ -1190,7 +1239,7 @@ function stencilPreview(shape){
   outline.setAttribute('transform',`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`);
   el.append(outline);return el;
  }
- const atlassian=atlassianTemplate(shape);
+ const atlassian=diagramPrimitive(shape);
  if(atlassian||shape===issueShape){
   const style={fill:atlassian?atlassian.fill||'none':'#eeeeee',stroke:atlassian?atlassian.stroke||'none':'#a8adb0','stroke-width':2};
   el.append(geometry(shape,style));
@@ -1484,12 +1533,13 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(name===issueShape)attributes={width:200,height:64,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:24,'Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
  const composite=atlassianComposites.get(name);
  if(composite)attributes={width:composite.width,height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
- const atlassian=atlassianTemplate(name);
+ const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
   const scale=Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
   if(atlassian.banner)text.Left=52;
+  if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
  }
  if(Object.hasOwn(androidDevices,name)){
@@ -2263,7 +2313,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||atlassianTemplate(shape)?.name||atlassianComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||atlassianComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
