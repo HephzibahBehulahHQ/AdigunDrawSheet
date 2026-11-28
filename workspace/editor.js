@@ -1041,7 +1041,7 @@ const miscTables={
  'Table (Assets)':{columns:3,rows:5,width:280,height:160,header:true,fill:'#a7c942',stroke:'#98bf21',columnWidths:[93,94,93],rowHeights:[33,32,31,33,31],rowFills:[null,'#ffffff','#eaf2d3','#ffffff','#eaf2d3'],cellWorldFontSize:12,cells:['Title 1','Title 2','Title 3',...Array.from({length:12},(_,index)=>'Value '+(index+1))]},
  'Table (Borderless Cells)':{columns:3,rows:3,width:180,height:140,rowHeights:[47,46,47],cellWorldFontSize:12,numbered:true,grid:false,fillEnabled:false,stroke:'#c0c0c0'},
  'Table (Grid)':{columns:3,rows:3,width:180,height:140,rowHeights:[47,46,47],cellWorldFontSize:12,numbered:true,fillEnabled:false},
- 'HTML Table 4':{columns:1,rows:3,width:180,height:180,header:true,fillEnabled:false,multiline:true,cells:['Title','Section 1.1\nSection 1.2\nSection 1.3','Section 2.1\nSection 2.2\nSection 2.3']},
+ 'HTML Table 4':{columns:1,rows:3,width:180,height:180,header:true,fillEnabled:false,multiline:true,cellWorldFontSize:12,cells:['Title','Section 1.1\nSection 1.2\nSection 1.3','Section 2.1\nSection 2.2\nSection 2.3']},
 };
 const generalList={columns:1,rows:3,width:140,height:120,titleHeight:30,title:'List',grid:false,leftAlign:true,cells:['Item 1','Item 2','Item 3']};
 const advancedList={...generalList,height:110,titleHeight:26,fillEnabled:false};
@@ -2618,9 +2618,11 @@ function geometry(kind,style,chamfer,data,dimensions){
   if(style.fill==='none')return geometry(sketch.geometry,style);
   const id='misc-sketch-'+(++sketchPatternSequence);
   const color=style.fill==='var(--sub)'?sketch.color:style.fill;
-  const pattern=svg('pattern',{id,width:9,height:9,patternUnits:'userSpaceOnUse',patternTransform:'rotate(45)'});
-  if(shape==='Ellipse Sketch')pattern.append(svg('circle',{cx:4.5,cy:4.5,r:1.9,fill:color}));
-  else pattern.append(svg('path',{d:shape==='Diamond Sketch'?'M0 4.5H9 M4.5 0V9':'M0 4.5H9',stroke:color,'stroke-width':shape==='Diamond Sketch'?1.5:4}));
+  const width=dimensions?.width??120,height=dimensions?.height??60;
+  const rotation=shape==='Ellipse Sketch'?'':' rotate(45)';
+  const pattern=svg('pattern',{id,width:8,height:8,patternUnits:'userSpaceOnUse',patternTransform:'scale('+160/width+' '+64/height+')'+rotation});
+  if(shape==='Ellipse Sketch')pattern.append(svg('circle',{cx:4,cy:4,r:1,fill:color}));
+  else pattern.append(svg('path',{d:shape==='Diamond Sketch'?'M0 4H8 M4 0V8':'M0 4H8',stroke:color,'stroke-width':shape==='Diamond Sketch'?1:4}));
   const defs=svg('defs',{});defs.append(pattern);
   const group=svg('g',{});group.append(defs,geometry(sketch.geometry,{...style,fill:'url(#'+id+')'}));
   return group;
