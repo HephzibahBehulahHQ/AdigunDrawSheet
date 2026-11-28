@@ -1886,6 +1886,13 @@ function property(name,value){const row=make('label');row.className='property';r
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 async function insertLibraryShape(kind,point){
+ if(kind==='DFD: Directional Connector'){
+  freehand=null;
+  connectionSource={paletteConnector:true,node:pages[page].nodes[selected]};
+  render();
+  drawing.querySelectorAll('.node')[selected??0]?.focus();
+  return;
+ }
  const clipart=libraryImageEntries.get(kind);
  if(!clipart){insert(kind,point?.x,point?.y,{},point);return;}
  const destination=pages[page];
@@ -2856,20 +2863,21 @@ function beginConnection(){
  if(connectionSource)drawing.querySelectorAll('.node')[selected]?.focus();
 }
 function connectTo(target){
- const source=connectionSource;
+ const pending=connectionSource;
+ if(pending?.paletteConnector&&!pending.node){
+  pending.node=target;
+  render();
+  return;
+ }
+ const source=pending?.paletteConnector?pending.node:pending;
  connectionSource=null;
  if(!source||source===target){render();return;}
  const documentPage=pages[page], nodes=documentPage.nodes;
  if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to)){render();return;}
  checkpoint();
- const ids=new Set(nodes.map(node=>node.nodeId));
- let next=1;
- for(const node of [source,target])if(!node.nodeId){
-  while(ids.has('shape-'+next))next++;
-  node.nodeId='shape-'+next;ids.add(node.nodeId);
- }
  documentPage.edges??=[];
- documentPage.edges.push({from:source.nodeId,to:target.nodeId,...nextConnection});
+ const style=pending.paletteConnector?{type:'Directional Arrow',routing:'Straight'}:nextConnection;
+ documentPage.edges.push({from:ensureNodeId(source,nodes),to:ensureNodeId(target,nodes),...style});
  selected=nodes.indexOf(target);render();
 }
 function beginTransform(event,node,mode,hx=0,hy=0){
