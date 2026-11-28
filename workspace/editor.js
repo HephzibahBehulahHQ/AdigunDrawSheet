@@ -45,6 +45,7 @@ const miscLinearShapes={
  'Vertical Backbone':{width:10,height:160,name:'',lineWidth:4},
 };
 const generalPrimitives={
+ Waypoint:{width:20,height:20,name:'',fillEnabled:false,lineWidth:1},
  'Isometric Cube':{width:90,height:100,name:''},
  'Isometric Square':{width:150,height:90,name:'',aspectLocked:true},
  Process:{width:120,height:60,name:''},
@@ -2678,7 +2679,14 @@ function geometry(kind,style,chamfer,data,dimensions){
   return svg('path',{d:vertical?'M80 0V64':'M0 32H160',...style,fill:'none','stroke-width':(style['stroke-width']??template.lineWidth)/scale});
  }
  if(Object.hasOwn(miscOutlines,shape))return svg('path',{d:miscOutlines[shape],...style,fill:'none'});
- if(shape==='Waypoint')return svg('circle',{cx:80,cy:32,r:7,...style,fill:style.stroke});
+ if(shape==='Waypoint'){
+  const width=dimensions?.width??20,height=dimensions?.height??20;
+  const radius=2+(style['stroke-width']??1);
+  const waypoint=svg('g',{});
+  waypoint.append(svg('rect',{width:160,height:64,fill:'transparent'}),
+   svg('ellipse',{cx:80,cy:32,rx:160*radius/width,ry:64*radius/height,fill:style.stroke,opacity:style.opacity??1}));
+  return waypoint;
+ }
  if(shape==='Shape Group')return svg('rect',{width:160,height:64,...style});
  if(shape==='Shape Group Triangle')return svg('path',{d:'M0 0L160 32L0 64Z',...style});
  if(shape==='Cylinder'){
@@ -2884,7 +2892,7 @@ function stencilPreview(shape){
   return thumbnail;
  }
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List Item','Isometric Cube','Isometric Square'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List Item','Isometric Cube','Isometric Square','Waypoint'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
@@ -3827,6 +3835,7 @@ function editLabel(index){
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
 function closestLibraryAnchor(node,target){
+ if(node.kind==='Waypoint')return [node.x+(node.width??20)/2,node.y+(node.height??20)/2];
  if(node.kind==='Horizontal Backbone'||node.kind==='Vertical Backbone'){
   const width=node.width??160,height=node.height??10;
   const cx=node.x+width/2,cy=node.y+height/2;
@@ -4099,16 +4108,18 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
   frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
-  for(const [cx,cy,hx,hy] of (n.kind==='Autosize Text'?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
+  for(const [cx,cy,hx,hy] of (['Autosize Text','Waypoint'].includes(n.kind)?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
    const handle=svg('circle',{cx,cy,r:5,fill:'#22c55e',stroke:'#0b1220',class:'resize-handle','data-edge':hx+','+hy});
    handle.style.cursor=hx&&hy?(hx===hy?'nwse-resize':'nesw-resize'):hx?'ew-resize':'ns-resize';
    handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
    frame.append(handle);
   }
+  if(n.kind!=='Waypoint'){
   frame.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e','pointer-events':'none'}));
   const rotate=svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e',class:'rotate-handle'});
   rotate.style.cursor='grab';rotate.onpointerdown=e=>beginTransform(e,n,'rotate');
   frame.append(rotate);
+  }
   if(n.kind==='Card'){
    const handle=svg('path',{d:`M${n.chamfer??Math.min(160,4800/(n.width??80))} 6l5 5-5 5-5-5Z`,fill:'#d4af37',class:'chamfer-handle'});
    handle.style.cursor=n.locked?'not-allowed':'ew-resize';
