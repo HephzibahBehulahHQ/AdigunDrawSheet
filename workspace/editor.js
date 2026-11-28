@@ -314,6 +314,44 @@ const atlassianLegacyLogos=[
  libraryImageEntries.set(key,{name,url:diagramAssetBase+'atlassian/'+file,width,height,svg:true});
  return key;
 });
+const atlassianPrimitiveData=[
+ ["Avatar (Large)",96,96,"MM","#6554C0","none","#ffffff",46,true,false,true,"center"],
+ ["Avatar (Main)",48,48,"MM","#0065FF","none","#ffffff",25,true,false,true,"center"],
+ ["Avatar (Normal)",32,32,"MM","#36B37E","none","#ffffff",17,true,false,true,"center"],
+ ["Avatar (Small)",24,24,"MM","#FFAB00","none","#ffffff",12,true,false,true,"center"],
+ ["Avatar (Tiny)",16,16,"M","#FF5630","none","#ffffff",10,true,false,true,"center"],
+ ["Container Avatar (Large)",40,40,"</>","#0065FF","none","#ffffff",14,false,true,true,"center"],
+ ["Container Avatar (Medium)",32,32,"</>","#0065FF","none","#ffffff",12,false,true,true,"center"],
+ ["Container Avatar (Small)",24,24,"</>","#0065FF","none","#ffffff",10,false,true,true,"center"],
+ ["Dot Badge",10,10,"","#0065FF","none",null,0,true,false,false,null],
+ ["Bold Badge",40,25,"13","#0065FF","none","#ffffff",18,false,true,true,"center"],
+ ["Subtle Badge",40,25,"+1","#E3FCEF","none","#016745",18,false,true,false,"center"],
+ ["Breadcrumb",360,25,"Atlassian / Atlassian Connect / atlassian-connect-js-extra","none","none","#596780",12,false,false,false,"left"],
+ ["Button (Primary)",86,33,"Primary","#0057D8","none","#ffffff",12,false,true,false,"center"],
+ ["Button (Standard)",86,33,"Standard","#F1F2F4","none","#596780",12,false,true,false,"center"],
+ ["Button (Link)",86,33,"Link button","none","none","#0057D8",12,false,false,false,"center"],
+ ["Checkbox (off)",12,12,"Text","#F0F2F5","#D8DCE3",null,12,false,true,false,"left"],
+ ["Lozenge (state, subtle)",70,20,"DEFAULT",null,"#DFE1E6","#42526E",12,false,true,true,"center"],
+ ["Lozenge (state, bold)",70,20,"DEFAULT","#DFE1E6","#DFE1E6","#42526E",12,false,true,true,"center"],
+ ["Lozenge (success, subtle)",70,20,"SUCCESS",null,"#008364","#008364",12,false,true,true,"center"],
+ ["Lozenge (success, bold)",70,20,"SUCCESS","#008364","#008364","#ffffff",12,false,true,true,"center"],
+ ["Lozenge (problem, subtle)",70,20,"REMOVED",null,"#BA3200","#BA3200",12,false,true,true,"center"],
+ ["Lozenge (problem, bold)",70,20,"REMOVED","#BA3200","#BA3200","#ffffff",12,false,true,true,"center"],
+ ["Lozenge (current, subtle)",100,20,"IN PROGRESS",null,"#0057D8","#0057D8",12,false,true,true,"center"],
+ ["Lozenge (current, bold)",100,20,"IN PROGRESS","#0057D8","#0057D8","#ffffff",12,false,true,true,"center"],
+ ["Lozenge (new, subtle)",50,20,"NEW",null,"#6554C0","#6554C0",12,false,true,true,"center"],
+ ["Lozenge (new, bold)",50,20,"NEW","#6554C0","#6554C0","#ffffff",12,false,true,true,"center"],
+ ["Lozenge (moved, subtle)",60,20,"MOVED",null,"#FFAB00","#42526E",12,false,true,true,"center"],
+ ["Lozenge (moved, bold)",60,20,"MOVED","#FFAB00","#FFAB00","#42526E",12,false,true,true,"center"],
+ ["Tag",60,20,"Tag text","#F0F2F5","none","#596780",11,false,true,true,"center"],
+ ["Tag link",60,20,"Tag link","#F0F2F5","none","#3384FF",11,false,true,true,"center"],
+ ["Tooltip",65,20,"Tooltip","#172B4D","none","#ffffff",11,false,true,false,"center"],
+];
+const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align])=>[
+ 'Atlassian: '+name,{name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align},
+]));
+const issueShape='Atlassian: Issue';
+const defaultIssueData=[['ID','ID'],['Type','Story'],['Priority','Blocker'],['Status','In progress']];
 const androidDevices={
  'Android: Phone':{width:200,height:390,phone:true},
  'Android: Phone (landscape)':{width:390,height:200,phone:true,landscape:true},
@@ -600,7 +638,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
- Atlassian:atlassianLegacyLogos,
+ Atlassian:[issueShape,...atlassianLegacyLogos,...atlassianPrimitives.keys()],
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
@@ -616,6 +654,23 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
+ if(shape===issueShape){
+  const fields=new Map(data||defaultIssueData);
+  const group=svg('g',{opacity:style.opacity??1});
+  group.append(svg('rect',{x:1,y:1,width:158,height:62,rx:4,...style}));
+  group.append(svg('path',{d:'M1 24H159',stroke:style.stroke,'stroke-width':1}));
+  group.append(svg('rect',{x:8,y:7,width:10,height:10,rx:2,fill:'#36b37e'}));
+  for(const [x,text,align] of [[23,fields.get('ID')||'','start'],[156,fields.get('Status')||'','end']]){
+   const label=svg('text',{x,y:17,'text-anchor':align,fill:'#172b4d','font-size':10,'font-weight':'700'});
+   label.textContent=text;group.append(label);
+  }
+  return group;
+ }
+ const atlassian=atlassianPrimitives.get(shape);
+ if(atlassian){
+  if(atlassian.ellipse)return svg('ellipse',{cx:80,cy:32,rx:78,ry:30,...style});
+  return svg('rect',{x:1,y:1,width:158,height:62,rx:atlassian.rounded?5:0,...style});
+ }
  const androidFinal=androidFinalShapes.get(shape);
  if(androidFinal)return drawAndroidFinalShape(androidFinal,style);
  const spinner=androidSpinners.get(shape);
@@ -882,6 +937,18 @@ function geometry(kind,style,chamfer=16,data){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+ const atlassian=atlassianPrimitives.get(shape);
+ if(atlassian||shape===issueShape){
+  const style={fill:atlassian?atlassian.fill||'none':'#eeeeee',stroke:atlassian?atlassian.stroke||'none':'#a8adb0','stroke-width':2};
+  el.append(geometry(shape,style));
+  const value=atlassian?.label??'Task description';
+  if(value){
+   const left=atlassian?.align==='left'||shape===issueShape;
+   const label=svg('text',{x:left?9:80,y:shape===issueShape?44:38,'text-anchor':left?'start':'middle',fill:atlassian?.color||'#172b4d','font-size':value.length>20?8:17,'font-weight':atlassian?.bold?'700':'400'});
+   label.textContent=value;el.append(label);
+  }
+  return el;
+ }
  const selection=androidSelection.get(shape);
  if(selection){
   el.append(drawAndroidSelection({kind:shape,table:androidSelectionTable(selection)},{fill:'var(--sub)',stroke:'#33b5e5','stroke-width':1}));
@@ -1156,6 +1223,14 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
  if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
+ if(name===issueShape)attributes={width:200,height:64,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:24,'Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
+ const atlassian=atlassianPrimitives.get(name);
+ if(atlassian){
+  const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
+  const scale=Math.max(1,28/Math.min(width,height));
+  const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
+  attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
+ }
  if(Object.hasOwn(androidDevices,name)){
   const {width,height}=androidDevices[name];
   attributes={width,height,name:'',aspectLocked:true,fillEnabled:false,lineWidth:1.5,...attributes};
@@ -1905,7 +1980,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||atlassianPrimitives.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
