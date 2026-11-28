@@ -349,11 +349,11 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
 
  if(toggles.has('Connection Arrows')){const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});for(const d of ['M75 -14l5 -8 5 8Z','M75 79l5 8 5 -8Z','M-14 27l-8 5 8 5Z','M174 27l8 5-8 5Z'])arrows.append(svg('path',{d}));g.append(arrows);}
  g.onpointerdown=e=>{
-  if(e.button!==0||e.altKey||n.locked||connectionSource||freehand||spacePan)return;
+  if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||n.locked||connectionSource||freehand||spacePan)return;
   const origin=canvasPoint(e);
   if(origin)drag={mode:'shape',id:e.pointerId,shape:n,index:i,origin,x:n.x,y:n.y,startX:e.clientX,startY:e.clientY};
  };
- const choose=()=>{if(connectionSource){connectTo(n);return;}if(selected!==i)tab='Style';selected=i;render();};g.onclick=e=>{e.stopPropagation();if(!freehand&&(connectionSource||selected!==i))choose();};g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
+ const choose=()=>{if(connectionSource){connectTo(n);return;}if(selected!==i)tab='Style';selected=i;render();};g.onclick=e=>{e.stopPropagation();if((e.ctrlKey||e.metaKey)&&n.link&&!freehand&&!connectionSource){openShapeLink(n);return;}if(!freehand&&(connectionSource||selected!==i))choose();};g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!n.locked){
    e.preventDefault();checkpoint();const step=e.shiftKey?10:1;n.x+=movement[0]*step;n.y+=movement[1]*step;selected=i;render();drawing.querySelectorAll('.node')[i]?.focus();return;
@@ -375,6 +375,29 @@ function extractShapeStyle(node){
 function applyShapeStyle(node,style){
  for(const key of Object.keys(extractShapeStyle(node)))delete node[key];
  Object.assign(node,{fill:'#163a32'},style);
+}
+function shapeLink(value){
+ if(typeof value!=='string'||value.length>2048)return null;
+ try{
+  const link=new URL(value);
+  return ['http:','https:'].includes(link.protocol)&&!link.username&&!link.password?link.href:null;
+ }catch{return null;}
+}
+function openShapeLink(node){
+ const url=shapeLink(node.link);
+ if(url)window.open(url,'_blank','noopener,noreferrer');
+}
+function editShapeLink(){
+ const node=pages[page].nodes[selected];if(!node)return;
+ const row=property('Link',node.link||''),input=row.lastChild,message=make('p');
+ input.type='url';input.maxLength=2048;message.setAttribute('role','status');
+ const apply=button('Apply',()=>{
+  const value=input.value.trim(),url=value?shapeLink(value):'';
+  if(url===null){message.textContent='Enter an HTTP or HTTPS address without credentials.';return;}
+  if((node.link||'')!==url){checkpoint();if(url)node.link=url;else delete node.link;render();}
+  $('dialog').close();
+ });
+ dialog('Edit Link',[row,message,apply]);input.focus();
 }
 function editShapeTooltip(){
  const node=pages[page].nodes[selected];if(!node)return;
@@ -469,6 +492,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
   for(const name of ['To Front','To Back','Bring Forward','Send Backward','Autosize'])panel.append(button(name,actions[name]));
  }
  if(active&&tab==='Style'){panel.append(button('Edit Style...',editShapeStyle));
+ if(shapeLink(active.link))panel.append(button('Open Link',()=>openShapeLink(active)));
  const copy=button('Copy Style',()=>useShapeStyle('copy')),paste=button('Paste Style',()=>useShapeStyle('paste')),asDefault=button('Set as Default Style',()=>useShapeStyle('default'));
  paste.disabled=!styleClipboard;panel.append(copy,paste,asDefault);
  const details=make('details');details.append(make('summary','Property / Value'));const checked=new Set(['Connectable','Allow Arrows','Resize Children','Expand','Editable']);const flags=new Set(['Hide Label','Rotate Constraint','Connectable','Allow Arrows','Snap to Point','Fixed Dash','Container','Drop Target','Collapsible','Resize Children','Expand','Contract','Editable','Edit Icon','Move Icon']);const samples={Search:'',ID:'shape-'+(selected+1),Shape:active.kind,Size:20,'Arc Size':20,'Fill Opacity':100,'Stroke Opacity':100,'Text Overflow':'Visible','Text Flow Shape':'Automatic','Text Flow Padding':2,Direction:'East',Constraint:'None','Outline Connect':'Default',Perimeter:'Rectangle'};
@@ -779,6 +803,7 @@ function validateDiagram(file){
   for(const node of page.nodes){
    if(typeof node?.name!=='string'||node.name.length>10000||typeof node.kind!=='string'||node.kind.length>250||
       !Number.isFinite(node.x)||!Number.isFinite(node.y)||!color.test(node.fill)||
+      (node.link!==undefined&&!shapeLink(node.link))||
       (node.tooltip!==undefined&&(typeof node.tooltip!=='string'||node.tooltip.length>1000))||
       (node.data!==undefined&&(!Array.isArray(node.data)||node.data.length>40||node.data.some(entry=>!Array.isArray(entry)||entry.length!==2||
         typeof entry[0]!=='string'||!entry[0].trim()||entry[0].length>100||typeof entry[1]!=='string'||entry[1].length>1000)||
@@ -868,7 +893,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
