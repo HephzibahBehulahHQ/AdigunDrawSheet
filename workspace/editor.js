@@ -241,7 +241,7 @@ const diagramMime='application/json';
 const maxDiagramBytes=2_000_000;
 const diagramFormat='AdigunDrawSheet';
 function downloadBlob(data,type,extension){
- const blob=new Blob([data],{type});
+ const blob=data instanceof Blob?data:new Blob([data],{type});
  const url=URL.createObjectURL(blob),link=make('a');
  link.href=url;link.download=($('title').value.trim().replace(/[^\p{Letter}\p{Number} ._-]/gu,'-').slice(0,90)||'diagram')+extension;
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -277,6 +277,27 @@ function buildStandaloneSvg(){
 }
 function downloadSvg(){
  downloadBlob(buildStandaloneSvg(),'image/svg+xml','.svg');
+}
+async function downloadRaster(type,extension){
+ let source;
+ try{
+  source=URL.createObjectURL(new Blob([buildStandaloneSvg()],{type:'image/svg+xml'}));
+  const image=new Image();image.src=source;await image.decode();
+  const scale=Math.min(2,4096/Math.max(image.naturalWidth,image.naturalHeight));
+  const raster=make('canvas');
+  raster.width=Math.max(1,Math.round(image.naturalWidth*scale));
+  raster.height=Math.max(1,Math.round(image.naturalHeight*scale));
+  const context=raster.getContext('2d');
+  if(!context)throw new Error('Canvas rendering unavailable');
+  context.drawImage(image,0,0,raster.width,raster.height);
+  const blob=await new Promise(resolve=>raster.toBlob(resolve,type,.92));
+  if(!blob||blob.type!==type)throw new Error('Requested image format unavailable');
+  downloadBlob(blob,type,extension);
+ }catch{
+  if(!$('dialog').open)dialog('Export',[make('p','The page could not be exported as an image.')]);
+ }finally{
+  if(source)URL.revokeObjectURL(source);
+ }
 }
 function validateDiagram(file){
  const source=file?.diagram;
@@ -332,7 +353,7 @@ function openSaved(){
 }
 
 $('share').onclick=()=>{const link=property('Link',''),embed=property('Embed','');link.lastChild.disabled=true;embed.lastChild.disabled=true;dialog('Share',[link,embed]);};
-const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 function editSelection(change){const node=pages[page].nodes[selected];if(!node)return;checkpoint();change(node);render();}
 function reorderSelection(target){
  const nodes=pages[page].nodes;
