@@ -1033,8 +1033,8 @@ const miscImages={
 };
 const miscTables={
  'Vertical List':{columns:1,rows:4,width:60,height:60,grid:false,frameless:true,leftAlign:true,cells:['Item 1','Item 2','Item 3','Item 4']},
- 'Table 1':{columns:3,rows:3,width:180,height:120},
- 'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true},
+ 'Table 1':{columns:3,rows:3,width:180,height:120,cellWorldFontSize:16,rowPorts:true},
+ 'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true,grid:false,cellWorldFontSize:12,rowPorts:true},
  'Table with Title 1':{columns:3,rows:3,width:180,height:150,titleHeight:30},
  'Table with Title 2':{columns:2,rows:3,width:180,height:120,titleHeight:30,columnWidths:[40,140],cells:['1','Value 1','2','Value 2','3','Value 3']},
  'Cross-Functional Flowchart':{columns:4,rows:3,width:400,height:400,titleHeight:40,title:'Cross-Functional Flowchart',columnWidths:[40,120,120,120],cells:['Actor 1','Phase 1','Phase 2','Phase 3','Actor 2','','','','Actor 3','','','']},
@@ -3517,11 +3517,16 @@ function drawTable(node,style){
   if(!cells[index])continue;
   const col=index%columns,w=widths[col];
   const lines=cells[index].split('\n');
-  const size=Math.min(12,h*.56,h/(lines.length*1.35)),limit=Math.max(2,Math.floor((w-3)/(size*.55)));
+  const worldFont=template?.cellWorldFontSize;
+  const sx=worldFont?(node.width??template.width)/160:1;
+  const sy=worldFont?(node.height??template.height)/64:1;
+  const size=Math.min(worldFont??template?.cellFontSize??12,h*sy*(worldFont ? .8 : .56),h*sy/(lines.length*1.35));
+  const limit=Math.max(2,Math.floor((w*sx-3)/(size*.55)));
   const leftAligned=template?.textColor||template?.leftAlign||(Object.hasOwn(entityRelationTables,node.kind)&&!template?.hierarchy&&col>0);
-  const x=leftAligned?boundaries[col]+5:boundaries[col]+w/2,y=titleHeight+(Math.floor(index/columns)+.5)*h+size*.32;
+  const x=leftAligned?boundaries[col]+5:boundaries[col]+w/2,y=titleHeight+(Math.floor(index/columns)+.5)*h+size*.32/sy;
   const bold=template?.header&&index<columns||col===0&&index<columns*(template?.keyRowCount??0);
-  const text=svg('text',{x,y:y-(lines.length-1)*size*.6,'text-anchor':leftAligned?'start':'middle','font-family':'system-ui','font-size':size,'font-weight':bold?'700':'400',class:'table-cell-label'});
+  const text=svg('text',{x,y:y-(lines.length-1)*size*.6/(worldFont?sy:1),'text-anchor':leftAligned?'start':'middle','font-family':'system-ui','font-size':size,'font-weight':bold?'700':'400',class:'table-cell-label'});
+  if(worldFont)text.setAttribute('transform','translate('+x+' '+y+') scale('+1/sx+' '+1/sy+') translate('+(-x)+' '+(-y)+')');
   if(template?.textColor)text.style.fill=template.textColor;
   lines.forEach((line,index)=>{
    const part=svg('tspan',{x,dy:index?size*1.2:0});
@@ -3733,7 +3738,9 @@ function editLabel(index){
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
 function closestLibraryAnchor(node,target){
- const points=sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points;
+ const rows=node.table?.rows;
+ const rowPorts=rows&&tableTemplate(node.kind)?.rowPorts?Array.from({length:rows},(_,row)=>[[0,(row+.5)/rows],[1,(row+.5)/rows]]).flat():null;
+ const points=rowPorts??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
