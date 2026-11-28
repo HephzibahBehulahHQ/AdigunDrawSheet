@@ -95,7 +95,7 @@ const libraryShapes={
  Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
   'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
   'Horizontal Line','Vertical Line','Horizontal Backbone','Vertical Backbone','Horizontal Crossbar','Vertical Crossbar',...Object.keys(miscImages),
-  'Partial Rectangle (Top and Bottom)','Partial Rectangle (Left and Right)','Partial Rectangle (Open Top)','Waypoint',
+  'Shape Group','Partial Rectangle (Top and Bottom)','Partial Rectangle (Left and Right)','Partial Rectangle (Open Top)','Waypoint',
   'Manual Line','Filled Edge','Tapered Arrow','Horizontal Elbow','Vertical Elbow','Arc','Zigzag'],
  Arrows:['Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'],
  Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
@@ -147,6 +147,8 @@ function geometry(kind,style,chamfer=16){
   return svg('path',{d:miscOutlines[shape],...style,fill:filled?style.fill:'none'});
  }
  if(shape==='Waypoint')return svg('circle',{cx:80,cy:32,r:7,...style,fill:style.stroke});
+ if(shape==='Shape Group')return svg('rect',{width:160,height:64,...style});
+ if(shape==='Shape Group Triangle')return svg('path',{d:'M4 4L156 32L4 60Z',...style});
  const paths={
   Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M80 3L154 61H6Z',Hexagon:'M25 0H135L160 32L135 64H25L0 32Z',
@@ -231,6 +233,11 @@ function stencilPreview(shape){
   const template=miscImages[shape];
   const caption=svg('text',{x:template.alignment?57:80,y:template.outside?67:template.vertical?57:37,'text-anchor':template.alignment?'start':'middle',fill:'var(--green)','font-size':11});
   caption.textContent=template.caption;el.append(caption);
+ }
+ if(shape==='Shape Group'){
+  el.append(svg('path',{d:'M20 19L40 32L20 45Z',...style}));
+  const label=svg('text',{x:80,y:36,'text-anchor':'middle',fill:'var(--green)','font-size':13});
+  label.textContent='Label';el.append(label);
  }
  return el;
 }
@@ -337,6 +344,7 @@ function property(name,value){const row=make('label');row.className='property';r
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 function insert(name,x=350,y=180,attributes={}){
+ const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
  const template=Object.hasOwn(miscTables,name)?miscTables[name]:null;
  if(template&&!attributes.table){
   const {columns,rows,width,height}=template;
@@ -360,8 +368,18 @@ function insert(name,x=350,y=180,attributes={}){
   attributes={...template,fillEnabled:false,lineEnabled:false,...attributes};
  }
  checkpoint();additionalSelection.clear();tagFilter=null;revealActiveLayer(pages[page]);
- pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId:pages[page].activeLayer||'background',name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y});
- selected=pages[page].nodes.length-1;tab='Style';render();
+ const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
+ const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
+ nodes.push(node);
+ if(newShapeGroup){
+  const used=new Set(nodes.map(item=>item.groupId));
+  let index=1;while(used.has('group-'+index))index++;
+  const groupId='group-'+index;
+  Object.assign(node,{name:'Label',width:160,height:70,groupId});
+  const triangle={kind:'Shape Group Triangle',name:'',x:x+20,y:y+20,width:20,height:30,fill:node.fill,layerId,groupId};
+  nodes.push(triangle);selectShapes([triangle,node]);return;
+ }
+ selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy){
  const fmt=node.text||{},width=node.width??160,height=node.height??64;
