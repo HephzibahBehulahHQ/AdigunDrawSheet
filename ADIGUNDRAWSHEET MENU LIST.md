@@ -114,7 +114,7 @@ Search reads **Type / to search** [2]. **+ More Shapes** is visible at the botto
 
 ## Appendix — Options named in the product specification
 
-These names come from [prompt.md](prompt.md). Consult the screenshot index for the visible draw.io reference.
+These names come from [the original prompt](https://github.com/HephzibahBehulahHQ/AdigunDrawSheet/blob/c71e103594d2eb319cbabaa9f41c3df06cc338ae/prompt.md). Consult the screenshot index for the visible draw.io reference.
 
 | Menu | Commands and submenu options |
 | --- | --- |
