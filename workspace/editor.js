@@ -3,11 +3,26 @@ const make = (tag, content) => {const el=document.createElement(tag);if(content!
 const button = (label, action, icon) => {const el=make('button',icon||label);el.type='button';el.title=label;el.setAttribute('aria-label',label);if(action)el.onclick=action;return el;};
 const svg = (tag, attrs) => {const el=document.createElementNS('http://www.w3.org/2000/svg',tag);Object.entries(attrs).forEach(([k,v])=>el.setAttribute(k,v));return el;};
 const general=['Rectangle','Rounded Rectangle','Text','Ellipse','Square','Circle','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder/Database','Cloud','Document','Note','Card','Step','Callout','Actor','Swimlane/Container','Cube','Folder','Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'];
+const miscOutlines={
+ 'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
+ 'Isometric Square':'M80 8L137 32L80 56L23 32Z',
+ 'Left Curly Brace':'M88 3Q80 3 80 11V24Q80 32 72 32Q80 32 80 40V53Q80 61 88 61',
+ 'Right Curly Brace':'M72 3Q80 3 80 11V24Q80 32 88 32Q80 32 80 40V53Q80 61 72 61',
+ 'Horizontal Backbone':'M6 32H154',
+ 'Vertical Backbone':'M80 3V61',
+ 'Horizontal Crossbar':'M6 32H154 M6 23V41 M154 23V41',
+ 'Vertical Crossbar':'M80 3V61 M71 3H89 M71 61H89',
+ 'Partial Rectangle (Top and Bottom)':'M5 5H155 M5 59H155',
+ 'Partial Rectangle (Left and Right)':'M5 5V59 M155 5V59',
+ 'Partial Rectangle (Open Top)':'M5 5V59H155V5',
+ Arc:'M107 43A29 29 0 1 1 101 13 M90 11L104 16L103 3',
+ Zigzag:'M4 32L10 23L16 41L22 23L28 41L34 23L40 41L46 23L52 41L58 23L64 41L70 23L76 41L82 23L88 41L94 23L100 41L106 23L112 41L118 23L124 41L130 23L136 41L142 23L148 41L156 32',
+};
 const libraryShapes={
  General:general,
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
  Advanced:['Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
- Misc:['Cloud','Note','Actor','Folder','Text'],
+ Misc:['Note',...Object.keys(miscOutlines),'Horizontal Line','Vertical Line','Waypoint'],
  Arrows:['Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'],
  Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
@@ -24,6 +39,11 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ if(Object.hasOwn(miscOutlines,shape)){
+  const filled=shape==='Isometric Cube'||shape==='Isometric Square';
+  return svg('path',{d:miscOutlines[shape],...style,fill:filled?style.fill:'none'});
+ }
+ if(shape==='Waypoint')return svg('circle',{cx:80,cy:32,r:7,...style,fill:style.stroke});
  const paths={
   Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M80 3L154 61H6Z',Hexagon:'M25 0H135L160 32L135 64H25L0 32Z',
@@ -194,7 +214,7 @@ function property(name,value){const row=make('label');row.className='property';r
 }
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
-function insert(name,x=350,y=180,attributes={}){checkpoint();additionalSelection.clear();tagFilter=null;revealActiveLayer(pages[page]);pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId:pages[page].activeLayer||'background',name,x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
+function insert(name,x=350,y=180,attributes={}){checkpoint();additionalSelection.clear();tagFilter=null;revealActiveLayer(pages[page]);pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId:pages[page].activeLayer||'background',name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
 function shapeLabel(node,sx,sy){
  const fmt=node.text||{},size=fmt.Size??12,width=node.width??160,height=node.height??64;
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
@@ -416,7 +436,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
  const cx=(n.width??160)/2,cy=(n.height??64)/2;
  const transform=`translate(${n.x+cx} ${n.y+cy}) rotate(${n.angle??0}) scale(${sx} ${sy}) translate(-80 -32)`;
- const g=svg('g',{class:'node',transform,tabindex:0,role:'button','aria-label':n.name,'aria-pressed':String(selected===i||additionalSelection.has(n))});
+ const g=svg('g',{class:'node',transform,tabindex:0,role:'button','aria-label':n.name||n.kind,'aria-pressed':String(selected===i||additionalSelection.has(n))});
  let fill=n.fill;
  if(n.gradient&&n.fillEnabled!==false){
   const directions={South:[0,0,0,1],North:[0,1,0,0],East:[0,0,1,0],West:[1,0,0,0]};
