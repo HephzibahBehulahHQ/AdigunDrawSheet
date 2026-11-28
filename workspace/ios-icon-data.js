@@ -3,6 +3,13 @@
 // Artwork terms: https://github.com/jgraph/drawio/blob/v31.4.2/README.md#license
 // Keyboard vectors derived from jgraph/drawio shapes/mockup/mxMockupiOS.js at 44dc33f.
 // Legacy device vectors use the same upstream drawing source.
+const ios6NavigationArtwork=[
+{"name":"Button","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,2.5,2.5,0,"none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Button","x":21.75},
+{"name":"Back button","width":43.5,"height":15,"parts":[["path","M43.5 2.5A2.5 2.5 0 0 0 41 0L10 0L0.87 6.75A2.5 2.5 0 0 0 0.87 8.25L10 15L41 15A2.5 2.5 0 0 0 43.5 12.5Z",0,"none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Button","x":26.75},
+{"name":"Forward button","width":43.5,"height":15,"parts":[["path","M0 2.5A2.5 2.5 0 0 1 2.5 0L33.5 0L42.63 6.75A2.5 2.5 0 0 1 42.63 8.25L33.5 15L2.5 15A2.5 2.5 0 0 1 0 12.5Z",0,"none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]],"caption":"Button","x":16.75},
+{"name":"Prev/next button","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,5,5,0,"none",1,1],["path","M21.75 0L21.75 15","none","#444444",1,1],["path","M10.875 3.75L15.225 11.25L6.525 11.25Z","#ffffff","none",1,1],["path","M32.625 11.25L36.975 3.75L28.275 3.75Z","#ffffff","none",1,1]],"gradients":[["#dddddd","#3D5565",0,15,1,1]]},
+{"name":"Text input","width":43.5,"height":15,"parts":[["rect",0,0,43.5,15,2.5,2.5,"#ffffff","#444444",1,1]],"gradients":[],"caption":"Default text","x":4},
+];
 const ios6TopBarArtwork=[
 {"name":"Top bar","width":175,"height":15,"parts":[["rect",0,0,175,15,0,0,"#999999","none",1,1],["rect",5,9.25,1.5,2.5,0,0,"#cccccc","none",1,1],["rect",7,8.25,1.5,3.5,0,0,"#cccccc","none",1,1],["rect",9,7.25,1.5,4.5,0,0,"#cccccc","none",1,1],["rect",11,6.25,1.5,5.5,0,0,"#cccccc","none",1,1],["rect",13,5.25,1.5,6.5,0,0,"#cccccc","none",1,1],["rect",15,4.25,1.5,7.5,0,0,"#cccccc","none",1,1],["path","M156 5.5L165 5.5L165 9.5L156 9.5Z","#cccccc","none",1,1],["path","M155 4.5L170 4.5L170 6.5L171.5 6.5L171.5 8.5L170 8.5L170 10.5L155 10.5Z","none","#cccccc",1,1]],"gradients":[]},
 {"name":"Top bar locked","width":175,"height":15,"parts":[["rect",0,0,175,15,0,0,"#000000","none",1,1],["rect",5,9.25,1.5,2.5,0,0,"#cccccc","none",1,1],["rect",7,8.25,1.5,3.5,0,0,"#cccccc","none",1,1],["rect",9,7.25,1.5,4.5,0,0,"#cccccc","none",1,1],["rect",11,6.25,1.5,5.5,0,0,"#cccccc","none",1,1],["rect",13,5.25,1.5,6.5,0,0,"#cccccc","none",1,1],["rect",15,4.25,1.5,7.5,0,0,"#cccccc","none",1,1],["path","M85.5 6.5A2 3 0 0 1 89.5 6.5","none","#cccccc",1,1],["rect",84.5,6.5,6,4,0,0,"#cccccc","#cccccc",1,1],["path","M156 5.5L165 5.5L165 9.5L156 9.5Z","#cccccc","none",1,1],["path","M155 4.5L170 4.5L170 6.5L171.5 6.5L171.5 8.5L170 8.5L170 10.5L155 10.5Z","none","#cccccc",1,1]],"gradients":[]},
