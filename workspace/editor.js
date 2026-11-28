@@ -63,7 +63,7 @@ const advancedPrimitives={
  Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
  Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
 };
-// Basic and Arrows stencil geometry adapted from jgraph/drawio, src/main/webapp/js/stencils.min.js.
+// Basic, Arrows and Flowchart stencil geometry adapted from jgraph/drawio, src/main/webapp/js/stencils.min.js.
 // Upstream stencil license: the icon sets and stencil libraries included in this
 // software, and any derivatives thereof (including conversions to other formats,
 // traced reproductions, substantially similar visual representations, or AI-generated
@@ -144,7 +144,45 @@ const arrowStencilData=[
  ["U Turn Up Arrow",97,62,[[1,null,null,null,"path","M97 0 L97 30 A30 30 0 0 1 33 30 L46 30 L23 0 L0 30 L13 30 A32 32 0 0 0 45 62 L65 62 A30 30 0 0 1 53 59 A30 30 0 0 0 78 30 L78 0 Z"]]],
 ];
 const arrowStencils=registerStencils('Arrows',arrowStencilData);
-const libraryStencils=new Map([...basicStencils,...arrowStencils]);
+const flowchartStencils=registerStencils('Flowchart',[
+ ["Annotation 1",50,98,[[0,null,null,null,"path","M50 0 L0 0 L0 98 L50 98"]]],
+ ["Annotation 2",100,98,[[0,null,null,null,"path","M100 0 L50 0 L50 98 L100 98"],[0,null,null,null,"path","M0 49 L50 49"]]],
+ ["Card",98,60,[[1,null,null,null,"path","M19 0 L93 0 A5 5 0 0 1 98 5 L98 55 A5 5 0 0 1 93 60 L5 60 A5 5 0 0 1 0 55 L0 20 L19 0 Z"]]],
+ ["Collate",96.82,98,[[1,null,null,null,"path","M92.41 0 A6 3.5 -15 0 1 95.41 5 L1.41 93 A6 3.5 -15 0 0 4.41 98 L92.41 98 A6 3.5 15 0 0 95.41 93 L1.41 5 A6 3.5 15 0 1 4.41 0 L92.41 0 Z"]]],
+ ["Data",98.77,60.24,[[1,null,null,null,"path","M19.37 5.12 A6 12 0 0 1 24.37 0.12 L93.37 0.12 A5 4 0 0 1 98.37 5.12 L79.37 55.12 A6 12 0 0 1 74.37 60.12 L4.37 60.12 A5 4 0 0 1 0.37 55.12 Z"]]],
+ ["Database",60,60,[[1,null,null,null,"path","M0 50 L0 10 A30 10 0 0 1 60 10 L60 50 A30 10 0 0 1 0 50 Z"],[0,null,null,null,"path","M0 10 A30 10 0 0 0 60 10"]]],
+ ["Decision",100,100,[[1,null,null,null,"path","M50 0 L100 50 L50 100 L0 50 Z"]]],
+ ["Delay",98.25,60,[[1,null,null,null,"path","M0 5 A5 5 0 0 1 5 0 L79 0 A33 33 0 0 1 79 60 L5 60 A5 5 0 0 1 0 55 L0 5 Z"]]],
+ ["Direct Data",98,60,[[1,null,null,null,"path","M9 0 L89 0 A9 30 0 1 1 89 60 L9 60 A9 30 0 1 1 9 0 Z"],[0,null,null,null,"path","M89 0 A9 30 0 1 0 89 60"]]],
+ ["Display",98.25,60,[[1,null,null,null,"path","M0 30 A60 60 0 0 1 39 0 L79 0 A33 33 0 0 1 79 60 L39 60 A60 60 0 0 1 0 30 Z"]]],
+ ["Document",98,60.9,[[1,null,null,null,"path","M0 5 A5 5 0 0 1 5 0 L93 0 A5 5 0 0 1 98 5 L98 55 A70 70 0 0 0 49 55 A70 70 0 0 1 0 55 Z"]]],
+ ["Extract or Measurement",95.01,60.84,[[1,null,null,null,"path","M3.5 60.84 L91.5 60.84 A3.5 3.5 0 0 0 94.5 55.84 L49.5 0.84 A3.5 3.5 0 0 0 45.5 0.84 L0.5 55.84 A3.5 3.5 0 0 0 3.5 60.84 Z"]]],
+ ["Internal Storage",70,70,[[1,null,null,null,"rect",0,0,70,70,5.0001],[0,null,null,null,"path","M0 15 L70 15"],[0,null,null,null,"path","M15 0 L15 70"]]],
+ ["Loop Limit",98,60,[[1,null,null,null,"path","M19 0 L79 0 L98 20 L98 55 A5 5 0 0 1 93 60 L5 60 A5 5 0 0 1 0 55 L0 20 L19 0 Z"]]],
+ ["Manual Input",98.05,60,[[1,null,null,null,"path","M0 28.73 A5 5 0 0 1 3.7 24 L91.7 0.17 A5 5 0 0 1 98 5 L98 55 A5 5 0 0 1 94 60 L5 60 A5 5 0 0 1 0 55 L0 28.73 Z"]]],
+ ["Manual Operation",98.79,60.04,[[1,null,null,null,"path","M0.39 5.04 A5 4 0 0 1 5.39 0.04 L93.39 0.04 A5 4 0 0 1 98.39 5.04 L79.39 55.04 A6.5 6.5 0 0 1 74.39 60.04 L24.39 60.04 A6.5 6.5 0 0 1 19.39 55.04 L0.39 5.04 Z"]]],
+ ["Merge or Storage",95.01,60.84,[[1,null,null,null,"path","M3.5 0 L91.5 0 A3.5 3.5 0 0 1 94.5 5 L49.5 60 A3.5 3.5 0 0 1 45.5 60 L0.5 5 A3.5 3.5 0 0 1 3.5 0 Z"]]],
+ ["Multi-Document",88,60.28,[[1,null,null,null,"path","M10 5 A5 5 0 0 1 15 0 L83 0 A5 5 0 0 1 88 5 L88 45 A50 50 0 0 0 49 45 A50 50 0 0 1 10 45 Z"],[1,null,null,null,"path","M5 10 A5 5 0 0 1 10 5 L78 5 A5 5 0 0 1 83 10 L83 50 A50 50 0 0 0 44 50 A50 50 0 0 1 5 50 Z"],[1,null,null,null,"path","M0 15 A5 5 0 0 1 5 10 L73 10 A5 5 0 0 1 78 15 L78 55 A50 50 0 0 0 39 55 A50 50 0 0 1 0 55 Z"]]],
+ ["Off-page Reference",60,60,[[1,null,null,null,"path","M0 0 L60 0 L60 30 L30 60 L0 30 Z"]]],
+ ["On-page Reference",60,60,[[1,null,null,null,"ellipse",0,0,60,60]]],
+ ["Or",70,70,[[1,null,null,null,"ellipse",0,0,70,70],[0,null,null,null,"path","M10 60 L60 10"],[0,null,null,null,"path","M10 10 L60 60"]]],
+ ["Or 2",70,70,[[1,null,null,null,"ellipse",0,0,70,70],[0,null,null,null,"path","M0 35 L70 35"],[0,null,null,null,"path","M35 0 L35 70"]]],
+ ["Paper Tape",98,61.81,[[1,null,null,null,"path","M0 5.9 A70 70 0 0 0 49 5.9 A70 70 0 0 1 98 5.9 L98 55.9 A70 70 0 0 0 49 55.9 A70 70 0 0 1 0 55.9 L0 5.9 Z"]]],
+ ["Parallel Mode",94,40,[["#ffff00",null,null,null,"path","M47 15 L52 20 L47 25 L42 20 L47 15 Z M27 15 L32 20 L27 25 L22 20 L27 15 Z M67 15 L72 20 L67 25 L62 20 L67 15 Z"],[0,null,null,null,"path","M0 0 L94 0"],[0,null,null,null,"path","M0 40 L94 40"]]],
+ ["Predefined Process",98,60,[[1,null,null,null,"rect",0,0,98,60,4.0308],[0,null,null,null,"path","M14 0 L14 60"],[0,null,null,null,"path","M84 0 L84 60"]]],
+ ["Preparation",97.11,60,[[1,null,null,null,"path","M20.56 5 A15 15 0 0 1 31.56 0 L65.56 0 A15 15 0 0 1 76.56 5 L96.56 28 A5 5 0 0 1 96.56 32 L76.56 55 A15 15 0 0 1 65.56 60 L31.56 60 A15 15 0 0 1 20.56 55 L0.56 32 A5 5 0 0 1 0.56 28 L20.56 5 Z"]]],
+ ["Process",100,100,[[1,null,null,null,"rect",0,0,100,100,6]]],
+ ["Sequential Data",99,99,[[1,null,null,null,"ellipse",0,0,99,99],[0,null,null,null,"path","M49.5 99 L99 99"]]],
+ ["Sort",98,98,[[1,null,null,null,"path","M51 1 L97 47 A2.5 2.5 0 0 1 97 51 L51 97 A2.5 2.5 0 0 1 47 97 L1 51 A2.5 2.5 0 0 1 1 47 L47 1 A2.5 2.5 0 0 1 51 1 Z"],[0,null,null,null,"path","M0 49 L98 49"]]],
+ ["Start 1",99,60,[[1,null,null,null,"ellipse",0,0,99,60]]],
+ ["Start 2",99,99,[[1,null,null,null,"ellipse",0,0,99,99]]],
+ ["Stored Data",96.51,60,[[1,null,null,null,"path","M10 0 L96 0 A1.5 1.5 0 0 1 96 2 A10 30 0 0 0 96 58 A1.5 1.5 0 0 1 96 60 L10 60 A10 30 0 0 1 10 0 Z"]]],
+ ["Summing Function",70,70,[[1,null,null,null,"ellipse",0,0,70,70],[0,null,null,null,"path","M0 35 L70 35"],[0,null,null,null,"path","M35 0 L35 70"]]],
+ ["Summing Junction",70,70,[[1,null,null,null,"ellipse",0,0,70,70],[0,null,null,null,"path","M10 60 L60 10"],[0,null,null,null,"path","M10 10 L60 60"]]],
+ ["Terminator",98,60,[[1,null,null,null,"path","M30 0 L68 0 A30 30 0 0 1 68 60 L30 60 A30 30 0 0 1 30 0 Z"]]],
+ ["Transfer",97.5,70,[[1,null,null,null,"path","M0 20 L59 20 L59 0 L97.5 35 L59 70 L59 50 L0 50 Z"]]],
+]);
+const libraryStencils=new Map([...basicStencils,...arrowStencils,...flowchartStencils]);
 const basicPartialRectangles={
  'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
  'Basic: Partial Rectangle (Left)':'M2 2V62',
@@ -252,7 +290,7 @@ const libraryShapes={
   'Shape Group','Partial Rectangle (Top and Bottom)','Partial Rectangle (Left and Right)','Partial Rectangle (Open Top)','Waypoint',
   'Manual Line','Filled Edge','Tapered Arrow','Horizontal Elbow','Vertical Elbow','Arc','Zigzag'],
  Arrows:[...arrowStencils.keys()],
- Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
+ Flowchart:[...flowchartStencils.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -272,9 +310,10 @@ function geometry(kind,style,chamfer=16){
   const {width,height,parts}=stencil;
   const group=svg('g',{transform:`scale(${160/width} ${64/height})`});
   for(const [filled,strokeWidth,join,miter,tag,...geometry] of parts){
-   const [x,y,w,h]=geometry;
-   const coords=tag==='path'?{d:x}:tag==='ellipse'?{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2}:{x,y,width:w,height:h};
-   group.append(svg(tag,{...coords,...style,fill:filled?style.fill:'none','stroke-width':strokeWidth??style['stroke-width'],
+   const [x,y,w,h,radius]=geometry;
+   const coords=tag==='path'?{d:x}:tag==='ellipse'?{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2}:{x,y,width:w,height:h,...(radius?{rx:radius}:{})};
+   const fill=filled&&style.fill!=='none'?(typeof filled==='string'?filled:style.fill):'none';
+   group.append(svg(tag,{...coords,...style,fill,'stroke-width':strokeWidth??style['stroke-width'],
     ...(join?{'stroke-linejoin':join}:{}),...(miter?{'stroke-miterlimit':miter}:{})}));
   }
   return group;
