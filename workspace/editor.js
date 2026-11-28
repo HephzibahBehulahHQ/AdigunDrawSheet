@@ -18,6 +18,9 @@ const generalConnectors={
  'Connector with Symbol':{width:100,height:24,path:'M4 32H61M99 32H149 M61 21H99V43H61Z M61 21L80 35L99 21',head:'M156 32L139 22L144 32L139 42Z'},
 };
 const attachablePaletteConnectors={
+ 'Manual Line':'Directional Arrow',
+ 'Filled Edge':'Line',
+ 'Tapered Arrow':'Line',
  'Horizontal Elbow':'Directional Arrow',
  'Vertical Elbow':'Directional Arrow',
  'Isometric Edge 1':'Line',
@@ -46,7 +49,7 @@ const miscLinearShapes={
  'Horizontal Backbone':{width:160,height:10,name:'',lineWidth:4},
  'Vertical Backbone':{width:10,height:160,name:'',lineWidth:4},
 };
-function paletteConnectorRouting(kind){return kind==='Curve'?'Curved':kind==='Horizontal Elbow'||kind==='Vertical Elbow'?'Orthogonal':'Straight';}
+function paletteConnectorRouting(kind){return kind==='Curve'?'Curved':kind==='Horizontal Elbow'||kind==='Vertical Elbow'||kind==='Manual Line'||kind==='Filled Edge'?'Orthogonal':'Straight';}
 const generalPrimitives={
  Arc:{width:50,height:50,name:'',fillEnabled:false,lineWidth:1},
  Zigzag:{width:160,height:20,name:'',fillEnabled:false,lineWidth:1},
@@ -3907,6 +3910,15 @@ function flexArrowPath(x1,y1,x2,y2,heads){
  const outline=[...start,[length-head,-5],[length-head,-15],[length,0],[length-head,15],[length-head,5],...end];
  return 'M'+outline.map(([along,across])=>point(along,across)).join('L')+'Z';
 }
+function taperedArrow(segment){
+ const [x,y,tx,ty]=segment.slice(1).split(/[ L]+/).map(Number);
+ const length=Math.hypot(tx-x,ty-y);
+ if(!length)return segment;
+ const ux=(tx-x)/length,uy=(ty-y)/length;
+ const head=Math.min(8,length/2),neck=length-head;
+ const point=(along,side)=>[x+ux*along-uy*side,y+uy*along+ux*side].join(' ');
+ return 'M'+[[0,-6],[neck,-1],[neck,-4],[length,0],[neck,4],[neck,1],[0,6]].map(([along,side])=>point(along,side)).join('L')+'Z';
+}
 function linkRails(segment){
  const [x1,y1,x2,y2]=segment.slice(1).split(/[ L]+/).map(Number);
  const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);
@@ -4078,6 +4090,12 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    attributes.fill='var(--sub)';
    attributes['stroke-width']=1;
   }
+  if(edge.paletteKind==='Tapered Arrow'){
+   attributes.d=taperedArrow(attributes.d);
+   attributes.fill='var(--sub)';
+   attributes['stroke-width']=1;
+  }
+  if(edge.paletteKind==='Filled Edge')attributes['stroke-width']=10;
   if(edge.paletteKind==='Link Connector'){
    attributes.d=linkRails(attributes.d);
    attributes['stroke-width']=1;
@@ -4095,6 +4113,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
   }
   drawing.append(path);
+  if(edge.paletteKind==='Filled Edge')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'#ffffff','stroke-width':8,'pointer-events':'none'}));
   drawGeneralConnectorDetails(path,edge);
  }
  const eraseTargets=[];
