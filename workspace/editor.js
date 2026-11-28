@@ -330,6 +330,10 @@ const androidProgress=new Map([
  ['Android: Progress Scrubber Focused',{percent:30,thumb:'focused'}],
  ['Android: Progress Scrubber Pressed',{percent:30,thumb:'pressed'}],
 ]);
+const androidQuickscroll=new Map([
+ ['Android: Quickscroll (Wide)',{width:58,height:320}],
+ ['Android: Quickscroll (Narrow)',{width:22,height:320}],
+]);
 function progressValue(data,key,fallback){
  const raw=data?.find(([name])=>name===key)?.[1];
  const value=raw?.trim()?Number(raw):NaN;
@@ -488,7 +492,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
- Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys()],
+ Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -503,6 +507,17 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
+ const quickscroll=androidQuickscroll.get(shape);
+ if(quickscroll){
+  const y=4+56*progressValue(data,'Position',50)/100;
+  const group=svg('g',{opacity:style.opacity??1});
+  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+  group.append(svg('path',{d:'M130 1V63',stroke:'#888888','stroke-width':4}));
+  const wide=quickscroll.width>30;
+  if(wide)group.append(svg('path',{d:`M8 ${y-4}H96L123 ${y}L96 ${y+4}H8Z`,fill:'#666666',stroke:'#cccccc','stroke-width':1}));
+  group.append(svg('rect',{x:114,y:y-3,width:32,height:6,rx:3,ry:1,fill:style.fill,stroke:style.stroke,'stroke-width':1}));
+  return group;
+ }
  const progress=androidProgress.get(shape);
  if(progress){
   const group=svg('g',{opacity:style.opacity??1});
@@ -747,7 +762,7 @@ function stencilPreview(shape){
   return el;
  }
  const control=androidControls.get(shape),contextBar=androidContextBars.get(shape),badge=androidBadges.get(shape);
- const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:badge?{fill:'#294353',stroke:'#33b5e5','stroke-width':3}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)?{fill:'#33b5e5',stroke:'#33b5e5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
+ const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:badge?{fill:'#294353',stroke:'#33b5e5','stroke-width':3}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)||androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
  const previewSize=libraryStencils.get(shape)||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
@@ -1017,6 +1032,8 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const widget=androidWidgets.get(name);
  if(widget)attributes={...widget,name:'',stroke:'#33b5e5',fill:'#283647',...attributes};
  if(androidProgress.has(name))attributes={width:185,height:28,name:'',fill:'#33b5e5',stroke:'#33b5e5',...attributes};
+ const quickscroll=androidQuickscroll.get(name);
+ if(quickscroll)attributes={...quickscroll,name:'',fill:'#33b5e5',stroke:'#66d5f5',...attributes};
  const stencil=libraryStencils.get(name);
  const navigation=androidNavigationStencils.get(name);
  if(navigation){
@@ -1245,14 +1262,14 @@ function editAndroidSelection(node){
 }
 function editAndroidProgress(node){
  const template=androidProgress.get(node.kind);
- const defaults=template.buffer===undefined?[['Progress',template.percent]]:[['Progress',template.percent],['Buffered',template.buffer]];
+ const defaults=template?(template.buffer===undefined?[['Progress',template.percent]]:[['Progress',template.percent],['Buffered',template.buffer]]):[['Position',50]];
  const fields=defaults.map(([name,fallback])=>{
   const row=property(name,progressValue(node.data,name,fallback));
   const input=row.lastChild;
   input.min=0;input.max=100;input.step=1;
   return {name,row,input,fallback};
  });
- dialog('Edit Progress',[...fields.map(({row})=>row),button('Apply',()=>{
+ dialog(template?'Edit Progress':'Edit Scroll Position',[...fields.map(({row})=>row),button('Apply',()=>{
   const updates=new Map(fields.map(({name,input,fallback})=>[name,progressValue([[name,input.value]],name,fallback)]));
   if(updates.has('Buffered'))updates.set('Buffered',Math.max(updates.get('Progress'),updates.get('Buffered')));
   if(fields.some(({name,fallback})=>updates.get(name)!==progressValue(node.data,name,fallback))){
@@ -1267,7 +1284,7 @@ function editAndroidProgress(node){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
- if(androidProgress.has(node.kind)){editAndroidProgress(node);return;}
+ if(androidProgress.has(node.kind)||androidQuickscroll.has(node.kind)){editAndroidProgress(node);return;}
  if(node.table){
   if(androidSelection.has(node.kind))editAndroidSelection(node);else editTable(node);
   return;
@@ -1708,7 +1725,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
