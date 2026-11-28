@@ -1,0 +1,65 @@
+const uiWords={
+ en:{menus:['File','Edit','View','Arrange','Extras','Help'],shapes:'Shapes',format:'Format',search:'Search shapes',more:'More Shapes',share:'Share',language:'Language',appearance:'Appearance',themes:['Dark','Light','Automatic'],login:'Sign in',account:'Account',guest:'Continue without an account',desc:'Find drawing tools and shortcuts.',commands:'Search commands',keys:'Keyboard shortcuts'},
+ de:{menus:['Datei','Bearbeiten','Ansicht','Anordnen','Extras','Hilfe'],shapes:'Formen',format:'Format',search:'Formen suchen',more:'Weitere Formen',share:'Teilen',language:'Sprache',appearance:'Darstellung',themes:['Dunkel','Hell','Automatisch'],login:'Anmelden',account:'Konto',guest:'Ohne Konto fortfahren',desc:'Finde Zeichenwerkzeuge und Tastenkürzel.',commands:'Befehle suchen',keys:'Tastenkürzel'},
+ yo:{menus:['Fáìlì','Ṣàtúnṣe','Ìwòye','Ṣètò','Àfikún','Ìrànlọ́wọ́'],shapes:'Àwọn àpẹrẹ',format:'Ìgúnrégé',search:'Wá àpẹrẹ',more:'Àpẹrẹ sí i',share:'Pín',language:'Èdè',appearance:'Ìrísí',themes:['Dúdú','Ìmọ́lẹ̀','Aládàáṣe'],login:'Wọlé',account:'Àkọọ́lẹ̀',guest:'Tẹ̀síwájú láìsí àkọọ́lẹ̀',desc:'Wá irinṣẹ́ yíya àti ọ̀nà àbùjá.',commands:'Wá àṣẹ',keys:'Ọ̀nà àbùjá àtẹ bọ́tìnì'},
+ pcm:{menus:['File','Edit','See','Arrange','Extra','Help'],shapes:'Shapes',format:'Format',search:'Find shapes',more:'More shapes',share:'Share am',language:'Language',appearance:'How e look',themes:['Dark','Light','Automatic'],login:'Sign in',account:'Account',guest:'Continue without account',desc:'Find tools wey you fit use draw and keyboard shortcuts.',commands:'Find command',keys:'Keyboard shortcuts'}
+};
+const localeControl=$('locale'), appearanceControl=$('appearance'), botWindow=$('bot-window'), botLauncher=$('bot-launcher');
+const deviceTheme=matchMedia('(prefers-color-scheme: light)');
+function readPreference(key,fallback){try{return localStorage.getItem(key)||fallback;}catch{return fallback;}}
+function writePreference(key,value){try{localStorage.setItem(key,value);}catch{}}
+function setAppearance(value){
+ appearanceControl.value=value;
+ document.documentElement.classList.toggle('light',value==='Light'||(value==='Automatic'&&deviceTheme.matches));
+ writePreference('adigundrawsheet.appearance',value);
+}
+function setLocale(value){
+ const words=uiWords[value]||uiWords.en;
+ document.documentElement.lang=value;
+ localeControl.value=value;
+ for(const [index,group] of [...$('menus').children].entries()){
+  const trigger=group.firstElementChild;
+  trigger.textContent=words.menus[index];trigger.setAttribute('aria-label',words.menus[index]);
+ }
+ document.querySelector('#library h2').textContent=words.shapes;
+ document.querySelector('#inspector h2').textContent=words.format;
+ $('search').placeholder=words.search;$('search').setAttribute('aria-label',words.search);
+ $('more').textContent='＋ '+words.more;$('share').textContent=words.share;
+ localeControl.setAttribute('aria-label',words.language);appearanceControl.setAttribute('aria-label',words.appearance);
+ [...appearanceControl.options].forEach((option,index)=>option.textContent=words.themes[index]);
+ $('profile').setAttribute('aria-label',words.login);$('profile').title=words.login;
+ $('bot-description').textContent=words.desc;$('bot-search').textContent=words.commands;$('bot-shortcuts').textContent=words.keys;
+ writePreference('adigundrawsheet.locale',value);
+}
+localeControl.onchange=()=>setLocale(localeControl.value);
+appearanceControl.onchange=()=>setAppearance(appearanceControl.value);
+deviceTheme.addEventListener('change',()=>{if(appearanceControl.value==='Automatic')setAppearance('Automatic');});
+for(const value of ['Light','Dark','Automatic'])actions[value]=()=>setAppearance(value);
+for(const [label,value] of Object.entries({English:'en',Deutsch:'de',Yorùbá:'yo','Nigerian Pidgin':'pcm'}))actions[label]=()=>setLocale(value);
+$('profile').onclick=()=>{
+ const words=uiWords[localeControl.value]||uiWords.en;
+ const login=button(words.login);login.disabled=true;
+ dialog(words.account,[login,button(words.guest,()=>$('dialog').close())]);
+};
+function showBot(open){
+ botWindow.hidden=!open;botLauncher.setAttribute('aria-expanded',String(open));
+ if(open)$('bot-minimize').focus();else botLauncher.focus();
+}
+botLauncher.onclick=()=>showBot(botWindow.hidden);
+$('bot-minimize').onclick=$('bot-close').onclick=()=>showBot(false);
+$('bot-maximize').onclick=()=>botWindow.classList.toggle('is-maximized');
+$('bot-search').onclick=()=>commandSearch();
+$('bot-shortcuts').onclick=()=>$('shortcuts').click();
+$('bot-header').onpointerdown=event=>{
+ if(event.target.closest('button')||botWindow.classList.contains('is-maximized'))return;
+ const header=event.currentTarget, bounds=botWindow.getBoundingClientRect();
+ header.setPointerCapture(event.pointerId);
+ header.onpointermove=move=>{
+  const x=Math.max(0,Math.min(innerWidth-bounds.width,bounds.left+move.clientX-event.clientX));
+  const y=Math.max(0,Math.min(innerHeight-bounds.height,bounds.top+move.clientY-event.clientY));
+  Object.assign(botWindow.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'});
+ };
+ header.onlostpointercapture=()=>{header.onpointermove=null;};
+};
+setLocale(readPreference('adigundrawsheet.locale','en'));
+setAppearance(readPreference('adigundrawsheet.appearance','Dark'));
