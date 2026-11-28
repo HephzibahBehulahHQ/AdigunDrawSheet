@@ -2470,7 +2470,17 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   if(type==='Directional Arrow'||type==='Bidirectional Arrow')attributes['marker-end']='url(#arrow)';
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
-  drawing.append(svg('path',attributes));
+  const path=svg('path',attributes);
+  if(edge.from&&edge.to){
+   path.setAttribute('role','button');
+   path.setAttribute('tabindex','0');
+   path.setAttribute('aria-label','Edit connector endpoints');
+   path.style.cursor='pointer';
+   const edit=event=>{event.preventDefault();event.stopPropagation();editConnectorEndpoints(edge);};
+   path.onclick=edit;
+   path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
+  }
+  drawing.append(path);
  }
  const eraseTargets=[];
  for(const [index,stroke] of strokes.entries()){
@@ -2861,6 +2871,30 @@ function beginConnection(){
  connectionSource=connectionSource===source?null:source;
  render();
  if(connectionSource)drawing.querySelectorAll('.node')[selected]?.focus();
+}
+function editConnectorEndpoints(edge){
+ const documentPage=pages[page];
+ const candidates=documentPage.nodes.filter(node=>shapeVisible(node,documentPage));
+ const endpoint=(label,id)=>{
+  const field=make('label',label), select=make('select');
+  for(const [index,node] of candidates.entries()){
+   const option=make('option',`${node.name||node.kind} (${index+1})`);
+   option.value=String(index);option.selected=node.nodeId===id;select.append(option);
+  }
+  field.append(select);return {field,select};
+ };
+ const from=endpoint('Source',edge.from),to=endpoint('Target',edge.to);
+ const save=button('Apply',()=>{
+  const source=candidates[Number(from.select.value)],target=candidates[Number(to.select.value)];
+  if(!source||!target||source===target)return;
+  if(source.nodeId!==edge.from||target.nodeId!==edge.to){
+   checkpoint();edge.from=ensureNodeId(source,documentPage.nodes);edge.to=ensureNodeId(target,documentPage.nodes);
+  }
+  $('dialog').close();render();
+ });
+ const update=()=>{save.disabled=from.select.value===to.select.value;};
+ from.select.onchange=to.select.onchange=update;update();
+ dialog('Connector endpoints',[from.field,to.field,save,button('Cancel',()=>$('dialog').close())]);
 }
 function connectTo(target){
  const pending=connectionSource;
