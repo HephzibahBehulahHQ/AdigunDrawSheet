@@ -18,6 +18,11 @@ const generalConnectors={
  'Connector with Symbol':{width:100,height:24,path:'M4 32H61M99 32H149 M61 21H99V43H61Z M61 21L80 35L99 21',head:'M156 32L139 22L144 32L139 42Z'},
 };
 const generalPrimitives={
+ Rectangle:{width:120,height:60,name:''},
+ 'Rounded Rectangle':{width:120,height:60,name:''},
+ Ellipse:{width:120,height:80,name:''},
+ Square:{width:80,height:80,name:'',aspectLocked:true},
+ Circle:{width:80,height:80,name:'',aspectLocked:true},
  Textbox:{width:180,height:120,name:'Text',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
  Cylinder:{width:60,height:80,name:''},
  'Internal Storage':{width:80,height:80,name:''},
@@ -2294,7 +2299,7 @@ function drawMockupForm(template,style,data){
  }
  return group;
 }
-function geometry(kind,style,chamfer=16,data){
+function geometry(kind,style,chamfer=16,data,dimensions){
  const shape=aliases[kind]||kind;
  const form=mockupForms.get(shape);
  if(form)return drawMockupForm(form,style,data);
@@ -2656,7 +2661,7 @@ function geometry(kind,style,chamfer=16,data){
   if(shape==='Signal Event')g.append(svg('path',{d:'M80 18L96 44H64Z',...style,fill:'none'}));
   return g;
  }
- if(['Circle','Ellipse'].includes(shape))return svg('ellipse',{cx:80,cy:32,rx:shape==='Ellipse'?79:30,ry:30,...style});
+ if(['Circle','Ellipse'].includes(shape))return svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style});
  if(shape.endsWith(' Gateway')){
   const g=svg('g',{});g.append(geometry('Diamond',style));
   const symbols={'Exclusive Gateway':'×','Parallel Gateway':'+','Inclusive Gateway':'○','Event-Based Gateway':'◇','Complex Gateway':'✳'};
@@ -2667,7 +2672,11 @@ function geometry(kind,style,chamfer=16,data){
   const glyphs={'User Task':'M19 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0M10 22v-1c0-5 12-5 12 0v1Z','Service Task':'M15 9h4v3l3 2l3-1v4l-3 1l-1 3l1 3h-4l-1-3l-3-1l-3 1v-4l3-1Z','Manual Task':'M10 19v-5h3v4v-8h3v7v-9h3v9v-7h3v8l3-2v5l-4 5h-7Z','Script Task':'M11 9H22V23H11Z M13 13H20 M13 16H20 M13 19H18'};
   if(glyphs[shape])g.append(svg('path',{d:glyphs[shape],...style,fill:'none'}));return g;
  }
- if(shape==='Square')return svg('rect',{x:49,y:1,width:62,height:62,...style});
+ if(shape==='Square')return svg('rect',{width:160,height:64,...style});
+ if(shape==='Rounded Rectangle'&&dimensions){
+  const {width,height}=dimensions,radius=Math.min(width,height)*.15;
+  return svg('rect',{width:160,height:64,rx:160*radius/width,ry:64*radius/height,...style});
+ }
  return svg('rect',{width:160,height:64,rx:shape==='Rectangle'?0:9,...style});
 }
 let relationMarkerSequence=0;
@@ -2698,6 +2707,13 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle'].includes(shape)){
+  const {width:w,height:h}=generalPrimitives[shape];
+  const width=Math.min(160,64*w/h),height=width*h/w;
+  const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
+  fit.append(geometry(shape,{fill:'var(--sub)',stroke:'var(--green)','stroke-width':2},16,undefined,{width:w,height:h}));
+  el.append(fit);return el;
+ }
  const form=mockupForms.get(shape);
  if(form){
   const width=Math.min(160,64*form.width/form.height),height=width*form.height/form.width;
@@ -3789,7 +3805,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const dash={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
- const outline=geometry(n.kind,style,n.chamfer,n.data);
+ const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64});
  if(n.image)g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
