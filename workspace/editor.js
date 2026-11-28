@@ -341,7 +341,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer);
- if(n.table)g.append(drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
+ if(n.image)g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));else if(n.table)g.append(drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
   frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
@@ -818,6 +818,51 @@ async function downloadRaster(type,extension){
   if(source)URL.revokeObjectURL(source);
  }
 }
+const imageTypes=['image/png','image/jpeg','image/webp'];
+function diagramImage(value){
+ return typeof value==='string'&&value.length<=850000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
+}
+async function makeDiagramImage(file){
+ if(!imageTypes.includes(file.type)||file.size>5_000_000)throw new Error('Choose a PNG, JPEG, or WebP image under 5 MB.');
+ const source=URL.createObjectURL(file);
+ try{
+  const image=new Image();image.src=source;await image.decode();
+  const width=image.naturalWidth,height=image.naturalHeight;
+  if(!width||!height||width*height>36_000_000)throw new Error('The image dimensions are too large.');
+  const scaled=make('canvas'),context=scaled.getContext('2d');
+  if(!context)throw new Error('Image drawing is unavailable.');
+  let limit=1400;
+  while(limit>=200){
+   const ratio=Math.min(1,limit/Math.max(width,height));
+   scaled.width=Math.max(1,Math.round(width*ratio));scaled.height=Math.max(1,Math.round(height*ratio));
+   context.drawImage(image,0,0,scaled.width,scaled.height);
+   const data=scaled.toDataURL('image/webp',.9);
+   if(diagramImage(data))return {data,width,height};
+   limit=Math.floor(limit*.72);
+  }
+  throw new Error('This image could not be embedded.');
+ }finally{URL.revokeObjectURL(source);}
+}
+function insertImage(){
+ const file=make('input');file.type='file';file.accept=imageTypes.join(',');file.setAttribute('aria-label','Image file');
+ const status=make('p');status.setAttribute('role','status');
+ const target=pages[page];
+ const add=button('Insert',async()=>{
+  const picked=file.files[0];if(!picked)return;
+  add.disabled=true;
+  try{
+   const image=await makeDiagramImage(picked);
+   if(!$('dialog').open||!file.isConnected||pages[page]!==target)return;
+   const ratio=Math.min(1,300/Math.max(image.width,image.height));
+   const name=picked.name.replace(/\.[^.]+$/,'').slice(0,120)||'Image';
+   insert(name,350,180,{kind:'Image',image:image.data,width:Math.max(12,image.width*ratio),height:Math.max(12,image.height*ratio),aspectLocked:true});
+   $('dialog').close();
+  }catch(error){status.textContent=error.message||'The image could not be opened.';}
+  finally{add.disabled=false;}
+ });
+ add.disabled=true;file.onchange=()=>{add.disabled=!file.files.length;status.textContent='';};
+ dialog('Insert Image',[file,status,add]);file.focus();
+}
 function validateDiagram(file){
  const source=file?.diagram;
  if(file?.format!==diagramFormat||file.version!==1||typeof source?.title!=='string'||source.title.length>250||
@@ -854,6 +899,7 @@ function validateDiagram(file){
   for(const node of page.nodes){
    if(typeof node?.name!=='string'||node.name.length>10000||typeof node.kind!=='string'||node.kind.length>250||
       !Number.isFinite(node.x)||!Number.isFinite(node.y)||!color.test(node.fill)||
+      (node.image!==undefined&&!diagramImage(node.image))||
       (node.tags!==undefined&&(!Array.isArray(node.tags)||node.tags.length>30||node.tags.some(tag=>typeof tag!=='string'||!tag.trim()||tag.length>60)))||
       (node.link!==undefined&&!shapeLink(node.link))||
       (node.tooltip!==undefined&&(typeof node.tooltip!=='string'||node.tooltip.length>1000))||
@@ -954,7 +1000,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
