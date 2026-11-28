@@ -329,6 +329,31 @@ function selectShapes(shapes){
 function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
+const containerKinds=new Set(['Container','Vertical Container','Horizontal Container']);
+function movingShapes(node){
+ const members=new Set(groupMembers(node));
+ for(const member of members){
+  if(!member.nodeId)continue;
+  for(const child of pages[page].nodes)if(child.containerId===member.nodeId)members.add(child);
+ }
+ return [...members];
+}
+function setShapeContainer(node){
+ const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
+ const centerX=node.x+(node.width??160)/2,centerY=node.y+(node.height??64)/2;
+ const candidates=nodes.filter(candidate=>containerKinds.has(candidate.kind)&&!excluded.has(candidate)&&
+  (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&!candidate.angle&&
+  centerX>=candidate.x&&centerX<=candidate.x+(candidate.width??160)&&
+  centerY>=candidate.y&&centerY<=candidate.y+(candidate.height??64));
+ const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
+ if(!parent){delete node.containerId;return;}
+ if(!parent.nodeId){
+  const ids=new Set(nodes.map(item=>item.nodeId));
+  let number=1;while(ids.has('shape-'+number))number++;
+  parent.nodeId='shape-'+number;
+ }
+ node.containerId=parent.nodeId;
+}
 function groupSelection(){
  const chosen=selectedShapes();if(chosen.length<2)return;
  const members=[...new Set(chosen.flatMap(groupMembers))];
@@ -349,6 +374,7 @@ function deleteShape(){
  checkpoint();
  const ids=new Set([...removed].map(node=>node.nodeId).filter(Boolean));
  current.nodes=current.nodes.filter(node=>!removed.has(node));
+ for(const node of current.nodes)if(ids.has(node.containerId))delete node.containerId;
  current.edges=current.edges?.filter(edge=>!ids.has(edge.from)&&!ids.has(edge.to));
  connectionSource=null;selectShapes([]);
 }
@@ -362,7 +388,7 @@ const connectionTypes=['Line','Directional Arrow','Bidirectional Arrow','Link'];
 const routingTypes=['Straight','Orthogonal','Curved','Entity-Relation'];
 const nextConnection={type:'Directional Arrow',routing:'Orthogonal'};
 function selectionPayload(){
- const nodes=selectedShapes(),ids=new Set(nodes.map(node=>node.nodeId).filter(Boolean));
+ const nodes=[...new Set(selectedShapes().flatMap(movingShapes))],ids=new Set(nodes.map(node=>node.nodeId).filter(Boolean));
  const edges=(pages[page].edges||[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to));
  return {nodes,edges};
 }
@@ -394,6 +420,10 @@ function placeShapeCopies(payload){
   if(!layerIds.has(copied.layerId||'background')||!layerVisible(copied)){copied.layerId=current.activeLayer||'background';revealActiveLayer(current);}
   return copied;
  });
+ for(const copied of copies){
+  const parent=newIds.get(copied.containerId);
+  if(parent)copied.containerId=parent;else delete copied.containerId;
+ }
  if(tagFilter&&copies.some(node=>!node.tags?.includes(tagFilter)))tagFilter=null;
  current.nodes.push(...copies);
  if(payload.edges.length){current.edges??=[];current.edges.push(...payload.edges.map(edge=>({...edge,from:newIds.get(edge.from),to:newIds.get(edge.to)})));}
@@ -809,7 +839,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!n.locked){
    e.preventDefault();checkpoint();const step=e.shiftKey?10:1;
-   const members=groupMembers(n);for(const member of members)if(!member.locked){member.x+=movement[0]*step;member.y+=movement[1]*step;}
+   const members=groupMembers(n);for(const member of movingShapes(n))if(!member.locked){member.x+=movement[0]*step;member.y+=movement[1]*step;}
    selectShapes(members.filter(member=>member!==n).concat(n));drawing.querySelectorAll('.node')[i]?.focus();return;
   }
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.shiftKey);drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
@@ -1051,7 +1081,7 @@ function openLibraryFromDevice(){
  dialog('Open Library from Device',[file,status,open]);
 }
 function customShape(node,x=350,y=180){
- const {name,kind,layerId,nodeId,groupId,seedKey,...attributes}=structuredClone(node);
+ const {name,kind,layerId,nodeId,containerId,groupId,seedKey,...attributes}=structuredClone(node);
  insert(name,x,y,{...attributes,kind});
 }
 function renderCustomLibraries(list,query){
@@ -1212,7 +1242,7 @@ canvas.onpointermove=e=>{
  if(!drag.moved){
   drag.before=snapshot();drag.moved=true;canvas.setPointerCapture(e.pointerId);
   const members=groupMembers(drag.shape);
-  drag.members=members.filter(node=>!node.locked).map(node=>({node,x:node.x,y:node.y}));
+  drag.members=movingShapes(drag.shape).filter(node=>!node.locked).map(node=>({node,x:node.x,y:node.y}));
   selectShapes(members.filter(node=>node!==drag.shape).concat(drag.shape));
  }
  const snapped=snapShape(drag,drag.x+point.x-drag.origin.x,drag.y+point.y-drag.origin.y);
@@ -1232,7 +1262,10 @@ canvas.onpointerup=e=>{
   selectShapes(extend?[...new Set([...selectedShapes(),...inside])]:inside);
  }
  else if(drag.mode==='freehand')checkpoint(drag.before);
- else if(drag.moved&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y))checkpoint(drag.before);
+ else if(drag.moved&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
+  if(drag.mode==='shape')setShapeContainer(drag.shape);
+  checkpoint(drag.before);
+ }
  drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());
  const finished=drag;
  if(finished.mode==='pan')canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
