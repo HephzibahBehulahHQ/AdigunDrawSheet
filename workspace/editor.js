@@ -471,7 +471,7 @@ function wrapLabel(line,max){
 function drawTable(node,style){
  const {columns,rows,cells}=node.table;
  const template=tableTemplate(node.kind);
- const titleHeight=template?.titleHeight?64*template.titleHeight/template.height:0;
+ const titleHeight=template?.titleHeight?64*template.titleHeight/(node.kind==='List'?120+(rows-3)*30:template.height):0;
  const table=svg('g',{class:'diagram-table'});
  table.append(svg('rect',{width:160,height:64,...style}));
  const widths=template?.columnWidths?.map(value=>160*value/template.width)??Array(columns).fill(160/columns);
@@ -504,23 +504,46 @@ function drawTable(node,style){
 }
 function editTable(node){
  const {columns,rows,cells}=node.table;
+ const isList=node.kind==='List';
  const form=make('div');form.className='table-cell-editor';
- const fields=cells.map((value,index)=>{
-  const multiline=tableTemplate(node.kind)?.multiline;
+ const template=tableTemplate(node.kind),fields=[];
+ const createField=(value,index)=>{
+  const multiline=template?.multiline;
   const input=make(multiline?'textarea':'input');
   if(multiline)input.rows=3;else input.type='text';
   input.maxLength=200;input.value=value;
   input.setAttribute('aria-label','Row '+(Math.floor(index/columns)+1)+', column '+(index%columns+1));
+  input.style.minWidth=0;
   return input;
- });
+ };
  form.style.display='grid';form.style.gap='4px';form.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
- fields.forEach(input=>{input.style.minWidth=0;form.append(input);});
- const title=tableTemplate(node.kind)?.titleHeight?property('Title',node.name):null;
+ const refreshList=()=>{
+  form.replaceChildren();
+  fields.forEach((input,index)=>{
+   input.setAttribute('aria-label','Item '+(index+1));
+   const row=make('div');row.className='property';
+   const remove=button('Remove item '+(index+1),()=>{
+    fields.splice(index,1);refreshList();fields[Math.min(index,fields.length-1)]?.focus();
+   });
+   remove.disabled=fields.length===1;
+   row.append(input,remove);form.append(row);
+  });
+  add.disabled=fields.length>=8;
+ };
+ const add=button('Add Item',()=>{
+  if(fields.length>=8)return;
+  fields.push(createField('',fields.length));refreshList();fields.at(-1).focus();
+ });
+ cells.forEach((value,index)=>fields.push(createField(value,index)));
+ if(isList)refreshList();else form.append(...fields);
+ const title=template?.titleHeight?property('Title',node.name):null;
  const titleInput=title?.lastChild;
- dialog('Edit Table',[...(title?[title]:[]),form,button('Apply',()=>{
+ dialog(isList?'Edit List':'Edit Table',[...(title?[title]:[]),form,...(isList?[add]:[]),button('Apply',()=>{
   const update=fields.map(input=>input.value);
-  if((titleInput&&titleInput.value!==node.name)||update.some((value,index)=>value!==cells[index])){
-   checkpoint();node.table={rows,columns,cells:update};if(titleInput)node.name=titleInput.value;render();
+  if((titleInput&&titleInput.value!==node.name)||update.length!==cells.length||update.some((value,index)=>value!==cells[index])){
+   checkpoint();node.table={rows:update.length/columns,columns,cells:update};
+   if(isList&&update.length!==rows)node.height=(node.height??120)*(update.length+1)/(rows+1);
+   if(titleInput)node.name=titleInput.value;render();
   }
   $('dialog').close();
  })]);
