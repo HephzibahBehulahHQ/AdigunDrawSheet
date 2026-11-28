@@ -115,6 +115,7 @@ function placeShapeCopy(node){
  const copied=structuredClone(node);
  delete copied.seedKey;delete copied.nodeId;
  copied.x+=24;copied.y+=24;
+ if(!layerVisible(copied)){copied.layerId=pages[page].activeLayer||'background';revealActiveLayer(pages[page]);}
  pages[page].nodes.push(copied);
  selected=pages[page].nodes.length-1;
  render();
@@ -131,7 +132,7 @@ function property(name,value){const row=make('label');row.className='property';r
 }
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
-function insert(name,x=350,y=180,attributes={}){checkpoint();pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,name,x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
+function insert(name,x=350,y=180,attributes={}){checkpoint();revealActiveLayer(pages[page]);pages[page].nodes.push({kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId:pages[page].activeLayer||'background',name,x,y});selected=pages[page].nodes.length-1;tab='Style';render();}
 function shapeLabel(node,sx,sy){
  const fmt=node.text||{},size=fmt.Size??12,width=node.width??160,height=node.height??64;
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
@@ -263,7 +264,7 @@ function snapShape(state,x,y){
  if(!toggles.has('Guides'))return {x,y};
  const matrix=canvas.getScreenCTM();if(!matrix?.a||!matrix.d)return {x,y};
  const moving=alignmentAnchors(state.shape,x,y);
- const peers=pages[page].nodes.filter(node=>node!==state.shape).map(node=>alignmentAnchors(node));
+ const peers=pages[page].nodes.filter(node=>node!==state.shape&&layerVisible(node)).map(node=>alignmentAnchors(node));
  const horizontal=nearestAlignment(moving.x,peers.flatMap(peer=>peer.x),5/Math.abs(matrix.a));
  const vertical=nearestAlignment(moving.y,peers.flatMap(peer=>peer.y),5/Math.abs(matrix.d));
  return {x:x+(horizontal?.offset??0),y:y+(vertical?.offset??0),guideX:horizontal?.target,guideY:vertical?.target};
@@ -273,6 +274,15 @@ function drawAlignmentGuides(){
  const stroke={class:'alignment-guide',stroke:'#22c55e','stroke-width':1,'stroke-dasharray':'5 4','vector-effect':'non-scaling-stroke','pointer-events':'none'};
  if(drag.guideX!==undefined)drawing.append(svg('line',{x1:drag.guideX,x2:drag.guideX,y1:pan.y-650/zoom,y2:pan.y+1300/zoom,...stroke}));
  if(drag.guideY!==undefined)drawing.append(svg('line',{x1:pan.x-900/zoom,x2:pan.x+1800/zoom,y1:drag.guideY,y2:drag.guideY,...stroke}));
+}
+const backgroundLayer={id:'background',name:'Background',visible:true};
+function diagramLayers(documentPage){return documentPage.layers||[backgroundLayer];}
+function revealActiveLayer(current){
+ const active=current.layers?.find(layer=>layer.id===(current.activeLayer||'background'));
+ if(active)active.visible=true;
+}
+function layerVisible(item,documentPage=pages[page]){
+ return diagramLayers(documentPage).find(layer=>layer.id===(item.layerId||'background'))?.visible!==false;
 }
 function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
@@ -285,7 +295,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
  }
  for(const [source,target,edge={}] of links){
-  if(!source||!target)continue;
+  if(!source||!target||!layerVisible(source)||!layerVisible(target))continue;
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
   const attributes={class:'diagram-connector',d:connectorPath(source,target,routing),fill:'none',stroke:'#8da4b9','stroke-width':2};
   if(type==='Directional Arrow'||type==='Bidirectional Arrow')attributes['marker-end']='url(#arrow)';
@@ -295,6 +305,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  }
  const eraseTargets=[];
  for(const [index,stroke] of strokes.entries()){
+  if(!layerVisible(stroke))continue;
   const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
   const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
@@ -307,6 +318,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   eraseTargets.push(target);
  }
  nodes.forEach((n,i)=>{
+ if(!layerVisible(n))return;
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
  const cx=(n.width??160)/2,cy=(n.height??64)/2;
  const transform=`translate(${n.x+cx} ${n.y+cy}) rotate(${n.angle??0}) scale(${sx} ${sy}) translate(-80 -32)`;
@@ -600,8 +612,8 @@ canvas.onpointerdown=e=>{
   const point=canvasPoint(e);if(!point)return;
   e.preventDefault();const active=pages[page];
   if((active.strokes?.length??0)>=1000)return;
-  drag={mode:'freehand',id:e.pointerId,before:snapshot(),stroke:{color:freehand.color,width:freehand.width,opacity:freehand.opacity,points:[[point.x,point.y],[point.x+.01,point.y]]}};
-  active.strokes??=[];active.strokes.push(drag.stroke);canvas.setPointerCapture(e.pointerId);render();return;
+  drag={mode:'freehand',id:e.pointerId,before:snapshot(),stroke:{layerId:active.activeLayer||'background',color:freehand.color,width:freehand.width,opacity:freehand.opacity,points:[[point.x,point.y],[point.x+.01,point.y]]}};
+  revealActiveLayer(active);active.strokes??=[];active.strokes.push(drag.stroke);canvas.setPointerCapture(e.pointerId);render();return;
  }
  if(e.button!==1&&!e.altKey&&!(spacePan&&e.button===0))return;
  e.preventDefault();
@@ -824,6 +836,14 @@ function validateDiagram(file){
     !Array.isArray(stroke.points)||stroke.points.length<2||stroke.points.length>2000||
     stroke.points.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite)))))
    throw new Error('A page has invalid freehand strokes.');
+  if(page.layers!==undefined&&(!Array.isArray(page.layers)||!page.layers.length||page.layers.length>100||
+    page.layers[0]?.id!=='background'||page.layers.some(layer=>!layer||typeof layer.id!=='string'||!/^(background|layer-[0-9]+)$/.test(layer.id)||
+      typeof layer.name!=='string'||!layer.name.trim()||layer.name.length>100||typeof layer.visible!=='boolean')||
+    new Set(page.layers.map(layer=>layer.id)).size!==page.layers.length))throw new Error('A page has invalid layers.');
+  const layerIds=new Set((page.layers||[backgroundLayer]).map(layer=>layer.id));
+  if((page.activeLayer!==undefined&&!layerIds.has(page.activeLayer))||
+     [...page.nodes,...(Array.isArray(page.strokes)?page.strokes:[])].some(item=>item?.layerId!==undefined&&!layerIds.has(item.layerId)))
+    throw new Error('A page refers to an unknown layer.');
   total+=page.nodes.length;
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
@@ -956,7 +976,7 @@ function layoutRanks(documentPage,nodes){
  return nodes.map(node=>rank.get(node));
 }
 function applyLayout(kind){
- const current=pages[page],nodes=current.nodes.filter(node=>!node.locked);
+ const current=pages[page],nodes=current.nodes.filter(node=>!node.locked&&layerVisible(node,current));
  if(nodes.length<2)return;
  const dx=Math.max(...nodes.map(node=>node.width??160))+55,dy=Math.max(...nodes.map(node=>node.height??64))+50;
  const ranks=kind==='Circle'?[]:layoutRanks(current,nodes);
@@ -1004,11 +1024,46 @@ Object.assign(actions,{
 for(const name of toggles)actions[name]=()=>toggle(name);
 for(const name of general)actions[name]=()=>insert(name);
 for(const name of ['Dark','Light','Automatic'])actions[name]=()=>document.documentElement.classList.toggle('light',name==='Light'||(name==='Automatic'&&matchMedia('(prefers-color-scheme: light)').matches));
+function layerPanel(){
+ const current=pages[page],panel=make('div'),currentSelection=current.nodes[selected];
+ function update(){
+  panel.replaceChildren();
+  for(const layer of diagramLayers(current)){
+   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'auto minmax(65px,1fr) auto auto',alignItems:'center',gap:'6px',marginBottom:'7px'});
+   const visibility=make('input');visibility.type='checkbox';visibility.checked=layer.visible;visibility.setAttribute('aria-label','Show '+layer.name);
+   visibility.onchange=()=>{
+    checkpoint();current.layers??=[{...backgroundLayer}];
+    current.layers.find(item=>item.id===layer.id).visible=visibility.checked;
+    if(currentSelection&&!layerVisible(currentSelection))selected=null;
+    render();update();
+   };
+   const name=make('input');name.value=layer.name;name.maxLength=100;name.style.minWidth=0;name.setAttribute('aria-label','Layer name');
+   name.onchange=()=>{
+    const value=name.value.trim();if(!value||value===layer.name){name.value=layer.name;return;}
+    checkpoint();current.layers??=[{...backgroundLayer}];current.layers.find(item=>item.id===layer.id).name=value;update();
+   };
+   const activate=button('Make active',()=>{checkpoint();current.activeLayer=layer.id;update();});
+   activate.disabled=(current.activeLayer||'background')===layer.id;
+   const move=button('Move selection',()=>{
+    const node=current.nodes[selected];if(!node)return;
+    checkpoint();node.layerId=layer.id;if(!layerVisible(node))selected=null;render();update();
+   });
+   move.disabled=!current.nodes[selected]||(current.nodes[selected].layerId||'background')===layer.id;
+   row.append(visibility,name,activate,move);panel.append(row);
+  }
+  const add=button('Add Layer',()=>{
+   const layers=diagramLayers(current);if(layers.length>=100)return;
+   let i=1;while(layers.some(layer=>layer.id==='layer-'+i))i++;
+   checkpoint();current.layers=[...layers,{id:'layer-'+i,name:'Layer '+i,visible:true}];current.activeLayer='layer-'+i;update();
+  });add.disabled=diagramLayers(current).length>=100;panel.append(add);
+ }
+ update();dialog('Layers',[panel]);
+}
 function outline(){
  const mini=svg('svg',{viewBox:'0 0 900 650',class:'outline-map','aria-label':'Diagram overview'});
  const view=svg('rect',{fill:'none',stroke:'var(--green)','stroke-width':8});
  function update(){
-  mini.replaceChildren(...pages[page].nodes.map(node=>svg('rect',{x:node.x,y:node.y,width:node.width??160,height:node.height??64,rx:6,fill:node.fill,stroke:'var(--line)','stroke-width':4})),view);
+  mini.replaceChildren(...pages[page].nodes.filter(node=>layerVisible(node)).map(node=>svg('rect',{x:node.x,y:node.y,width:node.width??160,height:node.height??64,rx:6,fill:node.fill,stroke:'var(--line)','stroke-width':4})),view);
   for(const [key,value] of Object.entries({x:pan.x,y:pan.y,width:900/zoom,height:650/zoom}))view.setAttribute(key,value);
  }
  mini.onclick=e=>{
@@ -1058,7 +1113,7 @@ function pageSetup(){
  })]);
 }
 Object.assign(actions,{
- Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':pageSetup,
+ Layers:layerPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':pageSetup,
  'Properties...':()=>dialog('Properties...',[property('Name',$('title').value),make('p','Pages: '+pages.length),make('p','Shapes: '+pages.reduce((n,p)=>n+p.nodes.length,0))]),
  Quickstart:()=>dialog('Quickstart',[make('p','Choose a shape from the sidebar to place it on the canvas. Select a shape to adjust its style in Format.'),make('p','Use the page bar to add or switch pages, and the zoom controls to navigate.')]),
  'About AdigunDrawSheet':()=>dialog('About AdigunDrawSheet',[make('p','AdigunDrawSheet · HB Trading')])
