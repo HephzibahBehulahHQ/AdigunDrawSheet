@@ -396,7 +396,11 @@ const atlassianWorkTypeData=[
 const atlassianWorkTypes=new Map(atlassianWorkTypeData.map(([name,width,height,tile,glyph,outline,hex,scale,vector])=>[
  'Atlassian Work Types: '+name,{name,width,height,tile,glyph,outline,hex,scale,vector},
 ]));
-const atlassianVectorTemplates=new Map([...atlassianApps,...atlassianWorkTypes]);
+const atlassianLogos=new Map(atlassianLogoData.map(([name,width,height,tile,glyph,outline,hex,scale,id,word,layout,wordColor,brand,brandLayout,box])=>[
+ 'Atlassian Logos: '+name,{name,width,height,tile:tile==='none'?null:tile,glyph,outline,hex,scale,vector:atlassianLogoVectors[id],
+ lockup:{word:atlassianLogoVectors[word],layout,wordColor,brand:brand?atlassianLogoVectors[brand]:null,brandLayout,box}},
+]));
+const atlassianVectorTemplates=new Map([...atlassianApps,...atlassianWorkTypes,...atlassianLogos]);
 const atlassianPrimitiveData=[
  ["Avatar (Large)",96,96,"MM","#6554C0","none","#ffffff",46,true,false,true,"center"],
  ["Avatar (Main)",48,48,"MM","#0065FF","none","#ffffff",25,true,false,true,"center"],
@@ -743,6 +747,7 @@ const libraryShapes={
  Atlassian:[issueShape,...atlassianLegacyLogos,...atlassianAnnotations],
  'Atlassian / Apps':[...atlassianApps.keys()],
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
+ 'Atlassian / Logos':[...atlassianLogos.keys()],
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
@@ -756,13 +761,9 @@ const libraryShapes={
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
-function geometry(kind,style,chamfer=16,data){
- const shape=aliases[kind]||kind;
- const atlassianApp=atlassianVectorTemplates.get(shape);
- if(atlassianApp?.vector){
-  const {tile,outline,hex,scale,vector}=atlassianApp;
-  const group=svg('g',{opacity:style.opacity??1});
-  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+function drawAtlassianGlyph(template,style){
+  const {tile,outline,hex,scale,vector}=template;
+  const group=svg('g',{});
   if(tile){
    const paint={fill:tile,stroke:outline||'none','stroke-width':2};
    group.append(hex?svg('path',{d:'M76 2Q80 0 84 2L151 16Q158 18 158 22V42Q158 46 151 48L84 62Q80 64 76 62L9 48Q2 46 2 42V22Q2 18 9 16Z',...paint}):svg('rect',{width:160,height:64,rx:40,ry:16,...paint}));
@@ -771,7 +772,38 @@ function geometry(kind,style,chamfer=16,data){
   const art=svg('g',{transform:`translate(${80*(1-scale)} ${32*(1-scale)}) scale(${160*scale/width} ${64*scale/height})`});
   for(const d of paths)art.append(svg('path',{d,fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']}));
   group.append(art);return group;
- }
+}
+function drawAtlassianTemplate(template,style){
+ const group=svg('g',{opacity:style.opacity??1});
+ group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+ const art=drawAtlassianGlyph(template,style);
+ const {lockup,width,height}=template;
+ if(!lockup){group.append(art);return group;}
+ const [heightRatio,offset]=lockup.box;
+ const iconHeight=height/heightRatio;
+ const iconTop=iconHeight*offset;
+ const iconWidth=Math.min(width,iconHeight*(template.hex?.8971:1));
+ const layer=svg('g',{transform:`scale(${160/width} ${64/height})`});
+ art.setAttribute('transform',`translate(0 ${iconTop}) scale(${iconWidth/160} ${iconHeight/64})`);
+ layer.append(art);
+ let right=iconWidth;
+ const appendWordmark=(vector,[gap,ratio,vertical],color)=>{
+  const [naturalWidth,naturalHeight,paths]=vector;
+  const markHeight=iconHeight*ratio,markWidth=markHeight*naturalWidth/naturalHeight;
+  const x=right+iconHeight*gap;
+  const y=iconTop+iconHeight*(.5+vertical)-markHeight/2;
+  const mark=svg('g',{transform:`translate(${x} ${y}) scale(${markWidth/naturalWidth} ${markHeight/naturalHeight})`});
+  for(const d of paths)mark.append(svg('path',{d,fill:color}));
+  layer.append(mark);right=x+markWidth;
+ };
+ if(lockup.brand)appendWordmark(lockup.brand,lockup.brandLayout,style.fill);
+ appendWordmark(lockup.word,lockup.layout,lockup.wordColor||'#1e1f21');
+ group.append(layer);return group;
+}
+function geometry(kind,style,chamfer=16,data){
+ const shape=aliases[kind]||kind;
+ const atlassianApp=atlassianVectorTemplates.get(shape);
+ if(atlassianApp?.vector)return drawAtlassianTemplate(atlassianApp,style);
  if(shape===issueShape){
   const fields=new Map(data||defaultIssueData);
   const group=svg('g',{opacity:style.opacity??1});
@@ -1071,8 +1103,8 @@ function stencilPreview(shape){
  const app=atlassianVectorTemplates.get(shape);
  if(app?.vector){
   const outline=geometry(shape,{fill:app.glyph||'#101214',stroke:'none','stroke-width':1});
-  const width=64*app.width/app.height;
-  outline.setAttribute('transform',`translate(${(160-width)/2} 0) scale(${width/160} 1)`);
+  const width=Math.min(160,64*app.width/app.height),height=width*app.height/app.width;
+  outline.setAttribute('transform',`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`);
   el.append(outline);return el;
  }
  const atlassian=atlassianTemplate(shape);
@@ -1363,7 +1395,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
  const app=atlassianVectorTemplates.get(name);
  if(app?.vector){
-  const scale=120/Math.max(app.width,app.height);
+  const scale=app.lockup?Math.max(180/Math.max(app.width,app.height),28/Math.min(app.width,app.height)):120/Math.max(app.width,app.height);
   attributes={width:app.width*scale,height:app.height*scale,aspectLocked:true,name:'',fill:app.glyph||'#101214',lineEnabled:false,...attributes};
  }
  if(name===issueShape)attributes={width:200,height:64,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:24,'Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
