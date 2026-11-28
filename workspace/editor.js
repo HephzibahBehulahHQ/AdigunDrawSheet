@@ -31,6 +31,8 @@ const generalPrimitives={
  Text:{width:60,height:30,name:'Text',fillEnabled:false,lineEnabled:false,text:{'Word Wrap':false}},
  Textbox:{width:180,height:120,name:'Heading\nLorem ipsum dolor sit amet, consectetur adipisicing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua.',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'}},
  Cylinder:{width:60,height:80,name:''},
+ Cloud:{width:120,height:80,name:''},
+ Document:{width:120,height:80,name:''},
  'Internal Storage':{width:80,height:80,name:''},
  Trapezoid:{width:120,height:60,name:''},
  Tape:{width:120,height:100,name:''},
@@ -1424,7 +1426,7 @@ const libraryShapes={
  'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway','Event-Based Gateway','Complex Gateway'],
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
-const aliases={'Use Case':'Ellipse',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
+const aliases={'Use Case':'Ellipse',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function drawAtlassianGlyph(template,style){
   const {tile,outline,hex,scale,vector}=template;
   const group=svg('g',{});
@@ -2602,12 +2604,27 @@ function geometry(kind,style,chamfer=16,data,dimensions){
  if(shape==='Waypoint')return svg('circle',{cx:80,cy:32,r:7,...style,fill:style.stroke});
  if(shape==='Shape Group')return svg('rect',{width:160,height:64,...style});
  if(shape==='Shape Group Triangle')return svg('path',{d:'M4 4L156 32L4 60Z',...style});
+ if(shape==='Cylinder'){
+  const cap=Math.min(32,960/(dimensions?.height??80));
+  const shapeGroup=svg('g',{});
+  shapeGroup.append(
+   svg('path',{d:`M0 ${cap}A80 ${cap} 0 0 1 160 ${cap}V${64-cap}A80 ${cap} 0 0 1 0 ${64-cap}Z`,...style}),
+   svg('path',{d:`M160 ${cap}A80 ${cap} 0 0 1 0 ${cap}`,...style,fill:'none'})
+  );
+  return shapeGroup;
+ }
+ if(shape==='Internal Storage'){
+  const column=Math.min(160,3200/(dimensions?.width??80));
+  const row=Math.min(64,1280/(dimensions?.height??80));
+  const shapeGroup=svg('g',{});
+  shapeGroup.append(svg('rect',{width:160,height:64,...style}),svg('path',{d:'M0 '+row+'H160M'+column+' 0V64',...style,fill:'none'}));
+  return shapeGroup;
+ }
  const paths={
   Card:`M${chamfer} 0H${160-chamfer}L160 ${chamfer}V64H0V${chamfer}Z`,Diamond:'M80 0L160 32L80 64L0 32Z',
   Triangle:'M0 0L160 32L0 64Z',
   Hexagon:(()=>{const inset=Math.min(80,3200/(dimensions?.width??120));return 'M'+inset+' 0H'+(160-inset)+'L160 32L'+(160-inset)+' 64H'+inset+'L0 32Z';})(),
   Parallelogram:(()=>{const inset=Math.min(160,3200/(dimensions?.width??120));return 'M0 64L'+inset+' 0H160L'+(160-inset)+' 64Z';})(),
-  'Internal Storage':'M2 2H158V62H2Z M25 2V62 M2 15H158',
   Trapezoid:'M32 2H128L158 62H2Z',
   Tape:'M2 10C34 -15 107 31 158 7V53C110 81 54 34 2 59Z',
   'Wedge Callout':'M3 3H157V51H102L39 63L56 51H3Z',
@@ -2619,8 +2636,8 @@ function geometry(kind,style,chamfer=16,data,dimensions){
   'List Item':'M1 1H159V63H1Z',
   And:'M20 3H80C159 3 159 61 80 61H20Z',
   'Cylinder/Database':'M0 13C0 -4 160 -4 160 13V53C160 70 0 70 0 53ZM0 13C0 30 160 30 160 13',
-  Cloud:'M34 55C7 55 2 28 29 24C36 4 67 1 83 17C110 2 138 16 138 29C164 29 163 55 139 55Z',
-  Document:'M4 4H156V53C118 73 43 38 4 60Z',Note:'M18 3H115L145 26V61H18Z M115 3V26H145',
+  Cloud:'M40 16C8 16 0 32 25.6 35.2C0 42.24 28.8 57.6 49.6 51.2C64 64 112 64 128 51.2C160 51.2 160 38.4 140 32C160 19.2 128 6.4 100 12.8C80 3.2 48 3.2 40 16Z',
+  Document:'M0 0H160V54.4Q120 37.12 80 54.4Q40 71.68 0 54.4V9.6Z',Note:'M18 3H115L145 26V61H18Z M115 3V26H145',
   Folder:'M4 12H57L69 24H156V61H4Z',Cube:'M27 16L76 1L133 16V49L76 63L27 49Z M27 16L76 30L133 16M76 30V63',
   Callout:'M4 4H156V48H93L70 63V48H4Z',Step:'M6 3H130L155 32L130 61H6Z',
   'Swimlane/Container':'M4 4H156V60H4Z M4 21H156',
@@ -2719,7 +2736,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
