@@ -303,6 +303,33 @@ const androidControls=new Map([
 ].map(([name,width,height,label,fill,stroke,textColor,lineWidth])=>[
  'Android: '+name,{name,width,height,label,fill,stroke,textColor,lineWidth},
 ]));
+const androidSelection=new Map([
+ ['Android: Checkboxes',{title:'Checkboxes',prefix:'Setting',radio:false}],
+ ['Android: Radiobuttons',{title:'Radiobuttons',prefix:'Option',radio:true}],
+]);
+function androidSelectionTable(template){
+ return {columns:2,rows:4,cells:Array.from({length:4},(_,index)=>[template.prefix+' '+(index+1),index===2?'1':'0']).flat()};
+}
+function drawAndroidSelection(node,style){
+ const {radio}=androidSelection.get(node.kind);
+ const group=svg('g',{class:'android-selection'});
+ const color=node.text?.['Font Color']||style.stroke;
+ group.append(svg('rect',{width:160,height:64,fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']}));
+ for(let row=0;row<4;row++){
+  const y=8+row*16,selected=node.table.cells[row*2+1]==='1';
+  const options={fill:'none',stroke:color,'stroke-width':.9};
+  if(radio){
+   group.append(svg('ellipse',{cx:9,cy:y,rx:4.4,ry:3.3,...options}));
+   if(selected)group.append(svg('ellipse',{cx:9,cy:y,rx:2.6,ry:2,fill:color}));
+  }else{
+   group.append(svg('rect',{x:5,y:y-3,width:8,height:6,...options}));
+   if(selected)group.append(svg('path',{d:`M6 ${y}L8 ${y+1.5}L12 ${y-2}`,...options}));
+  }
+  const caption=svg('text',{x:19,y:y+2.8,fill:color,'font-size':8,'font-family':'system-ui'});
+  caption.textContent=node.table.cells[row*2];group.append(caption);
+ }
+ return group;
+}
 const basicPartialRectangles={
  'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
  'Basic: Partial Rectangle (Left)':'M2 2V62',
@@ -413,7 +440,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
- Android:[...Object.keys(androidDevices),...androidControls.keys()],
+ Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -593,6 +620,11 @@ function geometry(kind,style,chamfer=16){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+ const selection=androidSelection.get(shape);
+ if(selection){
+  el.append(drawAndroidSelection({kind:shape,table:androidSelectionTable(selection)},{fill:'var(--sub)',stroke:'#33b5e5','stroke-width':1}));
+  return el;
+ }
  const clipart=libraryImageEntries.get(shape);
  if(clipart){
   const ratio=clipart.width?clipart.width/clipart.height:1;
@@ -848,6 +880,8 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const {width,height,label,fill,stroke,textColor,lineWidth}=control;
   attributes={width,height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:12,'Font Color':textColor},...attributes};
  }
+ const selection=androidSelection.get(name);
+ if(selection)attributes={width:200,height:112,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{'Font Color':'#33b5e5'},...attributes};
  const stencil=libraryStencils.get(name);
  if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
@@ -1039,8 +1073,34 @@ function editTable(node){
  })]);
  fields[0]?.focus();
 }
+function editAndroidSelection(node){
+ const {radio,title}=androidSelection.get(node.kind);
+ const form=make('div');
+ const fields=Array.from({length:4},(_,index)=>{
+  const row=make('div');row.className='property';
+  const enabled=make('input');enabled.type=radio?'radio':'checkbox';
+  enabled.name='diagram-option';enabled.checked=node.table.cells[index*2+1]==='1';
+  enabled.setAttribute('aria-label','Select option '+(index+1));
+  const label=make('input');label.type='text';label.maxLength=200;
+  label.value=node.table.cells[index*2]||'';
+  label.setAttribute('aria-label','Option '+(index+1)+' label');
+  row.append(enabled,label);form.append(row);return {enabled,label};
+ });
+ dialog('Edit '+title,[form,button('Apply',()=>{
+  const cells=fields.flatMap(({enabled,label})=>[label.value,enabled.checked?'1':'0']);
+  if(cells.some((value,index)=>value!==node.table.cells[index])){
+   checkpoint();node.table.cells=cells;render();
+  }
+  $('dialog').close();
+ })]);
+ fields[0].label.focus();
+}
 function editLabel(index){
- const node=pages[page].nodes[index];if(!node)return;if(node.table){editTable(node);return;}
+ const node=pages[page].nodes[index];if(!node)return;
+ if(node.table){
+  if(androidSelection.has(node.kind))editAndroidSelection(node);else editTable(node);
+  return;
+ }
  const input=make('textarea');input.setAttribute('aria-label','Text');input.rows=3;input.value=node.name;
  const apply=()=>{
   if(input.value!==node.name){
@@ -1246,7 +1306,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer);
- if(n.image)g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));else if(n.table)g.append(drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
+ if(n.image)g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
