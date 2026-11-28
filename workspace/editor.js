@@ -334,17 +334,19 @@ function movingShapes(node){
  const members=new Set(groupMembers(node));
  for(const member of members){
   if(!member.nodeId)continue;
-  for(const child of pages[page].nodes)if(child.containerId===member.nodeId)members.add(child);
+  for(const child of pages[page].nodes)if(child.containerId===member.nodeId){
+   members.add(child);
+   for(const sibling of groupMembers(child))members.add(sibling);
+  }
  }
  return [...members];
 }
-function setShapeContainer(node){
+function setShapeContainer(node,point){
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
- const centerX=node.x+(node.width??160)/2,centerY=node.y+(node.height??64)/2;
+ const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
  const candidates=nodes.filter(candidate=>containerKinds.has(candidate.kind)&&!excluded.has(candidate)&&
-  (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&!candidate.angle&&
-  centerX>=candidate.x&&centerX<=candidate.x+(candidate.width??160)&&
-  centerY>=candidate.y&&centerY<=candidate.y+(candidate.height??64));
+  (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
+  pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
  if(!parent){delete node.containerId;return;}
  if(!parent.nodeId){
@@ -353,6 +355,12 @@ function setShapeContainer(node){
   parent.nodeId='shape-'+number;
  }
  node.containerId=parent.nodeId;
+}
+function pointInsideContainer(node,x,y){
+ const halfWidth=(node.width??160)/2,halfHeight=(node.height??64)/2;
+ const dx=x-node.x-halfWidth,dy=y-node.y-halfHeight;
+ const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ return Math.abs(dx*cos+dy*sin)<=halfWidth&&Math.abs(dy*cos-dx*sin)<=halfHeight;
 }
 function groupSelection(){
  const chosen=selectedShapes();if(chosen.length<2)return;
@@ -441,7 +449,7 @@ function property(name,value){const row=make('label');row.className='property';r
 }
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
-function insert(name,x=350,y=180,attributes={}){
+function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
  const template=tableTemplate(name);
@@ -480,8 +488,11 @@ function insert(name,x=350,y=180,attributes={}){
   const groupId='group-'+index;
   Object.assign(node,{name:'Label',width:160,height:70,groupId});
   const triangle={kind:'Shape Group Triangle',name:'',x:x+20,y:y+20,width:20,height:30,fill:node.fill,layerId,groupId};
-  nodes.push(triangle);selectShapes([triangle,node]);return;
+  nodes.push(triangle);
+  if(dropPoint)setShapeContainer(node,dropPoint);
+  selectShapes([triangle,node]);return;
  }
+ if(dropPoint)setShapeContainer(node,dropPoint);
  selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy){
@@ -1128,7 +1139,14 @@ function openBrowserLibrary(){
 }
 $('search').oninput=renderLibraries;
 $('more').onclick=()=>dialog('More Shapes',catalog.libs.map((name,index)=>{const row=property(name,!hiddenLibraries.has(index));row.lastChild.onchange=e=>{e.target.checked?hiddenLibraries.delete(index):hiddenLibraries.add(index);renderLibraries();};return row;}));
-canvas.ondragover=e=>e.preventDefault();canvas.ondrop=e=>{e.preventDefault();const name=e.dataTransfer.getData('text/plain');if(!knownShapes.has(name))return;const pt=new DOMPoint(e.clientX,e.clientY).matrixTransform(canvas.getScreenCTM().inverse());insert(name,pt.x,pt.y);};
+canvas.ondragover=e=>e.preventDefault();
+canvas.ondrop=e=>{
+ e.preventDefault();
+ const name=e.dataTransfer.getData('text/plain');
+ if(!knownShapes.has(name))return;
+ const point=canvasPoint(e);
+ if(point)insert(name,point.x,point.y,{},point);
+};
 function beginConnection(){
  freehand=null;const source=pages[page].nodes[selected];
  if(!source)return;
