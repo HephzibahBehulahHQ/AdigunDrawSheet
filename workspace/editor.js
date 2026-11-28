@@ -39,6 +39,11 @@ const miscTables={
  'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true},
  'Table with Title 1':{columns:3,rows:3,width:180,height:150,titleHeight:30},
  'Table with Title 2':{columns:2,rows:3,width:180,height:120,titleHeight:30,columnWidths:[40,140],cells:['1','Value 1','2','Value 2','3','Value 3']},
+ 'Cross-Functional Flowchart':{columns:4,rows:3,width:400,height:400,titleHeight:40,title:'Cross-Functional Flowchart',columnWidths:[40,120,120,120],cells:['Actor 1','Phase 1','Phase 2','Phase 3','Actor 2','','','','Actor 3','','','']},
+ 'Table (Assets)':{columns:3,rows:5,width:280,height:160,header:true,fill:'#a7c942',stroke:'#98bf21',cells:['Title 1','Title 2','Title 3',...Array.from({length:12},(_,index)=>'Value '+(index+1))]},
+ 'Table (Borderless Cells)':{columns:3,rows:3,width:180,height:140,numbered:true,grid:false,fillEnabled:false,stroke:'#c0c0c0'},
+ 'Table (Grid)':{columns:3,rows:3,width:180,height:140,numbered:true,fillEnabled:false},
+ 'HTML Table 4':{columns:1,rows:3,width:180,height:180,header:true,fillEnabled:false,multiline:true,cells:['Title','Section 1.1\nSection 1.2\nSection 1.3','Section 2.1\nSection 2.2\nSection 2.3']},
 };
 const miscSketches={
  'Rectangle Sketch':{geometry:'Rounded Rectangle',color:'#1ba1e2'},
@@ -208,7 +213,7 @@ function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
  const style={fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=Object.hasOwn(miscTables,shape)?miscTables[shape]:null;
- el.append(template?drawTable({kind:shape,name:'Table',table:{...template,cells:miscTableCells(template)}},style):geometry(shape,style));
+ el.append(template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style));
  if(shape==='Text'){const label=svg('text',{x:80,y:46,'text-anchor':'middle',fill:'var(--green)','font-size':48});label.textContent='T';el.append(label);}
  if(Object.hasOwn(miscText,shape)){
   const template=miscText[shape];
@@ -335,7 +340,9 @@ function insert(name,x=350,y=180,attributes={}){
  const template=Object.hasOwn(miscTables,name)?miscTables[name]:null;
  if(template&&!attributes.table){
   const {columns,rows,width,height}=template;
-  attributes={width,height,aspectLocked:false,table:{columns,rows,cells:miscTableCells(template)},...attributes,name:template.titleHeight?'Table':name};
+  const appearance={};
+  for(const key of ['fill','stroke','fillEnabled'])if(template[key]!==undefined)appearance[key]=template[key];
+  attributes={width,height,aspectLocked:false,table:{columns,rows,cells:miscTableCells(template)},...appearance,...attributes,name:template.titleHeight?template.title||'Table':name};
  }
  if(Object.hasOwn(miscSketches,name))attributes={width:120,height:60,fill:miscSketches[name].color,lineWidth:2,name:'',...attributes};
  if(Object.hasOwn(miscConnectors,name)){
@@ -408,15 +415,22 @@ function drawTable(node,style){
   const title=svg('text',{x:80,y:titleHeight*.69,'text-anchor':'middle','font-size':titleHeight*.55,class:'table-cell-label'});
   title.textContent=node.name;table.append(title);
  }
- for(let col=1;col<columns;col++)table.append(line(`M${boundaries[col]} ${titleHeight}V64`));
- for(let row=1;row<rows;row++)table.append(line(`M0 ${titleHeight+row*h}H160`));
+ if(template?.grid!==false){
+  for(let col=1;col<columns;col++)table.append(line(`M${boundaries[col]} ${titleHeight}V64`));
+  for(let row=1;row<rows;row++)table.append(line(`M0 ${titleHeight+row*h}H160`));
+ }
  for(let index=0;index<cells.length;index++){
   if(!cells[index])continue;
   const col=index%columns,w=widths[col];
-  const size=Math.min(12,h*.56),limit=Math.max(2,Math.floor((w-3)/(size*.55)));
+  const lines=cells[index].split('\n');
+  const size=Math.min(12,h*.56,h/(lines.length*1.35)),limit=Math.max(2,Math.floor((w-3)/(size*.55)));
   const x=boundaries[col]+w/2,y=titleHeight+(Math.floor(index/columns)+.5)*h+size*.32;
-  const text=svg('text',{x,y,'text-anchor':'middle','font-family':'system-ui','font-size':size,class:'table-cell-label'});
-  text.textContent=cells[index].length>limit?cells[index].slice(0,limit-1)+'…':cells[index];table.append(text);
+  const text=svg('text',{x,y:y-(lines.length-1)*size*.6,'text-anchor':'middle','font-family':'system-ui','font-size':size,'font-weight':template?.header&&index<columns?'700':'400',class:'table-cell-label'});
+  lines.forEach((line,index)=>{
+   const part=svg('tspan',{x,dy:index?size*1.2:0});
+   part.textContent=line.length>limit?line.slice(0,limit-1)+'…':line;text.append(part);
+  });
+  table.append(text);
  }
  return table;
 }
@@ -424,7 +438,10 @@ function editTable(node){
  const {columns,rows,cells}=node.table;
  const form=make('div');form.className='table-cell-editor';
  const fields=cells.map((value,index)=>{
-  const input=make('input');input.type='text';input.maxLength=200;input.value=value;
+  const multiline=miscTables[node.kind]?.multiline;
+  const input=make(multiline?'textarea':'input');
+  if(multiline)input.rows=3;else input.type='text';
+  input.maxLength=200;input.value=value;
   input.setAttribute('aria-label','Row '+(Math.floor(index/columns)+1)+', column '+(index%columns+1));
   return input;
  });
@@ -859,7 +876,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insert(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape);preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
