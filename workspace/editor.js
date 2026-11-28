@@ -1145,7 +1145,7 @@ const iosIcons=new Map();
 const iosDevices=new Map(iosDeviceRows.map(([name,width,height,parts])=>[
  'iOS UI: '+name,{name,width,height,viewWidth:width,viewHeight:height,parts},
 ]));
-const iosMiscStencils=new Map(iosMiscArtwork.map(([name,width,height,viewWidth,viewHeight,fill,stroke,lineWidth,parts])=>[
+const iosMiscStencils=new Map([...iosSettingsArtwork,...iosMiscArtwork].map(([name,width,height,viewWidth,viewHeight,fill,stroke,lineWidth,parts])=>[
  'iOS UI: '+name,{name,width,height,viewWidth,viewHeight,fill,stroke,lineWidth,parts},
 ]));
 const iosControls=new Map([
@@ -1220,7 +1220,12 @@ const libraryShapes={
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
  'iOS Icons':[...iosIcons.keys()],
- 'iOS UI':[...iosDevices.keys(),...iosAppBars.keys(),...iosControls.keys(),...iosSegmentedBars.keys(),...iosSearchPanels.keys(),...iosMessagePanels.keys(),...iosKeyboards.keys(),...iosMiscStencils.keys()],
+ 'iOS UI':[
+  ...iosDevices.keys(),...iosAppBars.keys(),...iosControls.keys(),...iosSegmentedBars.keys(),...iosSearchPanels.keys(),
+  ...[...iosMessagePanels.keys()].filter(key=>key!=='iOS UI: Action Dialog'),
+  ...iosSettingsArtwork.map(([name])=>'iOS UI: '+name),'iOS UI: Action Dialog',
+  ...iosKeyboards.keys(),...iosMiscArtwork.map(([name])=>'iOS UI: '+name),
+ ],
  'Entity Relation':[
   ...Object.keys(entityRelationTables).slice(0,8),'ER: List Item 3','ER: Entity with Attributes',
   ...[...entityRelationShapes.keys()].slice(1,-1),'ER: Hierarchy','ER: Note',...entityRelationEdges.keys(),
