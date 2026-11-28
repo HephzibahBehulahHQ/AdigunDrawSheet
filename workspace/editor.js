@@ -18,6 +18,15 @@ const miscOutlines={
  Arc:'M107 43A29 29 0 1 1 101 13 M90 11L104 16L103 3',
  Zigzag:'M4 32L10 23L16 41L22 23L28 41L34 23L40 41L46 23L52 41L58 23L64 41L70 23L76 41L82 23L88 41L94 23L100 41L106 23L112 41L118 23L124 41L130 23L136 41L142 23L148 41L156 32',
 };
+const miscConnectors={
+ 'Isometric Edge 1':{width:50,height:100,path:'M144 4L16 23L144 42L16 60'},
+ 'Isometric Edge 2':{width:50,height:100,path:'M144 4L16 44L144 60'},
+ 'Manual Line':{width:50,height:50,path:'M5 59H146V8',head:'M146 4L131 14L146 11L159 14Z'},
+ 'Filled Edge':{width:60,height:40,path:'M5 49H130V5H153V63H5Z',solid:true},
+ 'Tapered Arrow':{width:60,height:40,path:'M7 53L135 12L128 9L155 5L145 23L142 17L21 62Z',solid:true},
+ 'Horizontal Elbow':{width:50,height:50,path:'M5 59H80V9H148',head:'M155 9L137 2L142 9L137 16Z'},
+ 'Vertical Elbow':{width:50,height:50,path:'M5 59H146V34H65V8',head:'M65 3L51 13L65 10L79 13Z'},
+};
 const miscTables={
  'Table 1':{columns:3,rows:3,width:180,height:120},
  'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true},
@@ -71,7 +80,11 @@ const libraryShapes={
  General:general,
  Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
  Advanced:['Card','Document','Callout','Swimlane/Container','Cylinder/Database','Folder'],
- Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),...Object.keys(miscOutlines),'Horizontal Line','Vertical Line','Waypoint'],
+ Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
+  'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
+  'Horizontal Line','Vertical Line','Horizontal Backbone','Vertical Backbone','Horizontal Crossbar','Vertical Crossbar',
+  'Partial Rectangle (Top and Bottom)','Partial Rectangle (Left and Right)','Partial Rectangle (Open Top)','Waypoint',
+  'Manual Line','Filled Edge','Tapered Arrow','Horizontal Elbow','Vertical Elbow','Arc','Zigzag'],
  Arrows:['Horizontal Line','Vertical Line','Directional Arrow','Double Arrow'],
  Flowchart:['Process','Decision','Terminator','Data','Predefined Process','Manual Input','Delay','Merge','Or'],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
@@ -88,6 +101,14 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ if(Object.hasOwn(miscConnectors,shape)){
+  const connector=miscConnectors[shape];
+  const path=svg('path',{d:connector.path,...style,fill:connector.solid?style.fill:'none'});
+  if(!connector.head)return path;
+  const group=svg('g',{});
+  group.append(path,svg('path',{d:connector.head,fill:style.stroke,opacity:style.opacity??1}));
+  return group;
+ }
  if(Object.hasOwn(miscSketches,shape)){
   const sketch=miscSketches[shape];
   if(style.fill==='none')return geometry(sketch.geometry,style);
@@ -296,6 +317,10 @@ function insert(name,x=350,y=180,attributes={}){
   attributes={width,height,aspectLocked:false,table:{columns,rows,cells:miscTableCells(template)},...attributes,name:template.titleHeight?'Table':name};
  }
  if(Object.hasOwn(miscSketches,name))attributes={width:120,height:60,fill:miscSketches[name].color,lineWidth:2,name:'',...attributes};
+ if(Object.hasOwn(miscConnectors,name)){
+  const {width,height}=miscConnectors[name];
+  attributes={width,height,name:'',...attributes};
+ }
  if(Object.hasOwn(miscText,name)){
   const {transform,...template}=structuredClone(miscText[name]);
   attributes={...template,fillEnabled:false,lineEnabled:false,...attributes};
