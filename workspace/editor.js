@@ -210,9 +210,45 @@ const shortcutMap={Save:'Ctrl+S','Save as...':'Ctrl+Shift+S','Print...':'Ctrl+P'
 $('shortcuts').onclick=()=>dialog('Keyboard Shortcuts',Object.entries(shortcutMap).map(([k,v])=>make('p',k+' · '+v)));
 $('title').oninput=()=>$('save').hidden=false;
 $('save').onclick=()=>openSave();
-function openSave(){const save=button('Save');save.disabled=true;dialog('Save',[property('Name',$('title').value),save]);}
+const storageKey='adigundrawsheet.documents.v1';
+let activeDocumentId=null;
+function localDocuments(){
+ const value=JSON.parse(localStorage.getItem(storageKey)||'[]');
+ if(!Array.isArray(value)||value.some(item=>!item||typeof item.id!=='string'||typeof item.title!=='string'||!Array.isArray(item.pages)||!item.pages[item.page]||item.pages.some(page=>!Array.isArray(page.nodes))))throw new Error('Invalid saved document list.');
+ return value;
+}
+function openSave(copy=false){
+ const name=property('Name',$('title').value),message=make('p');
+ message.setAttribute('role','status');
+ const save=button('Save',()=>{
+  const title=name.lastChild.value.trim();
+  if(!title){message.textContent='Enter a diagram name.';return;}
+  try{
+   const documents=localDocuments();
+   const id=copy||!activeDocumentId?(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)):activeDocumentId;
+   const state={...snapshot(),title,id};
+   localStorage.setItem(storageKey,JSON.stringify([state,...documents.filter(item=>item.id!==id)]));
+   activeDocumentId=id;
+   $('title').value=title;
+   $('save').hidden=true;
+   $('dialog').close();
+  }catch{message.textContent='The browser could not save this diagram.';}
+ });
+ dialog(copy?'Save as...':'Save',[name,message,save]);
+ name.lastChild.focus();name.lastChild.select();
+}
+function openSaved(){
+ let documents;
+ try{documents=localDocuments();}catch{dialog('Open from Browser',[make('p','Saved diagrams could not be read.')]);return;}
+ const contents=documents.map(state=>button(state.title,()=>{
+  if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
+  restore(structuredClone(state));activeDocumentId=state.id;past.length=0;future.length=0;$('save').hidden=true;$('dialog').close();
+ }));
+ dialog('Open from Browser',contents.length?contents:[make('p','No diagrams have been saved.')]);
+}
+
 $('share').onclick=()=>{const link=property('Link',''),embed=property('Embed','');link.lastChild.disabled=true;embed.lastChild.disabled=true;dialog('Share',[link,embed]);};
-const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':openSave,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'Open from / Browser':openSaved,'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select None':()=>{selected=null;render();},Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 function editSelection(change){const node=pages[page].nodes[selected];if(!node)return;checkpoint();change(node);render();}
 function reorderSelection(target){
  const nodes=pages[page].nodes;
@@ -292,8 +328,8 @@ Object.assign(actions,{
 });
 let popup=null;
 function closePopup(){popup?.parentElement.firstElementChild.setAttribute('aria-expanded','false');popup?.remove();popup=null;}
-function entry(item){if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(entry));return d;}const b=button(item,actions[item]?()=>{closePopup();actions[item]();}:null);b.disabled=!actions[item];if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
-function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup();if(wasOpen)return;popup=make('div');popup.className='popup';popup.append(...list.map(entry));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');popup.querySelector('button:not(:disabled),summary')?.focus();}
+function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup();run();}:null);b.disabled=!run;if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
+function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup();if(wasOpen)return;popup=make('div');popup.className='popup';popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');popup.querySelector('button:not(:disabled),summary')?.focus();}
 for(const [name,list] of Object.entries(catalog.menus)){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
 document.addEventListener('click',e=>{if(!e.target.closest('#menus,.popup'))closePopup();});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&popup){const owner=popup.parentElement.firstElementChild;closePopup();owner.focus();}if(popup&&['ArrowDown','ArrowUp'].includes(e.key)){const items=[...popup.querySelectorAll('summary,button:not(:disabled)')].filter(el=>el.getClientRects().length);if(items.length){e.preventDefault();const i=items.indexOf(document.activeElement);items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();}}});
@@ -310,7 +346,7 @@ document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
  const mod=e.ctrlKey||e.metaKey;
  const key=e.key.toLowerCase();
- const command=key==='delete'?'Delete':mod?({z:e.shiftKey?'Redo':'Undo',y:'Redo',d:'Duplicate',x:'Cut',c:'Copy',v:'Paste'})[key]:null;
+ const command=key==='delete'?'Delete':mod?({z:e.shiftKey?'Redo':'Undo',y:'Redo',d:'Duplicate',x:'Cut',c:'Copy',v:'Paste',s:e.shiftKey?'Save as...':'Save'})[key]:null;
  if(command){e.preventDefault();actions[command]();}
 });
 renderLibraries();renderPages();render();
