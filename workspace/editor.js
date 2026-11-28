@@ -1319,7 +1319,25 @@ const mockupButtons=new Map([
  ['Vertical Button Bar',{width:120,height:200,fill:'#ffffff',bar:'vertical',fields:[...mockupButtonFields,['Selected button','1']]}],
  ['On-off button',{width:150,height:50,fill:'#ffffff',stroke:'#999999',toggle:true,fields:[['State','On'],['On text','ON'],['Off text','OFF']]}],
 ].map(([name,template])=>['Mockup Buttons: '+name,{name,stroke:'#666666',...template}]));
+const mockupTabs=[['Tab 1','Tab 1'],['Tab 2','Tab 2'],['Tab 3','Tab 3'],['Selected tab','2']];
+const mockupContainers=new Map([
+ ['Video Player',300,200,'VideoPlayer',[['Position','20']]],
+ ['Accordion',100,220,'accordion',[...Array.from({length:4},(_,i)=>['Group '+(i+1),'Group '+(i+1)]),['Expanded group','3']]],
+ ['Browser Window',550,380,'BrowserWindow',[['Tab','Page 1'],['Address','https://www.draw.io']]],
+ ['User, Male',100,100,'UserMale',[]],
+ ['User, Female',100,100,'UserFemale',[]],
+ ['Group',150,200,'group',[['Title','Group']]],
+ ['Window',550,380,'Window',[['Title','Window Title']]],
+ ['Horizontal Tab Bar',400,200,'horizontal',mockupTabs],
+ ['Vertical Tab Bar',400,200,'vertical',mockupTabs],
+ ['Dialog Box',250,140,'dialog',[['Title','Dialog Title'],['Message','Some default\ndialog\ntext.'],['Cancel','Cancel'],['OK','OK']]],
+ ['Dialog Box',250,160,'message',[['Title','Message Title'],['Message','Some default\nmessage\ntext.'],['OK','OK']]],
+].map(([name,width,height,type,fields])=>[
+ 'Mockup Containers: '+name+(type==='message'?' (message)':''),{name,width,height,type,fields},
+]));
+const mockupContainerColors={fill:'#ffffff',stroke:'#666666'};
 const libraryShapes={
+ 'Mockup Containers':[...mockupContainers.keys()],
  'Mockup Buttons':[...mockupButtons.keys()],
  Sitemap:[...sitemapStencils.keys()],
  Kubernetes:[...kubernetesStencils.keys()],
@@ -2056,8 +2074,76 @@ function drawMockupButton(template,style,data){
  }
  return group;
 }
+function drawMockupContainer(template,style,data){
+ const {width,height,type,fields}=template;
+ const group=svg('g',{transform:`scale(${160/width} ${64/height})`,opacity:style.opacity??1});
+ const blue='#008cff',gray='#666666';
+ const value=key=>data?.find(([name])=>name===key)?.[1]??fields.find(([name])=>name===key)?.[1];
+ const rect=(x,y,w,h,attrs={})=>group.append(svg('rect',{x,y,width:w,height:h,fill:style.fill,stroke:style.stroke,...attrs}));
+ const caption=(key,x,y,attrs={})=>{
+  const label=svg('text',{x,y,fill:gray,'font-size':17,'dominant-baseline':'central','text-anchor':'middle',...attrs});
+  label.textContent=value(key);group.append(label);
+ };
+ const artwork=mockupContainerArtwork[type];
+ if(artwork){
+  const video=type==='VideoPlayer';
+  artwork.forEach(([[tag,attrs],fill,stroke,lineWidth,cap,join],index)=>{
+   if(video&&index>0&&index<5)return;
+   group.append(svg(tag,{...attrs,fill:fill==='#ffffff'?style.fill:fill,stroke:stroke===gray?style.stroke:stroke,
+    'stroke-width':lineWidth,'stroke-linecap':cap,'stroke-linejoin':join}));
+  });
+  if(video){
+   const x=8+284*progressValue(data,'Position',20)/100;
+   group.append(svg('path',{d:`M0 170H${x}`,stroke:blue}),svg('path',{d:`M${x} 170H300`,stroke:'#c4c4c4'}));
+   for(const r of [8,4])group.append(svg('circle',{cx:x,cy:170,r,fill:style.fill,stroke:style.stroke,'stroke-width':r/8}));
+  }
+  if(type==='Window')caption('Title',10,15,{'text-anchor':'start'});
+  if(type==='BrowserWindow'){
+   caption('Tab',60,25,{'text-anchor':'start'});
+   caption('Address',130,73,{'text-anchor':'start'});
+  }
+ }else if(type==='accordion'){
+  const active=Math.min(4,Math.max(1,Math.trunc(Number(value('Expanded group'))||3)));
+  let y=0;
+  for(let i=1;i<=4;i++){
+   rect(0,y,width,26,i===active?{fill:blue,stroke:blue}:{});
+   caption('Group '+i,width/2,y+13,{fill:i===active?'#ffffff':gray,'font-weight':700});
+   y+=26;
+   if(i===active){rect(0,y,width,116);y+=116;}
+  }
+ }else if(type==='group'){
+  rect(0,10,width,height-10,{rx:5});rect(5,0,90,30,{rx:6,fill:blue,stroke:'none'});
+  caption('Title',11,15,{fill:'#ffffff','text-anchor':'start'});
+ }else if(type==='horizontal'||type==='vertical'){
+  const vertical=type==='vertical',active=Math.min(3,Math.max(1,Math.trunc(Number(value('Selected tab'))||2)));
+  rect(vertical?67:0,vertical?0:32,vertical?333:width,vertical?height:168);
+  for(let i=1;i<=3;i++){
+   const x=vertical?0:10+(i-1)*65,y=vertical?10+(i-1)*30:0;
+   rect(x,y,60,25,i===active?{fill:blue,stroke:blue}:{});
+   caption('Tab '+i,x+30,y+12.5,{fill:i===active?'#ffffff':gray});
+  }
+  rect(vertical?60:0,vertical?0:25,vertical?7:width,vertical?height:7,{fill:blue,stroke:blue});
+ }else{
+  rect(0,0,width,height);rect(0,0,width,30,{fill:'none'});
+  caption('Title',8,15,{'text-anchor':'start'});
+  group.append(svg('circle',{cx:width-15,cy:15,r:10,fill:'none',stroke:blue}));
+  const message=svg('text',{x:width/2,y:49,fill:gray,'font-size':17,'text-anchor':'middle'});
+  value('Message').split('\n').forEach((line,index)=>{
+   const span=svg('tspan',{x:width/2,dy:index?20:0});span.textContent=line;message.append(span);
+  });
+  group.append(message);
+  const buttons=type==='dialog'?[['Cancel',17.5,90],['OK',142.5,90]]:[['OK',65,120]];
+  for(const [key,x,w] of buttons){
+   rect(x,height-33,w,25,{stroke:'#c4c4c4'});
+   caption(key,x+w/2,height-20.5,{'font-size':16});
+  }
+ }
+ return group;
+}
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
+ const mockupContainer=mockupContainers.get(shape);
+ if(mockupContainer)return drawMockupContainer(mockupContainer,style,data);
  const mockup=mockupButtons.get(shape);
  if(mockup)return drawMockupButton(mockup,style,data);
  const sitemap=sitemapStencils.get(shape);
@@ -2456,6 +2542,13 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+ const container=mockupContainers.get(shape);
+ if(container){
+  const width=Math.min(160,64*container.width/container.height),height=width*container.height/container.width;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(drawMockupContainer(container,mockupContainerColors));el.append(fit);
+  return el;
+ }
  const mockup=mockupButtons.get(shape);
  if(mockup){
   const width=Math.min(160,64*mockup.width/mockup.height),height=width*mockup.height/mockup.width;
@@ -2656,7 +2749,7 @@ function selectShapes(shapes){
 function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
-const containerKinds=new Set(['Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar']);
+const containerKinds=new Set(['Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
 function ensureNodeId(node,nodes){
  if(node.nodeId)return node.nodeId;
  const ids=new Set(nodes.map(item=>item.nodeId));
@@ -2806,6 +2899,9 @@ async function insertLibraryShape(kind,point){
  }
 }
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
+ const container=mockupContainers.get(name);
+ if(container)attributes={width:container.width,height:container.height,name:'',lineWidth:1,
+  ...mockupContainerColors,data:container.fields.map(pair=>[...pair]),...attributes};
  const mockup=mockupButtons.get(name);
  if(mockup){
   const {width,height,fill,stroke,fields}=mockup;
@@ -3286,6 +3382,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(mockupContainers.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupButtons.has(node.kind)){editShapeData(node);return;}
  if(kubernetesStencils.get(node.kind)?.label){editShapeData(node);return;}
  if(ios6Progress.has(node.kind)){editPercentControl(node);return;}
@@ -3648,7 +3745,7 @@ function editShapeData(node=pages[page].nodes[selected]){
  function add(key='',value=''){
   if(fields.length>=40)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
-  const k=make('input'),v=make(ios6Dialogs.has(node.kind)&&key==='Description'?'textarea':'input');
+  const k=make('input'),v=make((ios6Dialogs.has(node.kind)&&key==='Description'||mockupContainers.has(node.kind)&&key==='Message')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
    input.value=initial;input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=max;input.style.minWidth=0;
   }
@@ -3770,7 +3867,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
