@@ -334,6 +334,25 @@ const androidQuickscroll=new Map([
  ['Android: Quickscroll (Wide)',{width:58,height:320}],
  ['Android: Quickscroll (Narrow)',{width:22,height:320}],
 ]);
+const androidDetailShapes=new Map([
+ ['Android: Quick Contact',{width:150,height:165,fill:'#26394d',labels:['Name','Item 1','Item 2'],positions:[[80,29],[10,47],[10,58]]}],
+ ['Android: Scrollable Tab',{width:185,height:30,fill:'#444444',labels:['One','Tab Two','Tab'],positions:[[8,37],[80,37],[151,37]]}],
+ ['Android: Scrollbars',{width:56,height:56,fill:'#999999',labels:[],positions:[]}],
+]);
+const androidSectionHeaders=new Map([
+ ['Normal','#1a1a1a','#1a1a1a','#ffffff'],
+ ['Pressed','#4d4d4d','#4d4d4d','#ffffff'],
+ ['Activated','#33b5e5','#33b5e5','#ffffff'],
+ ['Focused','#006699','#33b5e5','#ffffff'],
+ ['Disabled focused','#006699','#33b5e5','#b3b3b3'],
+ ['Disabled','#1a1a1a','#1a1a1a','#b3b3b3'],
+ ['Normal, Bright','#ffffff','#ffffff','#4d4d4d'],
+ ['Pressed, Bright','#f6f6f6','#f6f6f6','#4d4d4d'],
+ ['Activated, Bright','#33b5e5','#33b5e5','#4d4d4d'],
+ ['Focused, Bright','#99e5ff','#33b5e5','#4d4d4d'],
+ ['Disabled focused, Bright','#99e5ff','#33b5e5','#b3b3b3'],
+ ['Disabled, Bright','#ffffff','#ffffff','#b3b3b3'],
+].map(([name,fill,stroke,textColor])=>['Android: Section Header ('+name+')',{width:168.8,height:28,label:name.split(',')[0],fill,stroke,textColor,lineWidth:1}]));
 function progressValue(data,key,fallback){
  const raw=data?.find(([name])=>name===key)?.[1];
  const value=raw?.trim()?Number(raw):NaN;
@@ -492,7 +511,7 @@ const libraryShapes={
  Flowchart:[...flowchartStencils.keys()],
  ...clipartLibraries,
  'Active Directory':activeDirectoryKeys,
- Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys()],
+ Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
@@ -507,6 +526,21 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
+ if(androidSectionHeaders.has(shape))return svg('rect',{width:160,height:64,...style});
+ if(androidDetailShapes.has(shape)){
+  const group=svg('g',{opacity:style.opacity??1});
+  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+  if(shape==='Android: Scrollbars'){
+   group.append(svg('rect',{x:145,y:6,width:8,height:29,rx:2,fill:style.fill}),svg('rect',{x:8,y:54,width:78,height:5,rx:2,fill:style.fill}));
+  }else{
+   group.append(svg('rect',{width:160,height:64,rx:1,...style}));
+   if(shape==='Android: Quick Contact'){
+    group.append(svg('path',{d:'M0 34H160 M0 41H160 M0 52H160',stroke:style.stroke,'stroke-width':1}));
+    group.append(svg('ellipse',{cx:80,cy:12,rx:10,ry:5,fill:'#bed3de'}),svg('path',{d:'M57 25Q59 15 80 17Q101 15 103 25Z',fill:'#bed3de'}));
+   }else group.append(svg('path',{d:'M41 57H119',stroke:'#33b5e5','stroke-width':4}));
+  }
+  return group;
+ }
  const quickscroll=androidQuickscroll.get(shape);
  if(quickscroll){
   const y=4+56*progressValue(data,'Position',50)/100;
@@ -761,10 +795,10 @@ function stencilPreview(shape){
   el.append(svg('image',{x:(160-width)/2,y:(64-height)/2,width,height,href:clipart.url}));
   return el;
  }
- const control=androidControls.get(shape),contextBar=androidContextBars.get(shape),badge=androidBadges.get(shape);
+ const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidContextBars.get(shape),badge=androidBadges.get(shape),detail=androidDetailShapes.get(shape);
  const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:badge?{fill:'#294353',stroke:'#33b5e5','stroke-width':3}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)||androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
- const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,style);
+ const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,detail?{...style,fill:detail.fill,stroke:'#8c9ca7','stroke-width':1}:style);
  const previewSize=libraryStencils.get(shape)||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
  if(previewSize){
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
@@ -775,6 +809,10 @@ function stencilPreview(shape){
   const caption=svg('text',{x:80,y:39,'text-anchor':'middle',fill:control.textColor,'font-size':18});
   caption.textContent=control.label;el.append(caption);
  }
+ if(detail)detail.positions.forEach(([x,y],index)=>{
+  const label=svg('text',{x,y,fill:'#ffffff','font-size':7,'text-anchor':x===80?'middle':x>100?'end':'start'});
+  label.textContent=detail.labels[index];el.append(label);
+ });
  if(contextBar){
   const captions=contextBar.split?[[80,19,'Contextual'],[80,55,'Action']]:[[contextBar.width>200?22:34,39,'Action']];
   for(const [x,y,value] of captions){
@@ -1011,10 +1049,10 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const {width,height}=androidDevices[name];
   attributes={width,height,name:'',aspectLocked:true,fillEnabled:false,lineWidth:1.5,...attributes};
  }
- const control=androidControls.get(name);
+ const control=androidControls.get(name)||androidSectionHeaders.get(name);
  if(control){
   const {width,height,label,fill,stroke,textColor,lineWidth}=control;
-  attributes={width,height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:12,'Font Color':textColor},...attributes};
+  attributes={width,height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:12,'Font Color':textColor,...(androidSectionHeaders.has(name)?{Alignment:'Left'}:{})},...attributes};
  }
  const selection=androidSelection.get(name);
  if(selection)attributes={width:200,height:112,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{'Font Color':'#33b5e5'},...attributes};
@@ -1034,6 +1072,8 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(androidProgress.has(name))attributes={width:185,height:28,name:'',fill:'#33b5e5',stroke:'#33b5e5',...attributes};
  const quickscroll=androidQuickscroll.get(name);
  if(quickscroll)attributes={...quickscroll,name:'',fill:'#33b5e5',stroke:'#66d5f5',...attributes};
+ const detail=androidDetailShapes.get(name);
+ if(detail)attributes={width:detail.width,height:detail.height,fill:detail.fill,stroke:'#8c9ca7',name:detail.labels.join('\n'),text:{Size:12,'Font Color':'#ffffff','Word Wrap':false},...attributes};
  const stencil=libraryStencils.get(name);
  const navigation=androidNavigationStencils.get(name);
  if(navigation){
@@ -1123,6 +1163,13 @@ function shapeLabel(node,sx,sy){
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
  if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
+ else if(androidDetailShapes.has(node.kind)){
+  const detail=androidDetailShapes.get(node.kind),captions=node.name.split('\n');
+  detail.positions.forEach(([px,py],index)=>{
+   const part=svg('tspan',{x:80+(px-80)*width/160,y:32+(py-32)*height/64,'text-anchor':px===80?'middle':px>100?'end':'start'});
+   part.textContent=captions[index]||'';label.append(part);
+  });
+ }
  else if(androidContextBars.get(node.kind)?.split){
   const separator=node.name.indexOf('\n');
   const captions=separator<0?[node.name,'']:[node.name.slice(0,separator),node.name.slice(separator+1).replaceAll('\n',' ')];
