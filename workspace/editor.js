@@ -63,6 +63,7 @@ const advancedPrimitives={
  Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
  Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
 };
+const basicStars={'4 Point Star':4,'6 Point Star':6,'8 Point Star':8,Star:5};
 const miscOutlines={
  'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
  'Isometric Square':'M80 8L137 32L80 56L23 32Z',
@@ -156,7 +157,7 @@ function miscTableCells(template){
 }
 const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
- Basic:['Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
+ Basic:[...Object.keys(basicStars),'Rectangle','Rounded Rectangle','Triangle','Circle','Diamond','Hexagon','Parallelogram','Cube'],
  Advanced:[...Object.keys(advancedPrimitives),'Process Bar','Advanced Container','Advanced List','Advanced List Item'],
  Misc:[...Object.keys(miscText),'Note',...Object.keys(miscTables),...Object.keys(miscSketches),
   'Isometric Cube','Isometric Square','Isometric Edge 1','Isometric Edge 2','Left Curly Brace','Right Curly Brace',
@@ -179,6 +180,14 @@ const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle',Cylinder:'Cylinder/Database','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
 function geometry(kind,style,chamfer=16){
  const shape=aliases[kind]||kind;
+ if(Object.hasOwn(basicStars,shape)){
+  const points=basicStars[shape];
+  const vertices=Array.from({length:points*2},(_,index)=>{
+   const angle=index*Math.PI/points-Math.PI/2,radius=index%2?.42:1;
+   return [80+77*radius*Math.cos(angle),32+30*radius*Math.sin(angle)].join(',');
+  });
+  return svg('polygon',{points:vertices.join(' '),...style});
+ }
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
@@ -514,6 +523,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
  if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
+ if(Object.hasOwn(basicStars,name))attributes={width:92,height:92,aspectLocked:true,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
   const {width,height,aspectLocked}=advancedPrimitives[name];
   attributes={width,height,aspectLocked:aspectLocked??false,name:'',...attributes};
