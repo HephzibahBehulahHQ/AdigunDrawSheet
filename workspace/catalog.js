@@ -76,6 +76,7 @@ const catalog = {
       "Copy as Image",
       "Paste",
       "Delete",
+      "Clear Canvas",
       "Duplicate",
       "Edit Data",
       "Edit Tooltip",
