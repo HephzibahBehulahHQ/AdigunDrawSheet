@@ -17,7 +17,9 @@ const generalConnectors={
  'Connector with Labels':{width:160,height:40,path:'M4 32H55M105 32H149',head:'M156 32L139 22L144 32L139 42Z',caption:'Label\nSource\nTarget'},
  'Connector with Symbol':{width:100,height:24,path:'M4 32H61M99 32H149 M61 21H99V43H61Z M61 21L80 35L99 21',head:'M156 32L139 22L144 32L139 42Z'},
 };
-const attachableGeneralConnectors={
+const attachablePaletteConnectors={
+ 'Isometric Edge 1':'Line',
+ 'Isometric Edge 2':'Line',
  'Bidirectional Arrow':'Line',
  Arrow:'Line',
  Curve:'Directional Arrow',
@@ -32,6 +34,8 @@ const attachableGeneralConnectors={
  'Connector with Symbol':'Directional Arrow',
 };
 const generalPrimitives={
+ 'Isometric Cube':{width:90,height:100,name:''},
+ 'Isometric Square':{width:150,height:90,name:'',aspectLocked:true},
  Process:{width:120,height:60,name:''},
  Diamond:{width:80,height:80,name:''},
  Parallelogram:{width:120,height:60,name:''},
@@ -1001,8 +1005,6 @@ const basicPartialRectangles={
  'Basic: Partial Rectangle (Right and Bottom)':'M158 2V62H2',
 };
 const miscOutlines={
- 'Isometric Cube':'M80 2L111 16V47L80 62L49 47V16Z M49 16L80 31L111 16 M80 31V62',
- 'Isometric Square':'M80 8L137 32L80 56L23 32Z',
  'Left Curly Brace':'M88 3Q80 3 80 11V24Q80 32 72 32Q80 32 80 40V53Q80 61 88 61',
  'Right Curly Brace':'M72 3Q80 3 80 11V24Q80 32 88 32Q80 32 80 40V53Q80 61 72 61',
  'Horizontal Backbone':'M6 32H154',
@@ -1016,8 +1018,8 @@ const miscOutlines={
  Zigzag:'M4 32L10 23L16 41L22 23L28 41L34 23L40 41L46 23L52 41L58 23L64 41L70 23L76 41L82 23L88 41L94 23L100 41L106 23L112 41L118 23L124 41L130 23L136 41L142 23L148 41L156 32',
 };
 const miscConnectors={
- 'Isometric Edge 1':{width:50,height:100,path:'M144 4L16 23L144 42L16 60'},
- 'Isometric Edge 2':{width:50,height:100,path:'M144 4L16 44L144 60'},
+ 'Isometric Edge 1':{width:50,height:100,isometric:true},
+ 'Isometric Edge 2':{width:50,height:100,isometric:true,vertical:true},
  'Manual Line':{width:50,height:50,path:'M5 59H146V8',head:'M146 4L131 14L146 11L159 14Z'},
  'Filled Edge':{width:60,height:40,path:'M5 49H130V5H153V63H5Z',solid:true},
  'Tapered Arrow':{width:60,height:40,path:'M7 53L135 12L128 9L155 5L145 23L142 17L21 62Z',solid:true},
@@ -2600,6 +2602,10 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  const connector=Object.hasOwn(generalConnectors,shape)?generalConnectors[shape]:Object.hasOwn(miscConnectors,shape)?miscConnectors[shape]:null;
  if(connector){
+  if(connector.isometric){
+   const width=dimensions?.width??connector.width,height=dimensions?.height??connector.height;
+   return svg('path',{d:isometricRoute(0,height,width,0,connector.vertical,160/width,64/height),...style,fill:'none'});
+  }
   if(connector.flex){
    const width=dimensions?.width??connector.width,height=dimensions?.height??connector.height;
    const group=svg('g',{transform:'scale('+160/width+' '+64/height+')'});
@@ -2627,10 +2633,20 @@ function geometry(kind,style,chamfer,data,dimensions){
   const group=svg('g',{});group.append(defs,geometry(sketch.geometry,{...style,fill:'url(#'+id+')'}));
   return group;
  }
- if(Object.hasOwn(miscOutlines,shape)){
-  const filled=shape==='Isometric Cube'||shape==='Isometric Square';
-  return svg('path',{d:miscOutlines[shape],...style,fill:filled?style.fill:'none'});
+ if(shape==='Isometric Cube'){
+  const depth=Math.min(32,64*(dimensions?.width??90)*Math.tan(15*Math.PI/200)/(dimensions?.height??100));
+  const cube=svg('g',{});
+  cube.append(svg('path',{d:'M80 0L160 '+depth+'V'+(64-depth)+'L80 64L0 '+(64-depth)+'V'+depth+'Z',...style}),
+   svg('path',{d:'M0 '+depth+'L80 '+(2*depth)+'L160 '+depth+'M80 '+(2*depth)+'V64',...style,fill:'none'}));
+  return cube;
  }
+ if(shape==='Isometric Square'){
+  const width=dimensions?.width??150,height=dimensions?.height??90;
+  const slope=Math.tan(Math.PI/6),span=Math.min(width,height/slope);
+  const x=80*span/width,y=32*span*slope/height;
+  return svg('path',{d:'M'+(80-x)+' 32L80 '+(32-y)+'L'+(80+x)+' 32L80 '+(32+y)+'Z',...style});
+ }
+ if(Object.hasOwn(miscOutlines,shape))return svg('path',{d:miscOutlines[shape],...style,fill:'none'});
  if(shape==='Waypoint')return svg('circle',{cx:80,cy:32,r:7,...style,fill:style.stroke});
  if(shape==='Shape Group')return svg('rect',{width:160,height:64,...style});
  if(shape==='Shape Group Triangle')return svg('path',{d:'M4 4L156 32L4 60Z',...style});
@@ -2818,7 +2834,7 @@ function stencilPreview(shape){
   return thumbnail;
  }
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List Item'].includes(shape)){
+ if(['Rectangle','Rounded Rectangle','Ellipse','Square','Circle','Text','Textbox','Process','Diamond','Parallelogram','Hexagon','Triangle','Cylinder','Cloud','Document','Internal Storage','Cube','Step','Trapezoid','Tape','Note','Card','Callout','Wedge Callout','Actor','Or','And','Data Storage','Container','Vertical Container','Horizontal Container','List Item','Isometric Cube','Isometric Square'].includes(shape)){
   const {width:w,height:h}=generalPrimitives[shape];
   const width=Math.min(160,64*w/h),height=width*h/w;
   const fit=svg('g',{transform:'translate('+((160-width)/2)+' '+((64-height)/2)+') scale('+width/160+' '+height/64+')'});
@@ -3157,7 +3173,7 @@ function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 async function insertLibraryShape(kind,point){
  const relation=entityRelationEdges.get(kind);
- const generalType=Object.hasOwn(attachableGeneralConnectors,kind)?attachableGeneralConnectors[kind]:null;
+ const generalType=Object.hasOwn(attachablePaletteConnectors,kind)?attachablePaletteConnectors[kind]:null;
  if(kind==='DFD: Directional Connector'||relation||(!point&&generalType)){
   freehand=null;
   const style=relation?{type:'Line',routing:relation.notation==='crow'?'Entity-Relation':'Straight',relation:kind}:generalType?{type:generalType,routing:kind==='Curve'?'Curved':'Straight',paletteKind:kind}:{type:'Directional Arrow',routing:'Straight'};
@@ -3805,6 +3821,15 @@ function linkRails(segment){
  const offsetX=-2*dy/length,offsetY=2*dx/length;
  return [-1,1].map(side=>'M'+(x1+side*offsetX)+' '+(y1+side*offsetY)+'L'+(x2+side*offsetX)+' '+(y2+side*offsetY)).join('');
 }
+function isometricRoute(x1,y1,x2,y2,vertical,sx=1,sy=1){
+ const slope=Math.tan(Math.PI/6);
+ const dx=x2-x1,dy=y2-y1;
+ const ax=(dx-dy/slope)/4, bx=(dx+dy/slope)/4;
+ const bend=vertical?[x1+bx,y1+bx*slope]:[x1+ax,y1-ax*slope];
+ const mid=[x1+dx/2,y1+dy/2];
+ const last=vertical?[mid[0]+ax,mid[1]-ax*slope]:[mid[0]+bx,mid[1]+bx*slope];
+ return 'M'+[[x1,y1],bend,mid,last,[x2,y2]].map(([x,y])=>(x*sx)+' '+(y*sy)).join('L');
+}
 function connectorPath(source,target,routing,paletteKind){
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
@@ -3815,6 +3840,7 @@ function connectorPath(source,target,routing,paletteKind){
   const [x1,y1]=start??[source.x+sw/2,source.y+(forward?sh:0)];
   const [x2,y2]=end??[target.x+tw/2,target.y+(forward?0:th)];
   const from=`M${x1} ${y1}`,mid=(y1+y2)/2;
+  if(paletteKind==='Isometric Edge 1'||paletteKind==='Isometric Edge 2')return isometricRoute(x1,y1,x2,y2,paletteKind==='Isometric Edge 2');
   if(paletteKind==='Curve')return from+'C'+x2+' '+y1+' '+x1+' '+y2+' '+x2+' '+y2;
   if(routing==='Straight')return `${from}L${x2} ${y2}`;
   if(routing==='Curved')return `${from}C${x1} ${mid} ${x2} ${mid} ${x2} ${y2}`;
@@ -3825,7 +3851,8 @@ function connectorPath(source,target,routing,paletteKind){
  const [x1,y1]=start??[source.x+(forward?sw:0),source.y+sh/2];
  const [x2,y2]=end??[target.x+(forward?0:tw),target.y+th/2];
  const from=`M${x1} ${y1}`;
- if(paletteKind==='Curve')return from+'C'+x2+' '+y1+' '+x1+' '+y2+' '+x2+' '+y2;
+ if(paletteKind==='Isometric Edge 1'||paletteKind==='Isometric Edge 2')return isometricRoute(x1,y1,x2,y2,paletteKind==='Isometric Edge 2');
+  if(paletteKind==='Curve')return from+'C'+x2+' '+y1+' '+x1+' '+y2+' '+x2+' '+y2;
  if(routing==='Straight')return `${from}L${x2} ${y2}`;
  const midpoint=(x1+x2)/2;
  if(routing==='Curved')return `${from}C${midpoint} ${y1} ${midpoint} ${y2} ${x2} ${y2}`;
@@ -4859,7 +4886,7 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
-     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachableGeneralConnectors,edge.paletteKind)||edge.type!==attachableGeneralConnectors[edge.paletteKind]||edge.routing!==(edge.paletteKind==='Curve'?'Curved':'Straight')))||(edge.relation!==undefined&&(!entityRelationEdges.has(edge.relation)||edge.routing!==(entityRelationEdges.get(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
+     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==(edge.paletteKind==='Curve'?'Curved':'Straight')))||(edge.relation!==undefined&&(!entityRelationEdges.has(edge.relation)||edge.routing!==(entityRelationEdges.get(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
