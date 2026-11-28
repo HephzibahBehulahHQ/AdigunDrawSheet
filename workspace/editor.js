@@ -801,7 +801,7 @@ function localDocuments(){
  if(!Array.isArray(value)||value.some(item=>!item||typeof item.id!=='string'||typeof item.title!=='string'||!Array.isArray(item.pages)||!item.pages[item.page]||item.pages.some(page=>!Array.isArray(page.nodes))))throw new Error('Invalid saved document list.');
  return value;
 }
-function openSave(copy=false,suggestedTitle=$('title').value){
+function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null){
  const name=property('Name',suggestedTitle),message=make('p');
  message.setAttribute('role','status');
  const save=button('Save',()=>{
@@ -816,7 +816,8 @@ function openSave(copy=false,suggestedTitle=$('title').value){
    $('title').value=title;
    $('save').hidden=true;
    $('dialog').close();
-  }catch{message.textContent='The browser could not save this diagram.';}
+  }catch{message.textContent='The browser could not save this diagram.';return;}
+  afterSave?.();
  });
  dialog(copy?'Save as...':'Save',[name,message,save]);
  name.lastChild.focus();name.lastChild.select();
@@ -858,6 +859,15 @@ function buildStandaloneSvg(){
  output.setAttribute('width',width);output.setAttribute('height',height);
  output.prepend(svg('rect',{x:bounds.x-padding,y:bounds.y-padding,width,height,fill:getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()||'#ffffff'}));
  return new XMLSerializer().serializeToString(output);
+}
+function exportOptions(){
+ const choices=['AdigunDrawSheet JSON','SVG','PNG','JPEG','HTML'];
+ const format=property('Format',choices);
+ const download=button('Download',()=>{
+  const action=actions['Export as / '+format.lastChild.value];
+  $('dialog').close();action();
+ });
+ dialog('Export',[format,download]);
 }
 function downloadSvg(){
  downloadBlob(buildStandaloneSvg(),'image/svg+xml','.svg');
@@ -1032,12 +1042,24 @@ function clearCanvas(){
  connectionSource=null;freehand=null;selected=null;tab='Diagram';drag=null;
  resetView();
 }
+function blankDiagram(title='Untitled Diagram'){
+ return {title,page:0,pages:[{name:'Page-1',nodes:[],seed:false}]};
+}
+function closeDiagram(){
+ const reset=()=>replaceDocument(blankDiagram());
+ if($('save').hidden){reset();return;}
+ dialog('Close',[make('p','Save changes before closing this diagram?'),
+  button('Save',()=>{$('dialog').close();openSave(false,$('title').value,reset);}),
+  button('Discard changes',()=>{$('dialog').close();reset();}),
+  button('Cancel',()=>$('dialog').close())
+ ]);
+}
 function newDiagram(){
  const name=property('Name','Untitled Diagram');
  const create=button('Create',()=>{
   const title=name.lastChild.value.trim()||'Untitled Diagram';
   if(!$('save').hidden&&!window.confirm('Create a new diagram and discard unsaved changes?'))return;
-  replaceDocument({title,page:0,pages:[{name:'Page-1',nodes:[],seed:false}]});
+  replaceDocument(blankDiagram(title));
   $('dialog').close();
  });
  dialog('New...', [name,create]);name.lastChild.focus();name.lastChild.select();
@@ -1098,7 +1120,7 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,start,stop]);
 }
-const actions={Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>history(past,future),Redo:()=>history(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / HTML':downloadHtml,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
