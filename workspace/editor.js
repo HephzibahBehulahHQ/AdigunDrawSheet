@@ -503,6 +503,16 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
 });
 const issueShape='Atlassian: Issue';
 const defaultIssueData=[['ID','ID'],['Type','Story'],['Priority','Blocker'],['Status','In progress']];
+const bootstrapCompositeData=[
+ ["Badge",1,130,40,[[0,0,130,40,"Notifications","#0085FC","none","#FFFFFF",14,true,false,true,"rrect",true,10],[100,10,20,20,"4","#ffffff","none","#000000",12,false,false,true,"rrect",true,4]]],
+ ["Button group, horizontal",2,180,30,[[0,0,180,30,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,60,30,"Left","#6C767D","none","#ffffff",12,false,false,true,"leftButton",true,10],[60,0,60,30,"Middle","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[120,0,60,30,"Right","#6C767D","none","#ffffff",12,false,false,true,"rightButton",true,10]]],
+ ["Button group, horizontal",3,120,30,[[0,0,120,30,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,30,30,"1","#6C767D","none","#ffffff",12,false,false,true,"leftButton",true,10],[30,0,30,30,"2","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[60,0,30,30,"3","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[90,0,30,30,"4","#6C767D","none","#ffffff",12,false,false,true,"rightButton",true,10],[120,0,10,30,"","#6C767D","none","#ffffff",12,false,false,false,null,false,4],[130,0,30,30,"5","#6C767D","none","#ffffff",12,false,false,true,"leftButton",true,10],[160,0,30,30,"6","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[190,0,30,30,"7","#6C767D","none","#ffffff",12,false,false,true,"rightButton",true,10],[220,0,10,30,"","#6C767D","none","#ffffff",12,false,false,false,null,false,4],[230,0,30,30,"8","#6C767D","none","#ffffff",12,false,false,true,"rrect",true,10]]],
+ ["Button group, horizontal",4,120,30,[[0,0,120,30,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,30,30,"1","#6C767D","none","#ffffff",12,false,false,true,"leftButton",true,10],[30,0,30,30,"2","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[60,0,30,30,"3","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[90,0,30,30,"4","#6C767D","none","#ffffff",12,false,false,true,"rightButton",true,10],[120,0,10,30,"","#6C767D","none","#ffffff",12,false,false,false,null,false,4],[130,0,200,30,"Input Group Example","#FFFFFF","#CED4DA","#7D868C",12,true,false,true,"rrect",true,40],[130,0,30,30,"@","#E9ECEF","#CED4DA","#7D868C",12,false,false,true,"leftButton",true,4]]],
+ ["Button group, horizontal",5,180,30,[[0,0,180,30,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,30,30,"1","#6C767D","none","#ffffff",12,false,false,true,"leftButton",true,10],[30,0,30,30,"2","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[60,0,90,30,"Dropdown","#6C767D","none","#ffffff",12,true,false,true,"rightButton",true,4],[133,12.5,10,5,"","#ffffff","none","inherit",12,false,false,false,"triangle",false,4]]],
+ ["Button group, vertical",6,60,180,[[0,0,60,180,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,60,30,"Button","#6C767D","none","#ffffff",12,false,false,true,"topButton",true,10],[0,30,60,30,"Button","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[0,60,60,30,"Button","#6C767D","none","#ffffff",12,false,false,true,"bottomButton",true,10]]],
+ ["Button group, vertical",7,90,180,[[0,0,90,180,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,90,30,"Button","#6C767D","none","#ffffff",12,false,false,true,"topButton",true,10],[0,30,90,30,"Button","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[0,60,90,30,"Button","#6C767D","none","#ffffff",12,false,false,true,"bottomButton",true,10]]],
+ ["Button group, vertical",8,90,180,[[0,0,90,180,"","#6C767D","none","#ffffff",12,false,false,false,"anchor",false,4],[0,0,90,30,"Button","#6C767D","none","#ffffff",12,false,false,true,"topButton",true,10],[0,30,90,30,"Button","#6C767D","none","#ffffff",12,false,false,true,null,true,10],[0,60,90,30,"Dropdown","#6C767D","none","#ffffff",12,true,false,true,"bottomButton",true,4],[73,72.5,10,5,"","#ffffff","none","inherit",12,false,false,false,"triangle",false,4]]],
+];
 const bootstrapPrimitiveData=[
  ["Alert",800.0,40.0,"A simple primary alert!","#CCE7FE","#B8DCFE","#004583",0.0,5.0,"left",10.0,false],
  ["Alert",800.0,40.0,"A simple secondary alert!","#E2E3E5","#D6D8DB","#383D41",0.0,5.0,"left",10.0,false],
@@ -548,6 +558,10 @@ const bootstrapPrimitiveData=[
 const bootstrapPrimitives=new Map(bootstrapPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,radius,align,spacing,bold],index)=>[
  'Bootstrap: '+name+' '+(index+1),{name,width,height,label,fill,stroke,color,size:size||14,radius,align,spacing,bold},
 ]));
+const bootstrapComposites=new Map(bootstrapCompositeData.map(([name,variant,width,height,parts])=>[
+ 'Bootstrap: '+name+' variant '+variant,{name,width,height,parts},
+]));
+const diagramComposites=new Map([...atlassianComposites,...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 const androidDevices={
  'Android: Phone':{width:200,height:390,phone:true},
@@ -839,7 +853,7 @@ const libraryShapes={
  'Atlassian / Apps':[...atlassianApps.keys()],
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
  'Atlassian / Logos':[...atlassianLogos.keys()],
- Bootstrap:[...bootstrapPrimitives.keys()],
+ Bootstrap:[...bootstrapPrimitives.keys(),...bootstrapComposites.keys()],
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':['External Entity','Data Store','Process','Data Flow'],
  'Entity Relation':['Entity','Attribute','Relationship','Connector'],
@@ -892,7 +906,7 @@ function drawAtlassianTemplate(template,style){
  appendWordmark(lockup.word,lockup.layout,lockup.wordColor||'#1e1f21');
  group.append(layer);return group;
 }
-function drawAtlassianComposite(template,style,data){
+function drawDiagramComposite(template,style,data){
  const {width,height,parts}=template;
  const values=new Map(data);
  const group=svg('g',{opacity:style.opacity??1,transform:`scale(${160/width} ${64/height})`});
@@ -928,8 +942,8 @@ function drawAtlassianComposite(template,style,data){
 }
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
- const composite=atlassianComposites.get(shape);
- if(composite)return drawAtlassianComposite(composite,style,data);
+ const composite=diagramComposites.get(shape);
+ if(composite)return drawDiagramComposite(composite,style,data);
  const atlassianApp=atlassianVectorTemplates.get(shape);
  if(atlassianApp?.vector)return drawAtlassianTemplate(atlassianApp,style);
  if(shape===issueShape){
@@ -1230,8 +1244,8 @@ function geometry(kind,style,chamfer=16,data){
 }
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
- const composite=atlassianComposites.get(shape);
- if(composite){el.append(drawAtlassianComposite(composite,{}));return el;}
+ const composite=diagramComposites.get(shape);
+ if(composite){el.append(drawDiagramComposite(composite,{}));return el;}
  const app=atlassianVectorTemplates.get(shape);
  if(app?.vector){
   const outline=geometry(shape,{fill:app.glyph||'#101214',stroke:'none','stroke-width':1});
@@ -1531,7 +1545,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   attributes={width:app.width*scale,height:app.height*scale,aspectLocked:true,name:'',fill:app.glyph||'#101214',lineEnabled:false,...attributes};
  }
  if(name===issueShape)attributes={width:200,height:64,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:24,'Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
- const composite=atlassianComposites.get(name);
+ const composite=diagramComposites.get(name);
  if(composite)attributes={width:composite.width,height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
  const atlassian=diagramPrimitive(name);
  if(atlassian){
@@ -1663,7 +1677,7 @@ function shapeLabel(node,sx,sy){
   label.setAttribute('text-anchor','middle');
   label.setAttribute('transform',`rotate(-90 ${headerX} ${y})`);
  }
- if(atlassianComposites.has(node.kind)||node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
+ if(diagramComposites.has(node.kind)||node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
  if(node.kind==='Curved Text')group.append(curvedLabel(label,node.name,80,32,width,height));
@@ -1833,7 +1847,7 @@ function editAndroidProgress(node){
  })]);
  fields[0].input.focus();
 }
-function editAtlassianComposite(node,template){
+function editDiagramComposite(node,template){
  const previous=new Map(node.data);
  const captions=template.parts.filter(part=>part[13]);
  const controls=captions.map((part,index)=>{
@@ -1855,8 +1869,8 @@ function editAtlassianComposite(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
- const composite=atlassianComposites.get(node.kind);
- if(composite){editAtlassianComposite(node,composite);return;}
+ const composite=diagramComposites.get(node.kind);
+ if(composite){editDiagramComposite(node,composite);return;}
  if(androidProgress.has(node.kind)||androidQuickscroll.has(node.kind)){editAndroidProgress(node);return;}
  if(node.table){
   if(androidSelection.has(node.kind))editAndroidSelection(node);else editTable(node);
@@ -2313,7 +2327,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||atlassianComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
