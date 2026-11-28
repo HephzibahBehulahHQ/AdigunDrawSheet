@@ -1037,10 +1037,10 @@ const miscTables={
  'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true,grid:false,cellWorldFontSize:12,rowPorts:true},
  'Table with Title 1':{columns:3,rows:3,width:180,height:150,titleHeight:30,cellWorldFontSize:16,rowPorts:true},
  'Table with Title 2':{columns:2,rows:3,width:180,height:120,titleHeight:30,columnWidths:[40,140],cellWorldFontSize:16,rowPorts:true,rowLines:false,leftAlignedColumn:1,cells:['1','Value 1','2','Value 2','3','Value 3']},
- 'Cross-Functional Flowchart':{columns:4,rows:3,width:400,height:400,titleHeight:40,title:'Cross-Functional Flowchart',columnWidths:[40,120,120,120],cells:['Actor 1','Phase 1','Phase 2','Phase 3','Actor 2','','','','Actor 3','','','']},
- 'Table (Assets)':{columns:3,rows:5,width:280,height:160,header:true,fill:'#a7c942',stroke:'#98bf21',cells:['Title 1','Title 2','Title 3',...Array.from({length:12},(_,index)=>'Value '+(index+1))]},
- 'Table (Borderless Cells)':{columns:3,rows:3,width:180,height:140,numbered:true,grid:false,fillEnabled:false,stroke:'#c0c0c0'},
- 'Table (Grid)':{columns:3,rows:3,width:180,height:140,numbered:true,fillEnabled:false},
+ 'Cross-Functional Flowchart':{columns:4,rows:3,width:400,height:400,titleHeight:40,title:'Cross-Functional Flowchart',cellWorldFontSize:16,rowPorts:true,phaseHeaderHeight:40,columnWidths:[40,120,120,120],cells:['Actor 1','Phase 1','Phase 2','Phase 3','Actor 2','','','','Actor 3','','','']},
+ 'Table (Assets)':{columns:3,rows:5,width:280,height:160,header:true,fill:'#a7c942',stroke:'#98bf21',columnWidths:[93,94,93],rowHeights:[33,32,31,33,31],rowFills:[null,'#ffffff','#eaf2d3','#ffffff','#eaf2d3'],cellWorldFontSize:12,cells:['Title 1','Title 2','Title 3',...Array.from({length:12},(_,index)=>'Value '+(index+1))]},
+ 'Table (Borderless Cells)':{columns:3,rows:3,width:180,height:140,rowHeights:[47,46,47],cellWorldFontSize:12,numbered:true,grid:false,fillEnabled:false,stroke:'#c0c0c0'},
+ 'Table (Grid)':{columns:3,rows:3,width:180,height:140,rowHeights:[47,46,47],cellWorldFontSize:12,numbered:true,fillEnabled:false},
  'HTML Table 4':{columns:1,rows:3,width:180,height:180,header:true,fillEnabled:false,multiline:true,cells:['Title','Section 1.1\nSection 1.2\nSection 1.3','Section 2.1\nSection 2.2\nSection 2.3']},
 };
 const generalList={columns:1,rows:3,width:140,height:120,titleHeight:30,title:'List',grid:false,leftAlign:true,cells:['Item 1','Item 2','Item 3']};
@@ -3498,7 +3498,16 @@ function drawTable(node,style){
  table.append(svg('rect',{width:160,height:64,...style,...(template?.frameless?{fill:'transparent',stroke:'none'}:{}),...(template?.hierarchy?{rx:8,ry:4}:{})}));
  const widths=template?.columnWidths?.map(value=>160*value/template.width)??Array(columns).fill(160/columns);
  const boundaries=[0];for(const width of widths)boundaries.push(boundaries.at(-1)+width);
- const h=(64-titleHeight)/rows;
+ const rowOffsets=[titleHeight];
+ for(let row=0;row<rows;row++){
+  rowOffsets.push(template?.rowHeights?rowOffsets[row]+64*template.rowHeights[row]/template.height:titleHeight+(64-titleHeight)*(row+1)/rows);
+ }
+ if(template?.rowFills){
+  table.style.filter='drop-shadow(2px 2px 1px #0004)';
+  for(const [row,fill] of template.rowFills.entries())if(fill){
+   table.append(svg('rect',{width:160,y:rowOffsets[row],height:rowOffsets[row+1]-rowOffsets[row],fill,opacity:style.opacity??1}));
+  }
+ }
  const line=d=>svg('path',{d,fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width']});
  if(template?.dashedDivider){
   const divider=line(`M${boundaries[1]} 0V64`);divider.setAttribute('stroke-dasharray','5 4');table.append(divider);
@@ -3516,22 +3525,33 @@ function drawTable(node,style){
  }
  if(template?.grid!==false){
   for(let col=1;col<columns;col++)table.append(line(`M${boundaries[col]} ${titleHeight}V64`));
-  for(let row=1;template?.rowLines!==false&&row<rows;row++)if(template?.keyRowCount===undefined||row===template.keyRowCount)table.append(line(`M0 ${titleHeight+row*h}H160`));
+  for(let row=1;template?.rowLines!==false&&row<rows;row++)if(template?.keyRowCount===undefined||row===template.keyRowCount)table.append(line(`M0 ${rowOffsets[row]}H160`));
+ }
+ if(template?.phaseHeaderHeight){
+  const y=titleHeight+64*template.phaseHeaderHeight/template.height;
+  table.append(line('M'+boundaries[1]+' '+y+'H160'));
  }
  for(let index=0;index<cells.length;index++){
   if(!cells[index])continue;
+  const row=Math.floor(index/columns);
+  const h=rowOffsets[row+1]-rowOffsets[row];
   const col=index%columns,w=widths[col];
   const lines=cells[index].split('\n');
   const worldFont=template?.cellWorldFontSize;
   const sx=worldFont?(node.width??template.width)/160:1;
   const sy=worldFont?(node.height??template.height)/64:1;
   const size=Math.min(worldFont??template?.cellFontSize??12,h*sy*(worldFont ? .8 : .56),h*sy/(lines.length*1.35));
-  const limit=Math.max(2,Math.floor((w*sx-3)/(size*.55)));
+  const textWidth=template?.phaseHeaderHeight&&col===0?h*sy:w*sx;
+  const limit=Math.max(2,Math.floor((textWidth-3)/(size*.55)));
   const leftAligned=template?.leftAlignedColumn===col||template?.textColor||template?.leftAlign||(Object.hasOwn(entityRelationTables,node.kind)&&!template?.hierarchy&&col>0);
-  const x=leftAligned?boundaries[col]+5:boundaries[col]+w/2,y=titleHeight+(Math.floor(index/columns)+.5)*h+size*.32/sy;
+  const x=leftAligned?boundaries[col]+5:boundaries[col]+w/2,y=rowOffsets[row]+(template?.phaseHeaderHeight&&row===0&&col>0?32*template.phaseHeaderHeight/template.height:h/2)+size*.32/sy;
   const bold=template?.header&&index<columns||col===0&&index<columns*(template?.keyRowCount??0);
   const text=svg('text',{x,y:y-(lines.length-1)*size*.6/(worldFont?sy:1),'text-anchor':leftAligned?'start':'middle','font-family':'system-ui','font-size':size,'font-weight':bold?'700':'400',class:'table-cell-label'});
   if(worldFont)text.setAttribute('transform','translate('+x+' '+y+') scale('+1/sx+' '+1/sy+') translate('+(-x)+' '+(-y)+')');
+  if(template?.phaseHeaderHeight&&col===0){
+   text.setAttribute('transform',text.getAttribute('transform')+' rotate(-90 '+x+' '+y+')');
+  }
+  if(template?.rowFills)text.style.fill=row===0?'#ffffff':'#000000';
   if(template?.textColor)text.style.fill=template.textColor;
   lines.forEach((line,index)=>{
    const part=svg('tspan',{x,dy:index?size*1.2:0});
