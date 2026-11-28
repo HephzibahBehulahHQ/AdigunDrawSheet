@@ -1113,6 +1113,34 @@ const entityRelationShapes=new Map([
  ['Cloud',100,60,'Cloud'],
  ['Note',100,100,'Note'],
 ].map(([name,width,height,base,label=name,text])=>['ER: '+name,{name,width,height,base,label,text}]));
+const entityRelationEdges=new Map([
+ ["Untitled Relation","plain","",""],
+ ["Mandatory Participation (0:1)","plain","","1"],
+ ["Mandatory Participation (0:N)","plain","","N"],
+ ["Mandatory Participation (M:N)","plain","M","N"],
+ ["Optional Participation (0:1)","dashed","","1"],
+ ["Optional Participation (0:N)","dashed","","N"],
+ ["Optional Participation (M:N)","dashed","M","N"],
+ ["Recursive Relationship (0:1)","double","","1"],
+ ["Recursive Relationship (0:N)","double","","N"],
+ ["Recursive Relationship (M:N)","double","M","N"],
+ ["0 to Many Optional","crow","","ERzeroToMany"],
+ ["1 to Many","crow","","ERoneToMany"],
+ ["1 Mandatory","crow","","ERmandOne"],
+ ["1 to 1","crow","ERmandOne","ERmandOne"],
+ ["1","crow","","ERone"],
+ ["0 to 1","crow","","ERzeroToOne"],
+ ["Many","crow","","ERmany"],
+ ["Many to Many","crow","ERmany","ERmany"],
+ ["1 Optional to Many Optional","crow","ERzeroToOne","ERzeroToMany"],
+ ["1 Mandatory to Many Optional","crow","ERmandOne","ERzeroToMany"],
+ ["1 Mandatory to 1 Optional","crow","ERmandOne","ERzeroToOne"],
+ ["1 Mandatory to Many Mandatory","crow","ERmandOne","ERoneToMany"],
+ ["1 Optional to Many Mandatory","crow","ERzeroToOne","ERoneToMany"],
+ ["Many Mandatory to Many Mandatory","crow","ERoneToMany","ERoneToMany"],
+ ["Many Optional to Many Mandatory","crow","ERzeroToMany","ERoneToMany"],
+ ["Many Optional to Many Optional","crow","ERzeroToMany","ERzeroToMany"],
+].map(([name,notation,start,end])=>['ER: '+name,{name,notation,start,end}]));
 const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
  Basic:[...basicStencils.keys(),...Object.keys(basicPartialRectangles)],
@@ -1135,7 +1163,7 @@ const libraryShapes={
  'Data Flow Diagram':[...dataFlowShapes.keys()],
  'Entity Relation':[
   ...Object.keys(entityRelationTables).slice(0,8),'ER: List Item 3','ER: Entity with Attributes',
-  ...[...entityRelationShapes.keys()].slice(1,-1),'ER: Hierarchy','ER: Note',
+  ...[...entityRelationShapes.keys()].slice(1,-1),'ER: Hierarchy','ER: Note',...entityRelationEdges.keys(),
  ],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
  'UML 2.5':['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
@@ -1645,8 +1673,39 @@ function geometry(kind,style,chamfer=16,data){
  if(shape==='Square')return svg('rect',{x:49,y:1,width:62,height:62,...style});
  return svg('rect',{width:160,height:64,rx:shape==='Rectangle'?0:9,...style});
 }
+let relationMarkerSequence=0;
+function decorateRelationEdge(group,path,relation){
+ const color=path.getAttribute('stroke');
+ if(relation.notation==='dashed')path.setAttribute('stroke-dasharray','2 4');
+ if(relation.notation==='double'){
+  const d=path.getAttribute('d');
+  const [x1,y1,x2,y2]=d.match(/-?\d+(?:\.\d+)?/g).map(Number);
+  const length=Math.hypot(x2-x1,y2-y1)||1;
+  const dx=2*(y1-y2)/length,dy=2*(x2-x1)/length;
+  for(const sign of [-1,1])group.append(svg('path',{d,transform:`translate(${sign*dx} ${sign*dy})`,fill:'none',stroke:color,'stroke-width':1.5,'pointer-events':'none'}));
+  path.setAttribute('stroke-opacity','0');path.setAttribute('stroke-width','7');
+ }
+ for(const side of ['start','end']){
+  const symbol=relation[side];if(!symbol)continue;
+  const id='relation-marker-'+(++relationMarkerSequence),defs=svg('defs',{});
+  const marker=svg('marker',{id,viewBox:'-26 -18 52 36',markerWidth:52,markerHeight:36,markerUnits:'userSpaceOnUse',orient:'auto'});
+  if(relation.notation==='crow'){
+   const glyphs={ERzeroToMany:'M0 -7L-10 0L0 7 M-19 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',ERoneToMany:'M0 -7L-10 0L0 7 M-13 -7V7',ERmandOne:'M-5 -7V7 M-12 -7V7',ERone:'M-6 -7V7',ERzeroToOne:'M-5 -7V7 M-18 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0',ERmany:'M0 -7L-10 0L0 7'};
+   marker.append(svg('path',{d:glyphs[symbol],fill:'none',stroke:color,'stroke-width':1.5,transform:side==='start'?'scale(-1 1)':'scale(1 1)'}));
+  }else{
+   const label=svg('text',{x:side==='start'?5:-5,y:-5,'text-anchor':side==='start'?'start':'end',fill:color,'font-size':12});
+   label.textContent=symbol;marker.append(label);
+  }
+  defs.append(marker);group.append(defs);path.setAttribute('marker-'+side,`url(#${id})`);
+ }
+}
 function stencilPreview(shape){
  const el=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+ const relation=entityRelationEdges.get(shape);
+ if(relation){
+  const line=svg('path',{d:'M10 32L150 32',fill:'none',stroke:'var(--green)','stroke-width':3});
+  decorateRelationEdge(el,line,relation);el.append(line);return el;
+ }
  const extra=bootstrapExtras.get(shape);
  if(extra){
   el.append(drawBootstrapExtra(extra,{fill:extra.fill||'none',stroke:extra.stroke||'none','stroke-width':extra.layout.border}));
@@ -1926,9 +1985,11 @@ function property(name,value){const row=make('label');row.className='property';r
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
 function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 async function insertLibraryShape(kind,point){
- if(kind==='DFD: Directional Connector'){
+ const relation=entityRelationEdges.get(kind);
+ if(kind==='DFD: Directional Connector'||relation){
   freehand=null;
-  connectionSource={paletteConnector:true,node:pages[page].nodes[selected]};
+  const style=relation?{type:'Line',routing:relation.notation==='crow'?'Entity-Relation':'Straight',relation:kind}:{type:'Directional Arrow',routing:'Straight'};
+  connectionSource={paletteConnector:true,node:pages[page].nodes[selected],style};
   render();
   drawing.querySelectorAll('.node')[selected??0]?.focus();
   return;
@@ -2520,6 +2581,8 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
   const path=svg('path',attributes);
+  const relation=entityRelationEdges.get(edge.relation);
+  if(relation)decorateRelationEdge(drawing,path,relation);
   if(edge.from&&edge.to){
    path.setAttribute('role','button');
    path.setAttribute('tabindex','0');
@@ -2810,7 +2873,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
@@ -2956,10 +3019,10 @@ function connectTo(target){
  connectionSource=null;
  if(!source||source===target){render();return;}
  const documentPage=pages[page], nodes=documentPage.nodes;
- if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to)){render();return;}
+ const style=pending.paletteConnector?pending.style:nextConnection;
+ if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to&&edge.relation===style.relation)){render();return;}
  checkpoint();
  documentPage.edges??=[];
- const style=pending.paletteConnector?{type:'Directional Arrow',routing:'Straight'}:nextConnection;
  documentPage.edges.push({from:ensureNodeId(source,nodes),to:ensureNodeId(target,nodes),...style});
  selected=nodes.indexOf(target);render();
 }
@@ -3386,7 +3449,7 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
-     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing)))))
+     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.relation!==undefined&&(!entityRelationEdges.has(edge.relation)||edge.routing!==(entityRelationEdges.get(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
