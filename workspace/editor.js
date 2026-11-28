@@ -1209,6 +1209,13 @@ const iosKeyboards=new Map([
 ["iPad 13'' Keyboard (numbers)",506,220,"numbers"],
 ["iPad 13'' Keyboard (symbols)",506,220,"symbols"]
 ].map(([name,width,height,layout])=>['iOS UI: '+name,{name,width,height,layout}]));
+const ios6Devices=new Map(ios6DeviceArtwork.flatMap((artwork,index)=>{
+ const model=index===0?'iPhone':'iPad';
+ return ['portrait','landscape'].map(orientation=>{
+  const name=`${model} (${orientation})`,landscape=orientation==='landscape';
+  return ['iOS6: '+name,{name,artwork,landscape,width:landscape?artwork.height:artwork.width,height:landscape?artwork.width:artwork.height}];
+ });
+}));
 const libraryShapes={
  General:[...general,...Object.keys(generalConnectors)],
  Basic:[...basicStencils.keys(),...Object.keys(basicPartialRectangles)],
@@ -1230,6 +1237,7 @@ const libraryShapes={
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
  'iOS Icons':[...iosIcons.keys()],
+ 'iOS6':[...ios6Devices.keys()],
  'iOS UI':[
   ...iosDevices.keys(),...iosAppBars.keys(),...iosControls.keys(),...iosSegmentedBars.keys(),...iosSearchPanels.keys(),
   ...[...iosMessagePanels.keys()].filter(key=>key!=='iOS UI: Action Dialog'),
@@ -1675,10 +1683,30 @@ function drawIosUtilityControl(control,style,data){
  }
  return group;
 }
+function drawIos6Device(device,style){
+ const {artwork,landscape,width,height}=device;
+ const group=svg('g',{transform:`scale(${160/width} ${64/height})`,opacity:style.opacity??1});
+ const defs=svg('defs',{}),art=svg('g',landscape?{transform:`translate(0 ${artwork.width}) rotate(-90)`}:{});
+ const paints=artwork.gradients.map(([top,bottom,y1,y2,alphaTop,alphaBottom])=>{
+  const id='ios6-device-fill-'+(++keyboardGradientSequence);
+  const gradient=svg('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:0,x2:0,y1,y2});
+  gradient.append(svg('stop',{offset:'0%','stop-color':top,'stop-opacity':alphaTop}),svg('stop',{offset:'100%','stop-color':bottom,'stop-opacity':alphaBottom}));
+  defs.append(gradient);return `url(#${id})`;
+ });
+ for(const [tag,...part] of artwork.parts){
+  const [fill,stroke,lineWidth,opacity]=part.slice(-4);
+  const [x,y,w,h,rx,ry]=part;
+  const coords=tag==='path'?{d:x}:tag==='ellipse'?{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2}:{x,y,width:w,height:h,rx,ry};
+  art.append(svg(tag,{...coords,fill:typeof fill==='number'?paints[fill]:fill,stroke,'stroke-width':lineWidth,opacity}));
+ }
+ group.append(defs,art);return group;
+}
 function geometry(kind,style,chamfer=16,data){
  const shape=aliases[kind]||kind;
  const iosArtwork=iosIcons.get(shape)||iosDevices.get(shape)||iosMiscStencils.get(shape);
  if(iosArtwork)return drawIosArtwork(iosArtwork,style);
+ const ios6Device=ios6Devices.get(shape);
+ if(ios6Device)return drawIos6Device(ios6Device,style);
  const iosControl=iosControls.get(shape);
  if(iosControl)return drawIosControl(iosControl,style,data);
  const iosUtility=iosUtilityControls.get(shape);
@@ -2098,7 +2126,7 @@ function stencilPreview(shape){
  const messagePanel=iosMessagePanels.get(shape);
  const iosMiscPreview=iosMiscStencils.get(shape);
  const utilityPreview=iosUtilityControls.get(shape);
- const previewSize=utilityPreview||iosMiscPreview||iosKeyboards.get(shape)||(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
+ const previewSize=ios6Devices.get(shape)||utilityPreview||iosMiscPreview||iosKeyboards.get(shape)||(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(badge?{width:badge.size,height:badge.size}:null)||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
  if(previewSize){
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
@@ -2368,6 +2396,8 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const iosIcon=iosIcons.get(name);
  const iosDevice=iosDevices.get(name);
  if(iosDevice)attributes={width:iosDevice.width,height:iosDevice.height,name:'',aspectLocked:true,fill:'#ffffff',stroke:'#c0c0c0',lineWidth:1,...attributes};
+ const ios6Device=ios6Devices.get(name);
+ if(ios6Device)attributes={width:ios6Device.width,height:ios6Device.height,name:'',aspectLocked:true,...attributes};
  const iosUtility=iosUtilityControls.get(name);
  if(iosUtility){
   const scale=Math.max(1,24/iosUtility.height);
@@ -3257,7 +3287,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
