@@ -1170,6 +1170,8 @@ const iosMessagePanels=new Map([
  ['iOS UI: Message',{name:'Message',height:20,fill:'#f7f7f7',captions:['iMessage']}],
  ['iOS UI: Action Sheet',{name:'Action Sheet',height:115,fill:'#d2d3d5',captions:['Label','Label','Label','Label','Cancel']}],
  ['iOS UI: Action Sheet (2)',{name:'Action Sheet',height:115,fill:'#d2d3d5',tiles:true,captions:['Message','Mail','Open in App','Open Link','Cancel']}],
+ ['iOS UI: Cell list',{name:'Cell list',height:120,fill:'#ffffff',listRows:6,markers:['#ff9501','#ff3b2f','#4cda64','#007aff','#5855d6','#8f8e94'],captions:Array(6).fill('Label')}],
+ ['iOS UI: Cell list (2)',{name:'Cell list',height:120,fill:'#ffffff',listRows:3,captions:Array(6).fill('Label')}],
 ]);
 for(const [name,width,height,viewWidth,viewHeight,parts] of iosIconRows){
  const key='iOS Icon: '+name;
@@ -1499,7 +1501,15 @@ function drawIosMessagePanel(panel,style,data){
   glyph.append(drawIosArtwork(iosIcons.get('iOS Icon: '+name),{fill,stroke,'stroke-width':1}));group.append(glyph);
  };
  rect(0,0,164,height,style.fill);
- if(panel.name==='Status'){
+ if(panel.listRows){
+  for(let index=0;index<panel.listRows;index++){
+   const y=10+20*index;
+   if(panel.markers)rect(5,y-7.5,15,15,panel.markers[index],3);
+   label(index,panel.markers?25:5,y,10,'#000000','start');
+   if(!panel.markers)label(index+panel.listRows,145,y,10,'#999999','end');
+   group.append(svg('path',{d:`M149 ${y-5}l5 5-5 5`,fill:'none',stroke:'#666666'}));
+  }
+ }else if(panel.name==='Status'){
   label(0,82,5,5,'#000000');label(1,82,15,5,'#bbbbbb');
   icon('Compose',144,5,15,15,'none','#0080f0');
  }else if(panel.name==='Message'){
