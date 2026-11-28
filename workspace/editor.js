@@ -34,6 +34,8 @@ const attachablePaletteConnectors={
  'Connector with Symbol':'Directional Arrow',
 };
 const miscLinearShapes={
+ 'Horizontal Crossbar':{width:120,height:20,name:'',lineWidth:1},
+ 'Vertical Crossbar':{width:20,height:120,name:'',lineWidth:1},
  'Left Curly Brace':{width:20,height:120,name:''},
  'Right Curly Brace':{width:20,height:120,name:''},
  'Horizontal Line':{width:160,height:10,name:'',lineWidth:2},
@@ -1013,8 +1015,6 @@ const basicPartialRectangles={
  'Basic: Partial Rectangle (Right and Bottom)':'M158 2V62H2',
 };
 const miscOutlines={
- 'Horizontal Crossbar':'M6 32H154 M6 23V41 M154 23V41',
- 'Vertical Crossbar':'M80 3V61 M71 3H89 M71 61H89',
  'Partial Rectangle (Top and Bottom)':'M5 5H155 M5 59H155',
  'Partial Rectangle (Left and Right)':'M5 5V59 M155 5V59',
  'Partial Rectangle (Open Top)':'M5 5V59H155V5',
@@ -2661,6 +2661,11 @@ function geometry(kind,style,chamfer,data,dimensions){
    return path;
   }
   const vertical=shape.startsWith('Vertical');
+  if(shape.endsWith('Crossbar')){
+   const width=dimensions?.width??template.width,height=dimensions?.height??template.height;
+   const d=vertical?'M0 0H'+width+'M0 '+height+'H'+width+'M'+width/2+' 0V'+height:'M0 0V'+height+'M'+width+' 0V'+height+'M0 '+height/2+'H'+width;
+   return svg('path',{d,...style,fill:'none',transform:'scale('+160/width+' '+64/height+')'});
+  }
   const scale=vertical?(dimensions?.width??template.width)/160:(dimensions?.height??template.height)/64;
   return svg('path',{d:vertical?'M80 0V64':'M0 32H160',...style,fill:'none','stroke-width':(style['stroke-width']??template.lineWidth)/scale});
  }
