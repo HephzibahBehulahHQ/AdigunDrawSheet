@@ -16,8 +16,9 @@ const libraryShapes={
  'UML 2.5':['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
  'BPMN 2.0 General':['Start Event','End Event','Exclusive Gateway','Swimlane/Container'],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
- 'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event'],
- 'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway'],
+ 'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
+ 'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
+ 'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway','Event-Based Gateway','Complex Gateway'],
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Process:'Rectangle',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
@@ -33,6 +34,8 @@ function geometry(kind,style,chamfer=16){
   Folder:'M4 12H57L69 24H156V61H4Z',Cube:'M27 16L76 1L133 16V49L76 63L27 49Z M27 16L76 30L133 16M76 30V63',
   Callout:'M4 4H156V48H93L70 63V48H4Z',Step:'M6 3H130L155 32L130 61H6Z',
   'Swimlane/Container':'M4 4H156V60H4Z M4 21H156',
+  'Collaboration Pool':'M4 2H156V62H4Z M20 2V62 M20 32H156',
+  'Choreography Task':'M15 2H145Q154 2 154 11V53Q154 62 145 62H15Q6 62 6 53V11Q6 2 15 2Z M6 17H154 M6 47H154',
   Class:'M4 2H156V62H4Z M4 23H156 M4 43H156',
   Interface:'M4 2H156V62H4Z M4 32H156 M4 46H156',
   Component:'M19 2H155V62H19V45H6V35H29V45H19M19 35V26H6V16H29V26H19Z',
@@ -60,12 +63,25 @@ function geometry(kind,style,chamfer=16){
  }
  if(shape==='Text')return svg('rect',{width:160,height:64,fill:'transparent'});
  if(paths[shape])return svg('path',{d:paths[shape],...style});
- if(shape.endsWith(' Event')||['Circle','Or','Ellipse'].includes(shape)){
-  const ring=shape==='End Event'?4:style['stroke-width'];return svg('ellipse',{cx:80,cy:32,rx:shape==='Ellipse'?79:30,ry:30,...style,'stroke-width':ring});
+ if(shape.endsWith(' Event')){
+  const g=svg('g',{});
+  g.append(svg('circle',{cx:80,cy:32,r:28,...style,'stroke-width':shape==='End Event'?4:style['stroke-width']}));
+  if(shape==='Intermediate Event')g.append(svg('circle',{cx:80,cy:32,r:23,...style,fill:'none'}));
+  if(shape==='Timer Event')g.append(svg('circle',{cx:80,cy:32,r:15,...style,fill:'none'}),svg('path',{d:'M80 21V32L88 37',...style,fill:'none'}));
+  if(shape==='Message Event')g.append(svg('path',{d:'M65 23H95V42H65Z M65 23L80 34L95 23',...style,fill:'none'}));
+  if(shape==='Signal Event')g.append(svg('path',{d:'M80 18L96 44H64Z',...style,fill:'none'}));
+  return g;
  }
+ if(['Circle','Or','Ellipse'].includes(shape))return svg('ellipse',{cx:80,cy:32,rx:shape==='Ellipse'?79:30,ry:30,...style});
  if(shape.endsWith(' Gateway')){
   const g=svg('g',{});g.append(geometry('Diamond',style));
-  const symbol={'Exclusive Gateway':'×','Parallel Gateway':'+','Inclusive Gateway':'○'}[shape];const label=svg('text',{x:80,y:40,'text-anchor':'middle',fill:style.stroke,'font-size':26});label.textContent=symbol;g.append(label);return g;
+  const symbols={'Exclusive Gateway':'×','Parallel Gateway':'+','Inclusive Gateway':'○','Event-Based Gateway':'◇','Complex Gateway':'✳'};
+  const label=svg('text',{x:80,y:40,'text-anchor':'middle',fill:style.stroke,'font-size':26});label.textContent=symbols[shape]||'';g.append(label);return g;
+ }
+ if(['Task','User Task','Service Task','Manual Task','Script Task'].includes(shape)){
+  const g=svg('g',{});g.append(svg('rect',{width:160,height:64,rx:8,...style}));
+  const glyphs={'User Task':'M19 12a3 3 0 1 0-6 0a3 3 0 1 0 6 0M10 22v-1c0-5 12-5 12 0v1Z','Service Task':'M15 9h4v3l3 2l3-1v4l-3 1l-1 3l1 3h-4l-1-3l-3-1l-3 1v-4l3-1Z','Manual Task':'M10 19v-5h3v4v-8h3v7v-9h3v9v-7h3v8l3-2v5l-4 5h-7Z','Script Task':'M11 9H22V23H11Z M13 13H20 M13 16H20 M13 19H18'};
+  if(glyphs[shape])g.append(svg('path',{d:glyphs[shape],...style,fill:'none'}));return g;
  }
  if(shape==='Square')return svg('rect',{x:49,y:1,width:62,height:62,...style});
  return svg('rect',{width:160,height:64,rx:shape==='Rectangle'?0:9,...style});
@@ -124,7 +140,7 @@ function shapeLabel(node,sx,sy){
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
- if(node.kind.endsWith(' Gateway')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
+ if(node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
  const lines=node.name.split('\n').flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
  lines.forEach((line,index)=>{const part=svg('tspan',{x,dy:index===0?0:size*1.18});part.textContent=line;label.append(part);});
