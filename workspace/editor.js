@@ -245,6 +245,36 @@ function zoomFromAnchor(view,anchor,oldZoom,newZoom){
  const ratio=oldZoom/newZoom;
  return {x:anchor.x-(anchor.x-view.x)*ratio,y:anchor.y-(anchor.y-view.y)*ratio};
 }
+function alignmentAnchors(node,x=node.x,y=node.y){
+ const width=node.width??160,height=node.height??64,angle=(node.angle??0)*Math.PI/180;
+ const radiusX=(Math.abs(Math.cos(angle))*width+Math.abs(Math.sin(angle))*height)/2;
+ const radiusY=(Math.abs(Math.sin(angle))*width+Math.abs(Math.cos(angle))*height)/2;
+ const cx=x+width/2,cy=y+height/2;
+ return {x:[cx-radiusX,cx,cx+radiusX],y:[cy-radiusY,cy,cy+radiusY]};
+}
+function nearestAlignment(moving,targets,threshold){
+ let best=null;
+ for(const target of targets)for(const candidate of moving){
+  const offset=target-candidate;
+  if(Math.abs(offset)<=threshold&&(!best||Math.abs(offset)<Math.abs(best.offset)))best={target,offset};
+ }
+ return best;
+}
+function snapShape(state,x,y){
+ if(!toggles.has('Guides'))return {x,y};
+ const matrix=canvas.getScreenCTM();if(!matrix?.a||!matrix.d)return {x,y};
+ const moving=alignmentAnchors(state.shape,x,y);
+ const peers=pages[page].nodes.filter(node=>node!==state.shape).map(node=>alignmentAnchors(node));
+ const horizontal=nearestAlignment(moving.x,peers.flatMap(peer=>peer.x),5/Math.abs(matrix.a));
+ const vertical=nearestAlignment(moving.y,peers.flatMap(peer=>peer.y),5/Math.abs(matrix.d));
+ return {x:x+(horizontal?.offset??0),y:y+(vertical?.offset??0),guideX:horizontal?.target,guideY:vertical?.target};
+}
+function drawAlignmentGuides(){
+ if(drag?.mode!=='shape')return;
+ const stroke={class:'alignment-guide',stroke:'#22c55e','stroke-width':1,'stroke-dasharray':'5 4','vector-effect':'non-scaling-stroke','pointer-events':'none'};
+ if(drag.guideX!==undefined)drawing.append(svg('line',{x1:drag.guideX,x2:drag.guideX,y1:pan.y-650/zoom,y2:pan.y+1300/zoom,...stroke}));
+ if(drag.guideY!==undefined)drawing.append(svg('line',{x1:pan.x-900/zoom,x2:pan.x+1800/zoom,y1:drag.guideY,y2:drag.guideY,...stroke}));
+}
 function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
@@ -328,7 +358,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    e.preventDefault();checkpoint();const step=e.shiftKey?10:1;n.x+=movement[0]*step;n.y+=movement[1]*step;selected=i;render();drawing.querySelectorAll('.node')[i]?.focus();return;
   }
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose();drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
- drawing.append(...eraseTargets);
+ drawing.append(...eraseTargets);drawAlignmentGuides();
  renderInspector();
 }
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
@@ -470,12 +500,15 @@ canvas.onpointermove=e=>{
   drag.before=snapshot();drag.moved=true;canvas.setPointerCapture(e.pointerId);
   if(selected!==drag.index)tab='Style';selected=drag.index;
  }
- drag.shape.x=drag.x+point.x-drag.origin.x;drag.shape.y=drag.y+point.y-drag.origin.y;render();
+ const snapped=snapShape(drag,drag.x+point.x-drag.origin.x,drag.y+point.y-drag.origin.y);
+ Object.assign(drag.shape,{x:snapped.x,y:snapped.y});
+ drag.guideX=snapped.guideX;drag.guideY=snapped.guideY;render();
 };
 canvas.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  if(drag.mode==='freehand')checkpoint(drag.before);
  else if(drag.moved&&drag.mode!=='pan'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y))checkpoint(drag.before);
+ drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());
  const finished=drag;
  if(finished.mode==='pan')canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
  setTimeout(()=>{if(drag===finished)drag=null;},0);
@@ -484,7 +517,7 @@ canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
  else if(drag.moved&&drag.mode!=='pan'){Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});render();}
- drag=null;canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
+ drag=null;drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
 };
 function pageBox(){
  const {orientation='Portrait',paper='A4'}=pages[page];
@@ -494,7 +527,7 @@ function pageBox(){
  return {x:48,y:56,width:(orientation==='Landscape'?h:w)*factor,height:(orientation==='Landscape'?w:h)*factor};
 }
 function diagramBounds(){
- const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target')];
+ const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide')];
  const saved=helpers.map(node=>node.style.display);
  try{helpers.forEach(node=>node.style.display='none');return drawing.getBBox();}
  finally{helpers.forEach((node,index)=>node.style.display=saved[index]);}
@@ -561,7 +594,7 @@ function downloadDiagram(){
 function buildStandaloneSvg(){
  const artwork=drawing.cloneNode(true);
  artwork.removeAttribute('id');
- artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target').forEach(node=>node.remove());
+ artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target,.alignment-guide').forEach(node=>node.remove());
  for(const node of artwork.querySelectorAll('[tabindex],[role],[aria-label]'))for(const attr of ['tabindex','role','aria-label'])node.removeAttribute(attr);
  const labelColor=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#0b1220';
  for(const label of artwork.querySelectorAll('.shape-label text,.table-cell-label')){
