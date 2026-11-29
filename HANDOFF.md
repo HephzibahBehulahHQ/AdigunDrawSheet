@@ -826,3 +826,5 @@ SysML Blocks local property-bearing Instance Specification checkpoint, editor e6
 SysML Blocks local Dependency checkpoint, editor 1b72b3f97d20. Restored the pinned 160-unit straight dashed connector, open target arrow and multiline caption. Edge verified catalog order, preview, free and attached insertion, label edits, search and JSON persistence. Reference Association follows.
 
 SysML Blocks local Reference Association checkpoint, editor 1c110295a436. Restored both pinned 250-unit orthogonal variants, one with an open target arrow and one unmarked. Edge verified order, preview, target label offset, native free insertion, label editing, search and JSON persistence. Attached routing geometry remains unverified. Part Association follows.
+
+SysML Blocks local Part and Shared Association checkpoint, editor 69641349625d. Restored all four pinned 250-unit variants in catalog order with filled or hollow source diamonds, optional open target arrow and editable labels at the source offsets. Edge verified previews, free placement, edits, Part Association search and JSON persistence. Attached elbow geometry was outside this check. Multibranch Part Association follows.

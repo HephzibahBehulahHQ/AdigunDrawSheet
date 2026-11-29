@@ -4249,7 +4249,17 @@ const sysmlReferenceAssociations=new Map([
  edge:true,width:250,height:0,routing:'Orthogonal',style,
  labels:[{value:'association1',x:0,dy:-5,anchor:'middle'},...labels]
 }]));
-const paletteRelationshipStencils=new Map([...sysmlReferenceAssociations,[sysmlBlocksDependency,sysmlBlocksDependencySpec],[sysmlInstanceRelation,{...sysmlInstanceLinkSpec,name:'Relation',tags:'sysml block relation',width:160}],[sysmlInstanceLink,sysmlInstanceLinkSpec],[sysmlOrthogonalRelation,sysmlOrthogonalRelationSpec],[sysmlStructureLink,sysmlStructureLinkSpec],[sysmlBlockRelation,{...sysmlBlockDefinitionLinkSpec,name:'Relation',tags:'sysml block relation'}],...sysmlModelRelationships,[sysmlTextualPath,sysmlTextualPathSpec],[sysmlPackageImport,sysmlPackageImportSpec],[sysmlBlockDefinitionLink,sysmlBlockDefinitionLinkSpec],[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows, ...bpmnMessageFlows,...sysmlNoteLinkSpecs,[bpmnParticipantAssociation,{edge:true,width:0,height:30,style:{dashed:'1',dashPattern:'1 2'},tags:''}]]);
+const sysmlDiamondAssociations=new Map(
+ [['Part Association','1'],['Shared Association','0']].flatMap(([name,startFill])=>
+  [...sysmlReferenceAssociations.values()].map((reference,index)=>[
+   'SysML / Blocks: '+name+(index?' (Undirected)':''),
+   {...reference,name,tags:'sysml block '+name.toLowerCase(),
+    style:{...reference.style,startArrow:'diamondThin',startSize:'12',startFill},
+    labels:reference.labels.map(label=>label.x===-1?{...label,x:-.9}:label)}
+  ])
+ )
+);
+const paletteRelationshipStencils=new Map([...sysmlDiamondAssociations,...sysmlReferenceAssociations,[sysmlBlocksDependency,sysmlBlocksDependencySpec],[sysmlInstanceRelation,{...sysmlInstanceLinkSpec,name:'Relation',tags:'sysml block relation',width:160}],[sysmlInstanceLink,sysmlInstanceLinkSpec],[sysmlOrthogonalRelation,sysmlOrthogonalRelationSpec],[sysmlStructureLink,sysmlStructureLinkSpec],[sysmlBlockRelation,{...sysmlBlockDefinitionLinkSpec,name:'Relation',tags:'sysml block relation'}],...sysmlModelRelationships,[sysmlTextualPath,sysmlTextualPathSpec],[sysmlPackageImport,sysmlPackageImportSpec],[sysmlBlockDefinitionLink,sysmlBlockDefinitionLinkSpec],[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows, ...bpmnMessageFlows,...sysmlNoteLinkSpecs,[bpmnParticipantAssociation,{edge:true,width:0,height:30,style:{dashed:'1',dashPattern:'1 2'},tags:''}]]);
 const paletteRelationshipEdges=new Map();
 for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
@@ -4263,7 +4273,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
- 'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys()],
+ 'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys()],
  'SysML / Model Elements':[...sysmlModelNotes.keys(),sysmlTextualBox,sysmlTextualPath,sysmlModel,...sysmlPackageTemplates.keys(),...sysmlSimpleElements.keys(),sysmlViewpoint,...sysmlModelRelationships.keys(),...sysmlFlowDirections.keys()],
  'ArchiMate 2.1':[...archimate2Palette.keys()],
  'Archimate 3.2 / Implementat...':[...archimate3Implementation.keys()],
@@ -7487,7 +7497,7 @@ function styleIbmCloudConnector(attributes,connector,parent){
  const outlines={diamondThin:'M1 4.5L4.5 2L8 4.5L4.5 7Z',openAsync:'M1 1L8 4.5',block:'M1 1L8 4.5L1 8Z',open:'M1 1L8 4.5L1 8',diamond:'M1 4.5L4.5 1L8 4.5L4.5 8Z',oval:'M8 4.5A3.5 3.5 0 1 1 1 4.5A3.5 3.5 0 1 1 8 4.5Z'};
  for(const [side,end] of [['start','start'],['end','end']]){
   const type=style[side+'Arrow'];
-  const customMarker=type==='openThin'||(type==='open'&&style[side+'Size']==='12')||(type==='block'&&style[side+'Size']==='12')||type==='blockThin'||type==='dash'||(type==='diamondThin'&&(style.endArrow==='blockThin'||style[side+'Size']==='14'));
+  const customMarker=type==='openThin'||(type==='open'&&style[side+'Size']==='12')||(type==='block'&&style[side+'Size']==='12')||type==='blockThin'||type==='dash'||(type==='diamondThin'&&(style.endArrow==='blockThin'||['12','14'].includes(style[side+'Size'])));
   const messageOval=type==='oval'&&style.endArrow==='blockThin';
   if(type!=='sysMLPackCont'&&!customMarker&&!Object.hasOwn(outlines,type))continue;
   const id='ibm-cloud-marker-'+(++sapMarkerSequence);
