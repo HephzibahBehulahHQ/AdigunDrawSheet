@@ -932,3 +932,37 @@ SysML Activities local Is Control checkpoint, editor e70f775d1700. Restored the 
 SysML Activities local Is Stream checkpoint, editor f293e9d4c6ff. Restored both decoded action variants in source order, with unfilled tabs and editable stream captions on the first, and filled tabs and unlabeled connectors on the second. Edge verified previews, port fill, native branches, caption edits, search and JSON persistence. The Is Stream activity frame follows.
 
 SysML Activities local Is Stream frame checkpoint, editor 184490b1d40c. Edge verified the pinned frame and tab geometry, midpoint attachment, editable stream constraint, search and JSON persistence.
+
+SysML Activities local Local Pre- and Postconditions checkpoint, editor c64201c3ddc0. Restored the decoded folded notes and rounded action as three editable nodes with two attached arrowless elbows. Edge verified catalog order, preview geometry, insertion bounds, attached movement, caption editing, search and JSON persistence. Next is Merge Node.
+
+SysML Activities local Merge Node checkpoint, editor 258d693d415c. Restored the pinned 40x40 diamond, two incoming side branches and one outgoing lower branch with open arrowheads. Edge verified order, preview, attached movement, editable upper caption, search and JSON persistence. Next is No Buffer.
+
+SysML Activities local No Buffer checkpoint, editor 9de0f451e567. Restored the pinned 120x60 action with two unfilled side ports and separately editable noBuffer connector labels. Edge verified catalog order, previews, directional arrows, attachment points, independent edits, search and JSON persistence. Next is Object Node.
+
+SysML Activities local Object Node checkpoint, editor afb3ad09c278. Restored both pinned variants in order. Edge verified the native object rectangle and action ports, editable multiline object and pin captions, connection anchors, search and JSON persistence. Next is Optional.
+
+SysML Activities local Optional checkpoint, editor 601b1cf1d761. Restored the pinned action with two editable stereotype connectors and the activity frame with its bold act caption and editable external stereotype. Edge verified catalog order, previews, native edges, frame attachment, edits, search and JSON persistence. Next is Overwrite.
+
+SysML Activities local Overwrite checkpoint, editor b55c6476e736. Restored the pinned action with two editable overwrite stereotype connectors. Edge verified order, preview, ports, arrow direction, attachment, independent label edits, search and JSON persistence. Next is Parameter Set.
+
+SysML Activities local Parameter Set checkpoint, editor d0698866e290. Restored the pinned rounded action and activity frame, including fixed port dimensions and anchor offsets and the frame height threshold. Edge verified source order, previews, insertion, resize behavior, caption editing, search and JSON persistence. Next is Probability.
+
+SysML Activities local Probability checkpoint, editor f2f11e4c8dd3. Restored both decoded variants, fixed port details and anchor offsets, and two independently editable multiline annotations on each variant. Edge verified catalog order, previews, resize geometry, anchors, independent edits, search and JSON persistence. Next is Rate.
+
+SysML Activities local Rate checkpoint, editor 889ff8788c8d. Restored the four stacked Object Node variants, activity frame and action with two attached Rate connectors in pinned source order. Edge verified six previews, native bounds, frame attachment, independent caption and multiline connector edits, search and JSON persistence. Next is Control Flow.
+
+SysML Activities local Control Flow checkpoint, editor f9ebda8dce53. Restored the pinned solid and dashed variants, each with two editable actions and one native open-arrow connector. Edge verified catalog order, geometry, dash and arrow styling, attachment at both ends after movement, editing, search and JSON persistence. Next is Object Flow.
+
+SysML Activities local Object Flow checkpoint, editor 7cc37ea49169. Restored the pinned three-node flow, paired port flow and both standalone port variants in order. Edge verified geometry, fixed port size on resize, source anchor offsets, attached arrow movement, editing, search and JSON persistence. The connector-based Probability entry follows.
+
+SysML Activities local Probability branches checkpoint, editor 49445e0ec590. Restored the decoded decision, action and object variants with native edges and editable probability labels. Edge verified catalog order, previews, exact branch exits, movement and resizing, label edits, search and JSON persistence. Next is the standalone Rate connector.
+
+SysML Activities local standalone Rate connector checkpoint, editor aa2699e02918. Restored the pinned straight open-arrow edge and four-line default label. Edge verified source order, free insertion, native attachment, multiline edits, search and JSON persistence. Next is In Block Definition Diagrams, Activity, Association.
+
+SysML Activities local Activity Association checkpoint, editor b7c87bb847e1. Restored the pinned bdd frame, four nested editable rectangles, and the diamond and plain native associations with source captions. Edge verified catalog order, previews, nesting, linked movement, multiline edits, search and JSON persistence. Next is Activity Partition.
+
+SysML Activities local Activity Partition checkpoint, editor 15c55213e44b. Restored the pinned rotated 3-unit rails and 2-unit rounded action with source labels. Edge verified both previews, catalog order, rotation, bounds, anchors, caption editing, search and JSON persistence. Next is Interruptible Activity Region.
+
+SysML Activities local Interruptible Activity Region checkpoint, editor 7610437f7209. Restored the pinned dashed region and editable caption with an attached exit using the pinned lean-map zigzag geometry. Edge verified order, preview, native IDs, rerouting on movement, editing, search and JSON persistence. Next is Structured Activity Node.
+
+SysML Activities local Structured Activity Node checkpoint, editor fe42ce58f130. Restored the last pinned entry with its dashed rounded boundary and editable top caption. Edge verified geometry, attachment point, editing, search and JSON persistence, and confirmed all 51 Activity palette entries render vector previews. Next palette is SysML Interactions.
