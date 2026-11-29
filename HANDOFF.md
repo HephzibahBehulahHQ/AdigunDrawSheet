@@ -976,3 +976,5 @@ SysML Interactions local Execution Specification checkpoint, editor b0988dfe44ab
 SysML Interactions local Interaction Use checkpoint, editor 8abbd6115810. Restored the pinned 160x60 frame, 40-unit tab, bold ref caption and centered Interaction3. Edge verified order, defaults, resize alignment, attachment, independent caption and tab edits, search and JSON persistence. Next is Combined Fragment.
 
 SysML Interactions local Combined Fragment checkpoint, editor a3758478145a. Restored the pinned sequence and alt frames, three lifelines, dashed operand divider, and native message connectors with distinct editable guards and captions. Edge verified catalog order, previews, nesting, seven edges, attached movement, edits, search and JSON persistence. Next is State Invariant / Continuations.
+
+SysML Interactions local State Invariant / Continuations checkpoint, editor 6e2c1f28c9f9. Restored the decoded :Y header, resizable continuation capsule, bold editable condition and native attached dashed stems. Edge verified order, geometry, resize, attachments, editing, search and JSON persistence. Next is Coregion.
