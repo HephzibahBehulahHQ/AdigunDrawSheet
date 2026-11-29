@@ -621,6 +621,7 @@ function registerAlliedTelesis(menu,artwork){
 }
 const alliedTelesisBuildings=registerAlliedTelesis('Buildings',alliedTelesisBuildingsArtwork);
 const alliedTelesisTerminals=registerAlliedTelesis('Computer and Terminals',alliedTelesisTerminalsArtwork);
+const alliedTelesisMedia=registerAlliedTelesis('Media Converters',alliedTelesisMediaArtwork);
 // Draw.io v31.4.2 Sidebar-SAP.js User and Client.
 // Draw.io v31.4.2 Sidebar-SAP.js Legend and Diagram Title.
 // Draw.io v31.4.2 Sidebar-SAP.js Legend Short.
@@ -2972,6 +2973,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Allied Telesis / Media Converters':alliedTelesisMedia,
  'Allied Telesis / Computer and Terminals':alliedTelesisTerminals,
  'Allied Telesis / Buildings':alliedTelesisBuildings,
  'Alibaba Cloud':[...alibabaCloudStencils.keys()],
