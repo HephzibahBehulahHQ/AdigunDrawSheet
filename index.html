@@ -3,25 +3,52 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Create flowcharts, architecture diagrams, and wireframes in your browser with AdigunDrawSheet.">
-  <title>AdigunDrawSheet</title>
-  <style>
-    :root { color-scheme: dark; font-family: system-ui, sans-serif; background: #0b1220; color: #f8fafc; }
-    body { margin: 0; min-height: 100svh; display: grid; align-items: center; }
-    main { width: min(38rem, calc(100% - 3rem)); margin: 3rem auto; }
-    header { color: #d4af37; font-size: .9rem; }
-    h1 { font-size: clamp(2rem, 7vw, 4rem); line-height: 1.05; margin: .8rem 0 1rem; overflow-wrap: anywhere; }
-    p { max-width: 38ch; color: #cbd5e1; font-size: 1.125rem; line-height: 1.6; }
-    a { display: inline-block; margin-top: 1rem; padding: .8rem 1.2rem; border-radius: .5rem; background: #22c55e; color: #0b1220; font-weight: 700; text-decoration: none; }
-    a:focus-visible { outline: 3px solid #f8fafc; outline-offset: 4px; }
-  </style>
+  <meta name="description" content="Map systems, workflows, and decisions in AdigunDrawSheet Diagram Studio.">
+  <title>AdigunDrawSheet · Diagram Studio</title>
+  <link rel="stylesheet" href="overview.css">
+  <script defer src="overview.js"></script>
 </head>
 <body>
-  <main>
-    <header>Hephzibah Behulah · HB Trading</header>
-    <h1>AdigunDrawSheet</h1>
-    <p>Create flowcharts, architecture diagrams, and wireframes in your browser.</p>
-    <a href="workspace/">Open diagram editor</a>
-  </main>
+  <div id="overview">
+    <canvas id="starfield" aria-hidden="true"></canvas>
+    <header class="nav">
+      <a class="brand" href="./">Adigun<span>DrawSheet</span><small>By HB Trading</small></a>
+      <a class="pill" href="#studio">Diagram Studio <span aria-hidden="true">→</span></a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <p class="eyebrow">DIAGRAM STUDIO</p>
+          <h1>Make complex systems <em>click.</em></h1>
+          <p class="intro">Map how a request moves through a service, trace a decision from start to finish, or sketch an interface before you build it.</p>
+          <a class="pill primary" href="#studio">Launch Studio <span aria-hidden="true">→</span></a>
+        </div>
+        <figure class="preview">
+          <figcaption><span>Architecture sandbox</span><span class="signal">Animated request trace</span></figcaption>
+          <div class="trace" aria-label="A client request passes through an API gateway to a service and its database">
+            <div class="trace-track" aria-hidden="true"></div>
+            <div class="trace-node"><small>01 · REQUEST</small>Client</div>
+            <div class="trace-node"><small>02 · ROUTE</small>API gateway</div>
+            <div class="trace-node"><small>03 · EXECUTE</small>Service</div>
+            <div class="trace-node"><small>04 · STORE</small>Database</div>
+          </div>
+          <a href="#studio/architecture">Open this architecture in Studio →</a>
+        </figure>
+      </section>
+      <section class="guide" aria-labelledby="guide-title">
+        <h2 id="guide-title">From a sketch to a system map</h2>
+        <div class="cards">
+          <article><h3>Build the graph</h3><p>Drop shapes onto the canvas and give each one a job. Use Connect Shapes to link two objects. Move either one to see its connection follow.</p><a href="#studio/architecture">Explore the request path →</a></article>
+          <article><h3>Follow the decisions</h3><p>Use a diamond for a question and give each outcome its own path. Try moving a branch and editing its label to see how the diagram changes.</p><a href="#studio/workflow">Try the review workflow →</a></article>
+          <article><h3>Work at your own scale</h3><p>Zoom from the toolbar, use the Format panel to edit a selected shape, and hide the sidebar when you need more canvas. Save the diagram to keep a copy.</p><a href="#studio">Start with a blank canvas →</a></article>
+        </div>
+      </section>
+    </main>
+    <footer>AdigunDrawSheet · HB Trading</footer>
+  </div>
+  <section id="studio" aria-label="Diagram Studio" hidden>
+    <div class="studio-bar"><a id="back" href="#">← Back to Overview</a><a id="direct" href="workspace/">Open workspace directly</a></div>
+    <div id="frames"></div>
+  </section>
 </body>
 </html>
