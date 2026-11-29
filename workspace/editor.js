@@ -1110,7 +1110,7 @@ function progressValue(data,key,fallback){
 const androidMenus=new Map(['Dark','Bright'].map(theme=>{
  const dark=theme==='Dark';
  return ['Android: Menu bar ('+theme+')',{
-  columns:1,rows:4,width:185,height:104,fill:dark?'#444444':'#ffffff',stroke:dark?'#888888':'#eeeeee',
+  columns:1,rows:4,width:185,height:50,cellWorldFontSize:8,cellInset:12,cellFontFamily:'Arial',lineWidth:1,fill:dark?'#444444':'#ffffff',stroke:dark?'#888888':'#eeeeee',
   textColor:dark?'#ffffff':'#333333',cells:Array.from({length:4},(_,index)=>'Menu Item '+(index+1)),
  }];
 }));
@@ -3376,7 +3376,7 @@ function stencilPreview(shape){
  const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidBarTemplate(shape),detail=androidDetailShapes.get(shape),spinner=androidSpinners.get(shape),androidFinal=androidFinalShapes.get(shape);
  const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)||androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
- const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'#8c9ca7','stroke-width':1}:style);
+ const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke,'stroke-width':template.lineWidth??style['stroke-width']}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'#8c9ca7','stroke-width':1}:style);
  const searchPanel=iosSearchPanels.get(shape);
  const messagePanel=iosMessagePanels.get(shape);
  const iosMiscPreview=iosMiscStencils.get(shape);
@@ -3393,7 +3393,7 @@ function stencilPreview(shape){
  }
  const ios6ChoicePreview=ios6Selections.get(shape);
  const ios6DialogPreview=ios6Dialogs.get(shape);
- const previewSize=ios6Progress.get(shape)||ios6Media.get(shape)||pinPreview||ios6CaptionedArtwork.get(shape)||ios6Locations.get(shape)||ios6Keyboards.get(shape)||ios6LegacyIcons.get(shape)||ios6DialogPreview||ios6Forms.get(shape)||ios6ChoicePreview||ios6Navigation.get(shape)||ios6TopBars.get(shape)||ios6AppBars.get(shape)||ios6BarPreview||backgroundPreview||ios6Devices.get(shape)||utilityPreview||iosMiscPreview||iosKeyboards.get(shape)||(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
+ const previewSize=androidMenus.get(shape)||ios6Progress.get(shape)||ios6Media.get(shape)||pinPreview||ios6CaptionedArtwork.get(shape)||ios6Locations.get(shape)||ios6Keyboards.get(shape)||ios6LegacyIcons.get(shape)||ios6DialogPreview||ios6Forms.get(shape)||ios6ChoicePreview||ios6Navigation.get(shape)||ios6TopBars.get(shape)||ios6AppBars.get(shape)||ios6BarPreview||backgroundPreview||ios6Devices.get(shape)||utilityPreview||iosMiscPreview||iosKeyboards.get(shape)||(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
  if(previewSize){
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
@@ -3838,7 +3838,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(template&&!attributes.table){
   const {columns,rows,width,height}=template;
   const appearance={};
-  for(const key of ['fill','stroke','fillEnabled'])if(template[key]!==undefined)appearance[key]=template[key];
+  for(const key of ['fill','stroke','fillEnabled','lineWidth'])if(template[key]!==undefined)appearance[key]=template[key];
   attributes={width,height,aspectLocked:false,table:{columns,rows,cells:miscTableCells(template)},...appearance,...attributes,name:template.titleHeight?template.title||'Table':name};
  }
  if(Object.hasOwn(miscSketches,name))attributes={width:120,height:60,fill:miscSketches[name].color,lineWidth:2,name:'',...attributes};
@@ -4023,9 +4023,9 @@ function drawTable(node,style){
   const textWidth=template?.phaseHeaderHeight&&col===0?h*sy:w*sx;
   const limit=Math.max(2,Math.floor((textWidth-3)/(size*.55)));
   const leftAligned=template?.leftAlignedColumn===col||template?.textColor||template?.leftAlign||(Object.hasOwn(entityRelationTables,node.kind)&&!template?.hierarchy&&col>0);
-  const x=leftAligned?boundaries[col]+5:boundaries[col]+w/2,y=rowOffsets[row]+(template?.phaseHeaderHeight&&row===0&&col>0?32*template.phaseHeaderHeight/template.height:h/2)+size*.32/sy;
+  const x=leftAligned?boundaries[col]+(template?.cellInset===undefined?5:template.cellInset/sx):boundaries[col]+w/2,y=rowOffsets[row]+(template?.phaseHeaderHeight&&row===0&&col>0?32*template.phaseHeaderHeight/template.height:h/2)+size*.32/sy;
   const bold=template?.header&&index<columns||col===0&&index<columns*(template?.keyRowCount??0);
-  const text=svg('text',{x,y:y-(lines.length-1)*size*.6/(worldFont?sy:1),'text-anchor':leftAligned?'start':'middle','font-family':'system-ui','font-size':size,'font-weight':bold?'700':'400',class:'table-cell-label'});
+  const text=svg('text',{x,y:y-(lines.length-1)*size*.6/(worldFont?sy:1),'text-anchor':leftAligned?'start':'middle','font-family':template?.cellFontFamily??'system-ui','font-size':size,'font-weight':bold?'700':'400',class:'table-cell-label'});
   if(worldFont)text.setAttribute('transform','translate('+x+' '+y+') scale('+1/sx+' '+1/sy+') translate('+(-x)+' '+(-y)+')');
   if(template?.phaseHeaderHeight&&col===0){
    text.setAttribute('transform',text.getAttribute('transform')+' rotate(-90 '+x+' '+y+')');
