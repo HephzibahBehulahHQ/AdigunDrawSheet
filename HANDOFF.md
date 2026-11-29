@@ -1074,3 +1074,5 @@ Value Stream Mapping local Customer/Supplier checkpoint, editor 14ece0c6a72a. Re
 Value Stream Mapping local Process checkpoint, editor 57cd16f3adde. Restored Dedicated and Shared Process with editable source captions, a fixed header divider and pinned shared hatching. Edge verified order, previews, resizing, edits, search and JSON persistence. Next is Workcell.
 
 Value Stream Mapping local Workcell and Inventory Box checkpoint, editor 17f7b62cf976. Restored the pinned notched Workcell and triangular Inventory Box with its vector I mark. Edge verified order, geometry, anchors, caption edits, search and JSON persistence. Next is Push Arrow.
+
+Value Stream Mapping local Push Arrow checkpoint, editor 92fc71e44afe. Restored the pinned striped shaft, filled tip and source anchors. Edge verified order, geometry, resizing, label edit, search and JSON persistence. Next is Supermarket.
