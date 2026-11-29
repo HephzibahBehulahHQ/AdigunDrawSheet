@@ -1039,6 +1039,14 @@ const atlassianTables=new Map([
   [530,67,110,33,"View source","#F4F5F7","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
   [530,100,110,33,"Delete branch","none","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
  ]}],
+ ["Atlassian: Table with action",{name:"Table with action",width:350,height:30,parts:[
+  [0,0,50,20,"Details","none","none","#3384FF",11,true,true,false,null,true,2,{font:"Arial",wrap:true}],
+  [70,0,40,20,"Diff","none","none","#596780",11,true,true,false,null,true,2,{font:"Arial",wrap:true}],
+  [130,0,60,20,"Commits","none","none","#596780",11,true,true,false,null,true,2,{font:"Arial",wrap:true}],
+  [200,0,90,20,"Challenges","none","none","#596780",11,true,true,false,null,true,2,{font:"Arial",wrap:true}],
+  [0,20,350,10,"","none","#DFE1E5",null,12,false,false,false,"line",false,2,{strokeWidth:2}],
+  [0,20,40,10,"","none","#3384FF",null,12,false,false,false,"line",false,2,{strokeWidth:2}],
+ ]}],
 ]);
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
