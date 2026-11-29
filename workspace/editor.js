@@ -447,7 +447,7 @@ const libraryImageEntries=new Map();
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
-  libraryImageEntries.set(key,{name,preservePng:['Computer','Finance','Various','Networking','People'].includes(category),url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
+  libraryImageEntries.set(key,{name,preservePng:true,url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
   return key;
  });
  return ['Clipart / '+category,keys];
