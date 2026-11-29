@@ -1022,3 +1022,15 @@ SysML UseCases local Actor checkpoint, editor e86db236bb51. Restored the pinned 
 SysML UseCases local Subject and connector checkpoint, editor 0bdf035c488e. Restored the pinned Subject rectangle and Communication Path, Include and Extend in order. Edge verified previews, title style, native attachment, label editing, search and JSON persistence. Next is Extend with Condition.
 
 SysML UseCases local final checkpoint, editor fc6c3d531661. Restored pinned Extend with Condition (editable folded note plus two dashed native edges) and hollow-arrow Generalization. Edge verified the 10-entry order, previews, attachment movement, edits, search and JSON persistence. Next is SysML Allocations.
+
+SysML Allocations local opening checkpoint, editor 2f0d4440f224. Restored the pinned Allocated Stereotype and Allocation derived properties (Block) with editable multiline name and from/to fields. Edge verified order, previews, geometry, edits, search and JSON persistence. Next is Allocation derived properties (Comment).
+
+SysML Allocations local Comment checkpoint, editor defeabe76ca8. Restored the pinned folded comment, editable allocated-from and allocated-to annotations, element rectangle and attached dashed link. Edge verified order, previews, geometry, movement, editing, search and JSON persistence. Next is Allocation derived properties (Internal Block Diagram).
+
+SysML Allocations local Internal Block Diagram checkpoint, editor 37c53e4c4b96. Restored the pinned 250x160 block and independent 210x80 nested part with editable allocation properties. Edge verified order, preview, native nesting and move membership, independent edits, search and JSON persistence. Next is Allocation derived properties (Activity Diagram).
+
+SysML Allocations local Activity Diagram checkpoint, editor 0288b736d480. Restored the pinned rounded activity and its editable name and allocatedTo fields. Edge verified order, geometry, connection points, resizing, edits, search and JSON persistence. Next is Activity Partition.
+
+SysML Allocations local Activity Partition checkpoint, editor e5c798440b81. Restored the pinned allocation frame and bold capsule at x65 y70 as independently editable sibling nodes. Edge verified order, geometry, independence, edits, search and JSON persistence. Next is General Allocation.
+
+SysML Allocations local closing checkpoint, editor 317ab3c97c77. Restored Allocation (General) with editable Client and Supplier and a native dashed allocation connector. Edge verified all seven entries in order, preview, attachment, movement, edits, search and JSON persistence. Next is SysML Requirements.
