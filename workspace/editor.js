@@ -2947,12 +2947,13 @@ const salesforceConnectors=new Map([
 }]));
 const relationStencil=kind=>entityRelationEdges.get(kind)||salesforceConnectors.get(kind);
 const salesforceIcons=new Map();
+const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
  const library='Salesforce / '+category;
  const keys=rows.map(([id,name,tags,width,height,viewWidth,viewHeight,points,artwork])=>{
   const base=library+': '+name;
   const key=salesforceIcons.has(base)?base+' ('+id+')':base;
-  const fields=category==='Product'?salesforceProductPaint[id]:[];
+  const fields=salesforcePaintByCategory[category]?.[id]??[];
   salesforceIcons.set(key,{name,tags:id+' '+tags,width,height,viewWidth,viewHeight,points,artwork,fields});
   return key;
  });
