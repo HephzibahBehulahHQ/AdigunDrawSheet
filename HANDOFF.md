@@ -848,3 +848,5 @@ SysML Blocks local structured Participant Property checkpoint, editor e7e0eedd59
 SysML Blocks local compact Participant Property checkpoint, editor 50811612147e. Restored the third pinned 400x80 composition with the 120x20 Association1 card, four independent endpoint labels and dashed link. Edge verified catalog order, preview, source bounds, both native connectors, edits, search and JSON persistence. The link uses the existing independent midpoint waypoint. Association follows.
 
 SysML Blocks local Association cards checkpoint, editor 83a4825f2962. Restored the three pinned 300x80 Association variants with editable participant or structure rows. Edge verified order, previews, divider weights, placement, edits, search and JSON persistence. HTML paragraph spacing and automatic row reflow remain open. Participant follows.
+
+SysML Blocks local standalone Participant checkpoint, editor 330b818bc59d. Restored the pinned 150x80 dashed card with stereotype, end, bold name, and editable additional text. Edge verified catalog order, preview, placement, edits, search and JSON persistence. Automatic stack reflow remains open. Connector Property follows.
