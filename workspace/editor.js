@@ -3966,12 +3966,13 @@ const archimate3Relationships=new Map(archimate3RelationshipsArtwork.map(entry=>
 const bpmnAssociations=new Map(bpmnAssociationArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
 const bpmnConversationLink='BPMN 2.0 General: Conversation Link';
 const bpmnSequenceFlows=new Map(bpmnSequenceFlowArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
-const paletteRelationshipStencils=new Map([[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows]);
+const bpmnMessageFlows=new Map(bpmnMessageFlowArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
+const paletteRelationshipStencils=new Map([[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows,...bpmnMessageFlows]);
 const paletteRelationshipEdges=new Map();
 for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
  if(entry.edge){
-  paletteRelationshipEdges.set(kind,{style,width,height,routing:'Orthogonal',type:'Line',color:'#000000',
+  paletteRelationshipEdges.set(kind,{style,width,height,routing:entry.routing??'Orthogonal',type:'Line',color:'#000000',
    weight:1,dash:style.dashed==='1'?style.dashPattern??'3 3':undefined,labels:entry.labels??[]});
   attachablePaletteConnectors[kind]='Line';
  }else{
@@ -4244,7 +4245,7 @@ const libraryShapes={
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
   ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
-  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys()],
+  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys(),...bpmnMessageFlows.keys()],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
@@ -7047,8 +7048,16 @@ function styleIbmCloudConnector(attributes,connector,parent){
  for(const [side,end] of [['start','start'],['end','end']]){
   const type=style[side+'Arrow'];
   const customMarker=type==='openThin'||type==='blockThin'||type==='dash'||(type==='diamondThin'&&style.endArrow==='blockThin');
+  const messageOval=type==='oval'&&style.endArrow==='blockThin';
   if(!customMarker&&!Object.hasOwn(outlines,type))continue;
   const id='ibm-cloud-marker-'+(++sapMarkerSequence);
+  if(messageOval){
+   const radius=Number(style[side+'Size']??4)/2,viewRadius=radius+weight;
+   const marker=svg('marker',{id,viewBox:[-viewRadius,-viewRadius,2*viewRadius,2*viewRadius].join(' '),refX:0,refY:0,markerWidth:2*viewRadius,markerHeight:2*viewRadius,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   marker.append(svg('circle',{cx:0,cy:0,r:radius,fill:'var(--surface, #fff)',stroke:color,'stroke-width':weight}));
+   const defs=svg('defs',{});defs.append(marker);parent.append(defs);
+   attributes['marker-'+end]='url(#'+id+')';continue;
+  }
   if(customMarker){
    const size=Number(style[side+'Size']??6)+weight;
    const diamond=type==='diamondThin',dash=type==='dash';
@@ -7181,6 +7190,7 @@ function stencilPreview(shape){
    const preview=svg('svg',{viewBox:'-6 -18 '+(width+12)+' '+(height+34),'aria-hidden':'true'});
    const spec=paletteRelationshipEdges.get(shape),attributes={d:height?'M0 0V'+(height/2)+'H'+width+'V'+height:'M0 0H'+width,fill:'none'};
    styleIbmCloudConnector(attributes,spec,preview);preview.append(svg('path',attributes));
+   if(relationship.decorator)appendBpmnEnvelope(preview,relationship.decorator,{x:width/2,y:0});
    for(const label of spec.labels){
     const caption=svg('text',{x:width*(label.x+1)/2,y:-7,fill:'#000000','font-size':12,'text-anchor':label.x<0?'start':'end'});
     caption.textContent=label.value;preview.append(caption);
@@ -9445,7 +9455,7 @@ function isometricRoute(x1,y1,x2,y2,vertical,sx=1,sy=1){
  return 'M'+[[x1,y1],bend,mid,last,[x2,y2]].map(([x,y])=>(x*sx)+' '+(y*sy)).join('L');
 }
 function connectorPath(source,target,routing,paletteKind){
- if(ibmConnectors.get(paletteKind)?.elbow||paletteRelationshipEdges.has(paletteKind))paletteKind='Vertical Elbow';
+ if(ibmConnectors.get(paletteKind)?.elbow||paletteRelationshipEdges.get(paletteKind)?.routing==='Orthogonal')paletteKind='Vertical Elbow';
  const sap=sapConnectors.get(paletteKind);
  if(sap?.ports)return sapProtocolPath(source,target,sap);
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
@@ -10093,6 +10103,7 @@ function beginConnection(){
  if(connectionSource)drawing.querySelectorAll('.node')[selected]?.focus();
 }
 function connectorLabels(kind){
+ if(bpmnMessageFlows.get(kind)?.decorator)return [''];
  const relationship=paletteRelationshipEdges.get(kind);
  if(relationship?.labels.length)return relationship.labels.map(label=>label.value);
  if(salesforceConnectors.get(kind)?.badge)return ['Relationship'];
@@ -10100,12 +10111,23 @@ function connectorLabels(kind){
  if(kind==='Connector with Labels')return ['Label','Source','Target'];
  return [];
 }
+function appendBpmnEnvelope(parent,decorator,midpoint,label=''){
+ const {width,height,fill}=decorator,x=midpoint.x+decorator.x,y=midpoint.y+decorator.y;
+ parent.append(svg('rect',{class:'bpmn-message-envelope',x,y,width,height,fill,stroke:'#000000'}),
+  svg('path',{d:'M'+x+' '+y+'L'+(x+width/2)+' '+(y+height/2)+'L'+(x+width)+' '+y,fill:'none',stroke:'#000000'}));
+ if(label){
+  const caption=svg('text',{x:x-5,y:y+height/2,'text-anchor':'end','dominant-baseline':'central','font-size':12,fill:'#000000',stroke:'#ffffff','stroke-width':3,'paint-order':'stroke'});
+  caption.textContent=label;parent.append(caption);
+ }
+}
 function drawGeneralConnectorDetails(path,edge){
- const names=connectorLabels(edge.paletteKind);
- if(!names.length&&edge.paletteKind!=='Connector with Symbol')return;
+ const decorator=bpmnMessageFlows.get(edge.paletteKind)?.decorator;
+ const names=decorator?[]:connectorLabels(edge.paletteKind);
+ if(!names.length&&!decorator&&edge.paletteKind!=='Connector with Symbol')return;
  const length=path.getTotalLength();
  const midpoint=path.getPointAtLength(length/2);
  const overlay=svg('g',{class:'connector-details','pointer-events':'none'});
+ if(decorator)appendBpmnEnvelope(overlay,decorator,midpoint,edge.labels?.[0]);
  if(edge.paletteKind==='Connector with Symbol'){
   const {x,y}=midpoint;
   overlay.append(svg('rect',{x:x-10,y:y-7,width:20,height:14,fill:'var(--sub)',stroke:'#8da4b9'}));
@@ -10132,8 +10154,9 @@ function editConnectorEndpoints(edge){
   field.append(select);return {field,select};
  };
  const from=endpoint('Source',edge.from),to=endpoint('Target',edge.to);
+ const message=bpmnMessageFlows.get(edge.paletteKind)?.decorator;
  const defaultLabels=connectorLabels(edge.paletteKind??edge.relation);
- const labels=defaultLabels.map((name,index)=>{const field=property(name,'');field.lastChild.value=edge.labels?.[index]??name;return field;});
+ const labels=defaultLabels.map((name,index)=>{const field=property(message?'Message':name,'');field.lastChild.value=edge.labels?.[index]??name;return field;});
  for(const field of labels)field.lastChild.maxLength=200;
  const save=button('Apply',()=>{
   const source=candidates[Number(from.select.value)],target=candidates[Number(to.select.value)];
