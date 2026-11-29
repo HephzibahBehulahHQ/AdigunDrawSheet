@@ -1198,6 +1198,8 @@ const sapDataAnalytics=registerSapIcons('Data Analytics',[
  ["SAP HANA Cloud","SAP_HANA_Cloud"],
  ["SAP Business Data Cloud","SAP_Business_Data_Cloud"]
 ]);
+const sapDataAnalyticsTags=["sap btp service icons data analytics master data governance","sap btp service icons data analytics analytics cloud embedded edition","sap btp service icons data analytics analytics cloud","sap btp service icons data analytics datasphere","sap btp service icons data analytics hana spatial services","sap btp service icons data analytics persistence service ase","sap btp service icons data analytics hana cloud","sap btp service icons data analytics business data cloud"];
+sapDataAnalytics.forEach((kind,index)=>{libraryImageEntries.get(kind).tags=sapDataAnalyticsTags[index];});
 
 const sapAI=registerSapIcons('AI',[
  ["Data Attribute Recommendation","Data_Attribute_Recommendation"],
