@@ -2947,7 +2947,7 @@ const salesforceConnectors=new Map([
 }]));
 const relationStencil=kind=>entityRelationEdges.get(kind)||salesforceConnectors.get(kind);
 const salesforceIcons=new Map();
-const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint};
+const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
  const library='Salesforce / '+category;
  const keys=rows.map(([id,name,tags,width,height,viewWidth,viewHeight,points,artwork])=>{
