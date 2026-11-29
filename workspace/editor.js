@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcp2InternetOfThingsIconsStencils=gcp2InternetOfThingsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Internet of Things (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
 const gcpApiManagementIconsStencils=gcpApiManagementIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / API Management"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3262,6 +3268,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / Internet of Things (GCP2)':gcp2InternetOfThingsIconsStencils,
  'GCP Icons / API Management':gcpApiManagementIconsStencils,
  'GCP Icons / API Management (GCP2)':gcp2ApiManagementIconsStencils,
  'GCP Icons / Integration Services':gcp2IntegrationServicesIconsStencils,
