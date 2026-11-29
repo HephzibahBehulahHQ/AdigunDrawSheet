@@ -119,6 +119,18 @@ const sapIdpElbow='SAP Essentials: IdP authorization elbow';
 for(const [kind,color,routing] of [[sapIdpGreen,'#188918','Straight'],[sapIdpPurple,'#470BED','Straight'],[sapIdpElbow,'#470BED','Orthogonal']]){
  sapConnectors.set(kind,{color,weight:1.5,dash:'4.5 4.5',from:false,to:false,routing,type:'Line'});
 }
+const sapHttpsIncoming='SAP Essentials: HTTPS incoming';
+const sapHttpsOutgoing='SAP Essentials: HTTPS outgoing';
+const sapStoreScim='SAP Essentials: User Store to SCIM';
+const sapStoreOutgoing='SAP Essentials: SCIM outgoing';
+for(const [kind,color,from,to,routing,ports] of [
+ [sapHttpsIncoming,'#475E75',false,false,'Orthogonal',[[.5,.5],[0,.5]]],
+ [sapHttpsOutgoing,'#475E75',false,true,'Straight',[[1,.5],[.5,.5]]],
+ [sapStoreScim,'#470BED',true,false,'Straight',[[.5,1],[.5,0]]],
+ [sapStoreOutgoing,'#470BED',false,false,'Straight',[[.5,1],[.5,.5]]],
+]){
+ sapConnectors.set(kind,{color,weight:1.5,from,to,routing,ports,type:to?'Directional Arrow':'Line'});
+}
 const attachablePaletteConnectors={
  ...Object.fromEntries([...sapConnectors].map(([key,connector])=>[key,connector.type])),
  'Manual Line':'Directional Arrow',
@@ -1897,7 +1909,24 @@ const sapScimTemplate={name:'SCIM',width:38,height:16,parts:[
  [0,0,38,16,'SCIM','#f1ecff','#470BED','#470bed',10,false,true,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
 ]};
 const sapIdpCaption='3rd party identity provider /\nidentity management';
-const diagramComposites=new Map([[sapScimLabel,sapScimTemplate],[sapSamlLabel,sapSamlLabelTemplate],[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+// Draw.io v31.4.2 Sidebar-SAP.js HTTPS Protocol and the unnamed User Store entry.
+const sapHttpsProtocol='SAP Essentials: HTTPS Protocol';
+const sapUserStore='SAP Essentials: User Store and SCIM';
+const sapHttpsBadge='SAP Essentials: HTTPS badge';
+const sapUserStoreBadge='SAP Essentials: User Store badge';
+const sapScimStoreBadge='SAP Essentials: User Store SCIM badge';
+const sapHttpsBadgeTemplate={name:'HTTPS',width:48,height:16,parts:[
+ [0,0,48,16,'HTTPS','#F5F6F7','#475E75','#475E75',10,false,true,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
+]};
+const sapUserStoreBadgeTemplate={name:'User Store',width:71,height:21.77,parts:[
+ [0,0,71,21.77,'User Store','#edf8ff','#0070F2','#0070F2',11,false,false,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
+]};
+const sapScimStoreBadgeTemplate={...sapScimTemplate,width:38.01,parts:sapScimTemplate.parts.map(part=>[part[0],part[1],38.01,...part.slice(3)])};
+const sapProtocolLayouts=new Map([
+ [sapHttpsProtocol,{width:214,height:50,nodes:[[0,50],[94,0,sapHttpsBadge,sapHttpsBadgeTemplate],[214,8]],edges:[[0,1,sapHttpsIncoming],[1,2,sapHttpsOutgoing]]}],
+ [sapUserStore,{width:71,height:132,nodes:[[0,0,sapUserStoreBadge,sapUserStoreBadgeTemplate],[16.495,90,sapScimStoreBadge,sapScimStoreBadgeTemplate],[35.995,132]],edges:[[0,1,sapStoreScim],[1,2,sapStoreOutgoing]]}],
+]);
+const diagramComposites=new Map([[sapHttpsBadge,sapHttpsBadgeTemplate],[sapUserStoreBadge,sapUserStoreBadgeTemplate],[sapScimStoreBadge,sapScimStoreBadgeTemplate],[sapScimLabel,sapScimTemplate],[sapSamlLabel,sapSamlLabelTemplate],[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2653,7 +2682,7 @@ const libraryShapes={
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
- 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols],
+ 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols,sapHttpsProtocol,sapUserStore],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -4433,6 +4462,20 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ const protocol=sapProtocolLayouts.get(shape);
+ if(protocol){
+  const preview=svg('svg',{viewBox:'-4 -4 '+(protocol.width+8)+' '+(protocol.height+8),'aria-hidden':'true'});
+  const nodes=protocol.nodes.map(([x,y,kind,t])=>t?{x,y,width:t.width,height:t.height}:{x,y,width:0,height:0});
+  for(const [from,to,id] of protocol.edges){
+   const connector=sapConnectors.get(id),attributes={d:sapProtocolPath(nodes[from],nodes[to],connector),fill:'none'};
+   styleSapConnector(attributes,connector,preview);preview.append(svg('path',attributes));
+  }
+  for(const [x,y,kind,t] of protocol.nodes)if(t){
+   const badge=svg('g',{transform:'translate('+x+' '+y+') scale('+t.width/160+' '+t.height/64+')'});
+   badge.append(drawDiagramComposite(t,{}));preview.append(badge);
+  }
+  return preview;
+ }
  if(shape===sapIdpProtocols){
   const preview=svg('svg',{viewBox:'-4 -4 208 104','aria-hidden':'true'});
   for(const [d,id] of [['M36 0V20',sapIdpGreen],['M36 36V50',sapIdpGreen],['M119 0V20',sapIdpPurple],['M119 36V48H130V54',sapIdpElbow]]){
@@ -4995,7 +5038,34 @@ function insertSapIdpProtocols(point){
  }
  selectShapes([saml]);
 }
+function insertSapProtocol(layout,point){
+ checkpoint();
+ const current=pages[page],{nodes}=current;
+ revealActiveLayer(current);
+ const layerId=current.activeLayer||'background',x=point?.x??350,y=point?.y??180;
+ const inserted=layout.nodes.map(([dx,dy,kind,template])=>{
+  const node={kind:kind||'Waypoint',name:template?.name||'',x:x+dx-(kind?0:10),y:y+dy-(kind?0:10),width:template?.width??20,height:template?.height??20,layerId,fill:'#163a32',fillEnabled:false,lineEnabled:false};
+  ensureNodeId(node,nodes);nodes.push(node);return node;
+ });
+ current.edges??=[];
+ for(const [from,to,kind] of layout.edges){
+  const {type,routing}=sapConnectors.get(kind);
+  current.edges.push({from:inserted[from].nodeId,to:inserted[to].nodeId,type,routing,paletteKind:kind});
+ }
+ selectShapes([inserted[1]]);
+}
+function sapProtocolPath(source,target,connector){
+ const point=(node,[px,py])=>{
+  const {x,y,width,height}=node,angle=(node.angle??0)*Math.PI/180;
+  const dx=(px-.5)*width*(node.flipX?-1:1),dy=(py-.5)*height*(node.flipY?-1:1);
+  return [x+width/2+dx*Math.cos(angle)-dy*Math.sin(angle),y+height/2+dx*Math.sin(angle)+dy*Math.cos(angle)];
+ };
+ const [x1,y1]=point(source,connector.ports[0]),[x2,y2]=point(target,connector.ports[1]);
+ return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
+}
 async function insertLibraryShape(kind,point){
+ const sapProtocol=sapProtocolLayouts.get(kind);
+ if(sapProtocol){insertSapProtocol(sapProtocol,point);return;}
  if(kind===sapIdpProtocols){insertSapIdpProtocols(point);return;}
  if(kind===sapSamlOidc){insertSapSamlOidc(point);return;}
  if(kind===sapUserAndClient){insertSapUserAndClient(point);return;}
@@ -5756,6 +5826,8 @@ function isometricRoute(x1,y1,x2,y2,vertical,sx=1,sy=1){
  return 'M'+[[x1,y1],bend,mid,last,[x2,y2]].map(([x,y])=>(x*sx)+' '+(y*sy)).join('L');
 }
 function connectorPath(source,target,routing,paletteKind){
+ const sap=sapConnectors.get(paletteKind);
+ if(sap?.ports)return sapProtocolPath(source,target,sap);
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
  const horizontal=paletteKind==='Horizontal Elbow'||(paletteKind!=='Vertical Elbow'&&Math.abs(dx)>=Math.abs(dy));
