@@ -291,3 +291,5 @@ ArchiMate 3.2 Motivation stencil artwork from the pinned draw.io bundle, JGraph 
 ArchiMate 3.2 Strategy stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 ArchiMate 3.2 Business stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+ArchiMate 3.2 Application stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
