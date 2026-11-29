@@ -3021,7 +3021,11 @@ const ciscoServersStencils=registerCiscoStencils('Servers',ciscoServersArtwork);
 const ciscoStorageStencils=registerCiscoStencils('Storage',ciscoStorageArtwork);
 const ciscoSwitchesStencils=registerCiscoStencils('Switches',ciscoSwitchesArtwork);
 const ciscoWirelessStencils=registerCiscoStencils('Wireless',ciscoWirelessArtwork);
-const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils]);
+const ciscoSafeArchitectureStencils=new Map(ciscoSafeArchitectureArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,resource],index)=>[
+ 'Cisco Safe / Architecture: '+id+' '+(index+1),
+ {name,tags,width,height,viewWidth,viewHeight,points,fields,artwork:[...ciscoSafeArchitectureBackground,resource],aspectLocked:false},
+]));
+const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3036,6 +3040,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Cisco Safe / Architecture':[...ciscoSafeArchitectureStencils.keys()],
  'Cisco / Wireless':[...ciscoWirelessStencils.keys()],
  'Cisco / Switches':[...ciscoSwitchesStencils.keys()],
  'Cisco / Storage':[...ciscoStorageStencils.keys()],
