@@ -3018,7 +3018,8 @@ function registerCiscoStencils(menu,rows){
  ]));
 }
 const ciscoServersStencils=registerCiscoStencils('Servers',ciscoServersArtwork);
-const ciscoStencils=ciscoServersStencils;
+const ciscoStorageStencils=registerCiscoStencils('Storage',ciscoStorageArtwork);
+const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3033,6 +3034,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Cisco / Storage':[...ciscoStorageStencils.keys()],
  'Cisco / Servers':[...ciscoServersStencils.keys()],
  'AWS18 / Arrows':[...aws18Arrows.keys()],
  'AWS17 / Storage':[...aws17StorageStencils.keys()],
