@@ -1014,3 +1014,11 @@ SysML State Machines local Simple State and State List checkpoint, editor e848f2
 SysML State Machines local State Machine checkpoint, editor 775f7f79a8ec. Restored the pinned rounded body, fixed exit-ring geometry, source anchors, and independently editable name and exit caption. Edge verified order, preview, resizing, attachment point, edits and JSON persistence. Next is Terminate Node.
 
 SysML State Machines local final checkpoint, editor 76e734639ef0. Restored Terminate Node, Submachine State and Transition in order. Edge verified 21 catalog entries, source previews and anchors, native Transition attachment, multiline edits, search and JSON persistence. Next palette is SysML Use Cases.
+
+SysML UseCases local Use Case checkpoint, editor e80c354fea60. Restored both pinned ellipses in order with bold names and editable extension point fields. Edge verified geometry, attachment, edits, search and JSON persistence. Next is Actor.
+
+SysML UseCases local Actor checkpoint, editor e86db236bb51. Restored the pinned 30x60 UML actor and 80x40 stereotype card. Edge verified order, previews, geometry, attachment, independent caption edits, search and JSON persistence. Next is Subject.
+
+SysML UseCases local Subject and connector checkpoint, editor 0bdf035c488e. Restored the pinned Subject rectangle and Communication Path, Include and Extend in order. Edge verified previews, title style, native attachment, label editing, search and JSON persistence. Next is Extend with Condition.
+
+SysML UseCases local final checkpoint, editor fc6c3d531661. Restored pinned Extend with Condition (editable folded note plus two dashed native edges) and hollow-arrow Generalization. Edge verified the 10-entry order, previews, attachment movement, edits, search and JSON persistence. Next is SysML Allocations.
