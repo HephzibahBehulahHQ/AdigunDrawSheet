@@ -2975,7 +2975,12 @@ const aws17AnalyticsStencils=registerAws17Stencils('Analytics',aws17AnalyticsArt
 const aws17ApplicationServicesStencils=registerAws17Stencils('Application Services',aws17ApplicationServicesArtwork);
 const aws17ArtificialIntelligenceStencils=registerAws17Stencils('Artificial Intelligence',aws17ArtificialIntelligenceArtwork);
 const aws17BusinessProductivityStencils=registerAws17Stencils('Business Productivity',aws17BusinessProductivityArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils]);
+const aws17ComputeStencils=registerAws17Stencils('Compute',aws17ComputeArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils]);
+const aws17SpotFleet='AWS17 / Compute: Spot Fleet';
+const aws17ComputeMenu=[...aws17ComputeStencils.keys()];
+aws17ComputeMenu.splice(22,0,aws17SpotFleet);
+mockupMiscFrames.add(aws17SpotFleet);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -2990,6 +2995,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Compute':aws17ComputeMenu,
  'AWS17 / Business Productivity':[...aws17BusinessProductivityStencils.keys()],
  'AWS17 / Artificial Intelligence':[...aws17ArtificialIntelligenceStencils.keys()],
  'AWS17 / Application Services':[...aws17ApplicationServicesStencils.keys()],
@@ -4540,7 +4546,15 @@ function drawVendorIcon(icon,style,data){
  group.append(surface);
  return group;
 }
+function drawAws17SpotFleet(style){
+ const group=svg('g',{opacity:style.opacity??1});
+ group.append(svg('rect',{width:160,height:64,fill:'transparent'}),
+  svg('rect',{y:64*30/230,width:160,height:64*200/230,rx:16,ry:64*20/230,fill:style.fill,
+   stroke:style.stroke,'stroke-width':style['stroke-width']??1,'stroke-dasharray':style['stroke-dasharray']??'8 5'}));
+ return group;
+}
 function geometry(kind,style,chamfer,data,dimensions){
+ if(kind===aws17SpotFleet)return drawAws17SpotFleet(style);
  const salesforcePart=salesforceNativeParts.get(kind);
  if(salesforcePart)return drawSalesforcePart(salesforcePart,style,dimensions?.width??salesforcePart.w,dimensions?.height??salesforcePart.h);
  if(kind===mockupBreadcrumbFrame||kind===mockupBreadcrumbLabel)return svg('rect',{width:160,height:64,fill:'transparent'});
@@ -5653,6 +5667,13 @@ function stencilPreview(shape){
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
   fit.append(drawAlibabaCloudStencil(alibabaCloud,{fill:'#ff6a00',stroke:'none'}));el.append(fit);return el;
  }
+ if(shape===aws17SpotFleet){
+  const fit=svg('g',{transform:`translate(${(160-64*200/230)/2} 0) scale(${64*200/230/160} 1)`});
+  fit.append(drawAws17SpotFleet({fill:'none',stroke:'#000000'}));
+  const spot=svg('g',{transform:`translate(16 0) scale(${43/200} ${40/230})`});
+  spot.append(drawVendorIcon(aws17ComputeStencils.get('AWS17 / Compute: spot_instance'),{}));
+  fit.append(spot);el.append(fit);return el;
+ }
  const icon=salesforceIcons.get(shape)??aws17Stencils.get(shape);
  if(icon){
   const width=Math.min(160,64*icon.width/icon.height),height=width*icon.height/icon.width;
@@ -6364,6 +6385,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const alibabaCloud=alibabaCloudStencils.get(name);
  if(alibabaCloud)attributes={width:alibabaCloud.width,height:alibabaCloud.height,name:'',aspectLocked:true,
   fill:'#ff6a00',lineEnabled:false,...attributes};
+ if(name===aws17SpotFleet)attributes={width:200,height:230,name:'',fill:'#ffffff',stroke:'#000000',fillEnabled:false,pattern:'Dashed',lineWidth:1,...attributes};
  const vendorIcon=salesforceIcons.get(name)??aws17Stencils.get(name);
  if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:'',aspectLocked:true,
   fillEnabled:false,lineEnabled:false,data:vendorIcon.fields.map(pair=>[...pair]),...attributes};
@@ -6607,6 +6629,14 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
  nodes.push(node);
+ if(name===aws17SpotFleet){
+  const kind='AWS17 / Compute: spot_instance',spot=aws17ComputeStencils.get(kind);
+  const child={kind,name:'',x:x+20,y,width:43,height:40,fill:'#ffffff',fillEnabled:false,lineEnabled:false,
+   aspectLocked:true,layerId,containerId:ensureNodeId(node,nodes),data:spot.fields.map(pair=>[...pair])};
+  ensureNodeId(child,nodes);nodes.push(child);
+  if(dropPoint)setShapeContainer(node,dropPoint);
+  selectShapes([node]);return;
+ }
  if(salesforce){
   const containerId=ensureNodeId(node,nodes);
   node.kind=name+' Frame';
