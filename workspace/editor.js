@@ -1015,6 +1015,35 @@ const sapAreaShapes=new Map([
   ];
  }),
 ]);
+const sapAreaPalette=[...sapAreaShapes.keys()];
+const sapSemanticAccentShapes=new Map([
+ ["SAP Accent: Stacked red accent",{"member":"SAP Accent: Red accent"}],
+ ["SAP Accent: Red accent",{"fill":"#ffeaf4","stroke":"#d20a0a","pattern":"Solid"}],
+ ["SAP Accent: Red accent dashed",{"fill":"#ffeaf4","stroke":"#d20a0a","pattern":"Dashed","dash":"12 12"}],
+ ["SAP Accent: Red accent dotted",{"fill":"#ffeaf4","stroke":"#d20a0a","pattern":"Dotted","dash":"1.5 3"}],
+ ["SAP Accent: Stacked white with red outline",{"member":"SAP Accent: White with red outline"}],
+ ["SAP Accent: White with red outline",{"fill":"#FFFFFF","stroke":"#d20a0a","pattern":"Solid"}],
+ ["SAP Accent: White with red outline dashed",{"fill":"#FFFFFF","stroke":"#d20a0a","pattern":"Dashed","dash":"12 12"}],
+ ["SAP Accent: White with red outline dotted",{"fill":"#FFFFFF","stroke":"#d20a0a","pattern":"Dotted","dash":"1.5 3"}],
+ ["SAP Accent: Stacked white with orange outline",{"member":"SAP Accent: White with orange outline"}],
+ ["SAP Accent: White with orange outline",{"fill":"#FFFFFF","stroke":"#c35500","pattern":"Solid"}],
+ ["SAP Accent: White with orange outline dashed",{"fill":"#FFFFFF","stroke":"#c35500","pattern":"Dashed","dash":"12 12"}],
+ ["SAP Accent: White with orange outline dotted",{"fill":"#FFFFFF","stroke":"#c35500","pattern":"Dotted","dash":"1.5 3"}],
+ ["SAP Accent: Stacked orange accent",{"member":"SAP Accent: Orange accent"}],
+ ["SAP Accent: Orange accent",{"fill":"#fff8d6","stroke":"#c35500","pattern":"Solid"}],
+ ["SAP Accent: Orange accent dashed",{"fill":"#fff8d6","stroke":"#c35500","pattern":"Dashed","dash":"12 12"}],
+ ["SAP Accent: Orange accent dotted",{"fill":"#fff8d6","stroke":"#c35500","pattern":"Dotted","dash":"1.5 3"}],
+ ["SAP Accent: Stacked green accent",{"member":"SAP Accent: Green accent"}],
+ ["SAP Accent: Green accent",{"fill":"#f5fae5","stroke":"#188918","pattern":"Solid"}],
+ ["SAP Accent: Green accent dashed",{"fill":"#f5fae5","stroke":"#188918","pattern":"Dashed","dash":"12 12"}],
+ ["SAP Accent: Green accent dotted",{"fill":"#f5fae5","stroke":"#188918","pattern":"Dotted","dash":"1.5 3"}],
+ ["SAP Accent: Stacked white with green outline",{"member":"SAP Accent: White with green outline"}],
+ ["SAP Accent: White with green outline",{"fill":"#FFFFFF","stroke":"#188918","pattern":"Solid"}],
+ ["SAP Accent: White with green outline dashed",{"fill":"#FFFFFF","stroke":"#188918","pattern":"Dashed","dash":"12 12"}],
+ ["SAP Accent: White with green outline dotted",{"fill":"#FFFFFF","stroke":"#188918","pattern":"Dotted","dash":"1.5 3"}]
+]);
+for(const [kind,shape] of sapSemanticAccentShapes)sapAreaShapes.set(kind,shape);
+const sapSemanticAccentPalette=[...sapSemanticAccentShapes.keys(),...sapAreaPalette.slice(20)];
 const sapAreaStackOffsets=[8,0];
 const sapNumbers=new Map([
  ['Slate','#5b738b','#223548',7],
@@ -3990,8 +4019,9 @@ const libraryShapes={
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
- 'SAP / Area Shapes':[...sapAreaShapes.keys()],
- 'SAP / Default Shapes':[...sapAreaShapes.keys()].slice(0,20),
+ 'SAP / Area Shapes':sapAreaPalette,
+ 'SAP / Semantic Accent':sapSemanticAccentPalette,
+ 'SAP / Default Shapes':sapAreaPalette.slice(0,20),
  'SAP / Numbers':[...sapNumbers.keys()],
  'SAP / Brand Names':[...sapBrandText.keys(),...sapBrandLogos.keys()],
  'SAP / Foundational':sapFoundational,
