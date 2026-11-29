@@ -241,3 +241,5 @@ Rack HP stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and 
 Rack Aruba Gateways stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Rack Aruba Security stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Aruba Switches stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
