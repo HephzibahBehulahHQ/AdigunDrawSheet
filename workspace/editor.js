@@ -223,7 +223,7 @@ const miscLinearShapes={
  'Horizontal Backbone':{width:160,height:10,name:'',lineWidth:4},
  'Vertical Backbone':{width:10,height:160,name:'',lineWidth:4},
 };
-function paletteConnectorRouting(kind){return sapConnectors.get(kind)?.routing??gcpPaths.get(kind)?.routing??ibmConnectors.get(kind)?.routing??ibmCloudConnectors.get(kind)?.routing??archimateRelationshipEdges.get(kind)?.routing??(kind==='Curve'?'Curved':aws18Arrows.has(kind)||kind==='Horizontal Elbow'||kind==='Vertical Elbow'||kind==='Manual Line'||kind==='Filled Edge'?'Orthogonal':'Straight');}
+function paletteConnectorRouting(kind){return sapConnectors.get(kind)?.routing??gcpPaths.get(kind)?.routing??ibmConnectors.get(kind)?.routing??ibmCloudConnectors.get(kind)?.routing??paletteRelationshipEdges.get(kind)?.routing??(kind==='Curve'?'Curved':aws18Arrows.has(kind)||kind==='Horizontal Elbow'||kind==='Vertical Elbow'||kind==='Manual Line'||kind==='Filled Edge'?'Orthogonal':'Straight');}
 const generalPrimitives={
  Arc:{width:50,height:50,name:'',fillEnabled:false,lineWidth:1},
  Zigzag:{width:160,height:20,name:'',fillEnabled:false,lineWidth:1},
@@ -3017,7 +3017,7 @@ const miscTables={
  'Table 2':{columns:3,rows:3,width:180,height:120,numbered:true,grid:false,cellWorldFontSize:12,rowPorts:true},
  'Table with Title 1':{columns:3,rows:3,width:180,height:150,titleHeight:30,cellWorldFontSize:16,rowPorts:true},
  'Table with Title 2':{columns:2,rows:3,width:180,height:120,titleHeight:30,columnWidths:[40,140],cellWorldFontSize:16,rowPorts:true,rowLines:false,leftAlignedColumn:1,cells:['1','Value 1','2','Value 2','3','Value 3']},
- 'Cross-Functional Flowchart':{columns:4,rows:3,width:400,height:400,titleHeight:40,title:'Cross-Functional Flowchart',cellWorldFontSize:16,rowPorts:true,phaseHeaderHeight:40,columnWidths:[40,120,120,120],cells:['Actor 1','Phase 1','Phase 2','Phase 3','Actor 2','','','','Actor 3','','','']},
+ 'Cross-Functional Flowchart':{tags:'crossfunctional cross-functional cross functional flowchart swimlane table',columns:4,rows:3,width:400,height:400,titleHeight:40,title:'Cross-Functional Flowchart',cellWorldFontSize:16,rowPorts:true,phaseHeaderHeight:40,columnWidths:[40,120,120,120],cells:['Actor 1','Phase 1','Phase 2','Phase 3','Actor 2','','','','Actor 3','','','']},
  'Table (Assets)':{columns:3,rows:5,width:280,height:160,header:true,fill:'#a7c942',stroke:'#98bf21',columnWidths:[93,94,93],rowHeights:[33,32,31,33,31],rowFills:[null,'#ffffff','#eaf2d3','#ffffff','#eaf2d3'],cellWorldFontSize:12,cells:['Title 1','Title 2','Title 3',...Array.from({length:12},(_,index)=>'Value '+(index+1))]},
  'Table (Borderless Cells)':{columns:3,rows:3,width:180,height:140,rowHeights:[47,46,47],cellWorldFontSize:12,numbered:true,grid:false,fillEnabled:false,stroke:'#c0c0c0'},
  'Table (Grid)':{columns:3,rows:3,width:180,height:140,rowHeights:[47,46,47],cellWorldFontSize:12,numbered:true,fillEnabled:false},
@@ -3731,7 +3731,23 @@ const archimate2Palette=new Map(archimate2Artwork.map((entry,index,rows)=>{
  return ['ArchiMate 2.1: '+entry.name+(duplicate?' ('+count+')':''),entry];
 }));
 const archimate2Edges=[...archimate2Palette].filter(([,entry])=>entry.edge);
-const networkVectorStencils=new Map([...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const bpmnGeneralData=new Map(bpmnGeneralDataArtwork.map((entry,index,rows)=>['BPMN 2.0 General: '+entry.name+(rows.some(other=>other!==entry&&other.name===entry.name)?(entry.element?' (element)':' (icon)'):''),entry]));
+const bpmnGeneralBasic=new Map(bpmnGeneralBasicArtwork.map(entry=>['BPMN 2.0 General: '+entry.name+(entry.name==='Data Object'?' (dashed outline)':''),entry]));
+const bpmnGeneralLanes=new Map(bpmnGeneralLaneArtwork.map((entry,index,rows)=>{
+ const number=rows.slice(0,index+1).filter(lane=>lane.name===entry.name).length;
+ return ['BPMN 2.0 General: '+entry.name+' ('+number+')',entry];
+}));
+const bpmnConversations=new Map(bpmnConversationArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
+const bpmnGeneralAnnotation='BPMN 2.0 General: Annotation';
+const bpmnPools=new Map([...bpmnHorizontalPoolArtwork,...bpmnVerticalPoolArtwork].map(spec=>['BPMN 2.0 General: '+spec.name,spec]));
+const bpmnPoolLaneKinds=['BPMN Pool: Side Header','BPMN Pool: Top Header'];
+const bpmnPoolLaneStencils=new Map(bpmnPoolLaneKinds.map((kind,index)=>[kind,{
+ name:'Lane',fontSize:12,labelPlacement:'center',aspectLocked:false,
+ lane:{top:index===1,headerSize:20,divider:true,collection:false,weight:1},
+ fields:[['Header fill','#ffffff'],['Body fill','none'],['Line color','#000000']],
+}]));
+const bpmnGeneralGroup='BPMN 2.0 General: Group';
+const networkVectorStencils=new Map([[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3947,12 +3963,16 @@ const archimate3Relationships=new Map(archimate3RelationshipsArtwork.map(entry=>
  const suffix=entry.name==='Access'||entry.name==='Association'?' ('+count+')':'';
  return ['ArchiMate 3.2 Relationship: '+entry.name+suffix,entry];
 }));
-const archimateRelationships=new Map([...archimate4Relationships,...archimate3Relationships,...archimate2Edges]);
-const archimateRelationshipEdges=new Map();
-for(const [kind,entry] of archimateRelationships){
+const bpmnAssociations=new Map(bpmnAssociationArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
+const bpmnConversationLink='BPMN 2.0 General: Conversation Link';
+const bpmnSequenceFlows=new Map(bpmnSequenceFlowArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
+const bpmnMessageFlows=new Map(bpmnMessageFlowArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
+const paletteRelationshipStencils=new Map([[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows,...bpmnMessageFlows]);
+const paletteRelationshipEdges=new Map();
+for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
  if(entry.edge){
-  archimateRelationshipEdges.set(kind,{style,width,height,routing:'Orthogonal',type:'Line',color:'#000000',
+  paletteRelationshipEdges.set(kind,{style,width,height,routing:entry.routing??'Orthogonal',type:'Line',color:'#000000',
    weight:1,dash:style.dashed==='1'?style.dashPattern??'3 3':undefined,labels:entry.labels??[]});
   attachablePaletteConnectors[kind]='Line';
  }else{
@@ -4225,7 +4245,7 @@ const libraryShapes={
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
   ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
- 'BPMN 2.0 General':['Start Event','End Event','Exclusive Gateway','Swimlane/Container'],
+  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys(),...bpmnMessageFlows.keys()],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
@@ -5735,7 +5755,49 @@ function drawRackCabinet(icon,style,data,dimensions){
  }
  group.append(surface);return group;
 }
+function drawBpmnLane(icon,style,data,dimensions){
+ const {top,headerSize,divider,collection,weight}=icon.lane;
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const start=Math.min(headerSize,top?height:width);
+ const defaults=new Map(icon.fields),edits=new Map(data);
+ const paint=key=>/^(?:#[0-9a-f]{6}|none)$/i.test(edits.get(key))?edits.get(key):defaults.get(key);
+ const stroke=paint('Line color');
+ const surface=svg('svg',{width:160,height:64,viewBox:`0 0 ${width} ${height}`,preserveAspectRatio:'none',opacity:style.opacity??1});
+ const head=top?'M0 '+start+'V0H'+width+'V'+start:'M'+start+' 0H0V'+height+'H'+start;
+ const body=top?'M0 '+start+'V'+height+'H'+width+'V'+start:'M'+start+' 0H'+width+'V'+height+'H'+start;
+ surface.append(svg('rect',{width,height,fill:'transparent'}),svg('path',{d:head,fill:paint('Header fill'),stroke,'stroke-width':weight}));
+ if(start<(top?height:width))surface.append(svg('path',{d:body,fill:paint('Body fill'),stroke,'stroke-width':weight}));
+ if(divider&&start>0)surface.append(svg('path',{d:top?'M0 '+start+'H'+width:'M'+start+' 0V'+height,fill:'none',stroke,'stroke-width':weight}));
+ if(collection)surface.append(svg('path',{d:[-3.6,0,3.6].map(offset=>'M'+(width/2+offset)+' '+(height-12)+'v12').join(' '),fill:'none',stroke,'stroke-width':weight}));
+ return surface;
+}
+function drawBpmnConversation(icon,style,data,dimensions){
+ const {call,sub}=icon.conversation;
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const edits=new Map(data);
+ const paint=(key,fallback)=>/^(?:#[0-9a-f]{6}|none)$/i.test(edits.get(key))?edits.get(key):fallback;
+ const stroke=paint('Line color','#000000');
+ const surface=svg('svg',{width:160,height:64,viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',opacity:style.opacity??1});
+ const outline='M0 '+height/2+'L'+width/4+' 0H'+width*0.75+'L'+width+' '+height/2+'L'+width*0.75+' '+height+'H'+width/4+'Z';
+ surface.append(svg('path',{d:outline,fill:paint('Fill color','#ffffff'),stroke,'stroke-width':call?4:1}));
+ if(sub){
+  const x=width/2-7,y=height-14-(call?2:0.5);
+  surface.append(svg('rect',{x,y,width:14,height:14,fill:'none',stroke,'stroke-width':1}),
+   svg('path',{d:'M'+(x+4)+' '+(y+7)+'h6M'+(x+7)+' '+(y+4)+'v6',fill:'none',stroke,'stroke-width':1}));
+ }
+ return surface;
+}
 function drawVendorIcon(icon,style,data,dimensions){
+ if(icon===bpmnGeneralGroupArtwork){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+  const {rounding,weight,dash}=icon.outline,arc=Math.min(width,height)*rounding;
+  const value=new Map(data).get('Line color'),stroke=/^(?:#[0-9a-f]{6}|none)$/i.test(value)?value:'#000000';
+  const surface=svg('svg',{width:160,height:64,viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',opacity:style.opacity??1});
+  surface.append(svg('rect',{width,height,rx:arc,ry:arc,fill:'none',stroke,'stroke-width':weight,'stroke-dasharray':dash.map(length=>length*weight).join(' ')}));
+  return surface;
+ }
+ if(icon.conversation)return drawBpmnConversation(icon,style,data,dimensions);
+ if(icon.lane)return drawBpmnLane(icon,style,data,dimensions);
  if(icon.sourceStyle?.rackUnitSize)return drawRackCabinet(icon,style,data,dimensions);
  if(icon.network2025)return drawNetwork2025Icon(icon,style,data);
  const group=svg('g',{opacity:style.opacity??1});
@@ -6972,7 +7034,9 @@ function styleIbmCloudConnector(attributes,connector,parent){
  attributes.stroke=color;
  attributes['stroke-width']=weight;
  if(dash)attributes['stroke-dasharray']=dash;
- if(style.shape==='link'){
+ if(connector===paletteRelationshipEdges.get(bpmnConversationLink)){
+  attributes.d=linkRails(attributes.d);
+ }else if(style.shape==='link'){
   attributes.stroke=color;
   attributes['stroke-width']=weight+2;
  }
@@ -6983,8 +7047,33 @@ function styleIbmCloudConnector(attributes,connector,parent){
  const outlines={diamondThin:'M1 4.5L4.5 2L8 4.5L4.5 7Z',openAsync:'M1 1L8 4.5',block:'M1 1L8 4.5L1 8Z',open:'M1 1L8 4.5L1 8',diamond:'M1 4.5L4.5 1L8 4.5L4.5 8Z',oval:'M8 4.5A3.5 3.5 0 1 1 1 4.5A3.5 3.5 0 1 1 8 4.5Z'};
  for(const [side,end] of [['start','start'],['end','end']]){
   const type=style[side+'Arrow'];
-  if(!Object.hasOwn(outlines,type))continue;
+  const customMarker=type==='openThin'||type==='blockThin'||type==='dash'||(type==='diamondThin'&&style.endArrow==='blockThin');
+  const messageOval=type==='oval'&&style.endArrow==='blockThin';
+  if(!customMarker&&!Object.hasOwn(outlines,type))continue;
   const id='ibm-cloud-marker-'+(++sapMarkerSequence);
+  if(messageOval){
+   const radius=Number(style[side+'Size']??4)/2,viewRadius=radius+weight;
+   const marker=svg('marker',{id,viewBox:[-viewRadius,-viewRadius,2*viewRadius,2*viewRadius].join(' '),refX:0,refY:0,markerWidth:2*viewRadius,markerHeight:2*viewRadius,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   marker.append(svg('circle',{cx:0,cy:0,r:radius,fill:'var(--surface, #fff)',stroke:color,'stroke-width':weight}));
+   const defs=svg('defs',{});defs.append(marker);parent.append(defs);
+   attributes['marker-'+end]='url(#'+id+')';continue;
+  }
+  if(customMarker){
+   const size=Number(style[side+'Size']??6)+weight;
+   const diamond=type==='diamondThin',dash=type==='dash';
+   const tip=-weight*(diamond?0.9862:1.118),half=dash?(size+1)/2:diamond?size/3.4:size/3;
+   const left=dash?-3*half:tip-size,mid=tip-size/2;
+   const d=dash?'M'+(-half)+' '+half+'L'+left+' '+(-half):
+    diamond?'M'+tip+' 0L'+mid+' '+half+'L'+left+' 0L'+mid+' '+(-half)+'Z':
+    'M'+left+' '+half+'L'+tip+' 0L'+left+' '+(-half)+(type==='blockThin'?'Z':'');
+   const fill=type==='blockThin'&&style[side+'Fill']!=='0'?color:diamond||type==='blockThin'?'var(--surface, #fff)':'none';
+   const markerLeft=left-weight*2,markerWidth=-markerLeft+weight*2,markerHeight=2*(half+weight*2);
+   const marker=svg('marker',{id,viewBox:[markerLeft,-markerHeight/2,markerWidth,markerHeight].join(' '),refX:0,refY:0,markerWidth,markerHeight,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   marker.append(svg('path',{d,fill,stroke:color,'stroke-width':weight}));
+   const defs=svg('defs',{});defs.append(marker);parent.append(defs);
+   attributes['marker-'+end]='url(#'+id+')';
+   continue;
+  }
   const marker=svg('marker',{id,viewBox:'0 0 9 9',refX:8,refY:4.5,markerWidth:9,markerHeight:9,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
   const fill=type==='open'||type==='openAsync'?'none':style[side+'Fill']==='0'?'var(--surface, #fff)':color;
   marker.append(svg('path',{d:outlines[type],fill,stroke:color,'stroke-width':1}));
@@ -7079,13 +7168,29 @@ function veeamAuxiliaryNode(kind,entry,x,y){
  return node;
 }
 function stencilPreview(shape){
- const relationship=archimateRelationships.get(shape);
+ const pool=bpmnPools.get(shape);
+ if(pool){
+  const frame=pool.vertices[0],preview=svg('svg',{viewBox:'-1 -1 '+(frame.width+2)+' '+(frame.height+2),'aria-hidden':'true'});
+  for(const vertex of pool.vertices){
+   const spec=bpmnPoolLaneStencils.get(bpmnPoolLaneKinds[Number(vertex.top)]);
+   const surface=drawBpmnLane(spec,{},[],vertex);
+   for(const [key,value] of Object.entries({x:vertex.x,y:vertex.y,width:vertex.width,height:vertex.height}))surface.setAttribute(key,value);
+   preview.append(surface);
+   const x=vertex.top?vertex.x+vertex.width/2:vertex.x+10,y=vertex.top?vertex.y+10:vertex.y+vertex.height/2;
+   const text=svg('text',{x,y,fill:'#000000','font-size':12,'text-anchor':'middle','dominant-baseline':'central'});
+   if(!vertex.top)text.setAttribute('transform','rotate(-90 '+x+' '+y+')');
+   text.textContent=vertex.label;preview.append(text);
+  }
+  return preview;
+ }
+ const relationship=paletteRelationshipStencils.get(shape);
  if(relationship){
   const {width,height}=relationship;
   if(relationship.edge){
    const preview=svg('svg',{viewBox:'-6 -18 '+(width+12)+' '+(height+34),'aria-hidden':'true'});
-   const spec=archimateRelationshipEdges.get(shape),attributes={d:height?'M0 0V'+(height/2)+'H'+width+'V'+height:'M0 0H'+width,fill:'none'};
+   const spec=paletteRelationshipEdges.get(shape),attributes={d:height?'M0 0V'+(height/2)+'H'+width+'V'+height:'M0 0H'+width,fill:'none'};
    styleIbmCloudConnector(attributes,spec,preview);preview.append(svg('path',attributes));
+   if(relationship.decorator)appendBpmnEnvelope(preview,relationship.decorator,{x:width/2,y:0});
    for(const label of spec.labels){
     const caption=svg('text',{x:width*(label.x+1)/2,y:-7,fill:'#000000','font-size':12,'text-anchor':label.x<0?'start':'end'});
     caption.textContent=label.value;preview.append(caption);
@@ -7525,7 +7630,9 @@ function stencilPreview(shape){
  if(icon){
   const width=Math.min(160,64*icon.width/icon.height),height=width*icon.height/icon.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
-  fit.append(drawVendorIcon(icon,{}));el.append(fit);return el;
+  fit.append(drawVendorIcon(icon,{}));
+  if(icon.labelPlacement==='center'&&icon.label){const label=svg('text',{x:80,y:36,'text-anchor':'middle','font-size':12,fill:'#000000'});label.textContent=icon.label;el.append(label);}
+  el.append(fit);return el;
  }
  const salesforce=salesforceComponents.get(shape);
  if(salesforce){
@@ -7836,7 +7943,7 @@ function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set([...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
-for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys()])containerKinds.add(kind);
+for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys(),...bpmnGeneralLanes.keys(),...bpmnPoolLaneKinds])containerKinds.add(kind);
 for(const [kind,cell] of gcpZoneCells){
  if(cell.children.length||cell.points?.length||cell.style.container==='1')containerKinds.add(kind);
 }
@@ -8074,7 +8181,25 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
- const relationship=archimateRelationships.get(kind);
+ const pool=bpmnPools.get(kind);
+ if(pool){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  let parent;
+  for(const vertex of pool.vertices){
+   const laneKind=bpmnPoolLaneKinds[Number(vertex.top)],spec=bpmnPoolLaneStencils.get(laneKind);
+   const node={kind:laneKind,x:x+vertex.x,y:y+vertex.y,width:vertex.width,height:vertex.height,name:vertex.label,layerId,
+    fill:'#ffffff',stroke:'#000000',fillEnabled:false,lineEnabled:false,aspectLocked:false,
+    text:{Size:12,Alignment:'Center','Font Color':'#000000'},data:spec.fields.map(pair=>[...pair])};
+   if(parent)node.containerId=parent.nodeId;
+   ensureNodeId(node,nodes);nodes.push(node);
+   parent??=node;
+  }
+  selectShapes([parent]);return;
+ }
+ const relationship=paletteRelationshipStencils.get(kind);
  if(relationship&&!relationship.edge){
   const node=gcpZoneNode(gcpZoneCells.get(kind),point?.x??350,point?.y??180);
   insert(kind,node.x,node.y,{...node,aspectLocked:true},point);return;
@@ -8256,7 +8381,7 @@ async function insertLibraryShape(kind,point){
   insert(kind,point?.x,point?.y,{name:'',width,height,fill,stroke,lineWidth:1.5,pattern},point);
   return;
  }
- const defaultConnector=sapDefaultConnectors.get(kind)??veeamAuxiliaryEdges.get(kind)??archimateRelationshipEdges.get(kind);
+ const defaultConnector=sapDefaultConnectors.get(kind)??veeamAuxiliaryEdges.get(kind)??paletteRelationshipEdges.get(kind);
  if(defaultConnector&&(point||!pages[page].nodes[selected])){
   checkpoint();
   const current=pages[page],{nodes}=current;
@@ -8435,7 +8560,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(name===aws17SpotFleet)attributes={width:200,height:230,name:'',fill:'#ffffff',stroke:'#000000',fillEnabled:false,pattern:'Dashed',lineWidth:1,...attributes};
  const vendorIcon=salesforceIcons.get(name)??aws17Stencils.get(name)??networkVectorStencils.get(name);
- if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:vendorIcon.label??'',...(vendorIcon.label?{text:{Size:11,Alignment:'Center','Font Color':'#000000'}}:{}),aspectLocked:vendorIcon.aspectLocked??true,
+ if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:vendorIcon.label??'',...((vendorIcon.label||vendorIcon.fontSize)?{text:{Size:vendorIcon.fontSize??11,Alignment:'Center','Font Color':'#000000'}}:{}),aspectLocked:vendorIcon.aspectLocked??true,
   fillEnabled:false,lineEnabled:false,data:vendorIcon.fields.map(pair=>[...pair]),...attributes};
  const salesforce=salesforceComponents.get(name);
  if(salesforce){
@@ -8851,15 +8976,17 @@ function shapeLabel(node,sx,sy,preview=false){
  }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const sapLogoCaption=sapBrandLogos.has(node.kind);
- const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
- const x=outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||networkVectorStencils.has(node.kind))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const vectorLabelPlacement=networkVectorStencils.get(node.kind)?.labelPlacement;
+ const outside=vectorLabelPlacement==='right'?1:node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
+ const lane=(bpmnGeneralLanes.get(node.kind)??bpmnPoolLaneStencils.get(node.kind))?.lane;
+ const x=lane&&!lane.top?80-width/2+Math.min(width,lane.headerSize)/2:outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const y=lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&(vectorLabelPlacement===undefined||vectorLabelPlacement==="bottom")))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
  else if((basicStencils.has(node.kind)||arrowStencils.has(node.kind)||flowchartStencils.has(node.kind))&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
- const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
+ const textTransform=lane&&!lane.top?"rotate(-90)":Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind==='Horizontal Container'){
   const headerX=80-width/2+Math.min(width,40)/2;
@@ -9304,11 +9431,19 @@ function taperedArrow(segment){
  return 'M'+[[0,-6],[neck,-1],[neck,-4],[length,0],[neck,4],[neck,1],[0,6]].map(([along,side])=>point(along,side)).join('L')+'Z';
 }
 function linkRails(segment){
- const [x1,y1,x2,y2]=segment.slice(1).split(/[ L]+/).map(Number);
- const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);
- if(!length)return segment;
- const offsetX=-2*dy/length,offsetY=2*dx/length;
- return [-1,1].map(side=>'M'+(x1+side*offsetX)+' '+(y1+side*offsetY)+'L'+(x2+side*offsetX)+' '+(y2+side*offsetY)).join('');
+ if(/[CQ]/.test(segment))return segment;
+ const points=sapConnectorPolyline(segment);
+ if(points.length<2)return segment;
+ const normals=points.slice(1).map(([x,y],i)=>{
+  const [fromX,fromY]=points[i],dx=x-fromX,dy=y-fromY,length=Math.hypot(dx,dy);
+  return [-dy/length,dx/length];
+ });
+ return [-1,1].map(side=>'M'+points.map(([x,y],i)=>{
+  const [ax,ay]=normals[Math.max(0,i-1)],next=normals[i]??[ax,ay];
+  const [bx,by]=next,denominator=1+ax*bx+ay*by;
+  const nx=denominator>0.1?(ax+bx)/denominator:ax,ny=denominator>0.1?(ay+by)/denominator:ay;
+  return (x+2*side*nx)+' '+(y+2*side*ny);
+ }).join('L')).join('');
 }
 function isometricRoute(x1,y1,x2,y2,vertical,sx=1,sy=1){
  const slope=Math.tan(Math.PI/6);
@@ -9320,7 +9455,7 @@ function isometricRoute(x1,y1,x2,y2,vertical,sx=1,sy=1){
  return 'M'+[[x1,y1],bend,mid,last,[x2,y2]].map(([x,y])=>(x*sx)+' '+(y*sy)).join('L');
 }
 function connectorPath(source,target,routing,paletteKind){
- if(ibmConnectors.get(paletteKind)?.elbow||archimateRelationshipEdges.has(paletteKind))paletteKind='Vertical Elbow';
+ if(ibmConnectors.get(paletteKind)?.elbow||paletteRelationshipEdges.get(paletteKind)?.routing==='Orthogonal')paletteKind='Vertical Elbow';
  const sap=sapConnectors.get(paletteKind);
  if(sap?.ports)return sapProtocolPath(source,target,sap);
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
@@ -9468,7 +9603,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   const sap=sapConnectors.get(edge.paletteKind)??cumulusConnectors.get(edge.paletteKind)??gcpPaths.get(edge.paletteKind)??ibmConnectors.get(edge.paletteKind);
   if(sap?.workzoneStyle)attributes.d=workzonePath(source,target,sap.workzoneStyle,edge.workzoneBends);
   if(sap)styleSapConnector(attributes,sap,drawing,target.kind!=='Waypoint');
-  const cloudConnector=ibmCloudConnectors.get(edge.paletteKind)??veeamAuxiliaryEdges.get(edge.paletteKind)??archimateRelationshipEdges.get(edge.paletteKind);
+  const cloudConnector=ibmCloudConnectors.get(edge.paletteKind)??veeamAuxiliaryEdges.get(edge.paletteKind)??paletteRelationshipEdges.get(edge.paletteKind);
   if(cloudConnector)styleIbmCloudConnector(attributes,cloudConnector,drawing);
   const aws18Arrow=aws18Arrows.get(edge.paletteKind);
   if(aws18Arrow){attributes.stroke='#545b64';attributes['stroke-width']=1;styleAws18Arrow(attributes,aws18Arrow,drawing);}
@@ -9855,8 +9990,8 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
-function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags.includes(query)||archimateRelationships.get(x)?.tags.includes(query)||sapDefaultConnectors.get(x)?.tags.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||ibmBoxes.get(x)?.tags.includes(query)||ibmConnectors.get(x)?.tags.includes(query)||ibmCloudConnectors.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||ibmBoxes.get(shape)?.name||ibmConnectors.get(shape)?.name||ibmCloudConnectors.get(shape)?.name||veeamProducts.get(shape)?.name||veeamGeneral.get(shape)?.name||veeamFeatures.get(shape)?.name||veeamDataCenter.get(shape)?.name||archimate4Motivation.get(shape)?.name||archimate3Implementation.get(shape)?.name||archimate3Technology.get(shape)?.name||archimate3Application.get(shape)?.name||archimate3Business.get(shape)?.name||archimate3Strategy.get(shape)?.name||archimate3Motivation.get(shape)?.name||archimate3Generic.get(shape)?.name||archimate4Implementation.get(shape)?.name||archimate4Technology.get(shape)?.name||archimate4Application.get(shape)?.name||archimate4Business.get(shape)?.name||archimate4Strategy.get(shape)?.name||archimateRelationships.get(shape)?.name||archimate4Common.get(shape)?.name||veeamAuxiliary.get(shape)?.name||rackOracle.get(shape)?.name||rackIbm.get(shape)?.name||rackArubaSwitches.get(shape)?.name||rackArubaSecurity.get(shape)?.name||rackArubaGateways.get(shape)?.name||rackHp.get(shape)?.name||rackF5.get(shape)?.name||rackDell.get(shape)?.name||rackCisco.get(shape)?.name||rackApc.get(shape)?.name||rackGeneral.get(shape)?.name||openStackRed.get(shape)?.name||openStackGreen.get(shape)?.name||openStackGrey.get(shape)?.name||openStackBlue.get(shape)?.name||officeUsers.get(shape)?.name||officeSites.get(shape)?.name||officeServices.get(shape)?.name||officeServers.get(shape)?.name||officeSecurity.get(shape)?.name||officeDevices.get(shape)?.name||officeDatabases.get(shape)?.name||officeConcepts.get(shape)?.name||officeCommunications.get(shape)?.name||officeClouds.get(shape)?.name||network2018Stencils.get(shape)?.name||(shape===network2018CommLink?'Comm Link':shape===network2018Rings[0]?'Ring Bus':shape===network2018Rings[1]?'Bus':null)||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags.includes(query)||paletteRelationshipStencils.get(x)?.tags.includes(query)||sapDefaultConnectors.get(x)?.tags.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||miscTables[x]?.tags?.includes(query)||bpmnPools.get(x)?.tags.includes(query)||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||ibmBoxes.get(x)?.tags.includes(query)||ibmConnectors.get(x)?.tags.includes(query)||ibmCloudConnectors.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||ibmBoxes.get(shape)?.name||ibmConnectors.get(shape)?.name||ibmCloudConnectors.get(shape)?.name||veeamProducts.get(shape)?.name||veeamGeneral.get(shape)?.name||veeamFeatures.get(shape)?.name||veeamDataCenter.get(shape)?.name||archimate4Motivation.get(shape)?.name||bpmnGeneralData.get(shape)?.name||archimate3Implementation.get(shape)?.name||archimate3Technology.get(shape)?.name||archimate3Application.get(shape)?.name||archimate3Business.get(shape)?.name||archimate3Strategy.get(shape)?.name||archimate3Motivation.get(shape)?.name||archimate3Generic.get(shape)?.name||archimate4Implementation.get(shape)?.name||archimate4Technology.get(shape)?.name||archimate4Application.get(shape)?.name||archimate4Business.get(shape)?.name||archimate4Strategy.get(shape)?.name||paletteRelationshipStencils.get(shape)?.name||archimate4Common.get(shape)?.name||veeamAuxiliary.get(shape)?.name||rackOracle.get(shape)?.name||rackIbm.get(shape)?.name||rackArubaSwitches.get(shape)?.name||rackArubaSecurity.get(shape)?.name||rackArubaGateways.get(shape)?.name||rackHp.get(shape)?.name||rackF5.get(shape)?.name||rackDell.get(shape)?.name||rackCisco.get(shape)?.name||rackApc.get(shape)?.name||rackGeneral.get(shape)?.name||openStackRed.get(shape)?.name||openStackGreen.get(shape)?.name||openStackGrey.get(shape)?.name||openStackBlue.get(shape)?.name||officeUsers.get(shape)?.name||officeSites.get(shape)?.name||officeServices.get(shape)?.name||officeServers.get(shape)?.name||officeSecurity.get(shape)?.name||officeDevices.get(shape)?.name||officeDatabases.get(shape)?.name||officeConcepts.get(shape)?.name||officeCommunications.get(shape)?.name||officeClouds.get(shape)?.name||network2018Stencils.get(shape)?.name||(shape===network2018CommLink?'Comm Link':shape===network2018Rings[0]?'Ring Bus':shape===network2018Rings[1]?'Bus':null)||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||bpmnPools.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
@@ -9968,26 +10103,38 @@ function beginConnection(){
  if(connectionSource)drawing.querySelectorAll('.node')[selected]?.focus();
 }
 function connectorLabels(kind){
- const relationship=archimateRelationshipEdges.get(kind);
+ if(bpmnMessageFlows.get(kind)?.decorator)return [''];
+ const relationship=paletteRelationshipEdges.get(kind);
  if(relationship?.labels.length)return relationship.labels.map(label=>label.value);
  if(salesforceConnectors.get(kind)?.badge)return ['Relationship'];
  if(kind==='Connector with Label')return ['Label'];
  if(kind==='Connector with Labels')return ['Label','Source','Target'];
  return [];
 }
+function appendBpmnEnvelope(parent,decorator,midpoint,label=''){
+ const {width,height,fill}=decorator,x=midpoint.x+decorator.x,y=midpoint.y+decorator.y;
+ parent.append(svg('rect',{class:'bpmn-message-envelope',x,y,width,height,fill,stroke:'#000000'}),
+  svg('path',{d:'M'+x+' '+y+'L'+(x+width/2)+' '+(y+height/2)+'L'+(x+width)+' '+y,fill:'none',stroke:'#000000'}));
+ if(label){
+  const caption=svg('text',{x:x-5,y:y+height/2,'text-anchor':'end','dominant-baseline':'central','font-size':12,fill:'#000000',stroke:'#ffffff','stroke-width':3,'paint-order':'stroke'});
+  caption.textContent=label;parent.append(caption);
+ }
+}
 function drawGeneralConnectorDetails(path,edge){
- const names=connectorLabels(edge.paletteKind);
- if(!names.length&&edge.paletteKind!=='Connector with Symbol')return;
+ const decorator=bpmnMessageFlows.get(edge.paletteKind)?.decorator;
+ const names=decorator?[]:connectorLabels(edge.paletteKind);
+ if(!names.length&&!decorator&&edge.paletteKind!=='Connector with Symbol')return;
  const length=path.getTotalLength();
  const midpoint=path.getPointAtLength(length/2);
  const overlay=svg('g',{class:'connector-details','pointer-events':'none'});
+ if(decorator)appendBpmnEnvelope(overlay,decorator,midpoint,edge.labels?.[0]);
  if(edge.paletteKind==='Connector with Symbol'){
   const {x,y}=midpoint;
   overlay.append(svg('rect',{x:x-10,y:y-7,width:20,height:14,fill:'var(--sub)',stroke:'#8da4b9'}));
   overlay.append(svg('path',{d:'M'+(x-10)+' '+(y-7)+'L'+x+' '+y+'L'+(x+10)+' '+(y-7),fill:'none',stroke:'#8da4b9'}));
  }
  for(const [index,name] of names.entries()){
-  const relationshipLabel=archimateRelationshipEdges.get(edge.paletteKind)?.labels[index];
+  const relationshipLabel=paletteRelationshipEdges.get(edge.paletteKind)?.labels[index];
   const point=relationshipLabel?path.getPointAtLength(length*(relationshipLabel.x+1)/2):index===0?midpoint:path.getPointAtLength(index===1?0:length);
   const text=svg('text',{x:point.x,y:point.y+(relationshipLabel?-(relationshipLabel.y||5):index===0?4:-5),'text-anchor':relationshipLabel?(relationshipLabel.x<0?'start':'end'):['middle','start','end'][index],'font-size':12,fill:'var(--text)',stroke:'var(--sub)','stroke-width':4,'paint-order':'stroke'});
   text.textContent=edge.labels?.[index]??name;
@@ -10007,8 +10154,9 @@ function editConnectorEndpoints(edge){
   field.append(select);return {field,select};
  };
  const from=endpoint('Source',edge.from),to=endpoint('Target',edge.to);
+ const message=bpmnMessageFlows.get(edge.paletteKind)?.decorator;
  const defaultLabels=connectorLabels(edge.paletteKind??edge.relation);
- const labels=defaultLabels.map((name,index)=>{const field=property(name,'');field.lastChild.value=edge.labels?.[index]??name;return field;});
+ const labels=defaultLabels.map((name,index)=>{const field=property(message?'Message':name,'');field.lastChild.value=edge.labels?.[index]??name;return field;});
  for(const field of labels)field.lastChild.maxLength=200;
  const save=button('Apply',()=>{
   const source=candidates[Number(from.select.value)],target=candidates[Number(to.select.value)];

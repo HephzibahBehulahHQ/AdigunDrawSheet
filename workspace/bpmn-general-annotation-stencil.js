@@ -1,0 +1,2 @@
+// BPMN Annotation from the pinned draw.io Flowchart XML.
+const bpmnGeneralAnnotationArtwork={"name":"Annotation","width":50,"height":100,"tags":"bpmn business process model annotation_1","viewWidth":100.0,"viewHeight":98.0,"aspectLocked":false,"points":[[0.5,0.0],[0.5,1.0],[0.0,0.5],[1.0,0.5],[1.0,0.0],[1.0,1.0]],"labelPlacement":"right","fontSize":12,"fields":[["Line color","#000000"]],"artwork":[["path",{"fill":"none","d":"M100 0 L50 0 L50 98 L100 98","stroke":"Line color"}],["path",{"fill":"none","d":"M0 49 L50 49","stroke":"Line color"}]]};
