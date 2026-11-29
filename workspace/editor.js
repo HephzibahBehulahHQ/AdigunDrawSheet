@@ -118,9 +118,9 @@ const advancedPrimitives={
  Sum:{width:80,height:80,base:'Ellipse',divider:'M23.2 9.28L136.8 54.72M136.8 9.28L23.2 54.72'},
  'Ellipse with horizontal divider':{width:80,height:80,base:'Ellipse',divider:'M0 32H160'},
  'Ellipse with vertical divider':{width:80,height:80,base:'Ellipse',divider:'M80 0V64'},
- Sort:{width:80,height:80,path:'M80 2L157 32L80 62L3 32Z M3 32H157'},
- Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
- Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
+ Sort:{width:80,height:80,path:'M80 0L160 32L80 64L0 32Z',line:'M0 32H160'},
+ Collate:{width:80,height:80,path:'M0 0H160L80 32ZM0 64H160L80 32Z'},
+ Switch:{width:60,height:60,path:'M0 0Q80 32 160 0Q80 32 160 64Q80 32 0 64Q80 32 0 0Z',ports:[[0,0],[.5,.25],[1,0],[.25,.5],[.75,.5],[0,1],[.5,.75],[1,1]]},
 };
 // Library stencil geometry adapted from jgraph/drawio, src/main/webapp/js/stencils.min.js.
 // Upstream stencil license: the icon sets and stencil libraries included in this
@@ -2667,7 +2667,13 @@ function geometry(kind,style,chamfer,data,dimensions){
   group.append(svg('path',{d:shell,...style}),svg('path',{d:ribs,...style,fill:'none'}));
   return group;
  }
- if(advanced?.path)return svg('path',{d:advanced.path,...style});
+ if(advanced?.path){
+  const outline=svg('path',{d:advanced.path,...style});
+  if(!advanced.line)return outline;
+  const group=svg('g',{});
+  group.append(outline,svg('path',{d:advanced.line,...style,fill:'none'}));
+  return group;
+ }
  if(advanced?.base){
   const group=svg('g',{});
   const inner=advanced.divider?svg('path',{d:advanced.divider,...style,fill:'none'}):geometry(advanced.base,{...style,fill:'none'});
@@ -2962,7 +2968,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
- if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined||advanced?.profile||advanced?.dataStore||advanced?.divider){
+ if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined||advanced?.profile||advanced?.dataStore||advanced?.divider||['Sort','Collate','Switch'].includes(shape)){
   const {width,height}=advancedPrimitives[shape];
   const ratio=Math.min(152/width,60/height);
   const thumbnail=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
@@ -3941,6 +3947,14 @@ function editLabel(index){
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
 function closestLibraryAnchor(node,target){
+ if(node.kind==='Sort'){
+  const width=node.width??80,height=node.height??80;
+  const cx=node.x+width/2,cy=node.y+height/2;
+  const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+  const radians=(node.angle??0)*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians);
+  const scale=Math.abs((dx*cos+dy*sin)*2/width)+Math.abs((dy*cos-dx*sin)*2/height);
+  if(scale)return [cx+dx/scale,cy+dy/scale];
+ }
  if(Object.hasOwn(advancedPrimitives,node.kind)&&advancedPrimitives[node.kind].divider){
   const rx=(node.width??80)/2,ry=(node.height??80)/2;
   const cx=node.x+rx,cy=node.y+ry;
@@ -3971,7 +3985,7 @@ function closestLibraryAnchor(node,target){
   const y=header+(row+.5)*(1-header)/rows;
   return [[0,y],[1,y]];
  }).flat():null;
- const points=rowPorts??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
+ const points=rowPorts??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
