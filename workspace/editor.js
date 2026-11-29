@@ -690,9 +690,72 @@ const atlassianAvatarSelects=new Map([
   [0,101,270,33,"","#000000","none","#000000",12,false,false,false,null,false,2,{opacity:0.1}],
  ]],
  ["Multi-select with avatars",340,320,[[0,0,150,20,"Assignee","none","none","#596780",11,true,false,false,null,true,2,null],[0,25,340,33,"","#ffffff","#4C9AFF","#000000",12,true,false,true,null,false,32,{"strokeWidth":2,"radius":2.97}],[5,31.5,95,20,"Maryanne","#ECEDF1","none","#000000",11,true,false,true,null,true,25,{"strokeWidth":2,"radius":10}],[86,38.5,7,7,"","none","#58667F","#000000",12,false,false,false,"x",false,2,{"strokeWidth":2}],[0,31.5,20,20,"","none","#253858","#ffffff",12,true,false,false,"user",false,12,{"iosIcon":"User","labelOutside":true,"email":true}],[105,31.5,95,20,"Lisa Hill","#ECEDF1","none","#000000",11,true,false,true,null,true,25,{"strokeWidth":2,"radius":10}],[186,38.5,7,7,"","none","#58667F","#000000",12,false,false,false,"x",false,2,{"strokeWidth":2}],[100,31.5,20,20,"","none","#253858","#ffffff",12,true,false,false,"user",false,12,{"iosIcon":"User","labelOutside":true,"email":true}],[0,60,340,260,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"shadow":true,"radius":2.6}],[0,70,270,33,"SUGGESTIONS","none","none","#596780",11,true,true,false,null,true,22,null],[0,101,340,33,"","#000000","none","#000000",12,false,false,false,null,false,2,{"opacity":0.1}],[20,105,24,24,"Justin Case jscase@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[0,145,270,33,"ALL USERS","none","none","#596780",11,true,true,false,null,true,22,null],[20,178,24,24,"Sam Samuels ssamuels@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,211,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,244,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,277,24,24,"Paige Turner pturner@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}]]],
- ["Avatar single select",340,470,[[0,0,150,20,"Assignee","none","none","#596780",11,true,false,false,null,true,2,null],[0,25,340,33,"","#ffffff","#4C9AFF","#000000",12,true,false,true,null,false,32,{"strokeWidth":2,"radius":2.97}],[310,34,15,15,"","none","#243759","#000000",12,false,false,false,"looking_glass",false,2,{"iosIcon":"Looking Glass","strokeWidth":2}],[0,60,340,410,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"shadow":true,"radius":3.4}],[0,70,270,33,"SUGGESTIONS","none","none","#596780",11,true,true,false,null,true,22,null],[0,101,340,33,"","#000000","none","#000000",12,false,false,false,null,false,2,{"opacity":0.1}],[20,105,24,24,"Marianne Nguyen mnguyen@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[0,145,270,33,"ALL USERS","none","none","#596780",11,true,true,false,null,true,22,null],[20,178,24,24,"Sam Samuels ssamuels@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,211,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,244,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,277,24,24,"Paige Turner pturner@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,310,24,24,"Marianne Nguyen mnguyen@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,343,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,376,24,24,"Sebastian Philip Cloud spcloud@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,409,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,442,24,24,"Justin Case jcase@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}]]],
 ].map(([name,width,height,parts])=>['Atlassian: '+name,{name,width,height,parts}]));
 // Grouped button geometry from the pinned Atlassian sidebar.
+// Draw.io v31.4.2 Sidebar-Atlassian.js Single select templates.
+const atlassianSingleSelects=new Map([
+ ["Atlassian: Single select (Sprint)",{name:"Single select",width:340,height:320,parts:[
+  [0,0,150,20,"Sprint","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,25,340,33,"ver","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [312,34.5,14,14,"","#97A0AF","none","#000000",12,false,false,false,"atlassian-close",false,2,{"font":"Arial","strokeWidth":1}],
+  [0,60,340,260,"SUGGESTIONS\nVertigo Jim (Future sprint)\nVertigo Logos 1 (Active sprint)\nALL SPRINTS\nFusion Vertigo S20 (Active sprint in Fusion)\nVertigo CI Sprint 4 (Active sprint in Ninja verti...\nVertigo JIM SA (Active sprint in Dalek)\nVertigo Logos 2 (Active sprint in Dalek)","#ffffff","#DFE1E5","#000000",12,true,false,true,null,true,20,{"font":"Arial","strokeWidth":1,"captionStyles":[["SUGGESTIONS",{"font-weight":700,"fill":"#596780"},0],["Ver",{"font-weight":700},12],["(Future sprint)",{"fill":"#596780"},24],["Ver",{"font-weight":700},40],["(Active sprint)",{"fill":"#596780"},56],["ALL SPRINTS",{"font-weight":700,"fill":"#596780"},72],["Ver",{"font-weight":700},91],["(Active sprint in Fusion)",{"fill":"#596780"},103],["Ver",{"font-weight":700},129],["(Active sprint in Ninja verti...",{"fill":"#596780"},149],["Ver",{"font-weight":700},182],["(Active sprint in Dalek)",{"fill":"#596780"},197],["Ver",{"font-weight":700},222],["(Active sprint in Dalek)",{"fill":"#596780"},238]],"wrap":true,"vertical":"top","top":17,"radius":2.6,"shadow":true}],
+  [0,129,340,33,"","#000000","none","#000000",20,false,false,false,null,false,2,{"font":"Arial","strokeWidth":1,"opacity":0.1}],
+ ]}],
+ ["Atlassian: Avatar single select",{name:"Avatar single select",width:340,height:470,parts:[
+  [0,0,150,20,"Assignee","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,25,340,33,"","#ffffff","#4C9AFF","#000000",12,true,false,true,null,false,30,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [310,34,15,15,"","none","#243759","#000000",12,false,false,false,"mxgraph.ios7.icons.looking_glass",false,2,{"font":"Arial","strokeWidth":2,"iosIcon":"Looking Glass"}],
+  [0,60,340,410,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":3.4,"shadow":true}],
+  [0,70,270,33,"SUGGESTIONS","none","none","#596780",11,true,true,false,null,true,20,{"font":"Arial","strokeWidth":1}],
+  [0,101,340,33,"","#000000","none","#000000",12,false,false,false,null,false,2,{"font":"Arial","strokeWidth":1,"opacity":0.1}],
+  [20,105,24,24,"Marianne Nguyen mnguyen@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["mnguyen@atlassian.com",{"fill":"#596780"},16]],"labelOutside":true,"iosIcon":"User"}],
+  [0,145,270,33,"ALL USERS","none","none","#596780",11,true,true,false,null,true,20,{"font":"Arial","strokeWidth":1}],
+  [20,178,24,24,"Sam Samuels ssamuels@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["ssamuels@atlassian.com",{"fill":"#596780"},12]],"labelOutside":true,"iosIcon":"User"}],
+  [20,211,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["lstevens@atlassian.com",{"fill":"#596780"},14]],"labelOutside":true,"iosIcon":"User"}],
+  [20,244,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["cchambers@atlassian.com",{"fill":"#596780"},15]],"labelOutside":true,"iosIcon":"User"}],
+  [20,277,24,24,"Paige Turner pturner@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["pturner@atlassian.com",{"fill":"#596780"},13]],"labelOutside":true,"iosIcon":"User"}],
+  [20,310,24,24,"Marianne Nguyen mnguyen@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["mnguyen@atlassian.com",{"fill":"#596780"},16]],"labelOutside":true,"iosIcon":"User"}],
+  [20,343,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["cchambers@atlassian.com",{"fill":"#596780"},15]],"labelOutside":true,"iosIcon":"User"}],
+  [20,376,24,24,"Sebastian Philip Cloud spcloud@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["spcloud@atlassian.com",{"fill":"#596780"},23]],"labelOutside":true,"iosIcon":"User"}],
+  [20,409,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["lstevens@atlassian.com",{"fill":"#596780"},14]],"labelOutside":true,"iosIcon":"User"}],
+  [20,442,24,24,"Justin Case jcase@atlassian.com","none","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["jcase@atlassian.com",{"fill":"#596780"},12]],"labelOutside":true,"iosIcon":"User"}],
+ ]}],
+ ["Atlassian: Single select (grouped)",{name:"Single select (grouped)",width:360,height:260,parts:[
+  [0,0,150,20,"Issue","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,25,360,33,"IR-83","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [332,34.5,14,14,"","#97A0AF","none","#000000",12,false,false,false,"atlassian-close",false,2,{"font":"Arial","strokeWidth":1}],
+  [0,60,360,200,"","#ffffff","#DFE1E5","#596780",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"vertical":"top","top":5,"radius":2,"shadow":true}],
+  [20,75,140,20,"HISTORY SEARCH","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [160,75,200,20,"(Showing 1 of 1 matching issues)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,105,20,20,"IR-83 Integration inject select issue from core board...","#00A8E5","none","#596780",12,true,false,false,"ellipse",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["IR-83",{"font-weight":700},0]],"labelOutside":true}],
+  [26,110,8,10,"","#ffffff","none","#000000",12,false,false,false,"atlassian-location",false,2,{"font":"Arial","strokeWidth":1}],
+  [20,150,140,20,"CURRENT SEARCH","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [160,150,200,20,"(Showing 1 of 1 matching issues)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,180,20,20,"IR-83 Integration inject select issue from core board...","#00A8E5","none","#596780",12,true,false,false,"ellipse",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["IR-83",{"font-weight":700},0]],"labelOutside":true}],
+  [26,185,8,10,"","#ffffff","none","#000000",12,false,false,false,"atlassian-location",false,2,{"font":"Arial","strokeWidth":1}],
+  [0,210,360,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+  [20,230,140,20,"IR-83 (Enter issue key)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["IR-83",{"font-weight":700,"fill":"#000000"},0]],"wrap":true}],
+ ]}],
+ ["Atlassian: Single select (Epic link)",{name:"Single select",width:360,height:380,parts:[
+  [0,0,150,20,"Epic link","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,25,360,33,"Vertiga: Misc","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [332,34.5,14,14,"","#97A0AF","none","#000000",12,false,false,false,"atlassian-close",false,2,{"font":"Arial","strokeWidth":1}],
+  [0,60,360,320,"","#ffffff","#DFE1E5","#596780",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"vertical":"top","top":5,"radius":3.2,"shadow":true}],
+  [20,75,140,20,"SUGGESTIONS","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,100,330,20,"1-click invite phase 1 (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,125,330,20,"ADV - Editable detail review (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,150,330,20,"Bugfix and warranty (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,175,330,20,"Build test release (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,200,330,20,"Burnup chart (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,225,330,20,"Design debt (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,250,330,20,"Engineering health (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,275,330,20,"Feature flag service (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,300,330,20,"Indy ranking (SW-3033)","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,330,360,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+  [20,346,210,20,"Showing 30 of 3049 matching epics","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [230,350,12,12,"Show done epics","#F0F2F5","#D8DCE3","#000000",12,true,false,true,"checkbox2",true,10,{"font":"Arial","strokeWidth":1,"radius":1.7999999999999998,"labelOutside":true,"atlassianCheckbox":true,"checkedFill":"#0057D8"}],
+ ]}],
+]);
 const atlassianGroupedButtons=new Map([
  ["Button (split)",80,33,[[0,0,80,33,"Split","#F1F2F4","none","#596780",12,true,false,true,null,true,12,{"radius":4.95,"wrap":true}],[60,13.5,12,6,"","#596780","none","#596780",20,false,false,false,"triangle",false,2,{}],[45,0,12,33,"","none","#ffffff","#596780",20,false,false,false,"line",false,2,{"strokeWidth":2,"verticalLine":true}]]],
  ["Button (grouped)",320,33,[[0,0,320,33,"","#F1F2F4","#ffffff","#596780",12,false,false,false,"rrect",false,2,{"strokeWidth":2,"radius":10}],[80,0,80,33,"Button 2","none","#ffffff","#596780",12,false,false,false,null,true,2,{"strokeWidth":2,"wrap":true}],[160,0,80,33,"Button 3","none","#ffffff","#596780",12,false,false,false,null,true,2,{"strokeWidth":2,"wrap":true}],[240,0,80,33,"Button 4","none","#ffffff","#596780",12,false,false,false,"rightButton",true,2,{"strokeWidth":2,"radius":10,"wrap":true}],[0,0,80,33,"Button 1","none","#ffffff","#596780",12,false,false,false,"leftButton",true,2,{"strokeWidth":2,"radius":10,"wrap":true}]]],
@@ -856,7 +919,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
  if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianInlineMessage,atlassianCompositeKeys[13]];
- if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,atlassianRadioGroup,...[...atlassianAvatarSelects.keys()].slice(2)];
+ if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,atlassianRadioGroup,...atlassianSingleSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
  return [kind];
@@ -1163,7 +1226,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1994,6 +2057,8 @@ function drawDiagramComposite(template,style,data){
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
    group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...paint}),
     svg('path',{class:'atlassian-button-mark',d:mark,fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+  }else if(type==='atlassian-location'){
+   group.append(svg('path',{d:'M39.97 100.87L9.97 58.87A36 36 0 1 1 69.97 58.87Z',transform:`translate(${x} ${y+h}) scale(${w/79.94} ${-h/100.87})`,...paint}));
   }else if(type==='rhombus'){
    group.append(svg('path',{d:`M${x+w/2} ${y}L${x+w} ${y+h/2}L${x+w/2} ${y+h}L${x} ${y+h/2}Z`,...paint}));
   }else if(type==='settings'&&layout){
@@ -2100,8 +2165,8 @@ function drawDiagramComposite(template,style,data){
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
   const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':layout?.font??'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
   if(layout?.captionStyles&&value===initial){
-   const ranges=layout.captionStyles.map(([phrase,attributes])=>{
-    const start=value.indexOf(phrase);
+   const ranges=layout.captionStyles.map(([phrase,attributes,offset])=>{
+    const start=offset??value.indexOf(phrase);
     return {start,end:start+phrase.length,attributes};
    });
    let offset=0;
@@ -3743,7 +3808,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
