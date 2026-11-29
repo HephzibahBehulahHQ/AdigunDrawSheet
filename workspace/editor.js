@@ -673,6 +673,22 @@ const sapAreaShapes=new Map([
   ['Gray bar','#F5F6F7','#475E75'],
   ['White bar with slate outline','#ffffff','#475E75'],
  ].map(([name,fill,stroke])=>['SAP Area: '+name,{fill,stroke,pattern:'Solid',width:111,height:20,radius:8}]),
+ ...[
+  ['White area with teal outline','#ffffff','#07838F'],
+  ['Teal area','#DAFDF5','#07838F'],
+  ['White area with violet outline','#ffffff','#5D36FF'],
+  ['Violet area','#F1ECFF','#5D36FF'],
+  ['Pink area','#FFF0FA','#CC00DC'],
+  ['White area with magenta outline','#ffffff','#CC00DC'],
+ ].flatMap(([name,fill,stroke])=>{
+  const member='SAP Area: '+name;
+  return [
+   ['SAP Area: Stacked '+name.toLowerCase(),{member}],
+   [member,{fill,stroke,pattern:'Solid'}],
+   [member+' dashed',{fill,stroke,pattern:'Dashed',dash:'12 12'}],
+   [member+' dotted',{fill,stroke,pattern:'Dotted',dash:'1.5 3'}],
+  ];
+ }),
 ]);
 const sapAreaStackOffsets=[8,0];
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
