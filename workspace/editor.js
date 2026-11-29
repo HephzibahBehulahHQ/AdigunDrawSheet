@@ -610,6 +610,7 @@ const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height
  'Atlassian: '+name,{name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align},
 ]));
 const isAtlassianAvatar=kind=>kind.startsWith('Atlassian: Avatar (')||kind.startsWith('Atlassian: Container Avatar (');
+const isAtlassianBadge=kind=>['Atlassian: Dot Badge','Atlassian: Bold Badge','Atlassian: Subtle Badge'].includes(kind);
 const atlassianAvatars=new Map([
  ['Available','#6554c0','#36b37e',''],
  ['Away','#ffab00','#7a869a','M25 58V42H75V58Z'],
@@ -2756,13 +2757,13 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  const atlassian=diagramPrimitive(shape);
  if(atlassian){
-  if(isAtlassianAvatar(shape)){
+  if(isAtlassianAvatar(shape)||isAtlassianBadge(shape)){
    const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
-   const group=svg('g',{class:'atlassian-avatar',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
+   const group=svg('g',{class:isAtlassianBadge(shape)?'atlassian-badge':'atlassian-avatar',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
    const paint={...style,opacity:1};
    group.append(atlassian.ellipse
     ?svg('ellipse',{cx:width/2,cy:height/2,rx:width/2,ry:height/2,...paint})
-    :svg('rect',{width,height,rx:Math.min(width,height)*.05,...paint}));
+    :svg('rect',{width,height,rx:Math.min(width,height)*(isAtlassianBadge(shape)?.5:.05),...paint}));
    if(atlassian.badge){
     group.append(svg('circle',{cx:width-5,cy:height-5,r:5,fill:atlassian.badge,stroke:'#ffffff','stroke-width':2}));
     if(atlassian.symbol)group.append(svg('path',{d:atlassian.symbol,fill:'#ffffff',transform:'translate('+(width-10)+' '+(height-10)+') scale(.1)'}));
@@ -3518,9 +3519,10 @@ function stencilPreview(shape){
   el.append(fit);
   return el;
  }
- if(atlassian&&isAtlassianAvatar(shape)){
+ if(atlassian&&(isAtlassianAvatar(shape)||isAtlassianBadge(shape))){
   const {width,height,label,fill,color,size,bold}=atlassian;
-  const fit=svg('g',{transform:'translate(48 0) scale(.4 1)'});
+  const fitWidth=64*width/height;
+  const fit=svg('g',{transform:'translate('+(160-fitWidth)/2+' 0) scale('+fitWidth/160+' 1)'});
   fit.append(geometry(shape,{fill,stroke:'none'}),shapeLabel({kind:shape,width,height,name:label,text:{Size:size,Bold:bold,'Font Color':color,'Word Wrap':false}},width/160,height/64,true));
   el.append(fit);
   return el;
@@ -3964,9 +3966,9 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
-  const scale=isAtlassianAvatar(name)?1:Math.max(1,28/Math.min(width,height));
+  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
-  if(isAtlassianAvatar(name))text['Word Wrap']=false;
+  if(isAtlassianAvatar(name)||isAtlassianBadge(name))text['Word Wrap']=false;
   if(atlassian.banner)text.Left=52;
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
