@@ -630,6 +630,72 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcp2SecurityIconsStencils=gcp2SecurityIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Security (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpStorageIconsStencils=gcpStorageIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Storage"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2StorageIconsStencils=gcp2StorageIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Storage (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpDatabasesIconsStencils=gcpDatabasesIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Databases"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2DatabasesIconsStencils=gcp2DatabasesIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Databases (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpInternetOfThingsIconsStencils=gcpInternetOfThingsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Internet of Things"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2InternetOfThingsIconsStencils=gcp2InternetOfThingsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Internet of Things (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpApiManagementIconsStencils=gcpApiManagementIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / API Management"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2ApiManagementIconsStencils=gcp2ApiManagementIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / API Management (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcp2IntegrationServicesIconsStencils=gcp2IntegrationServicesIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Integration Services"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcp2CiCdIconsStencils=gcp2CiCdIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / CI/CD"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
 const gcpNetworkingIconsStencils=gcpNetworkingIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / Networking"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3238,6 +3304,17 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / Security (GCP2)':gcp2SecurityIconsStencils,
+ 'GCP Icons / Storage':gcpStorageIconsStencils,
+ 'GCP Icons / Storage (GCP2)':gcp2StorageIconsStencils,
+ 'GCP Icons / Databases':gcpDatabasesIconsStencils,
+ 'GCP Icons / Databases (GCP2)':gcp2DatabasesIconsStencils,
+ 'GCP Icons / Internet of Things':gcpInternetOfThingsIconsStencils,
+ 'GCP Icons / Internet of Things (GCP2)':gcp2InternetOfThingsIconsStencils,
+ 'GCP Icons / API Management':gcpApiManagementIconsStencils,
+ 'GCP Icons / API Management (GCP2)':gcp2ApiManagementIconsStencils,
+ 'GCP Icons / Integration Services':gcp2IntegrationServicesIconsStencils,
+ 'GCP Icons / CI/CD':gcp2CiCdIconsStencils,
  'GCP Icons / Networking':gcpNetworkingIconsStencils,
  'GCP Icons / Networking (GCP2)':gcp2NetworkingIconsStencils,
  'GCP Icons / Operations':gcp2OperationsIconsStencils,
