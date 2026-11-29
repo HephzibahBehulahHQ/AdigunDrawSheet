@@ -2964,9 +2964,13 @@ const alibabaCloudStencils=new Map(alibabaCloudArtwork.map(([id,name,tags,width,
  'Alibaba Cloud: '+id,{name,tags,width,height,viewWidth,viewHeight,points,path},
 ]));
 function registerAws17Stencils(menu,rows){
+ const variants=new Map();
  return new Map(rows.map(([id,name,tags,width,height,viewWidth,viewHeight,points,paints,items,gradient])=>{
+  const variant=(variants.get(id)??0)+1;
+  variants.set(id,variant);
   const color=paint=>paints.includes(paint)?'Color '+(paints.indexOf(paint)+1):paint;
-  return ['AWS17 / '+menu+': '+id,{name,tags,width,height,viewWidth,viewHeight,points,
+  const key='AWS17 / '+menu+': '+id+(variant===1?'':' ('+variant+')');
+  return [key,{name,tags,width,height,viewWidth,viewHeight,points,
    fields:paints.map((paint,index)=>['Color '+(index+1),paint]),gradient:gradient&&[color(gradient[0]),color(gradient[1]),gradient[2]],
    artwork:items.map(([tag,attributes,paint,text])=>[tag,{...attributes,fill:color(paint),stroke:color(attributes.stroke??'none')},text])}];
  }));
@@ -2981,7 +2985,8 @@ const aws17DatabaseStencils=registerAws17Stencils('Database',aws17DatabaseArtwor
 const aws17DesktopAndAppStreamingStencils=registerAws17Stencils('Desktop and App Streaming',aws17DesktopAndAppStreamingArtwork);
 const aws17DeveloperToolsStencils=registerAws17Stencils('Developer Tools',aws17DeveloperToolsArtwork);
 const aws17GameDevelopmentStencils=registerAws17Stencils('Game Development',aws17GameDevelopmentArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils]);
+const aws17GeneralStencils=registerAws17Stencils('General',aws17GeneralArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils]);
 const aws17SpotFleet='AWS17 / Compute: Spot Fleet';
 const aws17ComputeMenu=[...aws17ComputeStencils.keys()];
 aws17ComputeMenu.splice(22,0,aws17SpotFleet);
@@ -3000,6 +3005,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / General':[...aws17GeneralStencils.keys()],
  'AWS17 / Game Development':[...aws17GameDevelopmentStencils.keys()],
  'AWS17 / Developer Tools':[...aws17DeveloperToolsStencils.keys()],
  'AWS17 / Desktop and App Streaming':[...aws17DesktopAndAppStreamingStencils.keys()],
