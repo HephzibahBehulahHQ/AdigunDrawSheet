@@ -1066,3 +1066,15 @@ SysML Stereotypes local opening checkpoint, editor 658e75306bbf. Restored both p
 SysML Stereotypes local Node and Compartment checkpoint, editor 8b6150e736aa. Restored the pinned multiline Node and 400x100 Compartment with independently editable rows. Edge verified order, previews, label and field editing, search and JSON persistence. Next is Stereotype (Edge).
 
 SysML Stereotypes local closing checkpoint, editor ee07540dae6a. Restored the pinned Edge and compact Compartment entries. Edge verified six entries, previews, native direction, multiline label edits, compartment edits and JSON persistence.
+
+Value Stream Mapping local opening checkpoint, editor b82602df6c23. Restored the pinned Boat Shipment vector and decoded five-row Data Box with editable fields. Edge verified catalog order, previews, geometry, boat anchor, data edits, search and JSON persistence. Next is Customer/Supplier.
+
+Value Stream Mapping local Customer/Supplier checkpoint, editor 14ece0c6a72a. Restored the pinned sawtooth outline, source connection points and editable company caption. Edge verified order, geometry, attachment, editing, search and JSON persistence. Next is Dedicated Process.
+
+Value Stream Mapping local Process checkpoint, editor 57cd16f3adde. Restored Dedicated and Shared Process with editable source captions, a fixed header divider and pinned shared hatching. Edge verified order, previews, resizing, edits, search and JSON persistence. Next is Workcell.
+
+Value Stream Mapping local Workcell and Inventory Box checkpoint, editor 17f7b62cf976. Restored the pinned notched Workcell and triangular Inventory Box with its vector I mark. Edge verified order, geometry, anchors, caption edits, search and JSON persistence. Next is Push Arrow.
+
+Value Stream Mapping local Push Arrow checkpoint, editor 92fc71e44afe. Restored the pinned striped shaft, filled tip and source anchors. Edge verified order, geometry, resizing, label edit, search and JSON persistence. Next is Supermarket.
+
+Value Stream Mapping local Supermarket checkpoint, editor ca37407e05ad. Restored the pinned open-sided shelves, 60x100 bounds and perimeter connection points. Edge verified order, preview, resized attachment, caption editing, search and JSON persistence. Next is Material Pull.
