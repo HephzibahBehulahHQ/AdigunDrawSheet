@@ -1006,3 +1006,5 @@ SysML State Machines local History checkpoint, editor 3a5ba8edb6f5. Restored Dee
 SysML State Machines local Initial and Junction Pseudo State checkpoint, editor 0baaacaf2344. Restored both pinned 40x40 solid ellipses in order with stroke-linked fill, continuous perimeter and white text. Edge verified previews, geometry, anchors, editing, search and JSON persistence. Next is Receive Signal Action.
 
 SysML State Machines local Actions checkpoint, editor 459fe480af26. Restored Receive Signal Action, Send Signal Action and Action in pinned order. Edge verified the mirrored notch, send point, rectangle, source defaults, anchors, resize geometry, editing, search and JSON persistence. Next is Region.
+
+SysML State Machines local Region checkpoint, editor 00bce7b2eb3b. Restored the pinned rounded region, fixed double-stroke tab and dashed central divider. Edge verified order, preview, resizing, anchors, caption editing, search and JSON persistence. Next is Simple State.
