@@ -4633,7 +4633,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  const app=atlassianVectorTemplates.get(name);
  if(app?.vector){
-  const scale=app.lockup?Math.max(180/Math.max(app.width,app.height),28/Math.min(app.width,app.height)):atlassianApps.has(name)?1:120/Math.max(app.width,app.height);
+  const scale=app.lockup?Math.max(180/Math.max(app.width,app.height),28/Math.min(app.width,app.height)):(atlassianApps.has(name)||atlassianWorkTypes.has(name))?1:120/Math.max(app.width,app.height);
   attributes={width:app.width*scale,height:app.height*scale,aspectLocked:true,name:'',fill:app.glyph||'#101214',lineEnabled:false,...attributes};
  }
  if(name===issueShape)attributes={width:200,height:50,lineWidth:1,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:18,Left:-6,Font:'Arial','Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
