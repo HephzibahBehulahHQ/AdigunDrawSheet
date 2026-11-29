@@ -1149,8 +1149,8 @@ const androidSpinners=new Map([
 ]));
 const androidSpinnerText=spinner=>({Size:12,Font:'Arial',Bold:spinner.bold,...(spinner.fill?{}:{Vertical:'Bottom',Bottom:-8}),...(spinner.textColor?{'Font Color':spinner.textColor}:{})});
 const androidFinalShapes=new Map([
- ['Status bar (portrait)',184,28,'status','#000000','#ffffff'],
- ['Status bar (landscape)',320,28,'status','#000000','#ffffff'],
+ ['Status bar (portrait)',183.57,15.825,'status','#000000','#ffffff'],
+ ['Status bar (landscape)',320.087,15.825,'status','#000000','#ffffff'],
  ['Switch Off (Dark)',80,28,'off','#666666','#e6e6e6'],
  ['Switch Off (Bright)',80,28,'off','#e6e6e6','#666666'],
  ['Switch On (Dark)',80,28,'on','#666666','#33b5e5'],
@@ -1164,7 +1164,8 @@ const androidFinalShapes=new Map([
  ['Time Picker (Dark)',150,230,'time','#242b33','#ffffff'],
  ...['33b5e5','0099cc','aa66cc','9933cc','99cc00','669900','ffbb33','ff8800','ff4444','cc0000'].map(color=>['Color #'+color,50,50,'swatch','#'+color,null]),
 ].map(([name,width,height,type,fill,stroke])=>['Android: '+name,{width,height,type,fill,stroke}]));
-function drawAndroidFinalShape(template,style){
+const androidStatusText={Size:10,Font:'Arial','Font Color':'#ffffff','Word Wrap':false};
+function drawAndroidFinalShape(template,style,dimensions){
  const {type,width}=template;
  const group=svg('g',{opacity:style.opacity??1});
  const rect=(x,y,width,height,attrs)=>svg('rect',{x,y,width,height,...attrs});
@@ -1176,9 +1177,18 @@ function drawAndroidFinalShape(template,style){
  group.append(rect(0,0,160,64,{fill:'transparent'}));
  if(type==='swatch')group.append(rect(1,1,158,62,{fill:style.fill}));
  else if(type==='status'){
-  group.append(rect(0,0,160,64,{fill:style.fill}),path('M111 37h5v-5m3 5h5V25m3 12h5V19'));
-  group.append(rect(136,23,14,17,{fill:'#444444',stroke:style.stroke}),rect(150,28,2,7,{fill:style.stroke}));
-  group.append(text(width>200?95:89,39,'12:00',{'font-size':12}));
+  const w=dimensions?.width??template.width,h=dimensions?.height??template.height;
+  const icons=svg('g',{class:'android-status-bar',transform:'scale('+160/w+' '+64/h+')'});
+  const marks=svg('g',{transform:'translate('+w+' '+h/2+')'});
+  icons.append(rect(0,0,w,h,{fill:style.fill}),marks);
+  marks.append(
+   path('M-37 6V-5H-36V-6H-32V-5H-31V6Z',{fill:'#444444',stroke:'none'}),
+   svg('circle',{cx:-55,cy:3,r:1,fill:style.stroke,stroke:style.stroke}),
+   path('M-52 1A3.5 3.5 0 0 0 -58 1M-50 -1A6 6 0 0 0 -60 -1')
+  );
+  for(const [x,y,height] of [[-51,5,1],[-48,2,4],[-45,-1,7],[-42,-4,10],[-37,-2,8]])
+   marks.append(rect(x,y,x===-37?6:2,height,{fill:style.stroke}));
+  group.append(icons);
  }else if(type==='off'||type==='on'){
   group.append(rect(1,14,158,36,{rx:14,fill:style.fill}));
   const on=type==='on';
@@ -2665,7 +2675,7 @@ function geometry(kind,style,chamfer,data,dimensions){
   return svg('rect',{x:1,y:1,width:158,height:62,rx,ry,...style});
  }
  const androidFinal=androidFinalShapes.get(shape);
- if(androidFinal)return drawAndroidFinalShape(androidFinal,style);
+ if(androidFinal)return drawAndroidFinalShape(androidFinal,style,dimensions);
  const spinner=androidSpinners.get(shape);
  if(spinner){
   const width=dimensions?.width??spinner.width,height=dimensions?.height??spinner.height;
@@ -3441,6 +3451,14 @@ function stencilPreview(shape){
  const ios6DialogPreview=ios6Dialogs.get(shape);
  const navigationPreview=androidNavigationStencils.get(shape);
  const previewSize=(navigationPreview&&androidNavigationSize(navigationPreview))||androidQuickscroll.get(shape)||androidProgress.get(shape)||androidMenus.get(shape)||ios6Progress.get(shape)||ios6Media.get(shape)||pinPreview||ios6CaptionedArtwork.get(shape)||ios6Locations.get(shape)||ios6Keyboards.get(shape)||ios6LegacyIcons.get(shape)||ios6DialogPreview||ios6Forms.get(shape)||ios6ChoicePreview||ios6Navigation.get(shape)||ios6TopBars.get(shape)||ios6AppBars.get(shape)||ios6BarPreview||backgroundPreview||ios6Devices.get(shape)||utilityPreview||iosMiscPreview||iosKeyboards.get(shape)||(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
+ if(androidFinal?.type==='status'){
+  const ratio=160/androidFinal.width,height=androidFinal.height*ratio;
+  const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
+  const node={kind:shape,name:'12:00',width:androidFinal.width,height:androidFinal.height,text:androidStatusText};
+  fit.append(outline,shapeLabel(node,node.width/160,node.height/64,true));
+  el.append(fit);
+  return el;
+ }
  if(previewSize){
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
@@ -3855,7 +3873,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const androidFinal=androidFinalShapes.get(name);
  if(androidFinal){
   const {width,height,fill,stroke}=androidFinal;
-  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...attributes};
+  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:{}),...attributes};
  }
  const widget=androidWidgets.get(name);
  if(widget)attributes={...widget,name:'',stroke:'#33b5e5',lineWidth:1,lineEnabled:name==='Android: Indeterminate Progress Bar',fillEnabled:false,...attributes};
@@ -3925,6 +3943,11 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy,preview=false){
+ if(androidFinalShapes.get(node.kind)?.type==='status'){
+  const text=svg('text',{class:'shape-label',x:0,y:0,transform:'translate('+(160-30/sx)+' 32) scale('+1/sx+' '+1/sy+') translate(0 1)',fill:node.text?.['Font Color']??'#ffffff','font-size':node.text?.Size??10,'font-family':node.text?.Font??'Arial','dominant-baseline':'central'});
+  text.textContent=node.name||'12:00';
+  return text;
+ }
  const fmt=node.text||{},width=node.width??160,height=node.height??64;
  let size=fmt.Size??12;
  if(node.kind==='Misc: Note'){
