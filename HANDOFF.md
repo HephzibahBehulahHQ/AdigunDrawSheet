@@ -966,3 +966,27 @@ SysML Activities local Activity Partition checkpoint, editor 15c55213e44b. Resto
 SysML Activities local Interruptible Activity Region checkpoint, editor 7610437f7209. Restored the pinned dashed region and editable caption with an attached exit using the pinned lean-map zigzag geometry. Edge verified order, preview, native IDs, rerouting on movement, editing, search and JSON persistence. Next is Structured Activity Node.
 
 SysML Activities local Structured Activity Node checkpoint, editor fe42ce58f130. Restored the last pinned entry with its dashed rounded boundary and editable top caption. Edge verified geometry, attachment point, editing, search and JSON persistence, and confirmed all 51 Activity palette entries render vector previews. Next palette is SysML Interactions.
+
+SysML Interactions local Sequence Diagram checkpoint, editor 8cbeb37c462f. Restored the first pinned entry with its 160x80 frame, 95-unit tab and bold sd prefix. Edge verified palette order, geometry, anchor, title and tab width edits, search and JSON persistence. Next is Lifeline.
+
+SysML Interactions local Lifeline checkpoint, editor 462053641960. Restored the pinned 160x60 header and attached dashed stem with a fixed bottom-center exit. Edge verified order, preview, geometry, resizing and movement, heading edits, search and JSON persistence. Next is Execution Specification.
+
+SysML Interactions local Execution Specification checkpoint, editor b0988dfe44ab. Restored both decoded variants with independently editable header and execution node and attached dashed stems. Edge verified order, geometry, movement, captions, search and JSON persistence. Next is Interaction Use.
+
+SysML Interactions local Interaction Use checkpoint, editor 8abbd6115810. Restored the pinned 160x60 frame, 40-unit tab, bold ref caption and centered Interaction3. Edge verified order, defaults, resize alignment, attachment, independent caption and tab edits, search and JSON persistence. Next is Combined Fragment.
+
+SysML Interactions local Combined Fragment checkpoint, editor a3758478145a. Restored the pinned sequence and alt frames, three lifelines, dashed operand divider, and native message connectors with distinct editable guards and captions. Edge verified catalog order, previews, nesting, seven edges, attached movement, edits, search and JSON persistence. Next is State Invariant / Continuations.
+
+SysML Interactions local State Invariant / Continuations checkpoint, editor 6e2c1f28c9f9. Restored the decoded :Y header, resizable continuation capsule, bold editable condition and native attached dashed stems. Edge verified order, geometry, resize, attachments, editing, search and JSON persistence. Next is Coregion.
+
+SysML Interactions local Coregion checkpoint, editor c69af2f571f6. Restored the pinned brackets, lifeline, junctions and two editable incoming dashed messages. Edge verified order, preview, geometry, attached movement, message edits, search and JSON persistence. Next is Creation/Destruction Event.
+
+SysML Interactions local Creation/Destruction Event checkpoint, editor 807dfeedb670. Restored two editable participants, the activation bar, native messages and dashed stem ending in the pinned X marker. Edge verified order, preview, six attached edges, marker, movement, edits, search and JSON persistence. Next is Duration Constraint.
+
+SysML Interactions local Duration Constraint checkpoint, editor 8265ddd80f22. Restored the pinned rotated dimension, dashed User lifeline and three editable native messages. Edge verified order, preview, source endpoints, movement, duration and message edits, search and JSON persistence. Next is Time Constraint.
+
+SysML Interactions local Time Constraint checkpoint, editor 9e1e684b57e7. Restored both dashed lifelines, the two native messages, and editable timing constraint and observation. Edge verified source order, preview, endpoints, shared-junction movement, edits, search and JSON persistence. Next is Message.
+
+SysML Interactions local Message checkpoint, editor 91e72e3d1ad6. Restored the pinned editable participant headers, dashed lifelines, asynchronous and synchronous calls, and dashed reply. Edge verified source order, geometry, arrow styles, movement, label editing, search and JSON persistence.
+
+SysML Interactions local connector checkpoint, editor c8cb5a66b768. Restored Lost Message, Found Message and General Ordering in pinned order. Edge verified 15 catalog entries, source markers and dash, free insertion, native attachment, editing, search and JSON persistence. Next palette is SysML State Machines.
