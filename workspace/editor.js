@@ -652,7 +652,7 @@ const atlassianCompositeData=[
  ["Button (subtle)",1,80,33,[[0,0,80,33,"Subtle","none","none","#596780",12,true,false,true,null,true,26],[10,10.5,12,12,"","#596780","none","#ffffff",12,true,false,false,"mxgraph.mscae.intune.subscription_portal",false,5]]],
  ["Button (disabled)",1,110,33,[[0,0,110,33,"Disabled button","#F1F2F4","none","#A5ADBA",12,false,false,true,null,true,4]]],
  ["Button (compact)",1,133,33,[[0,0,86,33,"Compact","#F1F2F4","none","#596780",12,false,false,true,null,true,4],[107,13,6,6,"","#596780","none",null,12,false,false,false,"ellipse",false,4],[117,13,6,6,"","#596780","none",null,12,false,false,false,"ellipse",false,4],[127,13,6,6,"","#596780","none",null,12,false,false,false,"ellipse",false,4]]],
- ["Inline message with subtitle",1,230,63,[[0,0,20,20,"i","#403294","none","#ffffff",14,false,true,false,"ellipse",true,4],[0,30,230,33,"Log in to learn about Confluence","#ffffff","#DFE1E5",null,12,true,false,true,null,true,20],[30,0,200,20,"Want more information?","none","none","#596780",11,true,false,false,null,true,4]]],
+ ["Inline message with subtitle",1,230,63,[[0,0,20,20,"i","#403294","none","#ffffff",14,false,true,false,"ellipse",true,4],[0,30,230,33,"Log in to learn about Confluence","#ffffff","#DFE1E5","#000000",12,true,false,true,null,true,20,{radius:.99,strokeWidth:1,shadow:true,wrap:true,captionStyles:[["Log in",{fill:"#0057d8"}]]}],[30,0,200,20,"Want more information?","none","none","#596780",11,true,false,false,null,true,2,{wrap:true}]]],
  ["Lozenge (tooltip)",1,120,50,[[0,0,120,20,"Yeah, progress!","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4],[10,30,100,20,"IN PROGRESS",null,"#0057D8","#0057D8",12,false,true,true,null,true,4]]],
  ["Lozenge (tooltip)",2,120,50,[[25,0,70,20,"SUCCESS",null,"#008364","#008364",12,false,true,true,null,true,4],[0,30,120,20,"Don't stop believin'","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4]]],
  ["Removable tag",1,100,20,[[0,0,100,20,"Removable tag","#F0F2F5","none","#596780",11,true,true,true,null,true,3],[89,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4]]],
@@ -733,13 +733,25 @@ const atlassianInlineEdits=new Map([
   [220,37,10,10,"","none","#42526E","#000000",20,false,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M0 0L10 10M10 0L0 10"}],
  ]}],
 ]);
+// Draw.io v31.4.2 Sidebar-Atlassian.js Inline message template.
+const atlassianInlineMessage='Atlassian: Inline message';
+const atlassianInlineMessageTemplate={name:'Inline message',width:460,height:180,parts:[
+ [0,30,150,20,'Access level applications','none','none','#596780',11,true,true,false,null,true,2],
+ [10,60,12,12,'JIRA','#0057D8','none','#000000',12,true,false,false,'checkbox2',true,10,{labelOutside:true,atlassianCheckbox:true,checked:true,checkedFill:'#0057D8',uncheckedStroke:'#d8dce3'}],
+ [10,85,12,12,'Confluence','#0057D8','none','#000000',12,true,false,false,'checkbox2',true,10,{labelOutside:true,atlassianCheckbox:true,checked:true,checkedFill:'#0057D8',uncheckedStroke:'#d8dce3'}],
+ [10,110,12,12,'Bamboo','#0057D8','none','#000000',12,true,false,false,'checkbox2',true,10,{labelOutside:true,atlassianCheckbox:true,checked:true,checkedFill:'#0057D8',uncheckedStroke:'#d8dce3'}],
+ [0,135,150,20,'Bitbucket accounts','none','none','#596780',11,true,true,false,null,true,2],
+ [0,160,220,20,'New users will be sent a request to join.','none','none','#000000',12,true,false,false,null,true,2],
+ [230,160,20,20,'','#FF8B00','none','#172B4C',20,true,false,false,'atlassian-alert',false,5],
+ [220,0,240,152,'Multiple accounts\n\nWe will automatically invite any new users to Bitbucket, depending on your account settings.\n\nUpdate your setting or read more','#ffffff','#DFE1E5','#000000',12,true,false,true,null,true,20,{radius:4.56,strokeWidth:1,shadow:true,wrap:true,captionStyles:[['Multiple accounts',{'font-weight':'700'}],['Update your setting',{fill:'#0057d8'}],['read more',{fill:'#0057d8'}]]}],
+]};
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
  if(kind==='Atlassian: Subtle Badge')return [kind,...atlassianBanners.keys()];
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
- if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianCompositeKeys[13]];
+ if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianInlineMessage,atlassianCompositeKeys[13]];
  if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianAvatarSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
@@ -1047,7 +1059,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1892,7 +1904,7 @@ function drawDiagramComposite(template,style,data){
    const markFill=selected?layout?.checkedFill||'#0085fc':paint.fill;
    const frame={...paint,fill:markFill,stroke:stroke||'#adb5bd'};
    if(layout?.atlassianCheckbox){
-    group.append(svg('rect',{x,y,width:w,height:h,rx:Math.min(w,h)*(selected?.1:.15),fill:markFill,stroke:selected?'none':stroke,'stroke-width':1}));
+    group.append(svg('rect',{x,y,width:w,height:h,rx:Math.min(w,h)*(selected?.1:.15),fill:markFill,stroke:selected?'none':layout?.uncheckedStroke??stroke,'stroke-width':1}));
     if(selected)group.append(svg('path',{class:'atlassian-checkbox-mark',d:'M10.4 63.4L36.4 87L90.2 25L81.5 17.3L35.4 70.8L18.1 54.9Z',fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
    }else if(type==='radioButton2')group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...frame}));
    else group.append(svg('rect',{x,y,width:w,height:h,rx:2,...frame}));
@@ -1978,7 +1990,28 @@ function drawDiagramComposite(template,style,data){
   const labelY=layout?.vertical==='top'?y+(layout.top||0)+fontSize:
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
   const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
-  if(layout?.accent&&lines.length===1&&value===initial&&value.endsWith(layout.accent[0])){
+  if(layout?.captionStyles&&value===initial){
+   const ranges=layout.captionStyles.map(([phrase,attributes])=>{
+    const start=value.indexOf(phrase);
+    return {start,end:start+phrase.length,attributes};
+   });
+   let offset=0;
+   lines.forEach((line,index)=>{
+    const start=line?value.indexOf(line,offset):offset;
+    const end=start+line.length;
+    const row=svg('tspan',{x:labelX,y:labelY+index*lineHeight});
+    let cursor=start;
+    for(const range of ranges){
+     const from=Math.max(start,range.start),to=Math.min(end,range.end);
+     if(from>=to)continue;
+     row.append(document.createTextNode(value.slice(cursor,from)));
+     const span=svg('tspan',range.attributes);span.textContent=value.slice(from,to);row.append(span);
+     cursor=to;
+    }
+    row.append(document.createTextNode(value.slice(cursor,end)));label.append(row);
+    offset=end;
+   });
+  }else if(layout?.accent&&lines.length===1&&value===initial&&value.endsWith(layout.accent[0])){
    const [accent,fill]=layout.accent;
    label.textContent=value.slice(0,-accent.length);
    const suffix=svg('tspan',{fill});suffix.textContent=accent;label.append(suffix);
@@ -3597,7 +3630,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
