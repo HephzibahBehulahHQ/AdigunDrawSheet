@@ -211,3 +211,5 @@ Office Communications stencil artwork from the pinned draw.io bundle, JGraph Hol
 Office Concepts stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Office Databases stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Office Devices stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
