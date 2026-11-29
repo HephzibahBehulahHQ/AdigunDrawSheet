@@ -1087,7 +1087,7 @@ const androidQuickscroll=new Map([
 ]);
 const androidDetailShapes=new Map([
  ['Android: Quick Contact',{width:150,height:165,fill:'#ffffff',labels:['Name','Item 1','Item 2'],positions:[[80,78*64/165],[12*160/150,126*64/165],[12*160/150,154*64/165]]}],
- ['Android: Scrollable Tab',{width:185,height:30,fill:'#444444',labels:['One','Tab Two','Tab'],positions:[[8,37],[80,37],[151,37]]}],
+ ['Android: Scrollable Tab',{width:185,height:15,fill:'#444444',labels:['One','Tab Two','Tab'],positions:[[2*160/185,11.5*64/15],[80,11.5*64/15],[183*160/185,11.5*64/15]]}],
  ['Android: Scrollbars',{width:56,height:56,fill:'#999999',labels:[],positions:[]}],
 ]);
 const androidSectionHeaders=new Map([
@@ -2694,17 +2694,16 @@ function geometry(kind,style,chamfer,data,dimensions){
   }
   return art;
  }
- if(androidDetailShapes.has(shape)){
-  const group=svg('g',{opacity:style.opacity??1});
-  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
-  if(shape==='Android: Scrollbars'){
-   group.append(svg('rect',{x:145,y:6,width:8,height:29,rx:2,fill:style.fill}),svg('rect',{x:8,y:54,width:78,height:5,rx:2,fill:style.fill}));
-  }else{
-   group.append(svg('rect',{width:160,height:64,rx:1,...style}));
-   group.append(svg('path',{d:'M41 57H119',stroke:'#33b5e5','stroke-width':4}));
-  }
+ if(shape==='Android: Scrollbars'){
+  const width=dimensions?.width??56,height=dimensions?.height??56;
+  const group=svg('g',{class:'android-scrollbars',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
+  group.append(svg('rect',{width,height,fill:'transparent'}));
+  const paint={fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']};
+  group.append(svg('rect',{x:width-5,width:5,height:Math.max(0,height-7),...paint}),
+   svg('rect',{y:height-5,width:Math.max(0,width-7),height:5,...paint}));
   return group;
  }
+ if(shape==='Android: Scrollable Tab')return svg('rect',{class:'android-scrollable-tab',width:160,height:64,...style});
  const quickscroll=androidQuickscroll.get(shape);
  if(quickscroll){
   const wide=quickscroll.width===58;
@@ -3413,7 +3412,7 @@ function stencilPreview(shape){
  const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidBarTemplate(shape),detail=androidDetailShapes.get(shape),spinner=androidSpinners.get(shape),androidFinal=androidFinalShapes.get(shape);
  const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)?{fill:'#33b5e5',stroke:'#33b5e5','stroke-width':1}:androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5','stroke-width':1}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
- const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke,'stroke-width':template.lineWidth??style['stroke-width']}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'#8c9ca7','stroke-width':1}:style);
+ const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke,'stroke-width':template.lineWidth??style['stroke-width']}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'none'}:style);
  const searchPanel=iosSearchPanels.get(shape);
  const messagePanel=iosMessagePanels.get(shape);
  const iosMiscPreview=iosMiscStencils.get(shape);
@@ -3441,17 +3440,13 @@ function stencilPreview(shape){
   const caption=svg('text',{x:80,y:39,'text-anchor':'middle',fill:control.textColor,'font-size':18});
   caption.textContent=control.label;el.append(caption);
  }
- if(shape==='Android: Quick Contact'){
-  const width=detail.width*64/detail.height;
-  const fit=svg('g',{transform:'translate('+(160-width)/2+' 0) scale('+width/160+' 1)'});
-  fit.append(outline,shapeLabel({kind:shape,name:detail.labels.join('\n'),width:detail.width,height:detail.height,text:{Size:12,Font:'Arial'}},detail.width/160,detail.height/64,true));
+ if(detail){
+  const width=Math.min(160,detail.width*64/detail.height),height=width*detail.height/detail.width;
+  const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
+  fit.append(outline,shapeLabel({kind:shape,name:detail.labels.join('\n'),width:detail.width,height:detail.height,text:{Size:12,Font:'Arial','Font Color':'#ffffff'}},detail.width/160,detail.height/64,true));
   el.replaceChildren(fit);
   return el;
  }
- if(detail)detail.positions.forEach(([x,y],index)=>{
-  const label=svg('text',{x,y,fill:'#ffffff','font-size':7,'text-anchor':x===80?'middle':x>100?'end':'start'});
-  label.textContent=detail.labels[index];el.append(label);
- });
  if(contextBar&&!contextBar.split){
   const ratio=160/contextBar.width;
   const fit=svg('g',{transform:'translate(0 '+(64-30*ratio)/2+') scale('+ratio+' '+ratio+')'});
@@ -3867,7 +3862,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const quickscroll=androidQuickscroll.get(name);
  if(quickscroll)attributes={...quickscroll,name:'',fill:'#33b5e5',stroke:'#66d5f5',lineWidth:1,...attributes};
  const detail=androidDetailShapes.get(name);
- if(detail)attributes={...(name==='Android: Quick Contact'?{lineEnabled:false}:{}),width:detail.width,height:detail.height,fill:detail.fill,stroke:'#8c9ca7',name:detail.labels.join('\n'),text:{Size:12,...(name==='Android: Quick Contact'?{Font:'Arial'}:{'Font Color':'#ffffff'}),'Word Wrap':false},...attributes};
+ if(detail)attributes={lineEnabled:false,width:detail.width,height:detail.height,fill:detail.fill,stroke:'#8c9ca7',name:detail.labels.join('\n'),text:{Size:12,Font:'Arial',...(name==='Android: Quick Contact'?{}:{'Font Color':'#ffffff'}),'Word Wrap':false},...attributes};
  const stencil=libraryStencils.get(name);
  const navigation=androidNavigationStencils.get(name);
  if(navigation){
