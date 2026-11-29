@@ -3380,7 +3380,15 @@ const gcpCoreProductsStencils=new Map(gcpCoreProductsArtwork.map(([id,name,tags,
 const gcpGeneralIconsStencils=new Map(gcpGeneralIconsArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,label],index)=>[
  'GCP / General Icons: '+id+' '+(index+1),{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,label,aspectLocked:true},
 ]));
-const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const network2025RoundedCorner=.03571*.2929;
+const network2025PlatePoints=[[.5,0],[.5,1],[0,.5],[1,.5],...[0,1].flatMap(x=>[0,1].map(y=>[
+ x?1-network2025RoundedCorner:network2025RoundedCorner,
+ y?1-network2025RoundedCorner:network2025RoundedCorner,
+]))];
+const network2025Stencils=new Map(network2025Artwork.map(entry=>[
+ 'Network 2025: '+entry.name,{...entry,points:entry.anchors,network2025:true},
+]));
+const networkVectorStencils=new Map([...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3456,6 +3464,7 @@ const libraryShapes={
  'IBM / Security (Cloud)':[...ibmCloudSecurity.keys()],
  'IBM / Storage':[...ibmCloudStorage.keys()],
  'IBM / Connectors (Cloud)':[...ibmCloudConnectors.keys()],
+ 'Network 2025':[...network2025Stencils.keys()],
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
@@ -5086,7 +5095,46 @@ function drawAlibabaCloudStencil(icon,style){
  return group;
 }
 let vendorGradientSequence=0;
+function network2025Background(data){
+ const color=(data??[]).find(([key])=>key==='Background color')?.[1];
+ return /^#[0-9a-f]{6}$/i.test(color)?color:null;
+}
+function drawNetwork2025Icon(icon,style,data){
+ const group=svg('g',{opacity:style.opacity??1});
+ const edits=new Map(data),defaults=new Map(icon.fields),background=network2025Background(data);
+ const paint=value=>{
+  if(!defaults.has(value))return value;
+  const edited=edits.get(value);
+  return /^(?:#[0-9a-f]{6}|none)$/i.test(edited)?edited:defaults.get(value);
+ };
+ const shape=(tag,attrs)=>svg(tag,{...attrs,fill:paint(attrs.fill),stroke:paint(attrs.stroke)});
+ group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
+ const surface=svg('svg',{width:160,height:64,viewBox:'0 0 1 1',preserveAspectRatio:'none',overflow:'visible'});
+ const draw=(artwork,viewWidth,viewHeight,x,y,width,height)=>{
+  const layer=svg('svg',{x,y,width,height,viewBox:'0 0 '+viewWidth+' '+viewHeight,preserveAspectRatio:'none',overflow:'visible'});
+  for(const [tag,attrs] of artwork)layer.append(shape(tag,attrs));
+  surface.append(layer);
+ };
+ const [w,h,dx,dy]=icon.placement;
+ if(background){
+  const gradient=paint('Background gradient'),id='network-gradient-'+(++vendorGradientSequence);
+  if(gradient!=='none'){
+   const definition=svg('linearGradient',{id,x2:0,y2:1});
+   definition.append(svg('stop',{offset:0,'stop-color':background}),svg('stop',{offset:1,'stop-color':gradient}));
+   const defs=svg('defs',{});defs.append(definition);surface.append(defs);
+  }
+  surface.append(svg('rect',{width:1,height:1,rx:.03571,fill:gradient==='none'?background:'url(#'+id+')'}));
+  if(icon.shadow&&(edits.get('Long shadow')??defaults.get('Long shadow')).toLowerCase()!=='off'){
+   draw(icon.shadow.artwork,icon.shadow.width,icon.shadow.height,0,0,1,1);
+  }
+ }
+ if(background)draw(icon.artwork,icon.viewWidth,icon.viewHeight,(.7-w/2+dx)/1.4,(.7-h/2+dy)/1.4,w/1.4,h/1.4);
+ else draw(icon.artwork,icon.viewWidth,icon.viewHeight,0,0,1,1);
+ group.append(surface);
+ return group;
+}
 function drawVendorIcon(icon,style,data){
+ if(icon.network2025)return drawNetwork2025Icon(icon,style,data);
  const group=svg('g',{opacity:style.opacity??1});
  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
  const surface=svg('svg',{width:160,height:64,viewBox:`0 0 ${icon.viewWidth} ${icon.viewHeight}`,preserveAspectRatio:'none'});
@@ -8039,7 +8087,7 @@ function closestLibraryAnchor(node,target){
  const basic=basicStencils.get(node.kind);
  const arrow=arrowStencils.get(node.kind);
  const flowchart=flowchartStencils.get(node.kind);
- const points=gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??networkVectorStencils.get(node.kind)?.points??libraryImageEntries.get(node.kind)?.points);
+ const points=gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
@@ -8492,7 +8540,20 @@ function editShapeData(node=pages[page].nodes[selected]){
   const result=fields.map(({k,v})=>[k.value.trim(),v.value]).filter(([key,value])=>key||value);
   const keys=new Set(result.map(([key])=>key));
   if(keys.has('')||keys.size!==result.length){message.textContent='Each property needs a unique name.';return;}
-  if(JSON.stringify(result)!==JSON.stringify(node.data||[])){checkpoint();node.data=result;render();}
+  if(JSON.stringify(result)!==JSON.stringify(node.data||[])){
+   checkpoint();
+   const networkIcon=network2025Stencils.get(node.kind);
+   if(networkIcon){
+    const before=Boolean(network2025Background(node.data)),after=Boolean(network2025Background(result));
+    if(before!==after){
+     const [w,h]=networkIcon.placement,width=node.width??networkIcon.width,height=node.height??networkIcon.height;
+     node.width=width*(after?1.4/w:w/1.4);
+     node.height=height*(after?1.4/h:h/1.4);
+     node.x+=(width-node.width)/2;node.y+=(height-node.height)/2;
+    }
+   }
+   node.data=result;render();
+  }
   $('dialog').close();
  })]);
 }
