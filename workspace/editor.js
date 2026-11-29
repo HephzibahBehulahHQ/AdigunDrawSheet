@@ -4462,7 +4462,17 @@ const sysmlGeneralizationSpec={name:'Generalization',tags:'sysml block generaliz
 const sysmlSpecificDependency='SysML / Blocks: Dependency (Specific Type)';
 const sysmlSpecificDependencySpec={...sysmlBlocksDependencySpec,
  labels:[{...sysmlBlocksDependencySpec.labels[0],value:'<<stereotype1>>\ndependency1'}]};
-const paletteRelationshipStencils=new Map([[sysmlSpecificDependency,sysmlSpecificDependencySpec],[sysmlInternalBlockLink,sysmlInternalBlockLinkSpec],...sysmlConnectorPropertyEdges,[sysmlParticipantCompactRelation,sysmlParticipantCompactRelationSpec],[sysmlParticipantRelation,sysmlParticipantRelationSpec],[sysmlParticipantLink,{
+const sysmlBlockConnectors=new Map([
+ ['Property (Connector)','Property',2,[['1',-1,12],['0..*',1,12]]],
+ ['Binding Connector','Binding Connector',2,[['<<equal>>',0,-5],['1',-1,12],['1',1,12]]],
+ ['Bidirectional Connector','Bidirectional Connector',1,
+  [['c1 : association',0,-5],['0..1',-1,12],['p1',-1,-5],['0..*',1,12],['p2',1,-5]]]
+].map(([key,name,weight,labels])=>['SysML / Blocks: '+key,{
+ name,tags:'sysml block '+name.toLowerCase(),edge:true,width:160,height:0,routing:'Orthogonal',
+ style:{endArrow:'none'},weight,
+ labels:labels.map(([value,x,dy])=>({value,x,dy,anchor:x<0?'start':x>0?'end':'middle'}))
+}]));
+const paletteRelationshipStencils=new Map([...sysmlBlockConnectors,[sysmlSpecificDependency,sysmlSpecificDependencySpec],[sysmlInternalBlockLink,sysmlInternalBlockLinkSpec],...sysmlConnectorPropertyEdges,[sysmlParticipantCompactRelation,sysmlParticipantCompactRelationSpec],[sysmlParticipantRelation,sysmlParticipantRelationSpec],[sysmlParticipantLink,{
  edge:true,width:0,height:50,routing:'Straight',style:{dashed:'1'}
 }],[sysmlSetConstraint,{
  edge:true,width:80,height:0,routing:'Straight',style:{dashed:'1',endArrow:'none'},
@@ -4484,7 +4494,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
- 'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys(),...sysmlMultibranchAssociations.keys(),sysmlGeneralization,sysmlMultibranchGeneralization,sysmlDisjointSet,sysmlOverlappingSet,sysmlBlockContainment,sysmlParticipantProperty,sysmlParticipantStructure,sysmlParticipantCompact,...sysmlAssociationStencils.keys(),sysmlParticipant,sysmlConnectorProperty,sysmlConnectorCompartment,sysmlInternalBlock,sysmlProperty,sysmlBlocksPackage,sysmlStandaloneProperty,sysmlNestedProperty,sysmlInitialProperty,...sysmlSpecificProperties.keys(),sysmlSpecificDependency],
+ 'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys(),...sysmlMultibranchAssociations.keys(),sysmlGeneralization,sysmlMultibranchGeneralization,sysmlDisjointSet,sysmlOverlappingSet,sysmlBlockContainment,sysmlParticipantProperty,sysmlParticipantStructure,sysmlParticipantCompact,...sysmlAssociationStencils.keys(),sysmlParticipant,sysmlConnectorProperty,sysmlConnectorCompartment,sysmlInternalBlock,sysmlProperty,sysmlBlocksPackage,sysmlStandaloneProperty,sysmlNestedProperty,sysmlInitialProperty,...sysmlSpecificProperties.keys(),sysmlSpecificDependency,...sysmlBlockConnectors.keys()],
  'SysML / Model Elements':[...sysmlModelNotes.keys(),sysmlTextualBox,sysmlTextualPath,sysmlModel,...sysmlPackageTemplates.keys(),...sysmlSimpleElements.keys(),sysmlViewpoint,...sysmlModelRelationships.keys(),...sysmlFlowDirections.keys()],
  'ArchiMate 2.1':[...archimate2Palette.keys()],
  'Archimate 3.2 / Implementat...':[...archimate3Implementation.keys()],

@@ -868,3 +868,5 @@ SysML Blocks local initial-value Property checkpoint, editor 393aa167fe31. Resto
 SysML Blocks local Property Specific Type checkpoint, editor 763ec74db699. Restored the pinned 300x70 normal-distribution and 100x70 integer variants with editable captions and values. Edge verified order, previews, thin dividers, insertion, edits, search and JSON persistence. Automatic row reflow remains open. The second Dependency follows.
 
 SysML Blocks local second Dependency checkpoint, editor b7ac34652495. Restored the second pinned 160-unit dashed connector with the open target arrow and the distinct stereotype1 caption. Edge verified order, preview, free and attached placement, multiline editing, both search entries and JSON persistence. The Property connector follows.
+
+SysML Blocks local connector checkpoint, editor 11252c4eae10. Restored the decoded Property, Binding Connector and Bidirectional Connector in pinned order with their source widths, stroke weights and editable captions. Edge verified preview, unmarked ends, free and attached placement, label edits, search and JSON persistence. Exact attached elbow geometry remains open.
