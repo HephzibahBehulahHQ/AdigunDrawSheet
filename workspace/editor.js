@@ -2989,7 +2989,8 @@ const aws17GeneralStencils=registerAws17Stencils('General',aws17GeneralArtwork);
 const aws17GroupBadges=registerAws17Stencils('Groups',aws17GroupsArtwork);
 const aws17InternetOfThingsStencils=registerAws17Stencils('Internet of Things',aws17InternetOfThingsArtwork);
 const aws17ManagementToolsStencils=registerAws17Stencils('Management Tools',aws17ManagementToolsArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils]);
+const aws17MessagingStencils=registerAws17Stencils('Messaging',aws17MessagingArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils]);
 const aws17GroupFrames=new Map(aws17GroupsFrames.map(([id,name,width,height,top,fill,stroke,lineWidth,dash,badge])=>[
  'AWS17 / Groups: '+id,{name,width,height,top,fill,stroke,lineWidth,dash,badge},
 ]));
@@ -3012,6 +3013,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Messaging':[...aws17MessagingStencils.keys()],
  'AWS17 / Management Tools':[...aws17ManagementToolsStencils.keys()],
  'AWS17 / Internet of Things':[...aws17InternetOfThingsStencils.keys()],
  'AWS17 / Groups':[...aws17GroupFrames.keys()],
