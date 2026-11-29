@@ -984,3 +984,5 @@ SysML Interactions local Coregion checkpoint, editor c69af2f571f6. Restored the 
 SysML Interactions local Creation/Destruction Event checkpoint, editor 807dfeedb670. Restored two editable participants, the activation bar, native messages and dashed stem ending in the pinned X marker. Edge verified order, preview, six attached edges, marker, movement, edits, search and JSON persistence. Next is Duration Constraint.
 
 SysML Interactions local Duration Constraint checkpoint, editor 8265ddd80f22. Restored the pinned rotated dimension, dashed User lifeline and three editable native messages. Edge verified order, preview, source endpoints, movement, duration and message edits, search and JSON persistence. Next is Time Constraint.
+
+SysML Interactions local Time Constraint checkpoint, editor 9e1e684b57e7. Restored both dashed lifelines, the two native messages, and editable timing constraint and observation. Edge verified source order, preview, endpoints, shared-junction movement, edits, search and JSON persistence. Next is Message.
