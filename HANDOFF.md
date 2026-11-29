@@ -1078,3 +1078,143 @@ Value Stream Mapping local Workcell and Inventory Box checkpoint, editor 17f7b62
 Value Stream Mapping local Push Arrow checkpoint, editor 92fc71e44afe. Restored the pinned striped shaft, filled tip and source anchors. Edge verified order, geometry, resizing, label edit, search and JSON persistence. Next is Supermarket.
 
 Value Stream Mapping local Supermarket checkpoint, editor ca37407e05ad. Restored the pinned open-sided shelves, 60x100 bounds and perimeter connection points. Edge verified order, preview, resized attachment, caption editing, search and JSON persistence. Next is Material Pull.
+
+Value Stream Mapping local FIFO Lane checkpoint, editor 74e037be8eda. Restored the pinned 100x50 lane, fixed-height caption band, three stock markers, 12 anchors and editable maximum capacity. Edge verified palette order, preview, resizing, attachment, capacity editing, search and JSON round trip. Next is Safety Stock.
+
+Value Stream Mapping local Safety Stock checkpoint, editor b56227645e4d. Restored the pinned 40x100 outline, runs at 34 and 66 percent of height, two-pixel strokes and 16 perimeter anchors. Edge verified palette order, preview, resizing, attachment, caption editing, search and JSON round trip. Next is Truck Shipment.
+
+Value Stream Mapping local Truck Shipment checkpoint, editor 221849bb0f22. Restored both pinned body panels, wheels, 12 anchors and the separately editable nested delivery schedule. Edge verified order, preview, composition, attachment, editing, search and JSON round trip. Next is Production Control.
+
+Value Stream Mapping local schedule checkpoint, editor 278de6dd82c2. Restored Production Control and Other Information with pinned two-pixel outlines, 100x70 bounds, multiline captions and 16 perimeter anchors each. Edge verified palette order, both previews and defaults, resized attachment, caption editing, search and JSON round trip. Next is Go See Production Scheduling.
+
+Value Stream Mapping local Go See Production Scheduling checkpoint, editor 0f0328a95b30. Decoded lean_mapping.xml from the pinned stencil bundle and restored the binocular geometry, 92x60 palette bounds and six authored anchors. Edge verified order, preview, resizing, attachment, caption editing, search and JSON round trip. Next is Kaizen Lightening Burst.
+
+Value Stream Mapping local Kaizen Lightening Burst checkpoint, editor b7d8893d625c. Restored the pinned scalloped outline, eight connection points and the 74x24 independently editable rectangle from the palette composition. Edge verified palette order, preview, nested insertion, attachment, editing, search and JSON round trip. Next is Kanban Post.
+
+Value Stream Mapping local Kanban Post and Load Leveling checkpoint, editor 8b842769e89a. Restored both pinned vectors in order, including their source view dimensions and all eight anchors each. Edge verified previews, insertion, resizing, attachment, label editing, search and JSON round trip. Next is Move by Forklift.
+
+Value Stream Mapping local Move by Forklift and MRP/ERP checkpoint, editor 837f9861f1b3. Restored both pinned vectors in order, including the forklift one-pixel roof, MRP/ERP cylinder, and all twelve source anchors. Edge verified previews, insertion, resizing, attachment, label editing, search and JSON round trip. Next is Operator.
+
+Value Stream Mapping local Operator, Quality Problem and Verbal Information checkpoint, editor 9a245d67b0db. Restored pinned geometry, 22 source anchors and editable Quality Problem caption with its bold 24 px default. Edge verified order, previews, insertion, resized attachment, editing, search and JSON round trip. Next is FIFO Sequence.
+
+Value Stream Mapping local FIFO Sequence checkpoint, editor 3ea7f0b50af6. Restored the pinned rails, interrupted arrow, editable 20 px FIFO caption and 12 source anchors. Edge verified order, preview, insertion, resizing, attachment, editing, search and JSON round trip. Next is Production Kanban.
+
+Value Stream Mapping local Production and Withdrawal Kanban checkpoint, editor 2a66ea29e318. Restored pinned cards, dashed routing, withdrawal hatching, editable captions and fixed-pixel anchor offsets. Edge verified both in palette order, including previews, resizing, attachment, editing, search and JSON round trip. Next is Signal Kanban.
+
+Value Stream Mapping local Signal Kanban and Sequenced Pull Ball checkpoint, editor efe21c8666c4. Restored the pinned signal triangle, dashed route and fixed attachment offsets plus the pull ball rings and eight authored anchors. Edge passed preview, insertion, resize, attachment and JSON checks, plus caption editing for all three Kanban cards. Next is Rail Shipment.
+
+Value Stream Mapping local Rail Shipment and Air Freight checkpoint, editor d97e414739d1. Restored the pinned rail geometry and all aircraft path operations with 20 authored anchors across both templates. Edge verified order, previews, insertion, resized attachment, editing, search and JSON round trip. Next is Warehouse.
+
+Value Stream Mapping local Warehouse checkpoint, editor 615f7d3cdb0b. Restored the pinned 100x60 geometry, 16 perimeter anchors and width-based circular door handle. Edge verified palette order, preview, resizing, attachment, label editing, search and JSON round trip. Next is Timeline.
+
+Value Stream Mapping Timeline geometry checkpoint, editor e8d6e3e9b432. Edge verified palette order, source defaults, resized path, step editing through Edit Data and JSON persistence. The six source drag handles remain to be implemented before moving to Cross-Dock.
+
+Value Stream Mapping Timeline handle checkpoint, editor a891fac95031. Added six selected-shape handles with bounded horizontal offsets, vertical level switching and existing undo transaction support. Edge verified all six controls, dispatched drag events and JSON persistence. Next is Cross-Dock.
+
+Value Stream Mapping local Cross-Dock and Orders checkpoint, editor f5b9a0c558ad. Restored pinned routing arcs, stacking strokes, editable Orders label and 32 authored anchors. Edge verified order, previews, insertion, resizing, attachment, caption editing, search and JSON persistence. Next is Batched Kanban.
+
+Value Stream Mapping local Batched Kanban and Control Center checkpoint, editor 196ba3e8491a. Edge verified palette order, pinned outlines, fixed card offsets and minimum span, resized attachment, label editing, search and JSON round trip. Next is Shipments.
+
+Value Stream Mapping local Shipments checkpoint, editor c897f517707c. Restored the pinned flex-arrow entry as a native connector. Edge verified palette order, preview, insertion, endpoint movement, search and JSON persistence. Next is Manual Information.
+
+Value Stream Mapping local Manual and Electronic Information checkpoint, editor c22df0eae168. Restored both native information-flow edges from the pinned renderer, with the default Daily and Monthly captions. Edge verified the closing palette order, both previews, moving endpoints, caption editing, search and JSON persistence. The local palette now contains 40 entries.
+
+Value Stream Mapping palette inventory audit passed in Edge. Evaluated the pinned Sidebar-LeanMapping.js registration and compared all 40 ordered names against rendered buttons. Every entry had an SVG preview. This audit covers inventory and preview presence, with per-stencil behavior recorded above. Next menu is Data Flow Diagram. Its pinned Sidebar-DFD.js has 24 direct entries and one External Entity composite. Current code uses a single External Entity outline, while the pinned template includes an independently editable Id child. Audit the DFD entries in source order.
+
+Data Flow Diagram opening checkpoint, editor 0dd7e7a9f1be. Compared Start / End, Activity, Decision and Reference to pinned Sidebar-DFD.js and mxDFD.js. Restored source dimensions, Start geometry and dynamic anchors, plus Decision and Reference perimeters. Edge verified opening order, previews, insertion, resized Start, attachments and JSON persistence. Next is Product / Result.
+
+Data Flow Diagram Product / Result and Order / Command checkpoint. Edge verified pinned order, proportional parallelogram, fixed 15 px manual-input slant, resized connector attachment and JSON round trip. Next is Information / Data Carrier / SOP.
+
+Data Flow Diagram document, south triangle and archive checkpoint. Edge verified mirrored document preview and insertion, pinned triangle and archive paths, resized attachment and JSON persistence. Next is Check.
+
+Data Flow Diagram Check and Check 2 checkpoint. Restored the pinned proportional hexagon, height-dependent Check 2 inset, separate chevron stroke and authored anchors. Edge verified palette order, previews, distinct resize behavior, attachment and JSON round trip. Next is Data Process.
+
+Data Flow Diagram Data Process and state checkpoint. Restored ellipse attachment for the four adjacent symbols, pinned resize-dependent double ring and editable Stop State stroke default. Edge verified order, previews, dimensions, aspect settings, attachment, resizing and JSON round trip. Next is Data Store.
+
+Data Flow Diagram open Data Store variants and Data Store with ID checkpoint. Restored source fill and strokes, fixed 30 px ID divider, left-aligned text and eight authored ID store anchors. Edge verified order, previews, bounds, resize, attachment, label editing and JSON persistence. Next is Entity.
+
+Data Flow Diagram Entity checkpoint. Restored the 20 px swimlane header, white default, editable header text and native containment with vertical stacking on insertion. Edge verified preview, width matching, container growth, caption editing and JSON persistence. Reordering existing rows by drag remains unverified. Next is Object.
+
+DFD Object, Oval Process and cylindrical Data Store checkpoint. Verified source cloud and ellipse, restored cylinder curves and resize cap, and added pinned attachment points. Edge verified ordered previews, insertion bounds, resized rim, attachment and JSON round trip. Next is External Entity.
+
+DFD External Entity checkpoint. Restored the pinned beveled outline, shading, fixed-offset anchors and independently editable nested Id rectangle. Edge verified preview, insertion, child linkage, resize, attachment, editing and JSON persistence. Next is Loop.
+
+DFD closing entries checkpoint. Restored Loop's pinned arcs and six anchors and converted the final Directional Connector into a native edge with a classic arrowhead. Edge verified the 25-entry palette count, closing order, previews, resized Loop attachment, movable connector endpoint and JSON persistence. Next is the full DFD inventory comparison before UML.
+
+DFD full-palette audit passed in local Edge. Evaluated pinned Sidebar-DFD.js and compared all 25 ordered display names, preserving the three Data Store variants, all preview presence, all source insertion dimensions, the composite child and the final edge endpoints. The combined diagram passed JSON validation. Next menu is UML.
+
+Pinned UML source is src/main/webapp/js/grapheditor/Sidebar.js, addUmlPalette. Its first entries are Object, Interface and a composite Class, while the local legacy UML list starts with Actor. Start with Object and keep the existing UML 2.5 menu separate.
+
+UML Object and Interface checkpoint. Restored the first two pinned entries, 110x50 insertion dimensions, object caption and separately editable stereotype and bold interface name. Edge verified order, preview, insertion, editing and JSON. Next is the composite Class.
+
+UML Class checkpoint. Restored the pinned 160x90 Classname swimlane, 26 px header and nested field, divider and method. Edge verified preview, composition, moving-shape membership, independent row edits and JSON persistence. Class collapse and child reflow on parent resize remain open before moving to Class 2.
+
+UML Class interaction checkpoint. Added mouse and keyboard collapse and expansion with persisted expanded height, child visibility and width reflow on canvas resize. Edge verified collapse, expansion, JSON, independent row edits, and simulated pointer resize and cancellation. Next is Class 2.
+
+UML Class 2 checkpoint. Restored the pinned 140x110 transparent swimlane with an unbolded title and three independently editable field rows. Edge verified ordered previews, insertion of both Class variants, collapse, expansion, row editing and JSON persistence. Next is Item 1.
+
+UML Item 1 and Item 2 checkpoint. Restored source sizing, captions, east/west anchors and Item 2's pinned stencils/clipart/Gear_128x128.png (104x122 intrinsic, 16x16 configured). Edge verified order, asset decoding, insertion, attachment, editing and JSON round trip. Next is Divider.
+
+UML Divider, Spacer and Title checkpoint. Restored the three ordered entries and pinned dimensions, one-pixel divider stroke, transparent spacer, bold centered editable title and its side anchors. Edge verified previews, insertion, attachment, editing, source-tag search and JSON. Next is Component.
+
+UML Component checkpoint. Restored the first Component variant with editable annotation and name, the pinned module badge and its parent-relative placement. Edge verified preview, insertion, simulated resize and cancellation, editing and JSON. Next is the Component variant with attributes.
+
+UML Component with Attributes checkpoint. Restored the pinned named section, divider, two independently editable attributes and separate component badge at the source-relative offset. The pinned module and component badge formulas coincide at these 20x20 dimensions. Edge verified both Component variants, including preview, insertion, simulated resize/cancel, field editing and JSON persistence. Next is Block.
+
+UML Block checkpoint. Restored the pinned south-facing cube, 10 px bevel, rotated anchors and editable underlined label. Edge verified its ordered preview, dimensions, resize, attachment, editing and JSON persistence. Next is Module.
+
+UML Module checkpoint. Restored the pinned 100x50 standalone Module, fixed tab geometry, resize-sensitive anchors and editable caption. Edge verified ordered preview, insertion, resized geometry, tab attachment, editing and JSON. Next is Package.
+
+UML Package checkpoint. Restored the pinned 70x50 package, fixed left 40x14 tab, bold editable caption and source tab anchors. Edge verified ordered preview, insertion, resized geometry, attachment, editing and JSON. Next is Object with Attributes.
+
+UML Object with Attributes checkpoint. Restored the second pinned Object entry with its underlined bold heading, divider and three independently editable fields. The internal key distinguishes it from the first Object while retaining the source display name. Edge verified ordered preview, insertion, edits and JSON persistence. Next is Entity.
+
+UML Entity checkpoint. Restored the pinned 180x90 Entity, shaded table heading, and independently editable table name, key and field cells with the source defaults. Edge verified order, preview, editing and JSON persistence. Next is the following Object entry in the pinned sidebar.
+
+UML Class 3, Class 4 and Class 5 checkpoint. The first entries after Entity use object-instance search tags but are displayed as Class 3–5 in the pinned source. Restored all three in order with distinct divider layouts and editable names, plus Class 5's independent field and method. Edge verified previews, dimensions, editing and JSON round trip.
+
+UML Interface 2 checkpoint. Restored the pinned 190x140 interface with italic stereotype, bold name, two fields, two methods and two dividers. Edge verified order, preview, insertion, independent editing and JSON persistence. Next is Provided/Required Interface.
+
+UML Provided/Required Interface and standalone Required Interface checkpoint. Restored the pinned quadratic sockets, stroke-dependent ball inset, side anchors and editable captions. Edge verified order, previews, 20x20 and 10x20 insertion bounds, attachment, edits and JSON. Next is the separate encoded Required Interface template.
+
+UML Required Interface connector checkpoint. Decoded the second Required Interface template and restored the native edge, left-pointing half-circle marker and source terminal positions using native waypoints. Edge verified palette order, preview, movable endpoint and JSON round trip. Next is Lollipop Notation.
+
+UML Lollipop Notation checkpoint. Decoded the pinned 40x10 composite and restored both native connector segments, half-circle and 10 px oval marker, and shared movable center waypoint. Edge verified palette order, preview, linked movement and JSON round trip.
+
+UML Boundary Object, Entity Object and Control Object checkpoint. Restored source order, dimensions, geometry and editable captions. Edge verified previews, insertion, Entity ellipse attachment, caption editing and JSON persistence. Next is Actor.
+
+UML Actor and Use Case checkpoint. Restored the ordered 30x60 Actor with source body and eight connection points, and 140x70 Use Case with ellipse attachment. Edge verified both previews, labels, insertion, attachment, editing and JSON persistence. Next is Start.
+
+UML Start checkpoint. Restored the pinned inset black marker, red outline and native red outgoing transition with an open head. Edge verified palette order, preview, insertion, movement of the free endpoint and JSON persistence.
+
+UML Activity checkpoint. Restored the pinned rounded 120x40 Activity, source colors, editable label and red connector with an open head. Edge verified ordered preview, insertion, movable endpoint and JSON round trip. Next is Composite State.
+
+UML Composite State checkpoint. Restored the pinned rounded state, fixed header, nested editable Subtitle and native red transition. Edge verified order, preview, insertion, subtitle editing, transition attachment and JSON round trip. Next is Condition.
+
+UML Condition checkpoint. Restored the pinned 80x40 diamond, red open-arrow yes/no branches, authored endpoint directions and editable labels. Edge verified palette order, preview, insertion, branch attachment, independent caption editing and JSON round trip. Next is Fork.
+
+UML Fork/Join and End checkpoint. Restored the pinned red six-pixel bar with native outgoing transition and the End state with separate inner and outer rings. Edge verified order, previews, insertion dimensions, attachment, free endpoint movement and JSON. Next is Lifeline.
+
+UML Lifeline checkpoint. Restored the pinned 100x300 lifeline with 40 px header, dashed stem and editable :Object label. Edge verified preview, insertion, clamped stem attachment, horizontal connecting route for overlapping lifelines, editing and JSON. Full sequence waypoint and self-message behavior remain pending. Next is Actor Lifeline.
+
+UML participant lifelines checkpoint. Restored Actor, Boundary, Entity and Control lifelines in source order after standard Lifeline. They share the 40 px head area, dashed stem and horizontal routing. Edge verified all five previews and insertion dimensions, participant label edits, horizontal stem attachment and JSON. Next is Frame.
+
+UML Frame checkpoint. Restored the source frame and title tab, transparent body, and editable heading text and tab dimensions through Edit Data. Edge verified palette order, preview, resizing and JSON. The upstream direct tab-size handle remains pending. Next is Destruction.
+
+UML Destruction checkpoint. Restored the pinned 30x30 cross, three-pixel stroke, center anchor and placement on a lifeline stem. Edge verified order, preview, insertion, lifeline membership, attachment and JSON. Next is Activation Bar.
+
+UML Found Message checkpoint. The pinned entry after Destruction is Found Message, a 10x80 activation bar with a native incoming dispatch edge, oval source marker and block arrow. Edge verified order, preview, editable message caption, lifeline placement and JSON persistence. Continue at the next activation/message composite in the pinned sidebar.
+
+UML Synchronous Invocation checkpoint. Restored the pinned 10x80 activation bar with native dispatch and dashed return messages attached at source heights. Edge verified order, preview, node/edge topology, independent return caption editing and JSON persistence. Next is Self Call.
+
+UML Self Call checkpoint. Restored pinned activation placement, source point, 30 px loop and native connector with editable label. Edge verified order, preview, insertion, movable source, label editing and JSON persistence. Next is the callback activation composite.
+
+UML Callback and Activation Bar checkpoint. Restored the pinned right-side callback and dashed return, editable labels, and standalone 10x80 activation bar with lifeline placement. Edge verified ordered previews, both callback edge directions, independent editing, activation attachment and JSON. Next is Found Message 1.
+
+UML standalone sequence messages checkpoint. Restored Found Message 1, Found Message 2, Message and Return in pinned order with source spans, marker variants, editable captions and reversed dashed Return. Edge verified previews, native insertion and JSON. Next is the named UML relation.
+
+UML numbered relation checkpoint. Restored Relation 1, Association 1, Aggregation 1 and Composition 1 in pinned order with native orthogonal edges, source spans, marker fills and editable names or multiplicities. Edge verified previews, insertion, independent labels and JSON round trip. Next is the following relation variant.
+
+UML closing relation checkpoint. Restored the last ten pinned entries from Relation 2 through Association 3, including marker fill and size variants, special Inner Class and Terminate markers, editable Relation 2 multiplicities, and native edge insertion. Edge verified closing order, previews, editing and JSON. The local palette has 65 entries. Next is full pinned UML inventory comparison.
+
+UML pinned inventory audit passed in local Edge. Evaluated addUmlPalette from the pinned shared sidebar and matched all 65 ordered names, accounting for duplicate Object and Required Interface keys. Every entry rendered a preview and inserted successfully. The combined 107-node, 33-edge diagram passed JSON validation. This inventory audit does not close the pending direct Frame tab handle and full sequence routing work. Next menu is UML 2.5, starting by reconciling the existing checkpoint with the pinned inventory.

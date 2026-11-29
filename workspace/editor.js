@@ -3084,31 +3084,30 @@ function miscTableCells(template){
  return template.cells?.slice()??Array.from({length:template.columns*template.rows},(_,index)=>template.numbered?'Value '+(index+1):'');
 }
 const dataFlowShapes=new Map([
- ['Start / End',80,30,'Rounded Rectangle'],
+ ['Start / End',80,30],
  ['Activity / Process / Entity / External Interactor',100,50,'Rectangle'],
  ['Decision / Entity Relationship',60,50,'Diamond'],
  ['Reference',30,30,'Ellipse'],
  ['Product / Result',100,50,'Parallelogram'],
  ['Order / Command',100,50,'Manual Input'],
  ['Information / Data Carrier / SOP',100,70,'Document'],
- ['Information/Data Carrier/SOP / Stop State',60,60,null,'M3 3H157L80 61Z'],
- ['Final Report / Archive',60,60,null,'M3 3H157L80 61Z M19 14H141'],
- ['Check',100,50,'Hexagon'],
- ['Check 2',100,50,null,'M22 2H138L158 32L138 62H22L2 32Z M138 2L117 32L138 62'],
+ ['Information/Data Carrier/SOP / Stop State',60,60,null,'M0 0H160L80 64Z'],
+ ['Final Report / Archive',60,60,null,'M0 0H160L80 64Z'],
+ ['Check',100,50],
+ ['Check 2',100,50],
  ['Data Process',30,30,'Ellipse'],
  ['Data Process / State',60,60,'Ellipse'],
  ['Multiple Process / Start State / Multi State',60,60,'Double Ellipse'],
  ['Stop State',60,60,'Ellipse'],
- ['Data Store',100,30,null,'M1 3H159 M1 61H159','Open Sides'],
- ['Data Store',100,30,null,'M159 3H1V61H159','Open Right'],
- ['Data Store with ID',100,30,null,'M159 3H1V61H159 M31 3V61'],
- ['Entity',100,50,'Swimlane/Container'],
+ ['Data Store',100,30,null,null,'Open Sides'],
+ ['Data Store',100,30,null,null,'Open Right'],
+ ['Data Store with ID',100,30],
+ ['Entity',100,50],
  ['Object',120,120,'Cloud'],
  ['Oval Process',100,50,'Ellipse'],
  ['Data Store',60,80,'Cylinder/Database',null,'Cylinder'],
- ['External Entity',100,100,null,'M2 2H130L158 16V62H28L2 48Z M2 2L28 16H158 M28 16V62'],
- ['Loop',80,30,null,'M6 8Q6 1 14 1H146Q154 1 154 8V56Q154 63 146 63H14Q6 63 6 56Z M149 12L11 51'],
- ['Directional Connector',50,50,'Directional Connector'],
+ ['External Entity',100,100],
+ ['Loop',80,30],
 ].map(([name,width,height,base,path,variant])=>[
  'DFD: '+name+(variant?' ('+variant+')':''),{name,width,height,base,path},
 ]));
@@ -5225,7 +5224,312 @@ const valueStreamMaterialPullStencil={...valueStreamBoatStencil,name:'Material P
  points:[[.5,0],[.5,1],[0,.5],[.98,.5],[.144,.144],[.144,.845],[.845,.845]],
  artwork:[['path',{d:'M73.2 7.36A48.27 49.59 0 1 0 95.53 61.91',fill:'none',stroke:'Line color','stroke-width':2}],
   ['path',{d:'M90.71 61.91L97.94 49.51L100 64.38Z',fill:'Fill color',stroke:'Line color','stroke-width':2}]]};
-const networkVectorStencils=new Map([[valueStreamMaterialPull,valueStreamMaterialPullStencil],[valueStreamSupermarket,valueStreamSupermarketStencil],[valueStreamPushArrow,valueStreamPushStencil],[valueStreamWorkcell,valueStreamWorkcellStencil],[valueStreamInventory,valueStreamInventoryStencil],...valueStreamProcesses,[valueStreamCustomer,valueStreamCustomerStencil],[valueStreamBoat,valueStreamBoatStencil],[valueStreamDataBox,valueStreamDataStencil],[sysmlStereotypeEdge,sysmlStereotypeEdgeSpec],[sysmlStereotypeCompact,sysmlStereotypeCompactStencil],[sysmlStereotypeNode,sysmlStereotypeNodeStencil],[sysmlStereotypePanel,sysmlStereotypePanelStencil],...sysmlStereotypeNoteKinds.map(kind=>[kind,sysmlStereotypeNoteStencil]),...sysmlProfilePairs,...sysmlProfileShapes,[sysmlTraceDependency,sysmlTraceStencil],[sysmlTracedFrom,{...sysmlTraceCalloutStencil,name:'Refine Callout',tags:'sysml requirement refine callout traced from'}],[sysmlTracedTo,sysmlTraceCalloutStencil],[sysmlRefineDependency,sysmlRefineDependencyStencil],[sysmlRefineCallout,sysmlRefineCalloutStencil],[sysmlRefinedByCallout,sysmlRefineCalloutStencil],[sysmlVerifyDependency,sysmlVerifyDependencyStencil],[sysmlVerifyCallout,sysmlVerifyCalloutStencil],[sysmlVerifiedByCallout,sysmlVerifyCalloutStencil],[sysmlSatisfyCallout,sysmlSatisfyCalloutStencil],[sysmlSatisfiedByCallout,sysmlSatisfyCalloutStencil],[sysmlSatisfyDependency,sysmlSatisfyDependencyStencil],[sysmlDeriveCallout,sysmlDeriveCalloutStencil],[sysmlDerivedFromCallout,sysmlDeriveCalloutStencil],[sysmlDeriveDependency,sysmlDeriveDependencyStencil],[sysmlMasterCallout,sysmlMasterCalloutStencil],[sysmlCopyDependency,sysmlCopyDependencyStencil],[sysmlRequirementContainment,sysmlRequirementContainmentStencil],[sysmlRequirementDiagram,sysmlRequirementDiagramStencil],[sysmlRequirement,sysmlRequirementStencil],[sysmlRequirementTestCase,sysmlRequirementTestCaseStencil],[sysmlGeneralAllocation,sysmlGeneralAllocationStencil],[sysmlAllocationPartition,sysmlAllocationPartitionStencil],[sysmlAllocationPartitionAction,sysmlAllocationPartitionActionStencil],[sysmlAllocationActivity,sysmlAllocationActivityStencil],[sysmlAllocationIbd,sysmlAllocationIbdStencil],[sysmlAllocationIbdPart,sysmlAllocationIbdPartStencil],[sysmlAllocationComment,sysmlAllocationCommentStencil],[sysmlAllocatedStereotype,sysmlAllocatedStereotypeStencil],[sysmlAllocationBlock,sysmlAllocationBlockStencil],[sysmlConditionalExtend,sysmlExtendConditionStencil],[sysmlUseCaseSubject,sysmlSubjectStencil],[sysmlUseCaseActor,sysmlUseCaseActorStencil],[sysmlUseCaseActorBox,sysmlUseCaseActorBoxStencil],[sysmlUseCase,sysmlUseCaseStencil],[sysmlUseCaseExtensions,sysmlUseCaseExtensionsStencil],[sysmlTerminateNode,sysmlTerminateStencil],[sysmlSubmachine,sysmlSubmachineStencil],[sysmlStateMachine,sysmlStateMachineStencil],[sysmlSimpleState,sysmlSimpleStateStencil],[sysmlDetailedState,sysmlDetailedStateStencil],[sysmlStateList,sysmlStateListStencil],[sysmlStateRegion,sysmlStateRegionStencil],...sysmlStateActions,...sysmlSolidPseudoStates,...sysmlHistoryStencils,[sysmlFinalState,sysmlFinalStateStencil],[sysmlExitPoint,sysmlExitPointStencil],[sysmlEntryPoint,sysmlEntryPointStencil],...sysmlCompositeStencils,[sysmlChoice,sysmlChoiceStencil],[sysmlInteractionMessage,sysmlInteractionMessageStencil],[sysmlTimeConstraint,sysmlTimeConstraintStencil],[sysmlDurationConstraint,sysmlDurationStencil],[sysmlDurationDimension,sysmlDurationDimensionStencil],[sysmlCoregion,sysmlCoregionStencil],[sysmlCoregionDot,sysmlCoregionDotStencil],[sysmlStateInvariant,sysmlStateInvariantStencil],[sysmlContinuation,sysmlContinuationStencil],[sysmlCombinedFragment,sysmlCombinedFrame],[sysmlCombinedOperand,sysmlCombinedOperandStencil],[sysmlInteractionUse,sysmlInteractionUseStencil],[sysmlExecutionBar,sysmlExecutionStencil],[sysmlExecutionBox,sysmlExecutionStencil],[sysmlLifeline,sysmlLifelineStencil],[sysmlSequenceDiagram,sysmlSequenceDiagramStencil],[sysmlStructuredActivity,sysmlStructuredActivityStencil],[sysmlInterruptRegion,sysmlInterruptRegionStencil],...sysmlActivityPartitionStencils,[sysmlActivityAssociation,sysmlActivityAssociationFrame],...sysmlProbabilityBranchStencils,...sysmlObjectFlowStencils,[sysmlObjectPortFlow,sysmlObjectFlowRounded],[sysmlControlFlow,sysmlControlFlowStencil],[sysmlDashedControlFlow,sysmlControlFlowStencil],...sysmlRateCards,[sysmlRateFrame,sysmlRateFrameStencil],[sysmlRateAction,sysmlRateActionStencil],[sysmlProbability,sysmlProbabilityStencil],[sysmlProbabilityFrame,sysmlProbabilityFrameStencil],[sysmlParameterSet,sysmlParameterSetStencil],[sysmlParameterActivitySet,sysmlParameterActivitySetStencil],[sysmlOverwrite,sysmlOverwriteStencil],[sysmlOptional,sysmlOptionalStencil],[sysmlOptionalFrame,sysmlOptionalFrameStencil],[sysmlObjectNode,sysmlObjectNodeStencil],[sysmlObjectPin,sysmlObjectPinStencil],[sysmlNoBuffer,sysmlNoBufferStencil],[sysmlMergeNode,sysmlMergeNodeStencil],...sysmlLocalConditionParts.map(part=>[part.kind,part]),[sysmlIsStreamFrame,sysmlIsStreamFrameStencil],[sysmlIsStream,sysmlIsStreamStencil],[sysmlIsStreamFilled,sysmlIsStreamFilledStencil],[sysmlIsControl,sysmlIsControlStencil],[sysmlJoin,sysmlJoinStencil],[sysmlInitialNode,sysmlInitialNodeStencil],[sysmlFork,sysmlForkStencil],[sysmlFlowFinal,sysmlFlowFinalStencil],[sysmlDecision,sysmlDecisionStencil],[sysmlActivityParameter,sysmlActivityParameterStencil],[sysmlControlOperator,sysmlControlOperatorStencil],
+const valueStreamFifoLane='Value Stream Mapping: FIFO Lane';
+const valueStreamFifoLaneStencil={name:'FIFO Lane',tags:'value stream lean mapping fifo lane first in first out',
+ width:100,height:50,aspectLocked:false,previewBox:'-2 -2 104 54',
+ fields:[...sysmlPackageFields,['Capacity','MAX=XX']],
+ points:[[0,1],[1,1],[.5,0],[0,.25],[0,.5],[0,.75],[1,.25],[1,.5],[1,.75],[.25,1],[.5,1],[.75,1]]};
+const valueStreamSafetyStock='Value Stream Mapping: Safety Stock';
+const valueStreamSafetyStockStencil={...valueStreamBoatStencil,name:'Safety Stock',
+ tags:'value stream lean mapping buffer safety stock',width:40,viewWidth:40,labelPlacement:'center',
+ points:sysmlActivityPerimeter,artwork:[
+  ['rect',{width:40,height:100,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['path',{d:'M0 34H40M0 66H40',fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamTruck='Value Stream Mapping: Truck Shipment';
+const valueStreamTruckSchedule='2x per\nWeek';
+const valueStreamTruckStencil={...valueStreamBoatStencil,name:'Truck Shipment',tags:'value stream lean mapping truck shipment',
+ points:[[0,0],[.25,0],[.5,0],[0,.25],[0,.5],[0,.75],[.6,.35],[1,.5],[1,.75],[.25,1],[.5,.8],[.75,1]],
+ artwork:[
+  ['rect',{width:60,height:80,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['rect',{x:60,y:35,width:40,height:45,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ...[25,75].map(cx=>['circle',{cx,cy:90,r:10,fill:'Line color',stroke:'Line color','stroke-width':2}])
+ ]};
+const valueStreamSchedules=new Map([
+ ['Production Control','Production\nControl'],['Other Information','Other\nInformation']
+].map(([name,label])=>['Value Stream Mapping: '+name,{
+ ...valueStreamBoatStencil,name,label,tags:'value stream lean mapping schedule '+name.toLowerCase(),
+ height:70,viewHeight:70,labelPlacement:'center',fontSize:12,text:{'Word Wrap':true},
+ points:sysmlActivityPerimeter,artwork:[['rect',{width:100,height:70,fill:'Fill color',stroke:'Line color','stroke-width':2}]]
+}]));
+const valueStreamGoSee='Value Stream Mapping: Go See Production Scheduling';
+const valueStreamGoSeeStencil={...valueStreamBoatStencil,name:'Go See Production Scheduling',
+ tags:'value stream lean mapping go see production scheduling',width:92,height:60,viewWidth:92,viewHeight:59.67,
+ points:[[.35,0],[.88,.01],[0,.75],[.675,.75],[.12,1],[.55,1]],
+ artwork:[
+  ['path',{d:'M19 33.67A17 24 0 0 1 43 33.67',fill:'none',stroke:'Line color','stroke-width':2}],
+  ...[11,51].map(cx=>['ellipse',{cx,cy:44.67,rx:11,ry:15,fill:'Fill color',stroke:'Line color','stroke-width':2}]),
+  ['path',{d:'M56 30.67L76.12 3.57M76 3.67A6.68 8.16 0 0 1 86 3.67M85.9 3.47L92 15.67M4.8 32.37L27.2 2.67M27 2.9A6.7 8.66 0 0 1 37 2.9M36.9 2.57L42.99 14.89',fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamKaizen='Value Stream Mapping: Kaizen Lightening Burst';
+const valueStreamKaizenInset={x:8,y:8,width:74,height:24};
+const valueStreamKaizenArcEnds=[
+ ...[10,20,30,40,50,60,70,80,90].map(x=>[x,0]),...[10,20,30,40].map(y=>[90,y]),
+ ...[80,70,60,50,40,30,20,10,0].map(x=>[x,40]),...[30,20,10,0].map(y=>[0,y])
+];
+const valueStreamKaizenStencil={...valueStreamBoatStencil,name:'Kaizen Lightening Burst',
+ tags:'value stream lean mapping kaizen lightening lightning burst',width:90,height:40,viewWidth:90,viewHeight:40,
+ points:[[.5,.09],[.5,.91],[0,.5],[1,.5],[0,0],[0,1],[1,0],[1,1]],
+ artwork:[
+  ['path',{d:'M0 0'+valueStreamKaizenArcEnds.map(([x,y])=>'A6 8 0 0 0 '+x+' '+y).join('')+'Z',
+   fill:'Fill color',stroke:'Line color','stroke-width':2,'stroke-linejoin':'round'}],
+  ['rect',{x:11,y:10,width:70,height:20,fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamKanbanPost='Value Stream Mapping: Kanban Post';
+const valueStreamLoadLeveling='Value Stream Mapping: Load Leveling';
+const valueStreamPostAnchors=[[.5,0],[.5,1],[0,.5],[1,.5],[0,0],[.1,1],[1,0],[.9,1]];
+const valueStreamKanbanPostStencil={...valueStreamBoatStencil,name:'Kanban Post',
+ tags:'value stream lean mapping kanban post',width:50,viewWidth:50,viewHeight:99,points:valueStreamPostAnchors,
+ artwork:[['path',{d:'M0 0V55H50V0M25 55V99M5 99H45',fill:'none',stroke:'Line color','stroke-width':2}]]};
+const valueStreamLoadLevelingStencil={...valueStreamBoatStencil,name:'Load Leveling',
+ tags:'value stream lean mapping load leveling',height:30,viewWidth:99,viewHeight:30,
+ points:[[.5,0],[.5,1],[0,.5],[1,.5],[0,0],[0,1],[1,0],[1,1]],
+ artwork:[
+  ['rect',{width:99,height:30,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ...[15.33,62].map(cx=>['ellipse',{cx,cy:15,rx:9.17,ry:10,fill:'none',stroke:'Line color','stroke-width':2}]),
+  ['path',{d:'M29.87 3.33L46.17 26.67M27.83 25L44.33 6.67M76.54 3.33L92.83 26.67M74.5 25L91 6.67',
+   fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamForklift='Value Stream Mapping: Move by Forklift';
+const valueStreamMrp='Value Stream Mapping: MRP/ERP';
+const valueStreamForkliftStencil={...valueStreamBoatStencil,name:'Move by Forklift',
+ tags:'value stream lean mapping move by forklift',width:92,viewWidth:92,viewHeight:98,
+ points:[[.35,0],[.47,1],[0,.5],[1,.7]],
+ artwork:[
+  ['rect',{x:0,y:44,width:52,height:35,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['rect',{x:52,y:4,width:5,height:75,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ...[9,43].map(cx=>['circle',{cx,cy:89,r:9,fill:'Fill color',stroke:'Line color','stroke-width':2}]),
+  ['path',{d:'M57 69H92',fill:'none',stroke:'Line color','stroke-width':2}],
+  ['path',{d:'M0 44V0H32L52 44',fill:'none',stroke:'Line color','stroke-width':1}]
+ ]};
+const valueStreamMrpStencil={...valueStreamBoatStencil,name:'MRP/ERP',
+ tags:'value stream lean mapping mrp erp',width:70,viewWidth:70,viewHeight:98,labelPlacement:'center',
+ text:{'Word Wrap':true},points:[[.5,0],[.5,1],[0,.5],[1,.5],[0,.1],[0,.9],[1,.1],[1,.9]],
+ artwork:[
+  ['path',{d:'M0 88A35 10 0 1 0 70 88V10H0',fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['ellipse',{cx:35,cy:10,rx:35,ry:10,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['path',{d:'M0 9V89M70 9V89',fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamOperator='Value Stream Mapping: Operator';
+const valueStreamQuality='Value Stream Mapping: Quality Problem';
+const valueStreamVerbal='Value Stream Mapping: Verbal Information';
+const valueStreamOperatorStencil={...valueStreamBoatStencil,name:'Operator',
+ tags:'value stream lean mapping operator',height:84,viewWidth:98,viewHeight:84,
+ points:[[.5,0],[.5,1],[0,.42],[1,.42],[.195,.195],[.158,.842],[.805,.195],[.842,.842]],
+ artwork:[
+  ['circle',{cx:49,cy:35,r:35,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['path',{d:'M0 35A44.5 44.5 0 1 0 98 35',fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamQualityStencil={...valueStreamBoatStencil,name:'Quality Problem',
+ tags:'value stream lean mapping quality problem',width:80,viewWidth:80,viewHeight:98,
+ label:'Q',labelPlacement:'center',fontSize:24,text:{Bold:true,'Word Wrap':true},
+ points:[[.5,0],[.5,1],[0,.5],[1,.5],[.11,.11],[.11,.89],[.89,.11],[.89,.89]],
+ artwork:[['path',{d:'M0 19L20 0H60L80 19V79L60 98H20L0 79Z',fill:'Fill color',stroke:'Line color','stroke-width':2}]]};
+const valueStreamVerbalStencil={...valueStreamBoatStencil,name:'Verbal Information',
+ tags:'value stream lean mapping verbal information',width:50,viewWidth:50,viewHeight:99,
+ points:[[.5,0],[.5,1],[0,.59],[1,.495],[0,1],[1,1]],
+ artwork:[
+  ...[[25,20,20,20],[18,14,4,4],[32,14,4,4],[25,29,10,5]].map(([cx,cy,rx,ry])=>
+   ['ellipse',{cx,cy,rx,ry,fill:'Fill color',stroke:'Line color','stroke-width':2}]),
+  ['path',{d:'M25 40V69M0 99L25 69L50 99M0 59L5 54H45L50 49',fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamFifoSequence='Value Stream Mapping: FIFO Sequence';
+const valueStreamFifoSequenceStencil={...valueStreamBoatStencil,name:'FIFO Sequence',
+ tags:'value stream lean mapping fifo sequence flow',height:50,viewHeight:50,label:'FIFO',
+ labelPlacement:'center',fontSize:20,
+ points:[[0,0],[1,0],[0,1],[1,1],[.25,0],[.5,0],[.75,0],[0,.5],[1,.5],[.25,1],[.5,1],[.75,1]],
+ artwork:[
+  ['path',{d:'M0 0H100M0 50H100M5 25H15M75 25H88',fill:'none',stroke:'Line color','stroke-width':2}],
+  ['path',{d:'M88 19.5L98 25L88 30.5Z',fill:'Line color',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamKanbanCards=new Map([
+ ['Production Kanban','P'],['Withdrawal Kanban','W'],['Signal Kanban','S']
+].map(([name,caption])=>['Value Stream Mapping: '+name,{
+ name,tags:'value stream lean mapping '+name.toLowerCase(),width:100,height:caption==='S'?90:100,
+ aspectLocked:false,previewBox:caption==='S'?'-2 -2 104 94':'-2 -2 104 104',fields:[...sysmlPackageFields,['Caption',caption]],
+ points:[[0,1,0,4],[1,0,caption==='S'?15:25,0]],kanbanVariant:caption
+}]));
+const valueStreamPullBall='Value Stream Mapping: Sequenced Pull Ball';
+const valueStreamPullBallStencil={...valueStreamBoatStencil,name:'Sequenced Pull Ball',
+ tags:'value stream lean mapping sequenced pull ball',width:60,height:60,viewWidth:60,viewHeight:60,
+ points:[[.144,.144],[.856,.144],[.856,.856],[.144,.856],[0,.5],[1,.5],[.5,0],[.5,1]],
+ artwork:[
+  ['circle',{cx:30,cy:30,r:30,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['circle',{cx:30,cy:30,r:21,fill:'Line color',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamRail='Value Stream Mapping: Rail Shipment';
+const valueStreamAir='Value Stream Mapping: Air Freight';
+const valueStreamRailStencil={...valueStreamBoatStencil,name:'Rail Shipment',
+ tags:'value stream lean mapping rail shipment',height:30,viewHeight:30,
+ points:[[0,1],[1,1],[.25,0],[.5,0],[.75,0],[.1,.25],[.1,.5],[.1,.75],[.9,.25],[.9,.5],[.9,.75],[.25,1],[.5,1],[.75,1]],
+ artwork:[
+  ...[10,55].map(x=>['rect',{x,y:0,width:35,height:24,fill:'Fill color',stroke:'Line color','stroke-width':2}]),
+  ['path',{d:'M0 30H100M45 21H55',fill:'none',stroke:'Line color','stroke-width':2}],
+  ...[18,37,63,82].map(cx=>['circle',{cx,cy:27,r:3,fill:'Fill color',stroke:'Line color','stroke-width':2}])
+ ]};
+const valueStreamAirStencil={...valueStreamBoatStencil,name:'Air Freight',
+ tags:'value stream lean mapping air freight airplane 7',height:45,viewWidth:100.29,viewHeight:44.36,
+ points:[[.5,.255],[.39,1],[.02,.5],[.63,.5],[.23,.25],[.97,.02]],
+ artwork:[['path',{d:'M15.76 14.29L23.41 11.06L58.18 11.55L81.26 2.54L81.26 2.54C82.82 1.89 84.19 1.41 85.44 1.05C86.69 0.69 87.27 0.48 88.72 0.38C90.14 0.25 92.33 0 93.99 0.28C95.61 0.5 97.58 1.02 98.49 1.95C99.41 2.91 100.29 4.46 99.33 5.92C98.29 7.31 98.41 7.81 92.46 10.37C86.44 12.94 77.05 16.44 63.74 21.14L63.74 21.14L51.19 39.85L39.33 44.36L46.8 27.12L28.99 32.6L28.99 32.6C22.56 30.79 17.2 28.99 12.61 27.21C8 25.4 3.42 23.41 1.69 21.92C0 20.44 1.4 18.95 2.46 18.4C3.51 17.84 3.77 17.73 7.92 18.61C12.09 19.45 18.4 21.08 27.17 23.5L27.17 23.5L38.75 19.58L38.75 19.58C31.08 17.83 23.42 16.06 15.76 14.29L15.76 14.29Z',fill:'Fill color',stroke:'Line color','stroke-width':2}]]};
+const valueStreamWarehouse='Value Stream Mapping: Warehouse';
+const valueStreamWarehouseStencil={...valueStreamBoatStencil,name:'Warehouse',
+ tags:'value stream lean mapping warehouse',height:60,viewHeight:60,points:sysmlActivityPerimeter};
+const valueStreamTimeline='Value Stream Mapping: Timeline';
+const valueStreamTimelineStencil={name:'Timeline',tags:'value stream lean mapping timeline steps',
+ width:400,height:40,viewWidth:400,viewHeight:40,aspectLocked:false,labelPlacement:'bottom',
+ fields:[['Line color','#000000'],['dy1','1'],['dx2','30'],['dy2','0'],['dx3','160'],['dy3','1'],
+  ['dx4','230'],['dy4','0'],['dx5','310'],['dy5','1'],['dy6','0']]};
+const valueStreamCrossDock='Value Stream Mapping: Cross-Dock';
+const valueStreamCrossDockRoutes=[
+ [32,40,48,12,1],[32,44,56,20,1],[32,48,64,24,1],[64,48,32,24,0],[64,60,56,8,0]
+];
+const valueStreamCrossDockStencil={...valueStreamBoatStencil,name:'Cross-Dock',
+ tags:'value stream lean mapping cross dock',height:80,viewHeight:80,points:sysmlActivityPerimeter,
+ artwork:[
+  ['rect',{width:100,height:80,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+  ['path',{d:'M0 20H100'+valueStreamCrossDockRoutes.map(([start,mid,end,ry,sweep])=>
+   'M10 '+start+'H35A15 '+ry+' 0 0 '+sweep+' 50 '+mid+'A15 '+ry+' 0 0 '+(1-sweep)+' 65 '+end+'H90').join(''),
+   fill:'none',stroke:'Line color','stroke-width':2}]
+ ]};
+const valueStreamOrders='Value Stream Mapping: Orders';
+const valueStreamOrderLines=[
+ [4,32.508],[5.22,30.528],[5,28.428],[4.56,26.562],[4.22,24.81],[5.33,22.824],[5.56,20.724],
+ [5,18.858],[4.89,16.992,0],[5.44,15.24],[4.89,13.26],[5.56,11.508],[5.22,9.522],[5.44,7.656],
+ [5.44,5.79],[5.56,3.924],[5.33,1.824],[5.56,0]
+];
+const valueStreamOrdersStencil={name:'Orders',tags:'value stream lean mapping orders',width:100,height:60,
+ aspectLocked:false,previewBox:'-2 -2 104 64',fields:[...sysmlPackageFields,['Caption','IN']],
+ points:[[.05,0],[.95,0],[0,1],[1,1],[.25,0],[.5,0],[.75,0],[.05,.25],[.05,.5],[0,.75],[.95,.25],[.95,.5],[1,.75],[.25,1],[.5,1],[.75,1]],
+ captions:[['Caption',50,55,'middle',18]],
+ artwork:[
+  ['rect',{y:33.6,width:100,height:26.4,fill:'Fill color','stroke-width':2}],
+  ['path',{d:valueStreamOrderLines.map(([x,y,length=90])=>'M'+x+' '+y+'h'+length).join(''),fill:'none','stroke-width':1}]
+ ]};
+const valueStreamBatched='Value Stream Mapping: Batched Kanban';
+const valueStreamBatchedStencil={...valueStreamBoatStencil,name:'Batched Kanban',
+ tags:'value stream lean mapping batched kanban',width:200,height:80,viewWidth:200,viewHeight:80,points:[[0,.5],[1,.5]]};
+const valueStreamControl='Value Stream Mapping: Control Center';
+const valueStreamControlStencil={...valueStreamBoatStencil,name:'Control Center',
+ tags:'value stream lean mapping control center',width:80,height:80,viewWidth:80,viewHeight:80,
+ points:[[.15,0],[.85,0],[0,1],[1,1],[.5,0],[.15,.25],[.15,.5],[0,.75],[.85,.25],[.85,.5],[1,.75],[.25,1],[.5,1],[.75,1]],
+ artwork:[[12,0,56,64],[0,64,80,16]].map(([x,y,width,height])=>
+  ['rect',{x,y,width,height,fill:'Fill color',stroke:'Line color','stroke-width':2}])};
+const umlItemEntries=new Map([
+ ['UML: Item 1',{width:100,label:'+ item: attribute',left:4}],
+ ['UML: Item 2',{width:120,label:'item: attribute',left:28,gear:true}],
+ ['UML: Divider',{width:40,height:8,label:'',divider:true,tags:'uml static class divider hline line separator'}],
+ ['UML: Spacer',{width:20,height:14,label:'',tags:'uml static class spacer space gap separator'}],
+ ['UML: Title',{width:80,label:'Title',title:true,tags:'uml static class title label'}]
+]);
+const umlClass='UML: Class';
+const umlClass2='UML: Class 2';
+const umlClassTemplates=new Map([[umlClass,{width:160,height:90,bold:true,rows:[
+ {kind:'Textbox',name:'+ field: type',top:26,height:26},
+ {kind:'Horizontal Line',name:'',top:52,height:8},
+ {kind:'Textbox',name:'+ method(type): type',top:60,height:26}
+]}],[umlClass2,{width:140,height:110,bold:false,rows:[26,52,78].map(top=>
+ ({kind:'Textbox',name:'+ field: type',top,height:26}))}]]);
+const umlObject='UML: Object';
+const umlInterface='UML: Interface';
+const umlObjectStencil={name:'Object',tags:'uml static class object instance',width:110,height:50,viewWidth:110,viewHeight:50,
+ label:'Object',labelPlacement:'center',fontSize:12,aspectLocked:false,points:sysmlActivityPerimeter,
+ fields:sysmlPackageFields,artwork:[['rect',{width:110,height:50,fill:'Fill color',stroke:'Line color'}]]};
+const umlInterfaceStencil={...umlObjectStencil,name:'Interface',tags:'uml static class interface object instance annotated annotation',
+ label:'',previewBox:'-2 -2 114 54',fields:[...sysmlPackageFields,['Stereotype','«interface»'],['Name','Name']],
+ captions:[['Stereotype',55,22,'middle',12,false],['Name',55,36,'middle',12,true]]};
+const umlPackage='UML: Package';
+const umlModule='UML: Module';
+const umlBlock='UML: Block';
+const umlComponent='UML: Component';
+const umlComponentBadge='UML: Component Symbol';
+const umlComponentStencil={...umlObjectStencil,name:'Component',tags:'uml static class component',
+ width:180,height:90,label:'',previewBox:'-2 -2 184 94',
+ fields:[...sysmlPackageFields,['Annotation','«Annotation»'],['Name','Component']],
+ captions:[['Annotation',90,42,'middle',12,false],['Name',90,56,'middle',12,true]],
+ artwork:[['rect',{width:180,height:90,fill:'Fill color',stroke:'Line color'}]]};
+const umlComponentBadgeStencil={...umlObjectStencil,name:'Component Symbol',tags:'uml module symbol',
+ width:20,height:20,viewWidth:20,viewHeight:20,label:'',artwork:[
+  ['path',{d:'M4 0H20V20H4V16H0V12H4V8H0V4H4Z',fill:'Fill color',stroke:'Line color'}],
+  ['path',{d:'M4 4H8V8H4M4 12H8V16H4',fill:'none',stroke:'Line color'}]
+ ]};
+const umlComponentAttributes='UML: Component with Attributes';
+const umlComponentAttributesBadge='UML: Attributes Component Symbol';
+const umlComponentAttributesStencil={...umlComponentStencil,name:'Component with Attributes',
+ tags:'uml static class component with attributes',
+ fields:[...sysmlPackageFields,['Name','Component'],['Attribute 1','+ Attribute1: Type'],['Attribute 2','+ Attribute2: Type']],
+ captions:[['Name',90,18,'middle',12,true],['Attribute 1',8,44,'start',12],['Attribute 2',8,58,'start',12]],
+ artwork:[...umlComponentStencil.artwork,['path',{d:'M0 26H180',fill:'none'}]]};
+const umlComponentTemplates=new Map([
+ [umlComponent,{frame:umlComponentStencil,badge:umlComponentBadge,artwork:umlComponentBadgeStencil.artwork,left:153,top:7}],
+ [umlComponentAttributes,{frame:umlComponentAttributesStencil,badge:umlComponentAttributesBadge,artwork:umlComponentBadgeStencil.artwork,left:156,top:4}]
+]);
+const umlObjectAttributes='UML: Object with Attributes';
+const umlObjectAttributesStencil={...umlObjectStencil,name:'Object',tags:'uml static class object instance attributes',
+ width:160,height:90,label:'',previewBox:'-2 -2 164 94',
+ fields:[...sysmlPackageFields,['Name','Object:Type'],...['1','2','3'].map(i=>['Field '+i,'field'+i+' = value'+i])],
+ captions:[['Name',80,16,'middle',12,true,true],[ 'Field 1',8,39,'start',12],
+  ['Field 2',8,53,'start',12],['Field 3',8,67,'start',12]],
+ artwork:[['rect',{width:160,height:90,fill:'Fill color',stroke:'Line color'}],['path',{d:'M0 24H160',fill:'none'}]]};
+const umlEntity='UML: Entity';
+const umlEntityStencil={...umlObjectStencil,name:'Entity',tags:'er entity table',
+ width:180,height:90,label:'',previewBox:'-2 -2 184 94',
+ fields:[...sysmlPackageFields,['Table name','Tablename'],['Key 1','PK'],['Field 1','uniqueId'],
+  ['Key 2','FK1'],['Field 2','foreignKey'],['Key 3',''],['Field 3','fieldname']],
+ captions:[['Table name',2,14,'start',12],...['1','2','3'].flatMap((index,row)=>[
+  ['Key '+index,2,32+row*16,'start',12],['Field '+index,42,32+row*16,'start',12]])],
+ artwork:[['rect',{width:180,height:90,fill:'Fill color',stroke:'Line color'}],
+  ['path',{d:'M0 0H180V18H0Z',fill:'#e4e4e4',stroke:'none'}]]};
+const umlCompactClasses=new Map([3,4,5].map(variant=>{
+ const detailed=variant===5,width=detailed?160:140,height=detailed?90:60;
+ const rows=detailed?[['Field','+ field: Type'],['Method','+ method(): Type']]:[];
+ const dividers=variant===3?[24]:variant===4?[24,34]:[24,48];
+ return ['UML: Class '+variant,{...umlObjectStencil,name:'Class '+variant,
+  tags:'uml static class object instance',width,height,label:'',previewBox:'-2 -2 '+(width+4)+' '+(height+4),
+  fields:[...sysmlPackageFields,['Name','Class'],...rows],
+  captions:[['Name',width/2,16,'middle',12,true],...rows.map(([key],i)=>[key,4,40+24*i,'start',12])],
+  artwork:[['rect',{width,height,fill:'Fill color',stroke:'Line color'}],
+   ['path',{d:dividers.map(y=>'M0 '+y+'H'+width).join(''),fill:'none'}]]
+ }];
+}));
+const umlInterfaceSymbols=new Map([
+ ['UML: Provided/Required Interface',{width:20,ball:true}],
+ ['UML: Required Interface',{width:10,ball:false}]
+]);
+const umlInterface2='UML: Interface 2';
+const umlInterface2Fields=[
+ ['Stereotype','<<Interface>>'],['Name','Interface'],
+ ['Field 1','+ field1: Type'],['Field 2','+ field2: Type'],
+ ['Method 1','+ method1(Type): Type'],['Method 2','+ method2(Type, Type): Type']
+];
+const umlInterface2Stencil={...umlInterfaceStencil,name:'Interface 2',
+ tags:'uml static class object instance interface',width:190,height:140,previewBox:'-2 -2 194 144',
+ fields:[...sysmlPackageFields,...umlInterface2Fields],
+ captions:[['Stereotype',95,16,'middle',12,false,false,true],['Name',95,30,'middle',12,true],
+  ...umlInterface2Fields.slice(2).map(([key],i)=>[key,4,[54,68,92,106][i],'start',12])],
+ artwork:[['rect',{width:190,height:140,fill:'Fill color',stroke:'Line color'}],
+  ['path',{d:'M0 39H190M0 77H190',fill:'none'}]]};
+const umlObjectSymbols=new Map([
+ ['UML: Boundary Object',{name:'Boundary Object',width:100,
+  artwork:[['path',{d:'M0 20V60M0 40H16.666667',fill:'none',stroke:'Line color'}],
+   ['ellipse',{cx:58.333333,cy:40,rx:41.666667,ry:40,fill:'Fill color',stroke:'Line color'}]]}],
+ ['UML: Entity Object',{name:'Entity Object',width:80,ellipsePerimeter:true,
+  artwork:[['circle',{cx:40,cy:40,r:40,fill:'Fill color',stroke:'Line color'}],
+   ['path',{d:'M10 80H70',fill:'none',stroke:'Line color'}]]}],
+ ['UML: Control Object',{name:'Control Object',width:70,
+  artwork:[['path',{d:'M26.25 11L43.75 0',fill:'none',stroke:'Line color'}],
+   ['ellipse',{cx:35,cy:45,rx:35,ry:35,fill:'Fill color',stroke:'Line color'}],
+   ['path',{d:'M26.25 11L43.75 20',fill:'none',stroke:'Line color'}]]}]
+].map(([kind,entry])=>[kind,{height:80,viewWidth:entry.width,viewHeight:80,
+ tags:'uml '+entry.name.toLowerCase(),label:entry.name,labelPlacement:'center',fontSize:12,
+ aspectLocked:false,fields:sysmlPackageFields,...entry}]));
+const umlActor='UML: Actor';
+const umlUseCase='UML: Use Case';
+const umlActorStencil={...sysmlActorStencil,tags:'uml actor',label:'Actor',
+ points:[[.25,.1],[.5,0],[.75,.1],[0,1/3],[0,1],[1,1/3],[1,1],[.5,.5]]};
+const umlUseCaseStencil={...umlObjectStencil,name:'Use Case',tags:'uml use case usecase',
+ width:140,height:70,viewWidth:140,viewHeight:70,label:'Use Case',ellipsePerimeter:true,
+ artwork:[['ellipse',{cx:70,cy:35,rx:70,ry:35,fill:'Fill color',stroke:'Line color'}]]};
+const networkVectorStencils=new Map([[umlActor,umlActorStencil],[umlUseCase,umlUseCaseStencil],...umlObjectSymbols,[umlInterface2,umlInterface2Stencil],...umlCompactClasses,[umlEntity,umlEntityStencil],[umlObjectAttributes,umlObjectAttributesStencil],[umlComponentAttributes,umlComponentAttributesStencil],[umlComponentAttributesBadge,umlComponentBadgeStencil],[umlComponent,umlComponentStencil],[umlComponentBadge,umlComponentBadgeStencil],[umlObject,umlObjectStencil],[umlInterface,umlInterfaceStencil],[valueStreamBatched,valueStreamBatchedStencil],[valueStreamControl,valueStreamControlStencil],[valueStreamCrossDock,valueStreamCrossDockStencil],[valueStreamOrders,valueStreamOrdersStencil],[valueStreamTimeline,valueStreamTimelineStencil],[valueStreamWarehouse,valueStreamWarehouseStencil],[valueStreamRail,valueStreamRailStencil],[valueStreamAir,valueStreamAirStencil],[valueStreamPullBall,valueStreamPullBallStencil],...valueStreamKanbanCards,[valueStreamFifoSequence,valueStreamFifoSequenceStencil],[valueStreamOperator,valueStreamOperatorStencil],[valueStreamQuality,valueStreamQualityStencil],[valueStreamVerbal,valueStreamVerbalStencil],[valueStreamForklift,valueStreamForkliftStencil],[valueStreamMrp,valueStreamMrpStencil],[valueStreamKanbanPost,valueStreamKanbanPostStencil],[valueStreamLoadLeveling,valueStreamLoadLevelingStencil],[valueStreamKaizen,valueStreamKaizenStencil],[valueStreamGoSee,valueStreamGoSeeStencil],...valueStreamSchedules,[valueStreamTruck,valueStreamTruckStencil],[valueStreamSafetyStock,valueStreamSafetyStockStencil],[valueStreamFifoLane,valueStreamFifoLaneStencil],[valueStreamMaterialPull,valueStreamMaterialPullStencil],[valueStreamSupermarket,valueStreamSupermarketStencil],[valueStreamPushArrow,valueStreamPushStencil],[valueStreamWorkcell,valueStreamWorkcellStencil],[valueStreamInventory,valueStreamInventoryStencil],...valueStreamProcesses,[valueStreamCustomer,valueStreamCustomerStencil],[valueStreamBoat,valueStreamBoatStencil],[valueStreamDataBox,valueStreamDataStencil],[sysmlStereotypeEdge,sysmlStereotypeEdgeSpec],[sysmlStereotypeCompact,sysmlStereotypeCompactStencil],[sysmlStereotypeNode,sysmlStereotypeNodeStencil],[sysmlStereotypePanel,sysmlStereotypePanelStencil],...sysmlStereotypeNoteKinds.map(kind=>[kind,sysmlStereotypeNoteStencil]),...sysmlProfilePairs,...sysmlProfileShapes,[sysmlTraceDependency,sysmlTraceStencil],[sysmlTracedFrom,{...sysmlTraceCalloutStencil,name:'Refine Callout',tags:'sysml requirement refine callout traced from'}],[sysmlTracedTo,sysmlTraceCalloutStencil],[sysmlRefineDependency,sysmlRefineDependencyStencil],[sysmlRefineCallout,sysmlRefineCalloutStencil],[sysmlRefinedByCallout,sysmlRefineCalloutStencil],[sysmlVerifyDependency,sysmlVerifyDependencyStencil],[sysmlVerifyCallout,sysmlVerifyCalloutStencil],[sysmlVerifiedByCallout,sysmlVerifyCalloutStencil],[sysmlSatisfyCallout,sysmlSatisfyCalloutStencil],[sysmlSatisfiedByCallout,sysmlSatisfyCalloutStencil],[sysmlSatisfyDependency,sysmlSatisfyDependencyStencil],[sysmlDeriveCallout,sysmlDeriveCalloutStencil],[sysmlDerivedFromCallout,sysmlDeriveCalloutStencil],[sysmlDeriveDependency,sysmlDeriveDependencyStencil],[sysmlMasterCallout,sysmlMasterCalloutStencil],[sysmlCopyDependency,sysmlCopyDependencyStencil],[sysmlRequirementContainment,sysmlRequirementContainmentStencil],[sysmlRequirementDiagram,sysmlRequirementDiagramStencil],[sysmlRequirement,sysmlRequirementStencil],[sysmlRequirementTestCase,sysmlRequirementTestCaseStencil],[sysmlGeneralAllocation,sysmlGeneralAllocationStencil],[sysmlAllocationPartition,sysmlAllocationPartitionStencil],[sysmlAllocationPartitionAction,sysmlAllocationPartitionActionStencil],[sysmlAllocationActivity,sysmlAllocationActivityStencil],[sysmlAllocationIbd,sysmlAllocationIbdStencil],[sysmlAllocationIbdPart,sysmlAllocationIbdPartStencil],[sysmlAllocationComment,sysmlAllocationCommentStencil],[sysmlAllocatedStereotype,sysmlAllocatedStereotypeStencil],[sysmlAllocationBlock,sysmlAllocationBlockStencil],[sysmlConditionalExtend,sysmlExtendConditionStencil],[sysmlUseCaseSubject,sysmlSubjectStencil],[sysmlUseCaseActor,sysmlUseCaseActorStencil],[sysmlUseCaseActorBox,sysmlUseCaseActorBoxStencil],[sysmlUseCase,sysmlUseCaseStencil],[sysmlUseCaseExtensions,sysmlUseCaseExtensionsStencil],[sysmlTerminateNode,sysmlTerminateStencil],[sysmlSubmachine,sysmlSubmachineStencil],[sysmlStateMachine,sysmlStateMachineStencil],[sysmlSimpleState,sysmlSimpleStateStencil],[sysmlDetailedState,sysmlDetailedStateStencil],[sysmlStateList,sysmlStateListStencil],[sysmlStateRegion,sysmlStateRegionStencil],...sysmlStateActions,...sysmlSolidPseudoStates,...sysmlHistoryStencils,[sysmlFinalState,sysmlFinalStateStencil],[sysmlExitPoint,sysmlExitPointStencil],[sysmlEntryPoint,sysmlEntryPointStencil],...sysmlCompositeStencils,[sysmlChoice,sysmlChoiceStencil],[sysmlInteractionMessage,sysmlInteractionMessageStencil],[sysmlTimeConstraint,sysmlTimeConstraintStencil],[sysmlDurationConstraint,sysmlDurationStencil],[sysmlDurationDimension,sysmlDurationDimensionStencil],[sysmlCoregion,sysmlCoregionStencil],[sysmlCoregionDot,sysmlCoregionDotStencil],[sysmlStateInvariant,sysmlStateInvariantStencil],[sysmlContinuation,sysmlContinuationStencil],[sysmlCombinedFragment,sysmlCombinedFrame],[sysmlCombinedOperand,sysmlCombinedOperandStencil],[sysmlInteractionUse,sysmlInteractionUseStencil],[sysmlExecutionBar,sysmlExecutionStencil],[sysmlExecutionBox,sysmlExecutionStencil],[sysmlLifeline,sysmlLifelineStencil],[sysmlSequenceDiagram,sysmlSequenceDiagramStencil],[sysmlStructuredActivity,sysmlStructuredActivityStencil],[sysmlInterruptRegion,sysmlInterruptRegionStencil],...sysmlActivityPartitionStencils,[sysmlActivityAssociation,sysmlActivityAssociationFrame],...sysmlProbabilityBranchStencils,...sysmlObjectFlowStencils,[sysmlObjectPortFlow,sysmlObjectFlowRounded],[sysmlControlFlow,sysmlControlFlowStencil],[sysmlDashedControlFlow,sysmlControlFlowStencil],...sysmlRateCards,[sysmlRateFrame,sysmlRateFrameStencil],[sysmlRateAction,sysmlRateActionStencil],[sysmlProbability,sysmlProbabilityStencil],[sysmlProbabilityFrame,sysmlProbabilityFrameStencil],[sysmlParameterSet,sysmlParameterSetStencil],[sysmlParameterActivitySet,sysmlParameterActivitySetStencil],[sysmlOverwrite,sysmlOverwriteStencil],[sysmlOptional,sysmlOptionalStencil],[sysmlOptionalFrame,sysmlOptionalFrameStencil],[sysmlObjectNode,sysmlObjectNodeStencil],[sysmlObjectPin,sysmlObjectPinStencil],[sysmlNoBuffer,sysmlNoBufferStencil],[sysmlMergeNode,sysmlMergeNodeStencil],...sysmlLocalConditionParts.map(part=>[part.kind,part]),[sysmlIsStreamFrame,sysmlIsStreamFrameStencil],[sysmlIsStream,sysmlIsStreamStencil],[sysmlIsStreamFilled,sysmlIsStreamFilledStencil],[sysmlIsControl,sysmlIsControlStencil],[sysmlJoin,sysmlJoinStencil],[sysmlInitialNode,sysmlInitialNodeStencil],[sysmlFork,sysmlForkStencil],[sysmlFlowFinal,sysmlFlowFinalStencil],[sysmlDecision,sysmlDecisionStencil],[sysmlActivityParameter,sysmlActivityParameterStencil],[sysmlControlOperator,sysmlControlOperatorStencil],
  [sysmlControlOperatorFrame,sysmlControlOperatorFrameStencil],...sysmlActivityShapes,...sysmlConstraintPropertyStencils,[sysmlParametricDiagram,sysmlParametricFrame],[sysmlParametricConstraint,sysmlParametricConstraintStencil],[sysmlConstraintBlock,sysmlConstraintBlockStencil],[sysmlPortsComposition,sysmlPortsCompositionStencil],...sysmlPortsChildStencils,...sysmlFlowPorts,...sysmlInterfaceAssemblies,[sysmlPortInterface,sysmlPortInterfaceStencil],...sysmlStandaloneItemFlows,[sysmlStructuredItemFlow,sysmlStructuredItemFlowFrame],...sysmlStructuredFlowParts,...sysmlDirectionalItemFlows,[sysmlItemPropertyFlow,sysmlItemPropertyFlowStencil],[sysmlItemFlow,{...sysmlItemFlowStencils.get(sysmlItemFlowEngine),name:'Item Flow',tags:'sysml port flow item flow'}],...sysmlItemFlowStencils,[sysmlInterfaceBlock,sysmlInterfaceBlockStencil],[sysmlRequiredProvided,sysmlRequiredProvidedStencil],[sysmlFlowProperty,sysmlFlowPropertyStencil],[sysmlNestedPort,sysmlNestedPortStencil],[sysmlCompartmentPort,sysmlCompartmentPortStencil],[sysmlFlowPropertiesPort,sysmlFlowPropertiesPortStencil],...sysmlPortTemplates,...sysmlPortTerminalStencils,...sysmlSpecificProperties,...sysmlNestedPropertyTiles,[sysmlInitialProperty,sysmlInitialPropertyStencil],[sysmlStandaloneProperty,sysmlStandalonePropertyStencil],[sysmlBlocksPackage,sysmlBlocksPackageStencil],...sysmlPropertyTiles,[sysmlInternalBlock,sysmlInternalBlockStencil],[sysmlConnectorCompartment,sysmlConnectorCompartmentStencil],[sysmlConnectorProperty,sysmlConnectorPropertyStencil],[sysmlParticipant,sysmlParticipantStencil],...sysmlAssociationStencils,[sysmlParticipantCompact,sysmlParticipantCompactStencil],[sysmlParticipantStructure,sysmlParticipantStructureStencil],...sysmlParticipantCards.map(({kind,stencil})=>[kind,stencil]),[sysmlParticipantProperty,sysmlParticipantPropertyStencil],[sysmlBlockContainment,sysmlBlockContainmentStencil],[sysmlDisjointSet,sysmlDisjointSetStencil],[sysmlOverlappingSet,sysmlDisjointSetStencil],[sysmlMultibranchGeneralization,sysmlMultibranchGeneralizationStencil],[sysmlMultibranchShared,sysmlMultibranchSharedStencil],[sysmlMultibranchPart,sysmlMultibranchPartStencil],[sysmlInstanceProperties,sysmlInstancePropertiesStencil],...sysmlNestedInstanceStencils,[sysmlInstanceValue,sysmlInstanceValueStencil],[sysmlInstancePair,sysmlInstanceStencil],[sysmlInstance,sysmlInstanceStencil],[sysmlQuantityKind,sysmlQuantityKindStencil],[sysmlUnit,sysmlUnitStencil],[sysmlUnitCompartment,sysmlUnitCompartmentStencil],[sysmlStructure,sysmlStructureStencil],[sysmlNamespaceBlock,sysmlNamespaceBlockStencil],[sysmlNamespace,sysmlNamespaceStencil],[sysmlStereotypeCompartment,sysmlStereotypeCompartmentStencil],...sysmlAbstractDefinitions,[sysmlEnumeration,sysmlEnumerationStencil],[sysmlValueType,sysmlValueTypeStencil],[sysmlActor,sysmlActorStencil],[sysmlActorBlock,sysmlActorBlockStencil],[sysmlBlock,sysmlBlockArtwork],[sysmlBlockDefinition,sysmlBlockDefinitionStencil],...sysmlFlowDirections,[sysmlViewpoint,sysmlViewpointStencil],...sysmlSimpleElements,...sysmlPackageTemplates,[sysmlSubpackage,sysmlSubpackageStencil],[sysmlModel,sysmlModelStencil],...bpmnGateways,...bpmnEvents,...bpmnParticipantNodes,...[...bpmnParticipants].filter(([,entry])=>entry.band).map(([kind,entry])=>[kind,{...entry,...entry.band,labelPlacement:'center',fontSize:12,points:[[.5,0],[.5,1]]}]),[bpmnParticipantMessage,bpmnParticipantMessageStencil],...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
@@ -5560,7 +5864,86 @@ const sysmlProfileLinks=new Map([
  style:{endArrow:'open',endSize:'12',...(dashed?{dashed:'1'}:{})},
  labels:[{value,x:0,dy,anchor:'middle'}],previewBox:'-6 -18 172 38'
 }]));
-const paletteRelationshipStencils=new Map([[sysmlStereotypeEdgeSpec.link,{edge:true,routing:'Straight',style:{},labels:sysmlStereotypeEdgeSpec.labels}],[sysmlStereotypePath,{edge:true,routing:'Straight',style:{},labels:[{value:'PathName',x:0,dy:14,anchor:'middle'}]}],...sysmlProfileLinks,
+const umlSelfCall='UML: Self Call';
+const umlSyncInvocation='UML: Synchronous Invocation';
+const umlSyncDispatch='UML: Synchronous Dispatch';
+const umlSyncReturn='UML: Synchronous Return';
+const umlFoundMessage='UML: Found Message';
+const umlFoundEdge='UML: Found Message Connector';
+const umlCallback='UML: Callback';
+const umlCallbackEdge='UML: Callback Connector';
+const umlActivationBar='UML: Activation Bar';
+const umlActivationKinds=new Set([umlFoundMessage,umlSyncInvocation,umlSelfCall,umlCallback,umlActivationBar]);
+const umlDestruction='UML: Destruction';
+const umlFrame='UML: Frame';
+const umlLifeline='UML: Lifeline';
+const umlLifelineTemplates=new Map([
+ [umlLifeline,{width:100,label:':Object'}],
+ ['UML: Actor Lifeline',{width:20,participant:umlActor}],
+ ['UML: Boundary Lifeline',{width:50,participant:'UML: Boundary Object'}],
+ ['UML: Entity Lifeline',{width:40,participant:'UML: Entity Object'}],
+ ['UML: Control Lifeline',{width:40,participant:'UML: Control Object'}]
+]);
+const umlForkJoin='UML: Fork/Join';
+const umlEnd='UML: End';
+const umlCondition='UML: Condition';
+const umlConditionBranches=[
+ {kind:'UML: Condition No',label:'no',start:[80,20],end:[180,20],dx:3,dy:-5},
+ {kind:'UML: Condition Yes',label:'yes',start:[40,40],end:[40,100],dx:4,dy:13}
+];
+const umlCompositeState='UML: Composite State';
+const umlActivity='UML: Activity';
+const umlStart='UML: Start';
+const umlStartEdge='UML: Start Transition';
+const umlLollipop='UML: Lollipop Notation';
+const umlLollipopBall='UML: Lollipop Ball Connector';
+const umlLollipopTags='uml lollipop notation provided required interface';
+const umlRequiredInterfaceEdge='UML: Required Interface (Connector)';
+const dfdDirectionalConnector='DFD: Directional Connector';
+const valueStreamShipments='Value Stream Mapping: Shipments';
+const valueStreamInformationEdges=new Map(['Manual','Electronic'].map((name,index)=>[
+ 'Value Stream Mapping: '+name+' Information',{edge:true,width:100,height:100,routing:'Straight',style:{},
+  tags:'value stream lean mapping '+name.toLowerCase()+' information',
+  labels:[{value:index?'Monthly':'Daily',x:0,dy:-7,anchor:'middle'}],electronic:Boolean(index)}
+]));
+const umlSequenceEdges=new Map([
+ ['UML: Found Message 1',{width:60,style:{startArrow:'oval',startSize:'8',startFill:'1',endArrow:'block'}}],
+ ['UML: Found Message 2',{width:80,style:{startArrow:'circle',startSize:'6',startFill:'1',endArrow:'open',endSize:'8'}}],
+ ['UML: Message',{width:80,style:{endArrow:'block'}}],
+ ['UML: Return',{width:80,reverse:true,style:{endArrow:'open',endSize:'8',dashed:'1'}}]
+].map(([kind,entry])=>[kind,{...entry,edge:true,height:0,routing:'Straight',
+ labels:[{value:entry.reverse?'return':'dispatch',x:0,dy:-5,anchor:'middle'}],
+ tags:entry.reverse?'uml sequence return message':'uml sequence message call invoke dispatch'}]));
+const umlNamedRelations=new Map([
+ ['Relation 1',{style:{endArrow:'block',endFill:'1'},labels:[
+  {value:'name',x:-1,anchor:'start',dx:4,dy:13},{value:'1',x:-1,anchor:'start',dx:4,dy:-5}]}],
+ ['Association 1',{style:{endArrow:'none'},labels:[
+  {value:'parent',x:-1,anchor:'start',dx:4,dy:-5},{value:'child',x:1,anchor:'end',dx:-4,dy:-5}]}],
+ ...[['Aggregation 1','0'],['Composition 1','1']].map(([name,startFill])=>[name,{
+  style:{endArrow:'open',endSize:'12',startArrow:'diamondThin',startSize:'14',startFill},
+  labels:[{value:'1',x:-1,anchor:'start',dx:16,dy:-5}]
+ }])
+].map(([name,entry])=>['UML: '+name,{...entry,name,tags:'uml '+name.toLowerCase(),edge:true,width:160,height:0,routing:'Orthogonal'}]));
+const umlFinalRelations=new Map([
+ ['Relation 2',{endArrow:'open',endSize:'12',startArrow:'diamondThin',startSize:'14',startFill:'0'},[
+  {value:'Relation',x:0,anchor:'middle',dy:-5},{value:'0..n',x:-1,anchor:'start',dx:4,dy:13},{value:'1',x:1,anchor:'end',dx:-4,dy:13}]],
+ ['Dependency',{endArrow:'open',endSize:'12',dashed:'1'},'Use'],
+ ['Generalization',{endArrow:'block',endSize:'16',endFill:'0'},'Extends'],
+ ['Association 2',{endArrow:'block',startArrow:'block',endFill:'1',startFill:'1'}],
+ ['Inner Class',{endArrow:'open',startArrow:'circlePlus',endFill:'0',startFill:'0',endSize:'8'}],
+ ['Terminate',{endArrow:'open',startArrow:'cross',endFill:'0',startFill:'0',endSize:'8',startSize:'10'}],
+ ['Implementation',{endArrow:'block',dashed:'1',endFill:'0',endSize:'12'}],
+ ['Aggregation 2',{endArrow:'diamondThin',endFill:'0',endSize:'24'}],
+ ['Composition 2',{endArrow:'diamondThin',endFill:'1',endSize:'24'}],
+ ['Association 3',{endArrow:'open',endFill:'1',endSize:'12'}]
+].map(([name,style,caption])=>['UML: '+name,{name,style,edge:true,width:160,height:0,routing:'Orthogonal',
+ labels:Array.isArray(caption)?caption:caption?[{value:caption,x:0,anchor:'middle',dy:-5}]:[],
+ tags:'uml '+name.toLowerCase()}]));
+const paletteRelationshipStencils=new Map([...umlFinalRelations,...umlNamedRelations,...umlSequenceEdges,[umlCallbackEdge,{edge:true,routing:'Straight',style:{endArrow:'block'},labels:[{value:'callback',x:0,dy:-5}]}],[umlSelfCall,{edge:true,routing:'Straight',style:{endArrow:'block'},labels:[{value:'self call',x:0,dx:3,anchor:'start'}],tags:'uml sequence self call recursion delegation activation bar'}],[umlSyncDispatch,{edge:true,routing:'Straight',style:{endArrow:'block'},labels:[{value:'dispatch',x:0,dy:-5}]}],
+ [umlSyncReturn,{edge:true,routing:'Straight',style:{endArrow:'open',endSize:'8',dashed:'1'},labels:[{value:'return',x:0,dy:-5}]}],[umlFoundEdge,{edge:true,routing:'Straight',style:{startArrow:'oval',startSize:'8',endArrow:'block'},labels:[{value:'dispatch',x:0,dy:-5}],tags:'uml sequence found message'}],...umlConditionBranches.map(({kind,label,dx,dy})=>[kind,{
+ edge:true,routing:'Straight',style:{endArrow:'open',endSize:'8'},color:'#ff0000',
+ labels:[{value:label,x:-1,anchor:'start',dx,dy}],tags:'uml activity condition'
+}]),[umlStartEdge,{edge:true,width:0,height:60,routing:'Straight',style:{endArrow:'open',endSize:'8'},color:'#ff0000',tags:'uml activity state start'}],[umlLollipop,{name:'Lollipop Notation',edge:true,width:40,height:10,routing:'Straight',style:{endArrow:'halfCircle',endFill:'0',endSize:'6'},tags:umlLollipopTags}],[umlLollipopBall,{edge:true,width:40,height:10,routing:'Straight',style:{endArrow:'oval',endFill:'0',endSize:'10'},tags:umlLollipopTags}],[umlRequiredInterfaceEdge,{name:'Required Interface',edge:true,width:20,height:20,routing:'Straight',style:{endArrow:'halfCircle',endFill:'0',endSize:'6'},tags:'uml lollipop notation provided required interface'}],[dfdDirectionalConnector,{edge:true,width:50,height:50,routing:'Straight',style:{endArrow:'classic'},tags:'dfd data flow diagram directional directed'}],...valueStreamInformationEdges,[valueStreamShipments,{edge:true,width:100,height:100,routing:'Straight',style:{shape:'flexArrow'},tags:'value stream lean mapping arrow shipments'}],[sysmlStereotypeEdgeSpec.link,{edge:true,routing:'Straight',style:{},labels:sysmlStereotypeEdgeSpec.labels}],[sysmlStereotypePath,{edge:true,routing:'Straight',style:{},labels:[{value:'PathName',x:0,dy:14,anchor:'middle'}]}],...sysmlProfileLinks,
  ...[...sysmlProfilePairs.values()].map(({link,style,labels})=>[link,{edge:true,routing:'Straight',style,labels}]),[sysmlTraceLink,{
  edge:true,routing:'Straight',style:{endArrow:'open',endSize:'12',dashed:'1'},
  labels:[{value:'<<trace>>',x:0,dy:-5,anchor:'middle'}]
@@ -5595,7 +5978,7 @@ const paletteRelationshipEdges=new Map();
 for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
  if(entry.edge){
-  paletteRelationshipEdges.set(kind,{style,width,height,routing:entry.routing??'Orthogonal',type:'Line',color:'#000000',
+  paletteRelationshipEdges.set(kind,{style,width,height,routing:entry.routing??'Orthogonal',type:'Line',color:entry.color??'#000000',
    weight:entry.weight??1,dash:style.dashed==='1'?style.dashPattern??'3 3':undefined,labels:entry.labels??[]});
   attachablePaletteConnectors[kind]='Line';
  }else{
@@ -5604,7 +5987,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
- 'Value Stream Mapping':[valueStreamBoat,valueStreamDataBox,valueStreamCustomer,...valueStreamProcesses.keys(),valueStreamWorkcell,valueStreamInventory,valueStreamPushArrow,valueStreamSupermarket,valueStreamMaterialPull],
+ 'Value Stream Mapping':[valueStreamBoat,valueStreamDataBox,valueStreamCustomer,...valueStreamProcesses.keys(),valueStreamWorkcell,valueStreamInventory,valueStreamPushArrow,valueStreamSupermarket,valueStreamMaterialPull,valueStreamFifoLane,valueStreamSafetyStock,valueStreamTruck,...valueStreamSchedules.keys(),valueStreamGoSee,valueStreamKaizen,valueStreamKanbanPost,valueStreamLoadLeveling,valueStreamForklift,valueStreamMrp,valueStreamOperator,valueStreamQuality,valueStreamVerbal,valueStreamFifoSequence,...valueStreamKanbanCards.keys(),valueStreamPullBall,valueStreamRail,valueStreamAir,valueStreamWarehouse,valueStreamTimeline,valueStreamCrossDock,valueStreamOrders,valueStreamBatched,valueStreamControl,valueStreamShipments,...valueStreamInformationEdges.keys()],
  'SysML / Stereotypes':[...sysmlStereotypeNoteKinds,sysmlStereotypeNode,sysmlStereotypePanel,sysmlStereotypeEdge,sysmlStereotypeCompact],
  'SysML / Profiles':[...sysmlProfileShapes.keys(),...sysmlProfilePairs.keys(),...sysmlProfileLinks.keys()],
  'SysML / Requirements':[sysmlRequirementDiagram,sysmlRequirement,sysmlRequirementTestCase,sysmlRequirementContainment,sysmlCopyDependency,sysmlMasterCallout,sysmlDeriveDependency,sysmlDeriveCallout,sysmlDerivedFromCallout,sysmlSatisfyDependency,sysmlSatisfyCallout,sysmlSatisfiedByCallout,sysmlVerifyDependency,sysmlVerifyCallout,sysmlVerifiedByCallout,sysmlRefineDependency,sysmlRefineCallout,sysmlRefinedByCallout,sysmlTraceDependency,sysmlTracedFrom,sysmlTracedTo],
@@ -5858,7 +6241,7 @@ const libraryShapes={
  'SAP / Components':sapComponentsPalette,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
- 'Data Flow Diagram':[...dataFlowShapes.keys()],
+ 'Data Flow Diagram':[...dataFlowShapes.keys(),dfdDirectionalConnector],
  'iOS Icons':[...iosIcons.keys()],
  'iOS6':[...ios6Devices.keys(),...ios6Backgrounds.keys(),...ios6ButtonBars.keys(),...ios6AppBars.keys(),...ios6TopBars.keys(),...ios6Navigation.keys(),...ios6Selections.keys(),...ios6Forms.keys(),...ios6Dialogs.keys(),...ios6LegacyIcons.keys(),...ios6Keyboards.keys(),...ios6Locations.keys(),...ios6CaptionedArtwork.keys(),'iOS6: Button group, horizontal',...ios6Pins.keys(),...ios6Media.keys(),...ios6Progress.keys(),...ios6ScreenControls.keys()],
  'iOS UI':[
@@ -5875,7 +6258,7 @@ const libraryShapes={
   ...Object.keys(entityRelationTables).slice(0,8),'ER: List Item 3','ER: Entity with Attributes',
   ...[...entityRelationShapes.keys()].slice(1,-1),'ER: Hierarchy','ER: Note',...entityRelationEdges.keys(),
  ],
- UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
+ UML:[umlObject,umlInterface,...umlClassTemplates.keys(),...umlItemEntries.keys(),...umlComponentTemplates.keys(),umlBlock,umlModule,umlPackage,umlObjectAttributes,umlEntity,...umlCompactClasses.keys(),umlInterface2,...umlInterfaceSymbols.keys(),umlRequiredInterfaceEdge,umlLollipop,...umlObjectSymbols.keys(),umlActor,umlUseCase,umlStart,umlActivity,umlCompositeState,umlCondition,umlForkJoin,umlEnd,...umlLifelineTemplates.keys(),umlFrame,umlDestruction,umlFoundMessage,umlSyncInvocation,umlSelfCall,umlCallback,umlActivationBar,...umlSequenceEdges.keys(),...umlNamedRelations.keys(),...umlFinalRelations.keys()],
  'UML 2.5':[...[...uml25Entries.keys()].slice(0,12),'UML 2.5: Interface Generalization','UML 2.5: Required Interface',
   'UML 2.5: Property (multiplicity)','UML 2.5: Property','UML 2.5: Port',
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
@@ -7574,10 +7957,10 @@ function drawSysmlLabeledPort(icon,data,style={},preview=false){
  const surface=svg('svg',{width:160,height:64,viewBox:preview?icon.previewBox:'0 0 '+icon.width+' '+icon.height,
   preserveAspectRatio:preview?'xMidYMid meet':'none',overflow:'visible',opacity:style.opacity??1});
  for(const [tag,attributes] of icon.artwork){
-  surface.append(svg(tag,{...attributes,fill:attributes.fill==='Line color'?paint('Line color'):attributes.fill==='Fill color'||(tag==='rect'&&attributes.fill!=='none')?paint('Fill color'):'none',stroke:paint('Line color')}));
+  surface.append(svg(tag,{...attributes,fill:attributes.fill==='Line color'?paint('Line color'):attributes.fill==='Fill color'||(tag==='rect'&&attributes.fill===undefined)?paint('Fill color'):(attributes.fill??'none'),stroke:attributes.stroke==='none'?'none':paint('Line color')}));
  }
- for(const [key,x,y,anchor,size,bold] of icon.captions){
-  const caption=svg('text',{x,y,'text-anchor':anchor,'font-size':size,'font-weight':bold||(bold===undefined&&key==='Name')?'bold':'normal',fill:'#000000'});
+ for(const [key,x,y,anchor,size,bold,underline,italic] of icon.captions){
+  const caption=svg('text',{x,y,'text-anchor':anchor,'font-size':size,'font-weight':bold||(bold===undefined&&key==='Name')?'bold':'normal','text-decoration':underline?'underline':'none','font-style':italic?'italic':'normal',fill:'#000000'});
   const lines=value(key).split('\n');
   if(lines.length===1)caption.textContent=lines[0];
   else for(const [index,line] of lines.entries()){
@@ -7636,7 +8019,83 @@ function drawValueStreamProcess(icon,data,style,preview,dimensions){
   ...(icon.processHatch?[]:[['Description',width/2,(header+height)/2+8,'middle',12]])
  ]},data,style,preview);
 }
+function drawValueStreamFifoLane(icon,data,style,preview,dimensions){
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const header=Math.min(12,height),top=header+4,bottom=height-4,innerHeight=Math.max(0,bottom-top);
+ const artwork=[['path',{d:'M0 '+header+'H'+width+'M0 '+height+'H'+width,fill:'none','stroke-width':2}]];
+ if(innerHeight>0){
+  artwork.push(['rect',{x:width*.02,y:top,width:width*.26,height:innerHeight,'stroke-width':2}],
+   ['ellipse',{cx:width*.48,cy:top+innerHeight/2,rx:width*.13,ry:innerHeight/2,'stroke-width':2}],
+   ['path',{d:'M'+width*.69+' '+top+'H'+width*.98+'L'+width*.835+' '+bottom+'Z','stroke-width':2}]);
+ }
+ return drawSysmlLabeledPort({...icon,width,height,artwork,captions:[['Capacity',width/2,8,'middle',8]]},data,style,preview);
+}
+function drawValueStreamKanbanCard(icon,data,style,preview,dimensions){
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const left=width-75,right=width-15,signal=icon.kanbanVariant==='S';
+ const artwork=[
+  ['path',{d:'M4 '+(height-10)+'V'+(signal?15:25)+'H'+width,fill:'none','stroke-width':2,'stroke-dasharray':'6 6'}],
+  ['path',{d:signal?'M'+(width-65)+' 0H'+(width-25)+'L'+(width-45)+' 45Z':'M'+left+' 0H'+(width-30)+'L'+right+' 15V50H'+left+'Z',fill:'Fill color','stroke-width':2}]
+ ];
+ if(icon.kanbanVariant==='W'){
+  const hatching=[
+   ...[45,35,25,15,5].map(y=>'M'+left+' '+y+'L'+(left+50-y)+' 50'),
+   ...[5,15,25,35].map(x=>'M'+(left+x)+' 0L'+Math.min(right,left+x+50)+' '+Math.min(50,60-x))
+  ];
+  artwork.push(['path',{d:hatching.join(''),fill:'none','stroke-width':2}]);
+ }
+ artwork.push(['path',{d:'M0 '+(height-10)+'L4 '+height+'L8 '+(height-10)+'Z',fill:'Line color','stroke-width':2}]);
+ return drawSysmlLabeledPort({...icon,width,height,artwork,captions:[['Caption',width-35,signal?25:34,'end',24]]},data,style,preview);
+}
+function valueStreamTimelinePoints(data,width){
+ const values=new Map(data),defaults=new Map(valueStreamTimelineStencil.fields);
+ const read=key=>{
+  const value=values.get(key);
+  return value?.trim()&&Number.isFinite(Number(value))?Number(value):Number(defaults.get(key));
+ };
+ let previous=0;
+ return Array.from({length:6},(_,index)=>{
+  const step=index+1;
+  const x=step===1?0:step===6?width:Math.min(width,Math.max(previous,read('dx'+step)));
+  previous=x;
+  return [x,Math.max(0,Math.min(1,read('dy'+step)))];
+ });
+}
 function drawVendorIcon(icon,style,data,dimensions){
+ if(icon===valueStreamBatchedStencil){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+  const span=Math.max(110,width),mid=height/2;
+  const path=(d,fill='none')=>['path',{d,fill,stroke:'Line color','stroke-width':2}];
+  const cards=[[-20,-35],[-30,-25],[-40,-15]].map(([dx,dy])=>{
+   const x=span/2+dx,y=mid+dy;
+   return path('M'+x+' '+y+'H'+(x+45)+'L'+(x+60)+' '+(y+15)+'V'+(y+50)+'H'+x+'Z','Fill color');
+  });
+  const group=drawVendorIcon({...icon,viewWidth:width,viewHeight:height,artwork:[
+   path('M4 '+mid+'H'+span),...cards,
+   path('M'+(span-10)+' '+(mid-4)+'L'+span+' '+mid+'L'+(span-10)+' '+(mid+4)+'Z','Line color')
+  ]},style,data);
+  group.querySelector('svg').setAttribute('overflow','visible');
+  return group;
+ }
+ if(icon===valueStreamTimelineStencil){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+  const points=valueStreamTimelinePoints(data,width);
+  const d=points.reduce((path,[x,y],index)=>index?path+'H'+x+'V'+(y>.5?height:0):'M0 '+(y>.5?height:0),'');
+  return drawVendorIcon({...icon,viewWidth:width,viewHeight:height,
+   artwork:[['path',{d,fill:'none',stroke:'Line color','stroke-width':2}]]},style,data);
+ }
+ if(icon===valueStreamWarehouseStencil){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+  const artwork=[
+   ['rect',{width,height,fill:'Fill color',stroke:'Line color','stroke-width':2}],
+   ['path',{d:'M0 '+height*.4+'H'+width+'M'+width*.15+' '+height+'V'+height*.55+'H'+width*.3+'V'+height,
+    fill:'none',stroke:'Line color','stroke-width':2}],
+   ['circle',{cx:width*.28,cy:height*.75+width*.01,r:width*.01,fill:'none',stroke:'Line color','stroke-width':2}]
+  ];
+  return drawVendorIcon({...icon,viewWidth:width,viewHeight:height,artwork},style,data);
+ }
+ if(icon.kanbanVariant)return drawValueStreamKanbanCard(icon,data,style,false,dimensions);
+ if(icon===valueStreamFifoLaneStencil)return drawValueStreamFifoLane(icon,data,style,false,dimensions);
  if(icon.processHatch!==undefined)return drawValueStreamProcess(icon,data,style,false,dimensions);
  if(icon.stateMachine)return drawSysmlStateMachine(icon,data,style,false,dimensions);
  if(icon.stateActions)return drawSysmlStateActions(icon,data,style,false,dimensions);
@@ -8198,16 +8657,208 @@ function geometry(kind,style,chamfer,data,dimensions){
   group.append(outline,svg('path',{...style,d:entity.name==='Associative Entity'?'M2 32L80 2L158 32L80 62Z':'M12 32L80 7L148 32L80 57Z',fill:'none'}));
   return group;
  }
+ if(shape===umlPackage){
+  const width=dimensions?.width??70,height=dimensions?.height??50;
+  const x=Math.min(160,6400/width),y=Math.min(64,896/height);
+  const group=svg('g',{});
+  group.append(svg('path',{...style,d:'M0 0H'+x+'V'+y+'H160V64H0Z'}),
+   svg('path',{...style,d:'M0 '+y+'H'+x,fill:'none'}));
+  return group;
+ }
+ if(shape===umlBlock){
+  const width=dimensions?.width??180,height=dimensions?.height??120,depth=Math.min(10,width,height);
+  const x=depth*160/width,y=depth*64/height,right=160-x;
+  const group=svg('g',{});
+  group.append(svg('path',{...style,d:'M160 0V'+(64-y)+'L'+right+' 64H0V'+y+'L'+x+' 0Z'}),
+   svg('path',{...style,d:'M0 '+y+'H'+right+'L160 0M'+right+' '+y+'V64',fill:'none'}));
+  return group;
+ }
+ if(shape===umlModule){
+  const width=dimensions?.width??100,height=dimensions?.height??50;
+  const x=1600/width,depth=640/height,y0=Math.min(depth,64-depth),y1=Math.min(y0+2*depth,64-depth);
+  const group=svg('g',{});
+  const tabs=[y0,y1].reverse().map(y=>'V'+(y+depth)+'H0V'+y+'H'+x).join('');
+  const seams=[y0,y1].map(y=>'M'+x+' '+y+'H'+(2*x)+'V'+(y+depth)+'H'+x).join('');
+  group.append(svg('path',{...style,d:'M'+x+' 0H160V64H'+x+tabs+'Z'}),
+   svg('path',{...style,d:seams,fill:'none'}));
+  return group;
+ }
+ if(shape===umlForkJoin){
+  return svg('path',{...style,d:'M0 32H160',fill:'none','stroke-width':(dimensions?.lineWidth??6)*64/(dimensions?.height??10)});
+ }
+ if(shape===umlStart||shape===umlEnd){
+  const width=dimensions?.width??30,height=dimensions?.height??30;
+  const inset=Math.min(4,width/5,height/5);
+  const core=svg('ellipse',{...style,cx:80,cy:32,rx:80-inset*160/width,ry:32-inset*64/height});
+  if(shape===umlStart)return core;
+  const group=svg('g',{});
+  group.append(core,svg('ellipse',{...style,cx:80,cy:32,rx:80,ry:32,fill:'none'}));
+  return group;
+ }
+ if(shape===umlCompositeState){
+  const width=dimensions?.width??160,height=dimensions?.height??60;
+  const radius=Math.min(9,width/2,height/2),header=Math.min(64,1920/height);
+  const group=svg('g',{});
+  group.append(svg('rect',{...style,width:160,height:64,rx:radius*160/width,ry:radius*64/height}),
+   svg('path',{...style,d:'M0 '+header+'H160',fill:'none'}));
+  return group;
+ }
+ if(shape===umlActivity){
+  const width=dimensions?.width??120,height=dimensions?.height??40;
+  const radius=Math.min(width,height)*.4;
+  return svg('rect',{...style,width:160,height:64,rx:radius*160/width,ry:radius*64/height});
+ }
+ if(shape===umlCondition)return svg('path',{...style,d:'M80 0L160 32L80 64L0 32Z'});
+ if(umlLifelineTemplates.has(shape)){
+  const {width,participant}=umlLifelineTemplates.get(shape);
+  const height=dimensions?.height??300,top=Math.min(40,height),header=top*64/height;
+  const group=svg('g',{});
+  if(participant){
+   const icon=svg('g',{transform:'scale(1 '+header/64+')'});
+   icon.append(geometry(participant,style,undefined,[['Fill color',style.fill],['Line color',style.stroke]],
+    {width:dimensions?.width??width,height:top}));
+   group.append(icon);
+  }else group.append(svg('rect',{...style,width:160,height:header}));
+  group.append(svg('path',{...style,d:'M80 '+header+'V64',fill:'none','stroke-dasharray':(192/height)+' '+(192/height)}));
+  return group;
+ }
+ if(shape===umlFrame){
+  const width=dimensions?.width??300,height=dimensions?.height??200;
+  const values=new Map(data);
+  const tabWidth=Math.min(width,Math.max(10,Number(values.get('Heading width'))||60));
+  const tabHeight=Math.min(height,Math.max(15,Number(values.get('Heading height'))||30));
+  const x=tabWidth*160/width,y=tabHeight*64/height;
+  const cutX=Math.min(tabWidth,10)*160/width,cutY=Math.min(tabHeight,15)*64/height;
+  const group=svg('g',{});
+  group.append(svg('path',{...style,d:'M0 0H'+x+'V'+(y-cutY)+'L'+(x-cutX)+' '+y+'H0Z'}),
+   svg('path',{...style,d:'M'+x+' 0H160V64H0V'+y,fill:'none','pointer-events':'stroke'}));
+  return group;
+ }
+ if(shape===umlDestruction)return svg('path',{...style,d:'M160 0L0 64M0 0L160 64',fill:'none'});
+ if(umlActivationKinds.has(shape))return svg('rect',{...style,width:160,height:64});
+ const interfaceSymbol=umlInterfaceSymbols.get(shape);
+ if(interfaceSymbol){
+  const {width,height,lineWidth=1}=dimensions??{width:interfaceSymbol.width,height:20};
+  const group=svg('g',{});
+  if(interfaceSymbol.ball){
+   const inset=2+lineWidth;
+   group.append(svg('ellipse',{...style,cx:Math.max(0,80-inset*160/width),cy:32,
+    rx:Math.max(0,80-inset*160/width),ry:Math.max(0,32-inset*64/height)}));
+  }
+  const left=interfaceSymbol.ball?80:0;
+  group.append(svg('path',{...style,d:'M'+left+' 0Q160 0 160 32Q160 64 '+left+' 64',fill:'none'}));
+  return group;
+ }
+ const item=umlItemEntries.get(shape);
+ if(item){
+  const group=svg('g',{});
+  group.append(svg('rect',{width:160,height:64,fill:'transparent',stroke:'none'}));
+  if(item.divider)group.append(svg('path',{...style,d:'M0 32H160',fill:'none'}));
+  if(item.gear){
+   const sx=160/(dimensions?.width??item.width),sy=64/(dimensions?.height??26);
+   group.append(svg('image',{href:'uml-item-gear.png',x:4*sx,y:5*sy,width:16*sx,height:16*sy}));
+  }
+  return group;
+ }
+ if(umlClassTemplates.has(shape)){
+  const header=Math.min(64,1664/(dimensions?.height??umlClassTemplates.get(shape).height));
+  const group=svg('g',{});
+  group.append(svg('rect',{width:160,height:64,...style}),
+   svg('path',{...style,d:'M0 '+header+'H160',fill:'none'}));
+  return group;
+ }
  const dfd=dataFlowShapes.get(shape);
  if(dfd){
-  const outlineStyle=dfd.name==='Stop State'?{...style,'stroke-width':5}:style;
+  if(dfd.name==='Start / End'){
+   const {width,height}=dimensions??dfd;
+   const r=Math.min(width,height)/2;
+   return svg('rect',{x:0,y:32-r*64/height,width:160,height:2*r*64/height,
+    rx:r*160/width,ry:r*64/height,...style});
+  }
+  if(dfd.name==='Product / Result')return svg('path',{d:'M0 64L32 0H160L128 64Z',...style});
+  if(dfd.name==='Order / Command'){
+   const height=dimensions?.height??dfd.height;
+   return svg('path',{d:'M0 64V'+Math.min(64,960/height)+'L160 0V64Z',...style});
+  }
+  if(dfd.name==='Check'||dfd.name==='Check 2'){
+   const {width,height}=dimensions??dfd;
+   const check2=dfd.name==='Check 2';
+   const inset=check2?Math.min(80,80*height/width):40;
+   const right=160-inset;
+   const outline=svg('path',{...style,d:'M0 32L'+inset+' 0H'+right+'L160 32L'+right+' 64H'+inset+'Z'});
+   if(!check2)return outline;
+   const group=svg('g',{});
+   group.append(outline,svg('path',{...style,d:'M'+right+' 0L'+(right-inset)+' 32L'+right+' 64',fill:'none'}));
+   return group;
+  }
+  if(dfd.base==='Double Ellipse'){
+   const {width,height}=dimensions??dfd;
+   const weight=dimensions?.lineWidth??1;
+   const inset=Math.min(3+weight,width/5,height/5);
+   const group=svg('g',{});
+   group.append(svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style}),
+    svg('ellipse',{cx:80,cy:32,rx:80-inset*160/width,ry:32-inset*64/height,...style,fill:'none'}));
+   return group;
+  }
+  if(dfd.name.startsWith('Data Store')&&!dfd.base){
+   const withId=dfd.name==='Data Store with ID';
+   const closedLeft=withId||shape.endsWith('(Open Right)');
+   const width=dimensions?.width??dfd.width;
+   const divider=Math.min(160,4800/width);
+   const group=svg('g',{});
+   group.append(svg('rect',{width:160,height:64,...style,stroke:'none'}),
+    svg('path',{...style,d:closedLeft?'M160 64H0V0H160':'M0 0H160M0 64H160',
+     fill:'none','stroke-linecap':withId?'butt':'square'}));
+   if(withId){
+    group.append(svg('path',{...style,d:'M'+divider+' 0V64',fill:'none'}));
+    const id=new Map(data).get('ID');
+    if(id){
+     const text=svg('text',{x:divider/2,y:37,'text-anchor':'middle',fill:style.stroke,'font-size':12});
+     text.textContent=id;group.append(text);
+    }
+   }
+   return group;
+  }
+  if(shape==='DFD: Entity'){
+   const height=dimensions?.height??dfd.height;
+   const group=svg('g',{});
+   group.append(svg('rect',{width:160,height:64,...style}),
+    svg('path',{...style,d:'M0 '+Math.min(64,1280/height)+'H160',fill:'none'}));
+   return group;
+  }
+  if(shape==='DFD: Data Store (Cylinder)'){
+   const height=dimensions?.height??dfd.height;
+   const dy=Math.min(40,Math.round(height/5))*64/height;
+   const group=svg('g',{});
+   group.append(svg('path',{...style,d:'M0 '+dy+'C0 '+(-dy/3)+' 160 '+(-dy/3)+' 160 '+dy+
+    'V'+(64-dy)+'C160 '+(64+dy/3)+' 0 '+(64+dy/3)+' 0 '+(64-dy)+'Z'}),
+    svg('path',{...style,d:'M0 '+dy+'C0 '+(2*dy)+' 160 '+(2*dy)+' 160 '+dy,fill:'none'}));
+   return group;
+  }
+  if(dfd.name==='Loop'){
+   const {width,height}=dimensions??dfd;
+   const r=.8*Math.min(width,height),rx=r*160/width,ry=r*64/height;
+   return svg('path',{...style,d:'M'+(160-rx/4)+' 0A'+rx+' '+ry+' 0 0 1 '+(160-rx/4)+' 64H'+rx/4+
+    'A'+rx+' '+ry+' 0 0 1 '+rx/4+' 0Z'});
+  }
+  const outlineStyle=dfd.name==='Stop State'&&dimensions?.lineWidth==null?{...style,'stroke-width':5}:style;
   if(dfd.base)return geometry(dfd.base,outlineStyle);
-  const outline=svg('path',{d:dfd.path,...outlineStyle,fill:dfd.name.startsWith('Data Store')?'none':outlineStyle.fill});
-  if(dfd.name!=='External Entity'&&dfd.name!=='Data Store with ID')return outline;
-  const group=svg('g',{});group.append(outline);
-  const label=svg('text',{x:dfd.name==='External Entity'?36:15,y:dfd.name==='External Entity'?28:37,'text-anchor':'middle',fill:style.stroke,'font-size':12});
-  label.textContent=new Map(data).get('ID')??(dfd.name==='External Entity'?'Id':'');
-  group.append(label);return group;
+  if(dfd.name==='External Entity'){
+   const {width,height}=dimensions??dfd;
+   const x=1600/width,y=640/height;
+   const outer='M0 0H'+(160-x)+'L160 '+y+'V64H'+x+'L0 '+(64-y)+'Z';
+   const group=svg('g',{});
+   group.append(svg('path',{...style,d:outer,stroke:'none'}),
+    svg('path',{d:'M0 0H'+(160-x)+'L160 '+y+'H'+x+'V64L0 '+(64-y)+'Z',fill:'#000000',opacity:.5}),
+    svg('path',{...style,d:outer+'M'+x+' 64V'+y+'H160M0 0L'+x+' '+y,fill:'none'}));
+   const id=new Map(data).get('ID');
+   if(id){
+    const label=svg('text',{x:4000/width,y:1856/height,'text-anchor':'middle',fill:style.stroke,'font-size':12});
+    label.textContent=id;group.append(label);
+   }
+   return group;
+  }
+  return svg('path',{d:dfd.path,...outlineStyle});
  }
  const bootstrapExtra=bootstrapExtras.get(shape);
  if(bootstrapExtra)return drawBootstrapExtra(bootstrapExtra,style,data);
@@ -8985,15 +9636,29 @@ function styleIbmCloudConnector(attributes,connector,parent){
   attributes.stroke=style.fillColor;
   attributes['stroke-width']=10;
  }
- const outlines={diamondThin:'M1 4.5L4.5 2L8 4.5L4.5 7Z',openAsync:'M1 1L8 4.5',block:'M1 1L8 4.5L1 8Z',open:'M1 1L8 4.5L1 8',diamond:'M1 4.5L4.5 1L8 4.5L4.5 8Z',oval:'M8 4.5A3.5 3.5 0 1 1 1 4.5A3.5 3.5 0 1 1 8 4.5Z'};
+ const outlines={classic:'M1 1L8 4.5L1 8L3 4.5Z',diamondThin:'M1 4.5L4.5 2L8 4.5L4.5 7Z',openAsync:'M1 1L8 4.5',block:'M1 1L8 4.5L1 8Z',open:'M1 1L8 4.5L1 8',diamond:'M1 4.5L4.5 1L8 4.5L4.5 8Z',oval:'M8 4.5A3.5 3.5 0 1 1 1 4.5A3.5 3.5 0 1 1 8 4.5Z'};
  for(const [side,end] of [['start','start'],['end','end']]){
   const type=style[side+'Arrow'];
-  const customMarker=type==='openThin'||(type==='open'&&style[side+'Size']==='12')||(type==='block'&&style[side+'Size']==='12')||type==='blockThin'||type==='dash'||(type==='diamondThin'&&(style.endArrow==='blockThin'||['12','14'].includes(style[side+'Size'])));
+  const sequenceSymbol=type==='circlePlus'||type==='cross';
+  const customMarker=type==='openThin'||(type==='open'&&style[side+'Size']==='8'&&style.startFill==='0')||(type==='open'&&(style[side+'Size']==='12'||(connector===paletteRelationshipEdges.get(umlStartEdge)||connector===paletteRelationshipEdges.get(umlSyncReturn)||connector===paletteRelationshipEdges.get('UML: Found Message 2')||connector===paletteRelationshipEdges.get('UML: Return')||style[side+'Size']==='8'&&color==='#ff0000')))||(type==='block'&&['12','16'].includes(style[side+'Size']))||type==='blockThin'||type==='dash'||(type==='diamondThin'&&(style.endArrow==='blockThin'||['12','14','24'].includes(style[side+'Size'])));
   const messageOval=type==='oval'&&style.endArrow==='blockThin';
-  const interfaceMarker=type==='halfCircle'||(type==='oval'&&style[side+'Size']==='8');
+  const lollipopBall=connector===paletteRelationshipEdges.get(umlLollipopBall);
+  const sequenceMarker=type==='circle'&&connector===paletteRelationshipEdges.get('UML: Found Message 2');
+  const interfaceMarker=sequenceMarker||type==='halfCircle'||(type==='oval'&&lollipopBall)||(type==='oval'&&style[side+'Size']==='8');
   const boundaryMessage=type==='sysMLLost'||type==='sysMLFound';
-  if(type!=='sysMLPackCont'&&type!=='sysMLx'&&!boundaryMessage&&!interfaceMarker&&!customMarker&&!Object.hasOwn(outlines,type))continue;
+  if(!sequenceSymbol&&type!=='sysMLPackCont'&&type!=='sysMLx'&&!boundaryMessage&&!interfaceMarker&&!customMarker&&(!Object.hasOwn(outlines,type)||(type==='classic'&&connector!==paletteRelationshipEdges.get(dfdDirectionalConnector))))continue;
   const id='ibm-cloud-marker-'+(++sapMarkerSequence);
+  if(sequenceSymbol){
+   const radius=Number(style[side+'Size']??6)/2,diameter=2*radius+2;
+   const marker=svg('marker',{id,viewBox:[-diameter/2,-diameter/2,diameter,diameter].join(' '),
+    refX:0,refY:0,markerWidth:diameter,markerHeight:diameter,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   if(type==='circlePlus')marker.append(svg('circle',{cx:0,cy:0,r:radius,fill:'var(--surface, #fff)',stroke:color}));
+   const d=type==='circlePlus'?'M'+(-radius)+' 0H'+radius+'M0 '+(-radius)+'V'+radius:
+    'M'+(-radius)+' '+(-radius)+'L'+radius+' '+radius+'M'+radius+' '+(-radius)+'L'+(-radius)+' '+radius;
+   marker.append(svg('path',{d,fill:'none',stroke:color}));
+   const defs=svg('defs',{});defs.append(marker);parent.append(defs);
+   attributes['marker-'+end]='url(#'+id+')';continue;
+  }
   if(boundaryMessage){
    const size=Number(style[side+'Size']),half=(size+weight+1)/2,extent=3*half+weight;
    const marker=svg('marker',{id,viewBox:[-extent,-half-weight,extent+weight,2*(half+weight)].join(' '),
@@ -9022,10 +9687,11 @@ function styleIbmCloudConnector(attributes,connector,parent){
    attributes['marker-'+end]='url(#'+id+')';continue;
   }
   if(interfaceMarker){
-   const size=Number(style[side+'Size']),radius=type==='oval'?size/2:size,extent=radius*2+2*weight;
-   const marker=svg('marker',{id,viewBox:[-extent,-extent/2,extent+weight,extent].join(' '),refX:0,refY:0,
-    markerWidth:extent+weight,markerHeight:extent,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
-   const glyph=type==='oval'?svg('circle',{cx:-radius,cy:0,r:radius,fill:'var(--surface, #fff)',stroke:color}):
+   const size=Number(style[side+'Size']),radius=type==='oval'||sequenceMarker?size/2:size,extent=radius*2+2*weight;
+   const markerWidth=extent+weight+(lollipopBall?radius:0);
+   const marker=svg('marker',{id,viewBox:[-extent,-extent/2,markerWidth,extent].join(' '),refX:0,refY:0,
+    markerWidth,markerHeight:extent,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   const glyph=type==='oval'||sequenceMarker?svg('circle',{cx:lollipopBall?0:-radius,cy:0,r:radius,fill:style[side+'Fill']==='1'?color:'var(--surface, #fff)',stroke:color}):
     svg('path',{d:'M0 '+(-radius)+'A'+radius+' '+radius+' 0 0 0 0 '+radius,fill:'none',stroke:color});
    marker.append(glyph);const defs=svg('defs',{});defs.append(marker);parent.append(defs);
    attributes['marker-'+end]='url(#'+id+')';continue;
@@ -9155,6 +9821,205 @@ function setConnectorCaption(element,value){
  }
 }
 function stencilPreview(shape){
+ if(shape===umlActivationBar){
+  const preview=svg('svg',{viewBox:'-2 -2 14 84','aria-hidden':'true'});
+  preview.append(svg('rect',{width:10,height:80,fill:'#ffffff',stroke:'#000000'}));
+  return preview;
+ }
+ if(shape===umlSelfCall){
+  const preview=svg('svg',{viewBox:'-8 -4 85 68','aria-hidden':'true'});
+  const attrs={d:'M0 0H30V30H5',fill:'none'};
+  styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(umlSelfCall),preview);
+  const label=svg('text',{x:33,y:19,'font-size':12});
+  label.textContent='self call';
+  preview.append(svg('rect',{x:-5,y:20,width:10,height:40,fill:'#ffffff',stroke:'#000000'}),svg('path',attrs),label);
+  return preview;
+ }
+ if(shape===umlFoundMessage||shape===umlSyncInvocation||shape===umlCallback){
+  const callback=shape===umlCallback;
+  const preview=svg('svg',{viewBox:callback?'-4 -12 94 96':'-80 -12 94 96','aria-hidden':'true'});
+  const incoming=callback?umlCallbackEdge:shape===umlFoundMessage?umlFoundEdge:umlSyncDispatch;
+  const edges=[[incoming,callback?'M80 5H10':'M-70 5H0',callback?'callback':'dispatch',0]];
+  if(shape!==umlFoundMessage)edges.push([umlSyncReturn,callback?'M10 75H80':'M0 75H-70','return',70]);
+  preview.append(svg('rect',{width:10,height:80,fill:'#ffffff',stroke:'#000000'}));
+  for(const [kind,d,label,y] of edges){
+   const attrs={d,fill:'none'};
+   styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(kind),preview);
+   const caption=svg('text',{x:callback?45:-35,y,'text-anchor':'middle','font-size':12});
+   caption.textContent=label;preview.append(svg('path',attrs),caption);
+  }
+  return preview;
+ }
+ if(shape===umlDestruction){
+  const preview=svg('svg',{viewBox:'-3 -3 36 36','aria-hidden':'true'});
+  preview.append(svg('path',{d:'M30 0L0 30M0 0L30 30',fill:'none',stroke:'#000000','stroke-width':3}));
+  return preview;
+ }
+ if(shape===umlFrame){
+  const preview=svg('svg',{viewBox:'-2 -2 164 68','aria-hidden':'true'});
+  preview.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1}));
+  const heading=svg('text',{x:16,y:7,'font-size':6,'text-anchor':'middle'});
+  heading.textContent='frame';preview.append(heading);
+  return preview;
+ }
+ if(umlLifelineTemplates.has(shape)){
+  const {width,label}=umlLifelineTemplates.get(shape);
+  const preview=svg('svg',{viewBox:'-2 -2 '+(width+4)+' 304','aria-hidden':'true'});
+  const graphic=svg('g',{transform:'scale('+width/160+' '+300/64+')'});
+  graphic.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1},undefined,undefined,{width,height:300}));
+  preview.append(graphic);
+  if(label){
+   const caption=svg('text',{x:width/2,y:24,'text-anchor':'middle','font-size':12});
+   caption.textContent=label;preview.append(caption);
+  }
+  return preview;
+ }
+ if(shape===umlForkJoin||shape===umlEnd){
+  const fork=shape===umlForkJoin;
+  const preview=svg('svg',{viewBox:fork?'-4 -4 208 88':'-2 -2 34 34','aria-hidden':'true'});
+  if(fork){
+   const attrs={d:'M100 5V80',fill:'none'};
+   styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(umlStartEdge),preview);
+   preview.append(svg('path',{d:'M0 5H200',stroke:'#ff0000','stroke-width':6}),svg('path',attrs));
+  }else preview.append(svg('circle',{cx:15,cy:15,r:15,fill:'none',stroke:'#ff0000'}),
+   svg('circle',{cx:15,cy:15,r:11,fill:'#000000',stroke:'#ff0000'}));
+  return preview;
+ }
+ if(shape===umlCondition){
+  const preview=svg('svg',{viewBox:'-2 -2 184 104','aria-hidden':'true'});
+  preview.append(svg('path',{d:'M40 0L80 20L40 40L0 20Z',fill:'#ffffc0',stroke:'#ff0000'}));
+  const heading=svg('text',{x:40,y:24,'font-size':12,'text-anchor':'middle'});
+  heading.textContent='Condition';preview.append(heading);
+  for(const {kind,label,start,end,dx,dy} of umlConditionBranches){
+   const attrs={d:'M'+start.join(' ')+'L'+end.join(' '),fill:'none'};
+   styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(kind),preview);
+   const caption=svg('text',{x:start[0]+dx,y:start[1]+dy,'font-size':12});
+   caption.textContent=label;preview.append(svg('path',attrs),caption);
+  }
+  return preview;
+ }
+ if(shape===umlCompositeState){
+  const preview=svg('svg',{viewBox:'-2 -2 164 124','aria-hidden':'true'});
+  const edge={d:'M80 60V120',fill:'none'};
+  styleIbmCloudConnector(edge,paletteRelationshipEdges.get(umlStartEdge),preview);
+  preview.append(svg('rect',{width:160,height:60,rx:9,fill:'#ffffc0',stroke:'#ff0000'}),
+   svg('path',{d:'M0 30H160',stroke:'#ff0000'}),svg('path',edge));
+  for(const [value,y,bold] of [['Composite State',19,true],['Subtitle',49,false]]){
+   const label=svg('text',{x:80,y,'text-anchor':'middle','font-size':12,'font-weight':bold?'bold':'normal'});
+   label.textContent=value;preview.append(label);
+  }
+  return preview;
+ }
+ if(shape===umlActivity){
+  const preview=svg('svg',{viewBox:'-2 -2 124 104','aria-hidden':'true'});
+  const attrs={d:'M60 40V100',fill:'none'};
+  styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(umlStartEdge),preview);
+  const caption=svg('text',{x:60,y:24,'text-anchor':'middle','font-size':12});
+  caption.textContent='Activity';
+  preview.append(svg('rect',{width:120,height:40,rx:16,fill:'#ffffc0',stroke:'#ff0000'}),caption,svg('path',attrs));
+  return preview;
+ }
+ if(shape===umlStart){
+  const preview=svg('svg',{viewBox:'-2 -2 34 94','aria-hidden':'true'});
+  const attrs={d:'M15 30V90',fill:'none'};
+  styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(umlStartEdge),preview);
+  preview.append(svg('ellipse',{cx:15,cy:15,rx:11,ry:11,fill:'#000000',stroke:'#ff0000'}),svg('path',attrs));
+  return preview;
+ }
+ if(shape===umlLollipop){
+  const preview=svg('svg',{viewBox:'-2 -3 44 16','aria-hidden':'true'});
+  for(const [kind,start] of [[umlLollipop,40],[umlLollipopBall,0]]){
+   const attrs={d:'M'+start+' 5L20 5',fill:'none'};
+   styleIbmCloudConnector(attrs,paletteRelationshipEdges.get(kind),preview);
+   preview.append(svg('path',attrs));
+  }
+  return preview;
+ }
+ if(umlInterfaceSymbols.has(shape)){
+  const {width}=umlInterfaceSymbols.get(shape);
+  const preview=svg('svg',{viewBox:'-2 -2 '+(width+4)+' 24','aria-hidden':'true'});
+  const scaled=svg('g',{transform:'scale('+width/160+' '+20/64+')'});
+  scaled.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1}));
+  preview.append(scaled);return preview;
+ }
+ if(shape===umlModule){
+  const preview=svg('svg',{viewBox:'-2 -2 164 68','aria-hidden':'true'});
+  preview.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1}));
+  const caption=svg('text',{x:96,y:18,'font-size':15,'text-anchor':'middle'});
+  caption.textContent='Module';preview.append(caption);
+  return preview;
+ }
+ if(shape===umlPackage){
+  const preview=svg('svg',{viewBox:'-2 -2 164 68','aria-hidden':'true'});
+  preview.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1}));
+  const label=svg('text',{x:80,y:43,'font-size':21,'font-weight':'bold','text-anchor':'middle'});
+  label.textContent='package';preview.append(label);return preview;
+ }
+ if(shape===umlBlock){
+  const preview=svg('svg',{viewBox:'-2 -2 164 68','aria-hidden':'true'});
+  preview.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1}));
+  const caption=svg('text',{x:4,y:12,'font-size':8,'text-decoration':'underline'});
+  caption.textContent='Block';preview.append(caption);
+  return preview;
+ }
+ if(umlComponentTemplates.has(shape)){
+  const {frame,artwork,left,top}=umlComponentTemplates.get(shape);
+  const preview=drawSysmlLabeledPort(frame,undefined,{},true);
+  const badge=svg('g',{transform:'translate('+left+' '+top+')'});
+  for(const [tag,attrs] of artwork)badge.append(svg(tag,{...attrs,
+   fill:attrs.fill==='Fill color'?'#ffffff':attrs.fill,stroke:'#000000'}));
+  preview.append(badge);return preview;
+ }
+ const umlItem=umlItemEntries.get(shape);
+ if(umlItem){
+  const {width,height=26,label,left,gear,divider,title}=umlItem;
+  const preview=svg('svg',{viewBox:'0 0 '+width+' '+height,'aria-hidden':'true'});
+  if(gear)preview.append(svg('image',{href:'uml-item-gear.png',x:4,y:5,width:16,height:16}));
+  if(divider)preview.append(svg('path',{d:'M0 4H40',stroke:'#000000'}));
+  const caption=svg('text',{x:title?width/2:left??0,y:14,'font-size':12,'font-weight':title?'bold':'normal','text-anchor':title?'middle':'start'});
+  caption.textContent=label;preview.append(caption);
+  return preview;
+ }
+ if(umlClassTemplates.has(shape)){
+  const {width,height,bold,rows}=umlClassTemplates.get(shape);
+  const preview=svg('svg',{viewBox:'-2 -2 '+(width+4)+' '+(height+4),'aria-hidden':'true'});
+  preview.append(svg('rect',{width,height,fill:bold?'#ffffff':'none',stroke:'#000000'}),
+   svg('path',{d:'M0 26H'+width,fill:'none',stroke:'#000000'}));
+  const title=svg('text',{x:width/2,y:18,'font-size':12,'font-weight':bold?'bold':'normal','text-anchor':'middle'});
+  title.textContent='Classname';preview.append(title);
+  for(const {name,top,kind,height:rowHeight} of rows){
+   if(kind==='Horizontal Line')preview.append(svg('path',{d:'M0 '+(top+rowHeight/2)+'H'+width,stroke:'#000000'}));
+   else{
+    const caption=svg('text',{x:4,y:top+16,'font-size':12});
+    caption.textContent=name;preview.append(caption);
+   }
+  }
+  return preview;
+ }
+ if(shape===umlInterface||shape===umlInterface2||shape===umlObjectAttributes||shape===umlEntity||umlCompactClasses.has(shape))return drawSysmlLabeledPort(networkVectorStencils.get(shape),undefined,{},true);
+ if(shape==='DFD: External Entity'){
+  const preview=svg('svg',{viewBox:'-2 -2 164 68','aria-hidden':'true'});
+  preview.append(geometry(shape,{fill:'#ffffff',stroke:'#000000','stroke-width':1}),
+   svg('rect',{x:24,y:9.6,width:32,height:12.8,fill:'#ffffff',stroke:'#000000'}));
+  const caption=svg('text',{x:40,y:19,'text-anchor':'middle','font-size':8});
+  caption.textContent='Id';preview.append(caption);
+  return preview;
+ }
+ if(shape===valueStreamOrders)return drawSysmlLabeledPort(valueStreamOrdersStencil,undefined,{},true);
+ if(valueStreamKanbanCards.has(shape))return drawValueStreamKanbanCard(valueStreamKanbanCards.get(shape),undefined,{},true);
+ if(shape===valueStreamKaizen){
+  const icon=valueStreamKaizenStencil;
+  return drawSysmlLabeledPort({...icon,previewBox:'-2 -2 94 44',captions:[],
+   artwork:[...icon.artwork,['rect',{...valueStreamKaizenInset,fill:'Line color'}]]},undefined,{},true);
+ }
+ if(valueStreamSchedules.has(shape)){
+  const icon=valueStreamSchedules.get(shape);
+  return drawSysmlLabeledPort({...icon,previewBox:'-2 -2 104 74',
+   fields:[...sysmlPackageFields,['Caption',icon.label]],captions:[['Caption',50,39,'middle',12]]},undefined,{},true);
+ }
+ if(shape===valueStreamTruck)return drawSysmlLabeledPort({...valueStreamTruckStencil,previewBox:'-2 -2 104 104',
+  fields:[...sysmlPackageFields,['Schedule',valueStreamTruckSchedule]],captions:[['Schedule',30,44,'middle',12]]},undefined,{},true);
+ if(shape===valueStreamFifoLane)return drawValueStreamFifoLane(valueStreamFifoLaneStencil,undefined,{},true);
  if(valueStreamProcesses.has(shape))return drawValueStreamProcess(valueStreamProcesses.get(shape),undefined,{},true);
  if(shape===valueStreamCustomer)return drawSysmlLabeledPort(valueStreamCustomerStencil,undefined,{},true);
  if(shape===valueStreamDataBox)return drawSysmlLabeledPort(valueStreamDataStencil,undefined,{},true);
@@ -9845,10 +10710,19 @@ function stencilPreview(shape){
   if(relationship.edge){
    const preview=svg('svg',{viewBox:relationship.previewBox??('-6 -18 '+(width+12)+' '+(height+34)),'aria-hidden':'true'});
    const spec=paletteRelationshipEdges.get(shape),attributes={d:height?'M0 0V'+(height/2)+'H'+width+'V'+height:'M0 0H'+width,fill:'none'};
-   styleIbmCloudConnector(attributes,spec,preview);preview.append(svg('path',attributes));
+   styleIbmCloudConnector(attributes,spec,preview);
+   const information=valueStreamInformationEdges.get(shape);
+   const informationPath=information?valueStreamInformationPath(0,0,width,height,information.electronic):null;
+   if(informationPath)attributes.d=informationPath.d;
+   if(umlSequenceEdges.get(shape)?.reverse)attributes.d='M'+width+' 0H0';
+   if(shape===umlRequiredInterfaceEdge)attributes.d='M25 5L5 5';
+   if(shape===dfdDirectionalConnector)attributes.d='M0 0L'+width+' '+height;
+   if(shape===valueStreamShipments){attributes.d=flexArrowPath(0,0,width,height,1);attributes.fill='#ffffff';}
+   preview.append(svg('path',attributes));
+   if(informationPath?.head)preview.append(svg('path',{d:informationPath.head,fill:attributes.stroke,stroke:attributes.stroke}));
    if(relationship.decorator)appendBpmnEnvelope(preview,relationship.decorator,{x:width/2,y:0});
    for(const label of spec.labels){
-    const caption=svg('text',{x:width*(label.x+1)/2,y:label.dy??-7,fill:'#000000','font-size':label.anchor?10:12,'text-anchor':label.anchor??(label.x<0?'start':'end')});
+    const caption=svg('text',{x:width*(label.x+1)/2+(label.dx??0),y:information?height/2+(label.dy??0):label.dy??-7,fill:'#000000','font-size':label.anchor?10:12,'text-anchor':label.anchor??(label.x<0?'start':'end')});
     setConnectorCaption(caption,label.value);preview.append(caption);
    }
    return preview;
@@ -10283,7 +11157,7 @@ function stencilPreview(shape){
   fit.append(spot);el.append(fit);return el;
  }
  const icon=salesforceIcons.get(shape)??aws17Stencils.get(shape)??networkVectorStencils.get(shape);
- if(icon===sysmlActorStencil||icon===sysmlUseCaseActorStencil){
+ if(icon===sysmlActorStencil||icon===sysmlUseCaseActorStencil||icon===umlActorStencil){
   const fit=svg('g',{transform:'translate(68 0) scale(0.15 0.75)'});
   fit.append(drawVendorIcon(icon,{}));
   const label=svg('text',{x:80,y:61,'text-anchor':'middle','font-size':12,fill:'#000000'});
@@ -10300,7 +11174,7 @@ function stencilPreview(shape){
     const label=svg('text',{x:80,y:(sysmlProfileShapes.get(shape)?.folder?42:36)+14*(i-(lines.length-1)/2),'text-anchor':'middle','font-size':12,fill:'#000000'});
     label.textContent=line;el.append(label);
    }
-  }else if(icon.labelPlacement==='center'&&icon.label){const label=svg('text',{x:80,y:shape===sysmlUseCaseSubject?14:36,'text-anchor':'middle','font-size':sysmlHistoryStencils.has(shape)?icon.fontSize:12,'font-weight':icon.text?.Bold?'bold':null,fill:'#000000'});label.textContent=icon.label;el.append(label);}
+  }else if(icon.labelPlacement==='center'&&icon.label){const label=svg('text',{x:80,y:shape===sysmlUseCaseSubject?14:36,'text-anchor':'middle','font-size':icon.fontSize??12,'font-weight':icon.text?.Bold?'bold':null,fill:'#000000'});label.textContent=icon.label;el.append(label);}
   el.append(fit);return el;
  }
  const salesforce=salesforceComponents.get(shape);
@@ -10502,6 +11376,7 @@ function stencilPreview(shape){
   return el;
  }
  if(previewSize){
+  if(previewSize===dataFlowShapes.get('DFD: Information / Data Carrier / SOP'))outline.setAttribute('transform','translate(160 0) scale(-1 1)');
   const width=Math.min(160,64*previewSize.width/previewSize.height),height=width*previewSize.height/previewSize.width;
   const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
   fit.append(pinPreview?drawIos6Pin(pinPreview,{fill:pinPreview.fill,stroke:pinPreview.stroke}):ios6DialogPreview?drawIos6Dialog(ios6DialogPreview,{fill:"#497198",stroke:"#dddddd"}):ios6ChoicePreview?drawIos6Selection(ios6ChoicePreview,{fill:"#ffffff",stroke:"#666666"}):ios6BarPreview?drawIos6ButtonBar(ios6BarPreview,{fill:"#ffffff",stroke:ios6BarPreview.horizontal?"#444444":"#c4c4c4"}):backgroundPreview?drawIos6Artwork(backgroundPreview,{fill:backgroundPreview.fill,stroke:backgroundPreview.stroke}):utilityPreview?drawIosUtilityControl(utilityPreview,{fill:utilityPreview.fill,stroke:utilityPreview.fill}):iosMiscPreview?drawIosArtwork(iosMiscPreview,{fill:iosMiscPreview.fill,stroke:iosMiscPreview.stroke,'stroke-width':iosMiscPreview.lineWidth}):messagePanel?drawIosMessagePanel(messagePanel,{fill:messagePanel.fill}):searchPanel?drawIosSearchPanel(searchPanel,{fill:searchPanel.fill}):outline);el.append(fit);
@@ -10611,7 +11486,7 @@ function selectShapes(shapes){
 function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
-const containerKinds=new Set([...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
+const containerKinds=new Set(['DFD: Entity',...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
 containerKinds.add(sysmlModel);
 containerKinds.add(sysmlBlockDefinition);
 containerKinds.add(sysmlNamespace);
@@ -10674,7 +11549,19 @@ function snapRackEquipment(node,parent,nodes,centerY){
  return true;
 }
 function setShapeContainer(node,point){
- if(node.containerId&&pages[page].nodes.some(parent=>parent.nodeId===node.containerId&&mockupMiscFrames.has(parent.kind)))return;
+ if(node.kind===umlDestruction||umlActivationKinds.has(node.kind)){
+  const nodes=pages[page].nodes,centerX=point?.x??node.x+node.width/2,centerY=point?.y??node.y+node.height/2;
+  const target=nodes.filter(candidate=>umlLifelineTemplates.has(candidate.kind)&&(candidate.layerId||'background')===(node.layerId||'background')&&
+   shapeVisible(candidate)&&pointInsideContainer(candidate,centerX,centerY))
+   .sort((a,b)=>Math.abs(a.x+a.width/2-centerX)-Math.abs(b.x+b.width/2-centerX))[0];
+  if(target){
+   node.x=target.x+(target.width-node.width)/2;
+   node.y=Math.max(target.y+Math.min(40,target.height),Math.min(target.y+target.height,centerY))-node.height/2;
+   node.containerId=ensureNodeId(target,nodes);
+  }else delete node.containerId;
+  return;
+ }
+ if(node.containerId&&pages[page].nodes.some(parent=>parent.nodeId===node.containerId&&(mockupMiscFrames.has(parent.kind)||parent.kind==='DFD: External Entity'||umlComponentTemplates.has(parent.kind)||parent.kind===umlCompositeState||umlClassTemplates.has(parent.kind))))return;
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
  const candidates=nodes.filter(candidate=>(rackGeneral.get(candidate.kind)?.sourceStyle.container==="1"||containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||candidate.kind===sapWorkzoneFrame||sapComponentsSolutionBoxes.has(candidate.kind))&&!excluded.has(candidate)&&
@@ -10682,7 +11569,15 @@ function setShapeContainer(node,point){
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
  if(!parent||!snapRackEquipment(node,parent,nodes,centerY)){delete node.containerId;return;}
+ const previousContainer=node.containerId;
  node.containerId=ensureNodeId(parent,nodes);
+ if(parent.kind==='DFD: Entity'&&previousContainer!==node.containerId){
+  const siblings=nodes.filter(child=>child!==node&&child.containerId===parent.nodeId);
+  node.x=parent.x;
+  node.y=Math.max(parent.y+20,...siblings.map(child=>child.y+child.height));
+  node.width=parent.width;
+  parent.height=Math.max(parent.height,node.y+node.height-parent.y);
+ }
 }
 function pointInsideContainer(node,x,y){
  const halfWidth=(node.width??160)/2,halfHeight=(node.height??64)/2;
@@ -10869,6 +11764,203 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ if(kind===umlActivationBar){
+  insert(kind,point?.x,point?.y,{name:'',width:10,height:80,fill:'#ffffff',stroke:'#000000',lineWidth:1},point);
+  return;
+ }
+ if(kind===umlSelfCall){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const activation={kind,name:'',x:x-5,y:y+20,width:10,height:40,fill:'#ffffff',stroke:'#000000',lineWidth:1,layerId};
+  ensureNodeId(activation,nodes);nodes.push(activation);
+  if(point)setShapeContainer(activation,{x,y:y+40});
+  const source={kind:'Waypoint',name:'',x:activation.x-5,y:activation.y-30,width:20,height:20,fill:'#ffffff',
+   fillEnabled:false,lineEnabled:false,layerId};
+  ensureNodeId(source,nodes);nodes.push(source);
+  current.edges??=[];
+  current.edges.push({from:source.nodeId,to:activation.nodeId,type:'Line',routing:'Straight',paletteKind:umlSelfCall});
+  selectShapes([activation]);return;
+ }
+ if(kind===umlFoundMessage||kind===umlSyncInvocation||kind===umlCallback){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const activation={kind,name:'',x,y,width:10,height:80,fill:'#ffffff',stroke:'#000000',lineWidth:1,layerId};
+  ensureNodeId(activation,nodes);nodes.push(activation);
+  setShapeContainer(activation,point);
+  const source={kind:'Waypoint',name:'',x:activation.x+(kind===umlCallback?70:-80),y:activation.y-5,width:20,height:20,fill:'#ffffff',
+   fillEnabled:false,lineEnabled:false,layerId};
+  ensureNodeId(source,nodes);nodes.push(source);
+  current.edges??=[];
+  current.edges.push({from:source.nodeId,to:activation.nodeId,type:'Line',routing:'Straight',paletteKind:kind===umlCallback?umlCallbackEdge:kind===umlFoundMessage?umlFoundEdge:umlSyncDispatch});
+  if(kind!==umlFoundMessage){
+   const target={...source,y:activation.y+65};
+   delete target.nodeId;
+   ensureNodeId(target,nodes);nodes.push(target);
+   current.edges.push({from:activation.nodeId,to:target.nodeId,type:'Line',routing:'Straight',paletteKind:umlSyncReturn});
+  }
+  selectShapes([activation]);return;
+ }
+ if(kind===umlDestruction){
+  insert(kind,point?.x,point?.y,{name:'',width:30,height:30,fill:'#ffffff',stroke:'#000000',lineWidth:3,fillEnabled:false},point);
+  return;
+ }
+ if(kind===umlFrame){
+  insert(kind,point?.x,point?.y,{name:'frame',width:300,height:200,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   data:[['Heading width','60'],['Heading height','30']],text:{Size:12,'Font Color':'#000000','Word Wrap':true}},point);
+  return;
+ }
+ if(umlLifelineTemplates.has(kind)){
+  const {width,label=''}=umlLifelineTemplates.get(kind);
+  insert(kind,point?.x,point?.y,{name:label,width,height:300,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   text:{Size:12,'Font Color':'#000000','Word Wrap':true}},point);
+  return;
+ }
+ if(kind===umlEnd){
+  insert(kind,point?.x,point?.y,{name:'',width:30,height:30,fill:'#000000',stroke:'#ff0000',lineWidth:1},point);
+  return;
+ }
+ if(kind===umlCondition){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const condition={kind,name:'Condition',x,y,width:80,height:40,fill:'#ffffc0',stroke:'#ff0000',lineWidth:1,
+   layerId,text:{Size:12,'Font Color':'#000000','Word Wrap':true}};
+  ensureNodeId(condition,nodes);nodes.push(condition);
+  current.edges??=[];
+  for(const {kind,end:[dx,dy]} of umlConditionBranches){
+   const terminal={kind:'Waypoint',name:'',x:x+dx-10,y:y+dy-10,width:20,height:20,fill:'#ffffff',
+    fillEnabled:false,lineEnabled:false,layerId};
+   ensureNodeId(terminal,nodes);nodes.push(terminal);
+   current.edges.push({from:condition.nodeId,to:terminal.nodeId,type:'Line',routing:'Straight',paletteKind:kind});
+  }
+  selectShapes([condition]);return;
+ }
+ if(kind===umlStart||kind===umlActivity||kind===umlCompositeState||kind===umlForkJoin){
+  const activity=kind===umlActivity,composite=kind===umlCompositeState,fork=kind===umlForkJoin;
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const state={kind,name:composite?'Composite State':activity?'Activity':'',x,y,width:fork?200:composite?160:activity?120:30,height:fork?10:composite?60:activity?40:30,
+   fill:activity||composite?'#ffffc0':'#000000',stroke:'#ff0000',lineWidth:fork?6:1,layerId,
+   ...(activity||composite?{text:{Size:12,Bold:composite,'Font Color':'#000000','Word Wrap':true}}:{})};
+  ensureNodeId(state,nodes);nodes.push(state);
+  if(composite){
+   const subtitle={kind:'Textbox',name:'Subtitle',x,y:y+30,width:160,height:30,fill:'#ffffff',
+    fillEnabled:false,lineEnabled:false,layerId,containerId:state.nodeId,text:{Size:12,'Font Color':'#000000','Word Wrap':true}};
+   ensureNodeId(subtitle,nodes);nodes.push(subtitle);
+  }
+  const terminal={kind:'Waypoint',name:'',x:x+state.width/2-10,y:y+(fork?70:state.height+50),width:20,height:20,
+   fill:'#ffffff',fillEnabled:false,lineEnabled:false,layerId};
+  ensureNodeId(terminal,nodes);nodes.push(terminal);
+  current.edges??=[];
+  current.edges.push({from:state.nodeId,to:terminal.nodeId,type:'Line',routing:'Straight',paletteKind:umlStartEdge});
+  selectShapes([state]);return;
+ }
+ if(kind===umlLollipop){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const [right,left,center]=[40,0,20].map(offset=>{
+   const node={kind:'Waypoint',name:'',x:x+offset-10,y:y-5,width:20,height:20,fill:'#ffffff',
+    fillEnabled:false,lineEnabled:false,layerId};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  });
+  current.edges??=[];
+  current.edges.push({from:right.nodeId,to:center.nodeId,type:'Line',routing:'Straight',paletteKind:umlLollipop},
+   {from:left.nodeId,to:center.nodeId,type:'Line',routing:'Straight',paletteKind:umlLollipopBall});
+  selectShapes([right,left,center]);return;
+ }
+ if(kind===umlRequiredInterfaceEdge&&(point||!pages[page].nodes[selected])){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const terminals=[25,5].map(offset=>{
+   const terminal={kind:'Waypoint',name:'',x:x+offset-10,y:y-5,width:20,height:20,
+    fill:'#ffffff',fillEnabled:false,lineEnabled:false,layerId};
+   ensureNodeId(terminal,nodes);nodes.push(terminal);return terminal;
+  });
+  current.edges??=[];
+  current.edges.push({from:terminals[0].nodeId,to:terminals[1].nodeId,type:'Line',routing:'Straight',paletteKind:kind});
+  selectShapes(terminals);return;
+ }
+ if(umlInterfaceSymbols.has(kind)){
+  const {width}=umlInterfaceSymbols.get(kind);
+  insert(kind,point?.x,point?.y,{name:'',width,height:20,fill:'#ffffff',stroke:'#000000',lineWidth:1},point);
+  return;
+ }
+ if(kind===umlPackage){
+  insert(kind,point?.x,point?.y,{name:'package',width:70,height:50,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   text:{Size:12,Bold:true,Top:10,'Word Wrap':true,'Font Color':'#000000'}},point);
+  return;
+ }
+ if(kind===umlModule){
+  insert(kind,point?.x,point?.y,{name:'Module',width:100,height:50,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   text:{Size:12,Alignment:'Center',Vertical:'Top',Left:20,'Word Wrap':true,'Font Color':'#000000'}},point);
+  return;
+ }
+ if(kind===umlBlock){
+  insert(kind,point?.x,point?.y,{name:'Block',width:180,height:120,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   text:{Size:12,Alignment:'Left',Vertical:'Top',Left:-6,Top:8,Right:12,Underline:true,'Word Wrap':true,'Font Color':'#000000'}},point);
+  return;
+ }
+ if(umlComponentTemplates.has(kind)){
+  const template=umlComponentTemplates.get(kind);
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const frame={kind,name:'',x,y,width:180,height:90,fill:'#ffffff',layerId,
+   data:template.frame.fields.map(pair=>[...pair])};
+  ensureNodeId(frame,nodes);nodes.push(frame);
+  const badge={kind:template.badge,name:'',x:x+template.left,y:y+template.top,width:20,height:20,fill:'#ffffff',layerId,
+   data:sysmlPackageFields.map(pair=>[...pair]),containerId:frame.nodeId};
+  ensureNodeId(badge,nodes);nodes.push(badge);
+  selectShapes([frame]);return;
+ }
+ const umlItem=umlItemEntries.get(kind);
+ if(umlItem){
+  insert(kind,point?.x,point?.y,{name:umlItem.label,width:umlItem.width,height:umlItem.height??26,fillEnabled:false,lineEnabled:Boolean(umlItem.divider),
+   ...(umlItem.divider?{lineWidth:1,stroke:'#000000'}:{}),
+   text:{Size:12,Alignment:umlItem.title?'Center':'Left',Vertical:umlItem.title?'Middle':'Top',Left:(umlItem.left??8)-8,Bold:Boolean(umlItem.title),'Word Wrap':true}},point);
+  return;
+ }
+ if(umlClassTemplates.has(kind)){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const {width,height,bold,rows}=umlClassTemplates.get(kind);
+  const frame={kind,name:'Classname',x,y,width,height,fill:'#ffffff',fillEnabled:bold,stroke:'#000000',layerId,
+   text:{Size:12,Bold:bold,'Font Color':'#000000'}};
+  ensureNodeId(frame,nodes);nodes.push(frame);
+  for(const {kind,name,top,height} of rows){
+   const row={kind,name,x,y:y+top,width,height,fill:'#ffffff',fillEnabled:false,lineEnabled:kind==='Horizontal Line',
+    stroke:'#000000',lineWidth:1,layerId,containerId:frame.nodeId,
+    text:{Size:12,Alignment:'Left',Vertical:'Top',Left:-4,Top:0,'Font Color':'#000000','Word Wrap':true}};
+   ensureNodeId(row,nodes);nodes.push(row);
+  }
+  selectShapes([frame]);return;
+ }
+ if(kind==='DFD: External Entity'){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const entity={kind,name:'',x,y,width:100,height:100,fill:'#ffffff',stroke:'#000000',layerId};
+  ensureNodeId(entity,nodes);nodes.push(entity);
+  const id={kind:'Rectangle',name:'Id',x:x+15,y:y+15,width:20,height:20,fill:entity.fill,stroke:entity.stroke,
+   layerId,containerId:entity.nodeId,text:{Size:12,'Font Color':'#000000'}};
+  ensureNodeId(id,nodes);nodes.push(id);
+  selectShapes([entity]);return;
+ }
  if(sysmlStereotypeNoteKinds.includes(kind)){
   checkpoint();
   const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
@@ -10950,6 +12042,33 @@ async function insertLibraryShape(kind,point){
   current.edges??=[];
   current.edges.push({from:parts[0].nodeId,to:parts[1].nodeId,type:'Line',routing:'Straight',paletteKind:dependency?.link??sysmlGeneralAllocationLink});
   selectShapes(parts);return;
+ }
+ if(kind===valueStreamKaizen){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const {width,height,fields}=valueStreamKaizenStencil;
+  const burst={kind,name:'',x,y,width,height,layerId,fill:'#ffffff',fillEnabled:false,lineEnabled:false,
+   data:fields.map(pair=>[...pair])};
+  ensureNodeId(burst,nodes);nodes.push(burst);
+  const inset={...valueStreamKaizenInset,kind:'Rectangle',name:'',x:x+valueStreamKaizenInset.x,y:y+valueStreamKaizenInset.y,
+   layerId,fill:'#000000',stroke:'#000000',containerId:burst.nodeId};
+  ensureNodeId(inset,nodes);nodes.push(inset);
+  selectShapes([burst]);return;
+ }
+ if(kind===valueStreamTruck){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const truck={kind,name:'',x,y,width:100,height:100,layerId,fill:'#ffffff',fillEnabled:false,lineEnabled:false,
+   data:valueStreamTruckStencil.fields.map(pair=>[...pair])};
+  ensureNodeId(truck,nodes);nodes.push(truck);
+  const schedule={kind:'Text',name:valueStreamTruckSchedule,x,y,width:60,height:80,layerId,fill:'#ffffff',
+   fillEnabled:false,lineEnabled:false,containerId:truck.nodeId,text:{Size:12,'Font Color':'#000000','Word Wrap':true}};
+  ensureNodeId(schedule,nodes);nodes.push(schedule);
+  selectShapes([truck]);return;
  }
  if(sysmlAllocationDiagrams.has(kind)){
   checkpoint();
@@ -11754,7 +12873,9 @@ async function insertLibraryShape(kind,point){
   const current=pages[page],{nodes}=current;
   revealActiveLayer(current);
   const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
-  const [from,to]=[[x,y],[x+defaultConnector.width,y+defaultConnector.height]].map(([cx,cy])=>{
+  const endpoints=[[x,y],[x+defaultConnector.width,y+defaultConnector.height]];
+  if(umlSequenceEdges.get(kind)?.reverse)endpoints.reverse();
+  const [from,to]=endpoints.map(([cx,cy])=>{
    const node={kind:'Waypoint',name:'',x:cx-10,y:cy-10,width:20,height:20,fill:'#163a32',fillEnabled:false,lineEnabled:false,layerId};
    ensureNodeId(node,nodes);nodes.push(node);return node;
   });
@@ -12060,9 +13181,12 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(dfd){
   const {width,height}=dfd;
   const aspectLocked=['Reference','Data Process / State','Multiple Process / Start State / Multi State','Stop State'].includes(dfd.name);
-  attributes={width:Math.max(width,42),height:Math.max(height,32),name:'',aspectLocked,
+  attributes={width,height,name:'',aspectLocked,
    ...(dfd.name==='Information / Data Carrier / SOP'?{flipX:true}:{}),
-   ...(dfd.name==='External Entity'?{data:[['ID','Id']]}:{}),...attributes};
+   ...(dfd.name==='Stop State'?{lineWidth:5}:dfd.base==='Double Ellipse'?{lineWidth:1}:{}),
+   ...(name==='DFD: Entity'?{fill:'#ffffff',text:{Bold:false,'Font Color':'#000000'}}:{}),
+   ...(dfd.name==='Data Store with ID'?{text:{Alignment:'Left',Left:-5,'Word Wrap':true}}:{}),
+   ...attributes};
  }
  const app=atlassianVectorTemplates.get(name);
  if(app?.vector){
@@ -12346,8 +13470,8 @@ function shapeLabel(node,sx,sy,preview=false){
  const vectorLabelPlacement=networkVectorStencils.get(node.kind)?.labelPlacement;
  const outside=vectorLabelPlacement==='lowerLeft'?-1:['right','upperRight'].includes(vectorLabelPlacement)?1:node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
  const lane=(bpmnGeneralLanes.get(node.kind)??bpmnPoolLaneStencils.get(node.kind))?.lane;
- const x=lane&&!lane.top?80-width/2+Math.min(width,lane.headerSize)/2:outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=vectorLabelPlacement==='upperRight'?32-height/2+9:vectorLabelPlacement==='lowerLeft'?32+height/2+10:vectorLabelPlacement==='top'?32-height/2-4:lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&(vectorLabelPlacement===undefined||vectorLabelPlacement==="bottom")))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const x=node.kind===umlFrame?80-width/2+Math.min(width,Math.max(10,Number(new Map(node.data).get('Heading width'))||60))/2:node.kind==='UML: Boundary Object'?80+width/12:lane&&!lane.top?80-width/2+Math.min(width,lane.headerSize)/2:outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const y=node.kind===umlFrame?32-height/2+Math.min(height,Math.max(15,Number(new Map(node.data).get('Heading height'))||30))/2+size/3:umlLifelineTemplates.has(node.kind)?32-height/2+Math.min(height,40)/2+size/3:node.kind===umlCompositeState?32-height/2+15+size/3:node.kind==='UML: Control Object'?32+height/16+size/3:vectorLabelPlacement==='upperRight'?32-height/2+9:vectorLabelPlacement==='lowerLeft'?32+height/2+10:vectorLabelPlacement==='top'?32-height/2-4:umlClassTemplates.has(node.kind)?32-height/2+Math.min(height,26)/2+size/3:node.kind==='DFD: Entity'?32-height/2+Math.min(height,20)/2+size/3:lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||umlInterfaceSymbols.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&(vectorLabelPlacement===undefined||vectorLabelPlacement==="bottom")))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
@@ -12665,7 +13789,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
- if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlRequirementDiagram||node.kind===sysmlRequirement||node.kind===sysmlRequirementTestCase||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlDetailedState||node.kind===sysmlStateMachine||node.kind===sysmlSubmachine||node.kind===sysmlUseCaseExtensions||node.kind===sysmlUseCaseActorBox||node.kind===sysmlAllocatedStereotype||node.kind===sysmlAllocationBlock||node.kind===sysmlAllocationComment||sysmlStereotypeNoteKinds.includes(node.kind)||node.kind===sysmlStereotypePanel||node.kind===sysmlStereotypeCompact||node.kind===valueStreamDataBox||node.kind===valueStreamCustomer||valueStreamProcesses.has(node.kind)||node.kind===sysmlAllocationIbd||node.kind===sysmlAllocationIbdPart||node.kind===sysmlAllocationPartition||node.kind===sysmlAllocationPartitionAction||node.kind===sysmlAllocationActivity||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
+ if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlRequirementDiagram||node.kind===sysmlRequirement||node.kind===sysmlRequirementTestCase||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlDetailedState||node.kind===sysmlStateMachine||node.kind===sysmlSubmachine||node.kind===sysmlUseCaseExtensions||node.kind===sysmlUseCaseActorBox||node.kind===sysmlAllocatedStereotype||node.kind===sysmlAllocationBlock||node.kind===sysmlAllocationComment||sysmlStereotypeNoteKinds.includes(node.kind)||node.kind===sysmlStereotypePanel||node.kind===sysmlStereotypeCompact||umlComponentTemplates.has(node.kind)||node.kind===umlInterface||node.kind===umlInterface2||node.kind===umlObjectAttributes||node.kind===umlEntity||umlCompactClasses.has(node.kind)||node.kind===valueStreamOrders||node.kind===valueStreamTimeline||valueStreamKanbanCards.has(node.kind)||node.kind===valueStreamFifoLane||node.kind===valueStreamDataBox||node.kind===valueStreamCustomer||valueStreamProcesses.has(node.kind)||node.kind===sysmlAllocationIbd||node.kind===sysmlAllocationIbdPart||node.kind===sysmlAllocationPartition||node.kind===sysmlAllocationPartitionAction||node.kind===sysmlAllocationActivity||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
  if(bpmnChoreographies.has(node.kind)){editShapeData(node);return;}
  if(salesforceComponents.has(node.kind)){editShapeData(node);return;}
  if(mockupText.get(node.kind)?.type==='bar'){editShapeData(node);return;}
@@ -12736,7 +13860,28 @@ function sysmlContinuationPoints(width,height){
   [dx,dy],[1-dx,dy],[dx,1-dy],[1-dx,1-dy]];
 }
 function closestLibraryAnchor(node,target){
- if(networkVectorStencils.get(node.kind)?.ellipsePerimeter||libraryImageEntries.get(node.kind)?.ellipsePerimeter||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))){
+ if(umlLifelineTemplates.has(node.kind)){
+  const {width,height}=node;
+  const y=target.y+(target.height??64)/2;
+  return [node.x+width/2,Math.max(node.y+Math.min(40,height),Math.min(node.y+height,y))];
+ }
+ const dfd=dataFlowShapes.get(node.kind);
+ if(dfd?.name==='Product / Result'){
+  const {width,height}=node,cx=node.x+width/2,cy=node.y+height/2;
+  const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+  const x=(dx*cos+dy*sin)/width,y=(-dx*sin+dy*cos)/height;
+  const scale=Math.max(2*Math.abs(y),Math.abs(x+.2*y*(node.flipX?-1:1)*(node.flipY?-1:1))/.4);
+  return scale?[cx+dx/scale,cy+dy/scale]:null;
+ }
+ if((dfd?.name==='Decision / Entity Relationship'||node.kind===umlCondition)){
+  const {width,height}=node,cx=node.x+width/2,cy=node.y+height/2;
+  const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+  const scale=2*(Math.abs(dx*cos+dy*sin)/width+Math.abs(-dx*sin+dy*cos)/height);
+  return scale?[cx+dx/scale,cy+dy/scale]:null;
+ }
+ if(node.kind===umlStart||node.kind===umlEnd||dfd?.base==='Ellipse'||dfd?.base==='Double Ellipse'||networkVectorStencils.get(node.kind)?.ellipsePerimeter||libraryImageEntries.get(node.kind)?.ellipsePerimeter||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))){
   const rx=(node.width??160)/2,ry=(node.height??64)/2,cx=node.x+rx,cy=node.y+ry;
   const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
   const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
@@ -12796,7 +13941,61 @@ function closestLibraryAnchor(node,target){
   ...(signal==='send'?[[1-notch,0],[1-notch,1]]:[])
  ]:null;
  const stateMachinePoints=networkVectorStencils.get(node.kind)?.stateMachine?sysmlStateMachineAnchors(node.width??160,node.height??120):null;
- const points=stateMachinePoints??signalPoints??compositePoints??continuationPoints??sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
+ const startPoints=dfd?.name==='Start / End'?(()=>{
+  const {width,height}=node,r=Math.min(width,height)/2;
+  const dx=r*.293/width,dy=r*.707/height,top=.5-r/height,bottom=.5+r/height;
+  return [[0,.5],[.5,top],[1,.5],[.5,bottom],[dx,.5-dy],[1-dx,.5-dy],[1-dx,.5+dy],[dx,.5+dy],
+   ...(width>=4*height?[[.25,0],[.75,0],[.75,1],[.25,1]]:[])];
+ })():null;
+ const manualInputPoints=dfd?.name==='Order / Command'?sysmlActivityPerimeter
+  .filter(([x,y])=>x!==0||y===0||y*node.height>=15)
+  .map(([x,y])=>[x,y===0?Math.min(node.height,15)*(1-x)/node.height:y]):null;
+ const documentPoints=dfd?.name==='Information / Data Carrier / SOP'?
+  [[.25,0],[.5,0],[.75,0],...[0,1].flatMap(x=>[.25,.5,.75].map(y=>[x,y]))]:null;
+ const archivePoints=dfd?.name==='Final Report / Archive'?
+  [[0,0],[.25,0],[.5,0],[.75,0],[1,0],[.875,.25],[.75,.5],[.625,.75],[.5,1],[.375,.75],[.25,.5],[.125,.25]]:null;
+ const southTrianglePoints=dfd?.name==='Information/Data Carrier/SOP / Stop State'?
+  [[.25,0],[.5,0],[.75,0],[.5,1],[.25,.5],[.75,.5]]:null;
+ const checkPoints=dfd?.name==='Check'?
+  [[.375,0],[.5,0],[.625,0],[.1,.3],[0,.5],[.1,.7],[.9,.3],[1,.5],[.9,.7],[.375,1],[.5,1],[.625,1]]:null;
+ const check2Points=dfd?.name==='Check 2'?(()=>{
+  const {width,height}=node,inset=Math.min(width,height)/2/width;
+  return [[.5,0],[1,.5],[.5,1],[0,.5],[inset/2,.25],[1-inset/2,.25],[inset/2,.75],[1-inset/2,.75],
+   ...(width>height?[[inset,0],[1-inset,0],[inset,1],[1-inset,1]]:[]),
+   ...(inset<=.25?[[.25,0],[.75,0],[.25,1],[.75,1]]:[])];
+ })():null;
+ const dataStorePoints=dfd?.name==='Data Store with ID'?[[0,0],[.5,0],[1,0],[0,.5],[1,.5],[0,1],[.5,1],[1,1]]:null;
+ const objectPoints=node.kind==='DFD: Object'?
+  [[.25,.25],[.4,.1],[.16,.55],[.07,.4],[.31,.8],[.13,.77],[.8,.8],[.55,.95],[.875,.5],[.96,.7],[.625,.2],[.88,.25]]:null;
+ const cylinderPoints=node.kind==='DFD: Data Store (Cylinder)'?
+  [[.15,.05],[.5,0],[.85,.05],[0,.3],[0,.5],[0,.7],[1,.3],[1,.5],[1,.7],[.15,.95],[.5,1],[.85,.95]]:null;
+ const externalPoints=node.kind==='DFD: External Entity'?[
+  ...[0,.25,.5,.75,1].flatMap(x=>[[x,0,0,-10*x],[x,1,0,10*(1-x)]]),
+  ...[0,.25,.5,.75].flatMap(y=>[[1,y,10*(1-y),0],[0,1-y,-10*(1-y),0]])
+ ]:null;
+ const loopPoints=dfd?.name==='Loop'?(()=>{
+  const inset=.2*Math.min(node.width,node.height);
+  return [[1,0,0,-inset],[1,1,0,-inset],[0,0,0,inset],[0,1,0,inset],[.5,0],[.5,1]];
+ })():null;
+ const blockPoints=node.kind===umlBlock?(()=>{
+  const s=Math.min(10,node.width,node.height);
+  return [[0,0],[.5,0,0,-s/2],[1,0,0,-s],[1,0,s/2,-s/2],[1,0,s,0],[1,.5,s/2,0],
+   [1,1],[.5,1,0,s/2],[0,1,0,s],[0,1,-s/2,s/2],[0,1,-s,0],[0,.5,-s/2,0]]
+   .map(([x,y,dy=0,dx=0])=>[1-y,x,dx,-dy]);
+ })():null;
+ const modulePoints=node.kind===umlModule?[
+  ...[0,1].flatMap(y=>[[0,y,0,10],[.25,y],[.5,y],[.75,y],[1,y]]),
+  ...[.25,.5,.75].map(y=>[1,y]),
+  ...[15,35].map(y=>[0,0,Math.min(node.height-5,y),0]),
+  ...[[50,.75],[80,.5],[150,.25]].filter(([min])=>node.height>min).map(([,y])=>[0,y,0,10])
+ ]:null;
+ const packagePoints=node.kind===umlPackage?(()=>{
+  const dx=Math.min(40,node.width),dy=Math.min(14,node.height);
+  return [[0,0],[0,0,0,dx/2],[0,0,0,dx],[0,0,dy,dx],[.5,0,dy,dx/2],
+   ...[0,1].flatMap(x=>[0,.25,.5,.75,1].map(y=>[x,y,dy*(1-y),0])),
+   ...[.25,.5,.75].map(x=>[x,1])];
+ })():null;
+ const points=(umlActivationKinds.has(node.kind)?[[0,0,5],[0,1,-5],[1,0,5],[1,1,-5]]:null)??(node.kind===umlDestruction?[[.5,.5]]:null)??(node.kind===umlForkJoin?[[0,.5],[.25,.5],[.5,.5],[.75,.5],[1,.5]]:null)??(umlInterfaceSymbols.has(node.kind)?[[0,.5],[1,.5]]:null)??packagePoints??modulePoints??blockPoints??(umlItemEntries.get(node.kind)?.label?[[0,.5],[1,.5]]:null)??loopPoints??externalPoints??objectPoints??cylinderPoints??(node.kind==='DFD: Entity'?sysmlActivityPerimeter:null)??dataStorePoints??checkPoints??check2Points??documentPoints??archivePoints??southTrianglePoints??manualInputPoints??startPoints??stateMachinePoints??signalPoints??compositePoints??continuationPoints??sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
@@ -12810,6 +14009,20 @@ function closestLibraryAnchor(node,target){
   if(next<distance){distance=next;nearest=[x,y];}
  }
  return nearest.map(value=>Math.round(value*10000)/10000);
+}
+function valueStreamInformationPath(x1,y1,x2,y2,electronic){
+ const dx=x2-x1,dy=y2-y1;
+ const start=[x1+dx*.05,y1+dy*.05],end=[x2-dx*.05,y2-dy*.05];
+ const before=[x1+dx*.41-dy*.03,y1+dy*.41+dx*.03];
+ const after=[x1+dx*.59+dy*.03,y1+dy*.59-dx*.03];
+ const points=electronic?[start,after,before,end]:[start,end];
+ const d='M'+points.map(point=>point.join(' ')).join('L');
+ const [px,py]=points.at(-2),[x,y]=end,length=Math.hypot(x-px,y-py);
+ if(!length)return {d,head:''};
+ const ux=(x-px)/length,uy=(y-py)/length;
+ const head='M'+(x-ux*10-uy*5)+' '+(y-uy*10+ux*5)+'L'+x+' '+y+
+  'L'+(x-ux*10+uy*5)+' '+(y-uy*10-ux*5)+'Z';
+ return {d,head};
 }
 function flexArrowPath(x1,y1,x2,y2,heads){
  const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);
@@ -12864,6 +14077,19 @@ function sysmlStructuredFlowPath(x1,y1,x2,y2,routing){
  return routing==='Orthogonal'?from+'H'+((x1+x2)/2)+'V'+y2+'H'+x2:from+'L'+x2+' '+y2;
 }
 function connectorPath(source,target,routing,paletteKind){
+ if(paletteKind===umlSelfCall&&target.kind===umlSelfCall){
+  const x=source.x+(source.width??20)/2,y=source.y+(source.height??20)/2;
+  const right=target.x+target.width,bend=Math.max(x+30,right+10);
+  return 'M'+x+' '+y+'H'+bend+'V'+(target.y+10)+'H'+right;
+ }
+ if(umlLifelineTemplates.has(source.kind)&&umlLifelineTemplates.has(target.kind)){
+  const top=Math.max(source.y+Math.min(40,source.height),target.y+Math.min(40,target.height));
+  const bottom=Math.min(source.y+source.height,target.y+target.height);
+  if(top<=bottom){
+   const y=Math.max(top,Math.min(bottom,(source.y+source.height/2+target.y+target.height/2)/2));
+   return 'M'+(source.x+source.width/2)+' '+y+'H'+(target.x+target.width/2);
+  }
+ }
  if(paletteKind==='SysML Choice: Right'){
   const startX=source.x+source.width,startY=source.y+source.height/2;
   const endX=target.x+target.width/2,endY=target.y+target.height/2;
@@ -13033,6 +14259,7 @@ function layerVisible(item,documentPage=pages[page]){
  return diagramLayers(documentPage).find(layer=>layer.id===(item.layerId||'background'))?.visible!==false;
 }
 function shapeVisible(node,documentPage=pages[page]){
+ if(node.containerId&&documentPage.nodes.some(parent=>parent.nodeId===node.containerId&&umlClassTemplates.has(parent.kind)&&parent.umlExpandedHeight!==undefined))return false;
  return layerVisible(node,documentPage)&&(!tagFilter||node.tags?.includes(tagFilter));
 }
 function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
@@ -13083,6 +14310,14 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    attributes.fill='var(--sub)';
    attributes['stroke-width']=1;
   }
+  const information=valueStreamInformationEdges.get(edge.paletteKind);
+  const informationPath=information?valueStreamInformationPath(
+   ...connectorPath(source,target,'Straight',edge.paletteKind).slice(1).split(/[ L]+/).map(Number),information.electronic):null;
+  if(informationPath)attributes.d=informationPath.d;
+  if(edge.paletteKind===valueStreamShipments){
+   const endpoints=connectorPath(source,target,'Straight',edge.paletteKind).slice(1).split(/[ L]+/).map(Number);
+   attributes.d=flexArrowPath(...endpoints,1);attributes.fill='#ffffff';
+  }
   if(edge.paletteKind==='Tapered Arrow'){
    attributes.d=taperedArrow(attributes.d);
    attributes.fill='var(--sub)';
@@ -13108,6 +14343,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   if(edge.paletteKind===sapComponentsLegendConnector||sap?.workzoneStyle)legendSamples.push(path);else drawing.append(path);
   if(edge.paletteKind==='Filled Edge')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'#ffffff','stroke-width':8,'pointer-events':'none'}));
   if(cloudConnector?.style.shape==='link')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'var(--surface, #fff)','stroke-width':2,'pointer-events':'none'}));
+  if(informationPath?.head)drawing.append(svg('path',{d:informationPath.head,fill:attributes.stroke,stroke:attributes.stroke,'pointer-events':'none'}));
   drawGeneralConnectorDetails(path,edge);
   drawRelationBadge(drawing,path,relation,edge.labels?.[0]);
  }
@@ -13161,6 +14397,25 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   else g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));
   if(n.name&&(sapBrandLogos.has(n.kind)||cumulusStencils.has(n.kind)||asset?.captionBelow&&(asset.alwaysCaption||n.name!==asset.name)))g.append(shapeLabel(n,sx,sy));
  }else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
+ if(umlClassTemplates.has(n.kind)&&!n.locked){
+  const collapsed=n.umlExpandedHeight!==undefined;
+  const action=collapsed?'Expand class':'Collapse class';
+  const control=svg('g',{class:'uml-class-toggle',role:'button',tabindex:0,'aria-label':action,'aria-expanded':String(!collapsed),
+   transform:'translate('+8/Math.abs(sx)+' '+8/Math.abs(sy)+') scale('+1/Math.abs(sx)+' '+1/Math.abs(sy)+')'});
+  control.style.cursor='pointer';
+  control.append(svg('rect',{x:-5,y:-5,width:10,height:10,rx:1,fill:'#ffffff',stroke:'#000000'}),
+   svg('path',{d:collapsed?'M-3 0H3M0 -3V3':'M-3 0H3',stroke:'#000000','pointer-events':'none'}));
+  const toggle=event=>{
+   event.preventDefault();event.stopPropagation();checkpoint();
+   if(collapsed){n.height=n.umlExpandedHeight;delete n.umlExpandedHeight;}
+   else{n.umlExpandedHeight=n.height;n.height=26;}
+   selectShapes([n]);drawing.querySelector('.node[aria-pressed="true"] .uml-class-toggle')?.focus();
+  };
+  control.onpointerdown=event=>event.stopPropagation();
+  control.onclick=toggle;
+  control.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')toggle(event);};
+  g.append(control);
+ }
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
@@ -13171,11 +14426,27 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
    frame.append(handle);
   }
-  if(n.kind!=='Waypoint'&&n.kind!=='Advanced List Item'){
+  if(n.kind!=='Waypoint'&&n.kind!=='Advanced List Item'&&!umlItemEntries.has(n.kind)){
   frame.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e','pointer-events':'none'}));
   const rotate=svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e',class:'rotate-handle'});
   rotate.style.cursor='grab';rotate.onpointerdown=e=>beginTransform(e,n,'rotate');
   frame.append(rotate);
+  }
+  if(n.kind===valueStreamTimeline&&!n.locked){
+   const points=valueStreamTimelinePoints(n.data,n.width);
+   for(const [index,[x,y]] of points.entries()){
+    const handle=svg('circle',{cx:x/n.width*160,cy:y*64,r:5,fill:'#fbbf24',stroke:'#0b1220',class:'timeline-handle','data-step':index+1});
+    handle.style.cursor='move';
+    handle.onpointerdown=event=>{
+     if(event.button!==0||event.altKey||event.ctrlKey||event.metaKey||spacePan||freehand||connectionSource)return;
+     const matrix=frame.getScreenCTM()?.inverse();
+     if(!matrix)return;
+     event.stopPropagation();event.preventDefault();
+     drag={mode:'timelineStep',id:event.pointerId,shape:n,matrix,index,points,data:n.data,before:snapshot()};
+     canvas.setPointerCapture(event.pointerId);
+    };
+    frame.append(handle);
+   }
   }
   if(n.kind==='Card'){
    const handle=svg('path',{d:`M${n.chamfer??Math.min(160,4800/(n.width??80))} 6l5 5-5 5-5-5Z`,fill:'#d4af37',class:'chamfer-handle'});
@@ -13447,7 +14718,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
-function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags.includes(query)||paletteRelationshipStencils.get(x)?.tags.includes(query)||x===sysmlCreationDestruction&&sysmlCreationDestructionStencil.tags.includes(query)||sapDefaultConnectors.get(x)?.tags.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||miscTables[x]?.tags?.includes(query)||bpmnPools.get(x)?.tags.includes(query)||sysmlModelNotes.get(x)?.tags.includes(query)||(x===sysmlTextualBox&&sysmlTextualNoteTags.includes(query))||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||ibmBoxes.get(x)?.tags.includes(query)||ibmConnectors.get(x)?.tags.includes(query)||ibmCloudConnectors.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
+function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||umlItemEntries.get(x)?.tags?.includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags.includes(query)||paletteRelationshipStencils.get(x)?.tags.includes(query)||x===sysmlCreationDestruction&&sysmlCreationDestructionStencil.tags.includes(query)||sapDefaultConnectors.get(x)?.tags.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||miscTables[x]?.tags?.includes(query)||bpmnPools.get(x)?.tags.includes(query)||sysmlModelNotes.get(x)?.tags.includes(query)||(x===sysmlTextualBox&&sysmlTextualNoteTags.includes(query))||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||ibmBoxes.get(x)?.tags.includes(query)||ibmConnectors.get(x)?.tags.includes(query)||ibmCloudConnectors.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
  const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||ibmBoxes.get(shape)?.name||ibmConnectors.get(shape)?.name||ibmCloudConnectors.get(shape)?.name||veeamProducts.get(shape)?.name||veeamGeneral.get(shape)?.name||veeamFeatures.get(shape)?.name||veeamDataCenter.get(shape)?.name||archimate4Motivation.get(shape)?.name||bpmnGeneralData.get(shape)?.name||archimate3Implementation.get(shape)?.name||archimate3Technology.get(shape)?.name||archimate3Application.get(shape)?.name||archimate3Business.get(shape)?.name||archimate3Strategy.get(shape)?.name||archimate3Motivation.get(shape)?.name||archimate3Generic.get(shape)?.name||archimate4Implementation.get(shape)?.name||archimate4Technology.get(shape)?.name||archimate4Application.get(shape)?.name||archimate4Business.get(shape)?.name||archimate4Strategy.get(shape)?.name||(shape===sysmlCreationDestruction?sysmlCreationDestructionStencil.name:null)||paletteRelationshipStencils.get(shape)?.name||archimate4Common.get(shape)?.name||veeamAuxiliary.get(shape)?.name||rackOracle.get(shape)?.name||rackIbm.get(shape)?.name||rackArubaSwitches.get(shape)?.name||rackArubaSecurity.get(shape)?.name||rackArubaGateways.get(shape)?.name||rackHp.get(shape)?.name||rackF5.get(shape)?.name||rackDell.get(shape)?.name||rackCisco.get(shape)?.name||rackApc.get(shape)?.name||rackGeneral.get(shape)?.name||openStackRed.get(shape)?.name||openStackGreen.get(shape)?.name||openStackGrey.get(shape)?.name||openStackBlue.get(shape)?.name||officeUsers.get(shape)?.name||officeSites.get(shape)?.name||officeServices.get(shape)?.name||officeServers.get(shape)?.name||officeSecurity.get(shape)?.name||officeDevices.get(shape)?.name||officeDatabases.get(shape)?.name||officeConcepts.get(shape)?.name||officeCommunications.get(shape)?.name||officeClouds.get(shape)?.name||network2018Stencils.get(shape)?.name||(shape===network2018CommLink?'Comm Link':shape===network2018Rings[0]?'Ring Bus':shape===network2018Rings[1]?'Bus':null)||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||sysmlModelNotes.get(shape)?.name||bpmnPools.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
@@ -13654,6 +14925,13 @@ function beginTransform(event,node,mode,hx=0,hy=0){
  event.stopPropagation();event.preventDefault();
  const width=node.width??160,height=node.height??64,angle=node.angle??0;
  drag={mode,id:event.pointerId,shape:node,origin,hx,hy,width,height,angle,x:node.x,y:node.y,before:snapshot(),original:{x:node.x,y:node.y,width:node.width,height:node.height,angle:node.angle,chamfer:node.chamfer}};
+ if(mode==='resize'&&umlComponentTemplates.has(node.kind)){
+  const badge=pages[page].nodes.find(child=>child.containerId===node.nodeId&&child.kind===umlComponentTemplates.get(node.kind).badge);
+  if(badge)drag.componentBadge={badge,x:badge.x,y:badge.y};
+ }
+ if(mode==='resize'&&(umlClassTemplates.has(node.kind)||node.kind===umlCompositeState))drag.classRows=pages[page].nodes
+  .filter(child=>child.containerId===node.nodeId)
+  .map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
  if(mode==='resize')drag.barButtons=mockupButtonBarButtons(node).map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
  canvas.setPointerCapture(event.pointerId);
 }
@@ -13662,13 +14940,16 @@ function resizeBounds(state,point,lockAspect){
  const dx=point.x-state.origin.x,dy=point.y-state.origin.y;
  const dw=state.hx*(dx*cos+dy*sin),dh=state.hy*(-dx*sin+dy*cos);
  const minWidth=12*Math.max(1,state.barButtons?.length??0);
- const minHeight=minimumChoreographyHeight(state.shape?.kind);
+ const classHeight=umlClassTemplates.has(state.shape?.kind)?
+  state.shape.umlExpandedHeight!==undefined?26:Math.max(26,...(state.classRows??[]).map(({child,y})=>y-state.y+child.height)):null;
+ const minHeight=state.shape?.kind===umlCompositeState?42:classHeight??minimumChoreographyHeight(state.shape?.kind);
  let width=Math.max(minWidth,state.width+dw),height=Math.max(minHeight,state.height+dh);
  if(lockAspect){
   const factor=state.hx&&(!state.hy||Math.abs(dw/state.width)>=Math.abs(dh/state.height))?width/state.width:height/state.height;
   const scale=Math.max(factor,minWidth/state.width,minHeight/state.height);
   width=state.width*scale;height=state.height*scale;
  }
+ if(umlClassTemplates.has(state.shape?.kind)&&state.shape.umlExpandedHeight!==undefined)height=26;
  const shiftX=state.hx*(width-state.width)/2,shiftY=state.hy*(height-state.height)/2;
  return {width,height,x:state.x+state.width/2+shiftX*cos-shiftY*sin-width/2,y:state.y+state.height/2+shiftX*sin+shiftY*cos-height/2};
 }
@@ -13722,6 +15003,20 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return;
+ if(drag.mode==='timelineStep'){
+  const {shape,matrix,index,points}=drag;
+  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix);
+  const round=value=>String(Math.round(value*1000)/1000);
+  const values=new Map(shape.data);
+  const y=round(Math.max(0,Math.min(1,point.y/64)));
+  const xKey='dx'+(index+1),yKey='dy'+(index+1);
+  const interior=index>0&&index<5;
+  const x=interior?round(Math.max(points[index-1][0],Math.min(points[index+1][0],point.x*shape.width/160))):null;
+  if(y===values.get(yKey)&&(!interior||x===values.get(xKey)))return;
+  values.set(yKey,y);
+  if(interior)values.set(xKey,x);
+  shape.data=[...values];drag.moved=true;render();return;
+ }
  if(drag.mode==='mockupScroll'){
   const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix).x;
   const next=Math.round(1000*Math.max(0,Math.min(100,drag.position+(x-drag.origin)*100/drag.travel)))/1000;
@@ -13753,6 +15048,11 @@ canvas.onpointermove=e=>{
   const point=canvasPoint(e);if(!point)return;
   if(!drag.moved&&Math.hypot(point.x-drag.origin.x,point.y-drag.origin.y)<1)return;
   drag.moved=true;Object.assign(drag.shape,transformShape(drag,point,e.shiftKey));
+  if(drag.componentBadge){const {badge,x,y}=drag.componentBadge;badge.x=x+drag.shape.x-drag.x+drag.shape.width-drag.width;badge.y=y+drag.shape.y-drag.y;}
+  for(const {child,x,y} of drag.classRows??[]){
+   child.x=x+drag.shape.x-drag.x;child.y=y+drag.shape.y-drag.y;child.width=drag.shape.width;
+   if(drag.shape.kind===umlCompositeState)child.height=drag.shape.height-30;
+  }
   if(drag.barButtons)layoutMockupButtonBar(drag.shape,drag.barButtons.map(({child})=>child));
   render();return;
  }
@@ -13792,13 +15092,14 @@ canvas.onpointerup=e=>{
 };
 canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
- if(drag.mode==='mockupScroll'){drag.shape.data=drag.data;render();}
+ if(drag.mode==='mockupScroll'||drag.mode==='timelineStep'){drag.shape.data=drag.data;render();}
  else if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
  else if(drag.mode==='shape'&&drag.moved){for(const member of drag.members){member.node.x=member.x;member.node.y=member.y;}render();}
  else if(drag.mode==='marquee')drawing.querySelector('.selection-marquee')?.remove();
  else if(drag.moved&&drag.mode!=='pan'){
   Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});
-  for(const {child,...bounds} of drag.barButtons??[])Object.assign(child,bounds);
+  if(drag.componentBadge){const {badge,x,y}=drag.componentBadge;Object.assign(badge,{x,y});}
+  for(const {child,...bounds} of [...(drag.barButtons??[]),...(drag.classRows??[])])Object.assign(child,bounds);
   render();
  }
  drag=null;drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
@@ -14147,8 +15448,9 @@ function validateDiagram(file){
       (node.table!==undefined&&(!node.table||!Number.isInteger(node.table.columns)||node.table.columns<1||node.table.columns>8||
        !Number.isInteger(node.table.rows)||node.table.rows<1||node.table.rows>8||!Array.isArray(node.table.cells)||
        node.table.cells.length!==node.table.columns*node.table.rows||node.table.cells.some(cell=>typeof cell!=='string'||cell.length>200)))||
+      (node.umlExpandedHeight!==undefined&&(!umlClassTemplates.has(node.kind)||!Number.isFinite(node.umlExpandedHeight)||node.umlExpandedHeight<26))||
       (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>160))||
-      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??gcpZoneCells.get(node.kind)?.[key]??uml25Entries.get(node.kind)?.[key]??12))))||
+      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&(umlInterfaceSymbols.get(node.kind)?.width===10||umlActivationKinds.has(node.kind))?10:key==='height'&&(node.kind==='Horizontal Line'||node.kind==='UML: Divider'||node.kind===umlForkJoin)?8:key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??gcpZoneCells.get(node.kind)?.[key]??uml25Entries.get(node.kind)?.[key]??12))))||
       (node.gradientDirection!==undefined&&!['South','North','East','West'].includes(node.gradientDirection))||
       ['stroke','gradientColor'].some(key=>node[key]!==undefined&&!color.test(node[key]))||
       (node.text!==undefined&&(!node.text||Array.isArray(node.text)||typeof node.text!=='object'||
