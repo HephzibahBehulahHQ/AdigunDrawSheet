@@ -3964,7 +3964,8 @@ const archimate3Relationships=new Map(archimate3RelationshipsArtwork.map(entry=>
  return ['ArchiMate 3.2 Relationship: '+entry.name+suffix,entry];
 }));
 const bpmnAssociations=new Map(bpmnAssociationArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
-const paletteRelationshipStencils=new Map([...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations]);
+const bpmnConversationLink='BPMN 2.0 General: Conversation Link';
+const paletteRelationshipStencils=new Map([[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations]);
 const paletteRelationshipEdges=new Map();
 for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
@@ -4242,7 +4243,7 @@ const libraryShapes={
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
   ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
-  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys()],
+  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
@@ -7031,7 +7032,9 @@ function styleIbmCloudConnector(attributes,connector,parent){
  attributes.stroke=color;
  attributes['stroke-width']=weight;
  if(dash)attributes['stroke-dasharray']=dash;
- if(style.shape==='link'){
+ if(connector===paletteRelationshipEdges.get(bpmnConversationLink)){
+  attributes.d=linkRails(attributes.d);
+ }else if(style.shape==='link'){
   attributes.stroke=color;
   attributes['stroke-width']=weight+2;
  }
@@ -9409,11 +9412,19 @@ function taperedArrow(segment){
  return 'M'+[[0,-6],[neck,-1],[neck,-4],[length,0],[neck,4],[neck,1],[0,6]].map(([along,side])=>point(along,side)).join('L')+'Z';
 }
 function linkRails(segment){
- const [x1,y1,x2,y2]=segment.slice(1).split(/[ L]+/).map(Number);
- const dx=x2-x1,dy=y2-y1,length=Math.hypot(dx,dy);
- if(!length)return segment;
- const offsetX=-2*dy/length,offsetY=2*dx/length;
- return [-1,1].map(side=>'M'+(x1+side*offsetX)+' '+(y1+side*offsetY)+'L'+(x2+side*offsetX)+' '+(y2+side*offsetY)).join('');
+ if(/[CQ]/.test(segment))return segment;
+ const points=sapConnectorPolyline(segment);
+ if(points.length<2)return segment;
+ const normals=points.slice(1).map(([x,y],i)=>{
+  const [fromX,fromY]=points[i],dx=x-fromX,dy=y-fromY,length=Math.hypot(dx,dy);
+  return [-dy/length,dx/length];
+ });
+ return [-1,1].map(side=>'M'+points.map(([x,y],i)=>{
+  const [ax,ay]=normals[Math.max(0,i-1)],next=normals[i]??[ax,ay];
+  const [bx,by]=next,denominator=1+ax*bx+ay*by;
+  const nx=denominator>0.1?(ax+bx)/denominator:ax,ny=denominator>0.1?(ay+by)/denominator:ay;
+  return (x+2*side*nx)+' '+(y+2*side*ny);
+ }).join('L')).join('');
 }
 function isometricRoute(x1,y1,x2,y2,vertical,sx=1,sy=1){
  const slope=Math.tan(Math.PI/6);
