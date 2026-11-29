@@ -1086,7 +1086,7 @@ const androidQuickscroll=new Map([
  ['Android: Quickscroll (Narrow)',{width:6,height:320}],
 ]);
 const androidDetailShapes=new Map([
- ['Android: Quick Contact',{width:150,height:165,fill:'#26394d',labels:['Name','Item 1','Item 2'],positions:[[80,29],[10,47],[10,58]]}],
+ ['Android: Quick Contact',{width:150,height:165,fill:'#ffffff',labels:['Name','Item 1','Item 2'],positions:[[80,78*64/165],[12*160/150,126*64/165],[12*160/150,154*64/165]]}],
  ['Android: Scrollable Tab',{width:185,height:30,fill:'#444444',labels:['One','Tab Two','Tab'],positions:[[8,37],[80,37],[151,37]]}],
  ['Android: Scrollbars',{width:56,height:56,fill:'#999999',labels:[],positions:[]}],
 ]);
@@ -2671,6 +2671,29 @@ function geometry(kind,style,chamfer,data,dimensions){
   return group;
  }
  if(androidSectionHeaders.has(shape))return svg('rect',{width:160,height:64,...style});
+ if(shape==='Android: Quick Contact'){
+  const art=svg('g',{class:'android-quick-contact',opacity:style.opacity??1,transform:'scale('+160/150+' '+64/166.25+')'});
+  const path=(d,fill,stroke='none',opacity=1)=>svg('path',{d,fill,stroke,opacity});
+  art.append(
+   svg('rect',{width:150,height:166.25,fill:'#ffffff'}),
+   svg('rect',{width:150,height:85,fill:'#f5f5f5'}),
+   path('M103 0A45 45 0 1 1 47 0Z','#ffffff'),
+   path('M0 105H25V108H150V166H0Z','#33b5e5'),
+   svg('rect',{x:1,y:109.5,width:148,height:55,fill:'#f5f5f5'}),
+   path('M1 137H149','none','#cccccc'),
+   path('M45 55H105A35 35 0 0 1 45 55Z','#f5f5f5'),
+   svg('rect',{y:65,width:150,height:20,fill:'#000000',opacity:.5}),
+   path('M126.68 79.5A5.44 5.44 0 0 1 130.24 75.22A4.99 4.99 0 0 0 134.51 75.22A6.42 6.42 0 0 1 138.08 79.5Z','#ffffff'),
+   svg('ellipse',{cx:132.375,cy:70.95,rx:4.135,ry:4.13,fill:'#ffffff'}),
+   path('M129.5 72H135.5A3.5 3.5 0 0 1 129.5 72Z','#666666','none',.8)
+  );
+  for(const y of [0,28]){
+   const row=svg('g',{transform:'translate(0 '+y+')'});
+   row.append(path('M120 115V132','none','#cccccc'),path('M128 118H145L142 120V127H128Z','#666666'),path('M130 121H136M130 124H139','none','#f5f5f5'));
+   art.append(row);
+  }
+  return art;
+ }
  if(androidDetailShapes.has(shape)){
   const group=svg('g',{opacity:style.opacity??1});
   group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
@@ -2678,10 +2701,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    group.append(svg('rect',{x:145,y:6,width:8,height:29,rx:2,fill:style.fill}),svg('rect',{x:8,y:54,width:78,height:5,rx:2,fill:style.fill}));
   }else{
    group.append(svg('rect',{width:160,height:64,rx:1,...style}));
-   if(shape==='Android: Quick Contact'){
-    group.append(svg('path',{d:'M0 34H160 M0 41H160 M0 52H160',stroke:style.stroke,'stroke-width':1}));
-    group.append(svg('ellipse',{cx:80,cy:12,rx:10,ry:5,fill:'#bed3de'}),svg('path',{d:'M57 25Q59 15 80 17Q101 15 103 25Z',fill:'#bed3de'}));
-   }else group.append(svg('path',{d:'M41 57H119',stroke:'#33b5e5','stroke-width':4}));
+   group.append(svg('path',{d:'M41 57H119',stroke:'#33b5e5','stroke-width':4}));
   }
   return group;
  }
@@ -3421,6 +3441,13 @@ function stencilPreview(shape){
   const caption=svg('text',{x:80,y:39,'text-anchor':'middle',fill:control.textColor,'font-size':18});
   caption.textContent=control.label;el.append(caption);
  }
+ if(shape==='Android: Quick Contact'){
+  const width=detail.width*64/detail.height;
+  const fit=svg('g',{transform:'translate('+(160-width)/2+' 0) scale('+width/160+' 1)'});
+  fit.append(outline,shapeLabel({kind:shape,name:detail.labels.join('\n'),width:detail.width,height:detail.height,text:{Size:12,Font:'Arial'}},detail.width/160,detail.height/64,true));
+  el.replaceChildren(fit);
+  return el;
+ }
  if(detail)detail.positions.forEach(([x,y],index)=>{
   const label=svg('text',{x,y,fill:'#ffffff','font-size':7,'text-anchor':x===80?'middle':x>100?'end':'start'});
   label.textContent=detail.labels[index];el.append(label);
@@ -3840,7 +3867,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const quickscroll=androidQuickscroll.get(name);
  if(quickscroll)attributes={...quickscroll,name:'',fill:'#33b5e5',stroke:'#66d5f5',lineWidth:1,...attributes};
  const detail=androidDetailShapes.get(name);
- if(detail)attributes={width:detail.width,height:detail.height,fill:detail.fill,stroke:'#8c9ca7',name:detail.labels.join('\n'),text:{Size:12,'Font Color':'#ffffff','Word Wrap':false},...attributes};
+ if(detail)attributes={...(name==='Android: Quick Contact'?{lineEnabled:false}:{}),width:detail.width,height:detail.height,fill:detail.fill,stroke:'#8c9ca7',name:detail.labels.join('\n'),text:{Size:12,...(name==='Android: Quick Contact'?{Font:'Arial'}:{'Font Color':'#ffffff'}),'Word Wrap':false},...attributes};
  const stencil=libraryStencils.get(name);
  const navigation=androidNavigationStencils.get(name);
  if(navigation){
@@ -3953,6 +3980,10 @@ function shapeLabel(node,sx,sy,preview=false){
   const detail=androidDetailShapes.get(node.kind),captions=node.name.split('\n');
   detail.positions.forEach(([px,py],index)=>{
    const part=svg('tspan',{x:80+(px-80)*width/160,y:32+(py-32)*height/64,'text-anchor':px===80?'middle':px>100?'end':'start'});
+   if(node.kind==='Android: Quick Contact'){
+    part.setAttribute('fill',index===0?'#ffffff':'#000000');
+    part.setAttribute('font-weight',index===0?'700':'400');
+   }
    part.textContent=captions[index]||'';label.append(part);
   });
  }
