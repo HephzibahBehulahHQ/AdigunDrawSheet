@@ -3162,7 +3162,8 @@ const gcpOperations=registerGcpCellTemplates('GCP / Operations',gcpOperationsArt
 const gcpNetworking=registerGcpCellTemplates('GCP / Networking',gcpNetworkingArtwork);
 const gcpCiCd=registerGcpCellTemplates('GCP / CI - CD',gcpCiCdArtwork);
 const gcpExpandedProductCards=registerGcpCellTemplates('GCP / Expanded Product Cards',gcpExpandedProductCardsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards]);
+const gcpProductCards=registerGcpCellTemplates('GCP / Product Cards',gcpProductCardsArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
@@ -3180,6 +3181,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP / Product Cards':[...gcpProductCards.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
@@ -4827,7 +4829,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   const iconId=zone.style.shape?.split('.').at(-1);
-  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId];
+  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
