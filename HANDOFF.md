@@ -966,3 +966,5 @@ SysML Activities local Activity Partition checkpoint, editor 15c55213e44b. Resto
 SysML Activities local Interruptible Activity Region checkpoint, editor 7610437f7209. Restored the pinned dashed region and editable caption with an attached exit using the pinned lean-map zigzag geometry. Edge verified order, preview, native IDs, rerouting on movement, editing, search and JSON persistence. Next is Structured Activity Node.
 
 SysML Activities local Structured Activity Node checkpoint, editor fe42ce58f130. Restored the last pinned entry with its dashed rounded boundary and editable top caption. Edge verified geometry, attachment point, editing, search and JSON persistence, and confirmed all 51 Activity palette entries render vector previews. Next palette is SysML Interactions.
+
+SysML Interactions local Sequence Diagram checkpoint, editor 8cbeb37c462f. Restored the first pinned entry with its 160x80 frame, 95-unit tab and bold sd prefix. Edge verified palette order, geometry, anchor, title and tab width edits, search and JSON persistence. Next is Lifeline.
