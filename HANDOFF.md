@@ -1026,3 +1026,5 @@ SysML UseCases local final checkpoint, editor fc6c3d531661. Restored pinned Exte
 SysML Allocations local opening checkpoint, editor 2f0d4440f224. Restored the pinned Allocated Stereotype and Allocation derived properties (Block) with editable multiline name and from/to fields. Edge verified order, previews, geometry, edits, search and JSON persistence. Next is Allocation derived properties (Comment).
 
 SysML Allocations local Comment checkpoint, editor defeabe76ca8. Restored the pinned folded comment, editable allocated-from and allocated-to annotations, element rectangle and attached dashed link. Edge verified order, previews, geometry, movement, editing, search and JSON persistence. Next is Allocation derived properties (Internal Block Diagram).
+
+SysML Allocations local Internal Block Diagram checkpoint, editor 37c53e4c4b96. Restored the pinned 250x160 block and independent 210x80 nested part with editable allocation properties. Edge verified order, preview, native nesting and move membership, independent edits, search and JSON persistence. Next is Allocation derived properties (Activity Diagram).
