@@ -722,6 +722,14 @@ const sapComponentsBtp='SAP Components: BTP Basic Layer';
 const sapComponentsBtpIcon='SAP Components: BTP logo';
 const sapComponentsBtpImage='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcKICAgdmVyc2lvbj0iMS4xIgogICB3aWR0aD0iMzcuNDA4NTAxIgogICBoZWlnaHQ9IjE4LjUwNjA5OCIKICAgdmlld0JveD0iLTAuNSAtMC41IDM3LjQwODUwMSAxOC41MDYwOTgiCiAgIGlkPSJzdmcxMTQiCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnMKICAgICBpZD0iZGVmczIiPgogICAgPGRlZnMKICAgICAgIGlkPSJkZWZzOTEiPgogICAgICA8bGluZWFyR3JhZGllbnQKICAgICAgICAgaWQ9ImIiCiAgICAgICAgIHgxPSI0MC4yNTc5OTkiCiAgICAgICAgIHkxPSIwIgogICAgICAgICB4Mj0iNDAuMjU3OTk5IgogICAgICAgICB5Mj0iMzkuODMyMDAxIgogICAgICAgICBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgICAgPHN0b3AKICAgICAgICAgICBvZmZzZXQ9IjAiCiAgICAgICAgICAgc3RvcC1jb2xvcj0iIzAwYjhmMSIKICAgICAgICAgICBpZD0ic3RvcDc4IiAvPgogICAgICAgIDxzdG9wCiAgICAgICAgICAgb2Zmc2V0PSIuMDE2IgogICAgICAgICAgIHN0b3AtY29sb3I9IiMwMGI1ZWYiCiAgICAgICAgICAgaWQ9InN0b3A4MCIgLz4KICAgICAgICA8c3RvcAogICAgICAgICAgIG9mZnNldD0iLjMwOCIKICAgICAgICAgICBzdG9wLWNvbG9yPSIjMGQ5MGQ4IgogICAgICAgICAgIGlkPSJzdG9wODIiIC8+CiAgICAgICAgPHN0b3AKICAgICAgICAgICBvZmZzZXQ9Ii41NzgiCiAgICAgICAgICAgc3RvcC1jb2xvcj0iIzE2NzVjOCIKICAgICAgICAgICBpZD0ic3RvcDg0IiAvPgogICAgICAgIDxzdG9wCiAgICAgICAgICAgb2Zmc2V0PSIuODE3IgogICAgICAgICAgIHN0b3AtY29sb3I9IiMxYzY0YmUiCiAgICAgICAgICAgaWQ9InN0b3A4NiIgLz4KICAgICAgICA8c3RvcAogICAgICAgICAgIG9mZnNldD0iMSIKICAgICAgICAgICBzdG9wLWNvbG9yPSIjMWU1ZmJiIgogICAgICAgICAgIGlkPSJzdG9wODgiIC8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8L2RlZnM+CiAgPC9kZWZzPgogIDxwb2x5bGluZQogICAgIHBvaW50cz0iMCAzOS44MzIgNDAuNjkyIDM5LjgzMiA4MC41MTcgMCAwIDAgMCAzOS44MzIiCiAgICAgZmlsbD0idXJsKCNiKSIKICAgICBmaWxsLXJ1bGU9ImV2ZW5vZGQiCiAgICAgaWQ9InBvbHlsaW5lOTMiCiAgICAgc3R5bGU9ImZvbnQtZmFtaWx5OmluaXRpYWw7ZmlsbDp1cmwoI2IpIgogICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuNDY0NjAzNzYsMCwwLDAuNDY0NjAzNzYsLTAuNSwtMC41KSIgLz4KICA8cGF0aAogICAgIGQ9Im0gMjEuNjk5Njk3LDIuOTc5NDE3NiAtMy42ODE5ODUsLTAuMDAyMzIgViAxMS43MzI1NTMgTCAxNC44MDA3OTYsMi45NzcwOTQ1IEggMTEuNjExMjkxIEwgOC44NjQ1NTM0LDEwLjI5ODc4NSBDIDguNTcxODUzLDguNDUyOTE0NSA2LjY2MjMzMTYsNy44MTU0NzgxIDUuMTU5ODAzLDcuMzM3NDAwOCA0LjE2Nzg3NCw3LjAxODY4MjYgMy4xMTUwODE5LDYuNTUwMzYyMSAzLjEyNDgzODUsNi4wMzIzMjg5IGMgMC4wMDc5LC0wLjQyNTExMjUgMC41NjQ0OTM2LC0wLjgyMDAyNTcgMS42Njc0NjI5LC0wLjc2MDU1NjQgMC43NDEwNDMsMC4wMzkwMjcgMS4zOTQyNzU5LDAuMDk4OTYxIDIuNjk0NzAxOCwwLjcyNjE3NTcgTCA4Ljc2NjA1NzQsMy43NzAxNzMyIEMgNy41Nzg5OTQ4LDMuMTY2MTg4MyA1LjkzODQ3ODksMi43ODQ3NDg2IDQuNTk0ODQ0OCwyLjc4MzM1NDggaCAtMC4wMDc5IGMgLTEuNTY3NTczMSwwIC0yLjg3MzU3NDMsMC41MDc4MTE5IC0zLjY4MzM3ODY0LDEuMzQ0NTYzMyBDIDAuMzM5NTM4OTksNC43MTIzODk2IDAuMDM1MjIzNTMsNS40NTQ4MjY0IDAuMDIyNjc5MjMsNi4yNzU3ODEyIDAuMDAyMjM2NjYsNy40MDU2OTc2IDAuNDE2NjYzMjIsOC4yMDcxMzkxIDEuMjg2ODY2MSw4Ljg0NjQzMzggYyAwLjczNTQ2NzcsMC41Mzg5NDA0IDEuNjc1MzYxMSwwLjg4ODMyMjQgMi41MDQyMTQyLDEuMTQ1MjQ4IDEuMDIyNTkyOSwwLjMxNjM5NTIgMS44NTY1NTY3LDAuNTkxOTA1MiAxLjg0NjgsMS4xNzk2MjkyIC0wLjAwNzQzLDAuMjEzMjUzIC0wLjA4ODczOSwwLjQxMjU2OCAtMC4yNDIwNTg2LDAuNTc0MjUxIEMgNS4xNDEyMTg5LDEyLjAwODUyNyA0Ljc0OTU1NzksMTIuMTA3NDg4IDQuMjA4NzU5MSwxMi4xMTY3OCAzLjE2NjE4ODMsMTIuMTM5MDggMi4zOTIxNTg0LDExLjk3NjAwNSAxLjE2MDAyOTIsMTEuMjQ3OTcxIEwgMC4wMjI2NzkyMywxMy41MDY0MSBjIDEuMjI4NDEyMzcsMC42OTk2OTMgMi42ODM1NTEyNywxLjEwOTQ3NCA0LjE2ODQyNDk3LDEuMTA5NDc0IGwgMC4xOTA5NTIxLC0wLjAwMjggQyA1LjY3NDU4NCwxNC41ODk4NTQgNi43MTcxNTQ4LDE0LjIyMTg4OCA3LjU1MDY1NCwxMy41NTEgNy41OTg1MDgsMTMuNTEzMzcgNy42NDE3MTYsMTMuNDczODcgNy42ODU4NTM2LDEzLjQzNDg0OSBsIC0wLjM2OTM1OTksMC45ODYzNTQgaCAzLjM0NTE0NzMgbCAwLjU2MTI0MSwtMS43MDY5NTUgYyAwLjU4NzcyNCwwLjIwMTE3NCAxLjI1NjI4OSwwLjMxMTc0OSAxLjk2NjIwMywwLjMxMTc0OSAwLjY5MDg2NiwwIDEuMzQyMjQsLTAuMTA2Mzk0IDEuOTE5Mjc4LC0wLjI5NTAyMyBsIDAuNTQwNzk5LDEuNjg5NzY0IGggNS40NTUzNzcgdiAtMy41MzQyMjkgaCAxLjE4OTg1MSBjIDIuODc0OTY4LDAgNC41NzY4MTEsLTEuNDY1MzYwMyA0LjU3NjgxMSwtMy45MTkzOTc0IDAsLTIuNzM0MTkzMSAtMS42NTI1OTUsLTMuOTg4NjIzMiAtNS4xNzE5NjksLTMuOTg4NjIzMiB6IE0gMTMuMTg5NTUsMTAuNDcwNjg5IGMgLTAuNDI5NzU5LDAgLTAuODMyNTcsLTAuMDc0MzQgLTEuMTc5NjI5LC0wLjIwNTgyIGwgMS4xNjcwODQsLTMuNjgyNDQ5MyBoIDAuMDIyMyBsIDEuMTQ2NjQzLDMuNjkyNjcxMyBjIC0wLjM0NDczNiwwLjEyMjE5IC0wLjczODI1NiwwLjE5NTU5OCAtMS4xNTU5MzUsMC4xOTU1OTggeiBNIDIxLjkxNjIwMiw4LjM1NTM0NzcgSCAyMS4xMDUwMDQgViA1LjM4ODM4ODEgaCAwLjgxMTE5OCBjIDEuMDgxNTk4LDAgMS45NDQzNjcsMC4zNTkxMzg3IDEuOTQ0MzY3LDEuNDYzOTY2NCAwLDEuMTQzMzg5OSAtMC44NjI3NjksMS41MDM0NTc4IC0xLjk0NDM2NywxLjUwMzQ1NzgiCiAgICAgZmlsbD0iI2ZmZmZmZiIKICAgICBmaWxsLXJ1bGU9ImV2ZW5vZGQiCiAgICAgaWQ9InBhdGg5NSIKICAgICBzdHlsZT0iZm9udC1mYW1pbHk6aW5pdGlhbDtzdHJva2Utd2lkdGg6MC40NjQ2MDQiIC8+Cjwvc3ZnPgo=';
 libraryImageEntries.set(sapComponentsBtpIcon,{name:'SAP logo',width:37,height:19,image:sapComponentsBtpImage,url:sapComponentsBtpImage,sourceSize:true});
+const sapBrandLogos=new Map([
+ ['SAP',''],['SAP Concur','Concur'],['SAP Signavio','Signavio'],['SAP SuccessFactors','SuccessFactors'],
+ ['SAP Business Network','Business Network'],['SAP Customer Experience','Customer Experience'],
+ ['SAP S/4HANA','S/4HANA'],['SAP s/4HANA Cloud','S/4HANA Cloud'],['SAP Ariba','Ariba'],['SAP LeanIX','LeanIX'],
+]);
+for(const name of sapBrandLogos.keys()){
+ libraryImageEntries.set(name,{name,width:37,height:19,image:sapComponentsBtpImage,url:sapComponentsBtpImage,sourceSize:true});
+}
 const sapComponentsBiggerBox='SAP Components: Bigger SAP Box with multiple layers';
 const sapComponentsBiggerPanel='SAP Components: Subaccount panel';
 const sapComponentsBiggerLayer='SAP Components: Inner SAP layer';
@@ -2808,7 +2816,7 @@ const libraryShapes={
  'SAP / Area Shapes':[...sapAreaShapes.keys()],
  'SAP / Default Shapes':[...sapAreaShapes.keys()].slice(0,20),
  'SAP / Numbers':[...sapNumbers.keys()],
- 'SAP / Brand Names':[...sapBrandText.keys()],
+ 'SAP / Brand Names':[...sapBrandText.keys(),...sapBrandLogos.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -4627,6 +4635,17 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ if(sapBrandLogos.has(shape)){
+  const name=sapBrandLogos.get(shape);
+  const preview=svg('svg',{viewBox:`0 0 ${37+name.length*10} 19`,'aria-hidden':'true'});
+  preview.append(svg('image',{width:37,height:19,href:sapComponentsBtpImage,preserveAspectRatio:'none'}));
+  if(name){
+   const caption=svg('text',{x:37,y:9.5,'dominant-baseline':'central',fill:'var(--text)',
+    'font-family':'Helvetica, Arial','font-size':16,'font-weight':'bold'});
+   caption.textContent=name;preview.append(caption);
+  }
+  return preview;
+ }
  const sapBrand=sapBrandText.get(shape);
  if(sapBrand){
   const preview=svg('svg',{viewBox:`0 0 ${Math.max(120,sapBrand.length*10)} 30`,'aria-hidden':'true'});
@@ -5340,6 +5359,11 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ if(sapBrandLogos.has(kind)){
+  insert(kind,point?.x,point?.y,{name:sapBrandLogos.get(kind),width:37,height:19,image:sapComponentsBtpImage,
+   aspectLocked:true,text:{...sapBrandTextStyle,'Font Color':'#002A86'}},point);
+  return;
+ }
  const sapBrand=sapBrandText.get(kind);
  if(sapBrand){
   insert(kind,point?.x,point?.y,{kind:'Autosize Text',name:sapBrand,width:120,height:30,
@@ -5792,8 +5816,9 @@ function shapeLabel(node,sx,sy,preview=false){
   size=Math.min(size,Math.max(1,(width-12)/(longest*.66)),Math.max(1,(height-8)/(lines.length*1.18)));
  }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
- const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff?1:0;
- const x=outside?80+outside*(width/2+(node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const sapLogoCaption=sapBrandLogos.has(node.kind);
+ const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
+ const x=outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
  const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
@@ -6476,7 +6501,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    icon.setAttribute('transform','scale('+160/width+' '+64/height+')');g.append(icon);
   }
   else g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));
-  if(asset?.captionBelow&&n.name&&n.name!==asset.name)g.append(shapeLabel(n,sx,sy));
+  if(n.name&&(sapBrandLogos.has(n.kind)||asset?.captionBelow&&n.name!==asset.name))g.append(shapeLabel(n,sx,sy));
  }else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
