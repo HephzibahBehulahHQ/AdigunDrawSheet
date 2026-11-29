@@ -390,7 +390,7 @@ const catalog = {
     "GCP Icons / Databases",
     "GCP Icons / Storage (GCP2)",
     "GCP Icons / Storage",
-    "GCP Icons / Security",
+    "GCP Icons / Security (GCP2)",
     "GCP Icons / Security",
     "GCP Icons / Migration",
     "GCP Icons / Migration",
