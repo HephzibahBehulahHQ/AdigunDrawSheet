@@ -421,7 +421,7 @@ const catalog = {
     "IBM / Compute",
     "IBM / Containers",
     "IBM / Data (Cloud)",
-    "IBM / DevOps",
+    "IBM / DevOps (Cloud)",
     "IBM / Network",
     "IBM / Observability",
     "IBM / Security",
