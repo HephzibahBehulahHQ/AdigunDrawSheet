@@ -3154,7 +3154,8 @@ const gcpApiManagement=registerGcpCellTemplates('GCP / API Management',gcpApiMan
 const gcpSecurity=registerGcpCellTemplates('GCP / Security',gcpSecurityArtwork);
 const gcpDataAnalytics=registerGcpCellTemplates('GCP / Data Analytics',gcpDataAnalyticsArtwork);
 const gcpDataTransfer=registerGcpCellTemplates('GCP / Data Transfer',gcpDataTransferArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer]);
+const gcpAiAndMachineLearning=registerGcpCellTemplates('GCP / AI and Machine Learning',gcpAiAndMachineLearningArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
@@ -3164,6 +3165,7 @@ const libraryShapes={
  'GCP / Security':[...gcpSecurity.keys()],
  'GCP / Data Analytics':[...gcpDataAnalytics.keys()],
  'GCP / Data Transfer':[...gcpDataTransfer.keys()],
+ 'GCP / AI and Machine Learning':[...gcpAiAndMachineLearning.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
