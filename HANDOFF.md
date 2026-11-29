@@ -1022,3 +1022,5 @@ SysML UseCases local Actor checkpoint, editor e86db236bb51. Restored the pinned 
 SysML UseCases local Subject and connector checkpoint, editor 0bdf035c488e. Restored the pinned Subject rectangle and Communication Path, Include and Extend in order. Edge verified previews, title style, native attachment, label editing, search and JSON persistence. Next is Extend with Condition.
 
 SysML UseCases local final checkpoint, editor fc6c3d531661. Restored pinned Extend with Condition (editable folded note plus two dashed native edges) and hollow-arrow Generalization. Edge verified the 10-entry order, previews, attachment movement, edits, search and JSON persistence. Next is SysML Allocations.
+
+SysML Allocations local opening checkpoint, editor 2f0d4440f224. Restored the pinned Allocated Stereotype and Allocation derived properties (Block) with editable multiline name and from/to fields. Edge verified order, previews, geometry, edits, search and JSON persistence. Next is Allocation derived properties (Comment).
