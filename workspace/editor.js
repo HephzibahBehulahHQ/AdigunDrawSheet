@@ -2388,6 +2388,214 @@ const sapProtocolLayouts=new Map([
  [sapUserStore,{width:71,height:132,nodes:[[0,0,sapUserStoreBadge,sapUserStoreBadgeTemplate],[16.495,90,sapScimStoreBadge,sapScimStoreBadgeTemplate],[35.995,132]],edges:[[0,1,sapStoreScim],[1,2,sapStoreOutgoing]]}],
 ]);
 const diagramComposites=new Map([[sapHttpsBadge,sapHttpsBadgeTemplate],[sapUserStoreBadge,sapUserStoreBadgeTemplate],[sapScimStoreBadge,sapScimStoreBadgeTemplate],[sapScimLabel,sapScimTemplate],[sapSamlLabel,sapSamlLabelTemplate],[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+// Badge and edge geometry from the pinned SAP Annotations data entries.
+const sapAnnotationProtocolModels=[
+ {
+  "x": 40,
+  "y": 0,
+  "width": 41.99,
+  "height": 16,
+  "incoming": {
+   "point": [
+    0,
+    8
+   ],
+   "port": [
+    0,
+    0.5
+   ],
+   "color": "#178b1b",
+   "weight": 1.5
+  },
+  "outgoing": {
+   "point": [
+    125,
+    7.949999999999989
+   ],
+   "port": [
+    1.015,
+    0.505
+   ],
+   "color": "#178b1b",
+   "weight": 1.5,
+   "markerSize": 4
+  }
+ },
+ {
+  "x": 40,
+  "y": 0,
+  "width": 41.99,
+  "height": 16,
+  "incoming": {
+   "point": [
+    0,
+    8
+   ],
+   "port": [
+    0,
+    0.5
+   ],
+   "color": "#470bed",
+   "weight": 1.5
+  },
+  "outgoing": {
+   "point": [
+    125,
+    7.949999999999989
+   ],
+   "port": [
+    1.015,
+    0.505
+   ],
+   "color": "#470bed",
+   "weight": 1.5,
+   "markerSize": 4
+  }
+ },
+ {
+  "x": 40,
+  "y": 0,
+  "width": 41.99,
+  "height": 16,
+  "incoming": {
+   "point": [
+    0,
+    8
+   ],
+   "port": [
+    0,
+    0.5
+   ],
+   "color": "#475f75",
+   "weight": 1.5
+  },
+  "outgoing": {
+   "point": [
+    125,
+    7.9500000000000455
+   ],
+   "port": [
+    1.015,
+    0.505
+   ],
+   "color": "#475f75",
+   "weight": 1.5,
+   "markerSize": 4
+  }
+ },
+ {
+  "x": 40,
+  "y": 0,
+  "width": 41.99,
+  "height": 16,
+  "incoming": {
+   "point": [
+    0,
+    8
+   ],
+   "port": [
+    0,
+    0.5
+   ],
+   "color": "#cc00dc",
+   "weight": 1.5
+  },
+  "outgoing": {
+   "point": [
+    125,
+    7.949999999999989
+   ],
+   "port": [
+    1.015,
+    0.505
+   ],
+   "color": "#cc00dc",
+   "weight": 1.5,
+   "markerSize": 4
+  }
+ },
+ {
+  "x": 40,
+  "y": 0,
+  "width": 41.99,
+  "height": 16,
+  "incoming": {
+   "point": [
+    0,
+    8
+   ],
+   "port": [
+    0,
+    0.5
+   ],
+   "color": "#0070F2",
+   "weight": 1.5
+  },
+  "outgoing": {
+   "point": [
+    125,
+    7.9500000000000455
+   ],
+   "port": [
+    1.015,
+    0.505
+   ],
+   "color": "#0070F2",
+   "weight": 1.5,
+   "markerSize": 4
+  }
+ },
+ {
+  "x": 40,
+  "y": 0,
+  "width": 41.99,
+  "height": 16,
+  "incoming": {
+   "point": [
+    0,
+    8
+   ],
+   "port": [
+    0,
+    0.5
+   ],
+   "color": "#07838f",
+   "weight": 1.5
+  },
+  "outgoing": {
+   "point": [
+    125,
+    7.9500000000000455
+   ],
+   "port": [
+    1.015,
+    0.505
+   ],
+   "color": "#07838f",
+   "weight": 1.5,
+   "markerSize": 4
+  }
+ }
+];
+const sapAnnotationProtocols=new Map();
+[...sapAnnotations].slice(2).forEach(([kind,template],index)=>{
+ const spec=sapAnnotationProtocolModels[index],badgeKind=kind+' badge';
+ const incomingKind=kind+' incoming edge',outgoingKind=kind+' outgoing edge';
+ sapAnnotationProtocols.set(kind,{...spec,badgeKind,incomingKind,outgoingKind});
+ diagramComposites.set(badgeKind,{name:template.name,width:spec.width,height:spec.height,parts:[
+  [0,0,...template.parts[0].slice(2)],
+ ]});
+ const waypoint=[.5,.5];
+ for(const [key,edge,from,to,arrow] of [
+  [incomingKind,spec.incoming,waypoint,spec.incoming.port,false],
+  [outgoingKind,spec.outgoing,spec.outgoing.port,waypoint,true],
+ ]){
+  const type=arrow?'Directional Arrow':'Line';
+  sapConnectors.set(key,{color:edge.color,weight:edge.weight,markerSize:edge.markerSize,
+   from:false,to:arrow,thin:arrow,type,routing:'Straight',ports:[from,to]});
+  attachablePaletteConnectors[key]=type;
+ }
+});
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -7051,6 +7259,27 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ const protocol=sapAnnotationProtocols.get(kind);
+ if(protocol){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const add=(kind,dx,dy,width,height)=>{
+   const node={kind,name:'',x:x+dx,y:y+dy,width,height,layerId,
+    fill:'#163a32',fillEnabled:false,lineEnabled:false};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  };
+  const waypoint=([px,py])=>add('Waypoint',px-10,py-10,20,20);
+  const badge=add(protocol.badgeKind,protocol.x,protocol.y,protocol.width,protocol.height);
+  const start=waypoint(protocol.incoming.point),end=waypoint(protocol.outgoing.point);
+  current.edges??=[];
+  current.edges.push(
+   {from:start.nodeId,to:badge.nodeId,type:'Line',routing:'Straight',paletteKind:protocol.incomingKind},
+   {from:badge.nodeId,to:end.nodeId,type:'Directional Arrow',routing:'Straight',paletteKind:protocol.outgoingKind},
+  );
+  selectShapes([badge]);return;
+ }
  const busIndex=network2018Rings.indexOf(kind);
  if(busIndex>=0){
   checkpoint();
