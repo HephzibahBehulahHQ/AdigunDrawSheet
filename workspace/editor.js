@@ -3019,7 +3019,8 @@ function registerCiscoStencils(menu,rows){
 }
 const ciscoServersStencils=registerCiscoStencils('Servers',ciscoServersArtwork);
 const ciscoStorageStencils=registerCiscoStencils('Storage',ciscoStorageArtwork);
-const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils]);
+const ciscoSwitchesStencils=registerCiscoStencils('Switches',ciscoSwitchesArtwork);
+const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3034,6 +3035,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Cisco / Switches':[...ciscoSwitchesStencils.keys()],
  'Cisco / Storage':[...ciscoStorageStencils.keys()],
  'Cisco / Servers':[...ciscoServersStencils.keys()],
  'AWS18 / Arrows':[...aws18Arrows.keys()],
