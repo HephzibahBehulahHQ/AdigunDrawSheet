@@ -3419,7 +3419,9 @@ const gcpCiCd=registerGcpCellTemplates('GCP / CI - CD',gcpCiCdArtwork);
 const gcpExpandedProductCards=registerGcpCellTemplates('GCP / Expanded Product Cards',gcpExpandedProductCardsArtwork);
 const gcpProductCards=registerGcpCellTemplates('GCP / Product Cards',gcpProductCardsArtwork);
 const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards]);
+const ibmBoxes=new Map(ibmBoxesArtwork.map(entry=>['IBM / Boxes: '+entry.name,entry]));
 const libraryShapes={
+ 'IBM / Boxes':[...ibmBoxes.keys()],
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
@@ -5117,6 +5119,20 @@ function drawAws18Arrow(arrow,style,width=100,height=12){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ const box=ibmBoxes.get(kind);
+ if(box){
+  const group=svg('g',{});
+  group.append(svg('rect',{width:160,height:64,...style,...(style["stroke-dasharray"]==="8 5"?{"stroke-dasharray":"6 6"}:{}),'vector-effect':'non-scaling-stroke'}));
+  if(box.badge){
+   const width=dimensions?.width??box.width,height=dimensions?.height??box.height;
+   const badge=svg('g',{transform:'scale('+25*160/(width*box.badge.width)+' '+25*64/(height*box.badge.height)+')'});
+   const iconColor=data?.find(([key])=>key==='Icon Color')?.[1];
+   const ink=/^#[0-9a-f]{6}$/i.test(iconColor)?iconColor:box.badge.color;
+   for(const [tag,attrs] of box.badge.elements)badge.append(svg(tag,{...attrs,fill:attrs.fill==='border'?style.stroke:ink}));
+   group.append(badge);
+  }
+  return group;
+ }
  const zone=gcpZoneCells.get(kind);
  if(zone){
   if(zone.style.image)return svg('image',{width:160,height:64,href:zone.style.image,preserveAspectRatio:'none'});
@@ -6001,6 +6017,15 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ const box=ibmBoxes.get(shape);
+ if(box){
+  const preview=svg('svg',{viewBox:'-4 -4 208 208','aria-hidden':'true'});
+  const surface=svg('g',{transform:'scale(1.25 3.125)'});
+  const node={kind:shape,...ibmBoxDefaults(box)};
+  surface.append(geometry(shape,{fill:box.fill,stroke:box.stroke,'stroke-width':box.strokeWidth,
+   'stroke-dasharray':box.dashed?'6 6':'none'},null,node.data,box),shapeLabel(node,1.25,3.125,true));
+  preview.append(surface);return preview;
+ }
  const zones=gcpCellTemplates.get(shape);
  if(zones){
   const preview=svg('svg',{viewBox:'-4 -4 '+(zones.width+8)+' '+(zones.height+8),'aria-hidden':'true'});
@@ -6642,7 +6667,7 @@ function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set(['Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
-for(const kind of aws17GroupFrames.keys())containerKinds.add(kind);
+for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys()])containerKinds.add(kind);
 for(const [kind,cell] of gcpZoneCells){
  if(cell.children.length||cell.points?.length)containerKinds.add(kind);
 }
@@ -7085,7 +7110,15 @@ async function insertLibraryShape(kind,point){
   if(pages[page]===destination&&!$('dialog').open)dialog('Shape Library',[make('p','The image could not be loaded. Try again.')]);
  }
 }
+function ibmBoxDefaults(box){
+ return {width:box.width,height:box.height,name:box.label,fillEnabled:box.fill!=='none',fill:box.fill==='none'?'#ffffff':box.fill,
+  stroke:box.stroke,lineEnabled:true,lineWidth:box.strokeWidth,pattern:box.dashed?"Dashed":"Solid",aspectLocked:false,
+  text:{Size:12,Vertical:'Top',Alignment:box.badge?'Left':'Center',Left:box.badge?20:0,Top:box.badge?4:-2},
+  ...(box.badge?{data:[['Icon Color',box.badge.color]]}:{})};
+}
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
+ const ibmBox=ibmBoxes.get(name);
+ if(ibmBox)attributes={...ibmBoxDefaults(ibmBox),...attributes};
  if(aws18Arrows.has(name))attributes={width:100,height:12,name:'',fill:'#ffffff',stroke:'#545b64',lineWidth:1,fillEnabled:false,...attributes};
  const alibabaCloud=alibabaCloudStencils.get(name);
  if(alibabaCloud)attributes={width:alibabaCloud.width,height:alibabaCloud.height,name:'',aspectLocked:true,
@@ -8489,8 +8522,8 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
-function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||ibmBoxes.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||ibmBoxes.get(shape)?.name||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
