@@ -1050,3 +1050,5 @@ SysML Requirements local Derive Callout checkpoint, editor fa0bdee16294. Restore
 SysML Requirements local Satisfy Dependency checkpoint, editor da171713075f. Restored the pinned NamedElement and Supplier requirement with an editable dashed satisfy edge. Edge verified catalog order, preview, connector direction, movement, edits, search and JSON persistence. Next is Satisfy Callout.
 
 SysML Requirements local Satisfy Callout checkpoint, editor 3e430c71c956. Restored both pinned Satisfies and SatisfiedBy layouts with editable notes and native dashed links. Edge verified catalog order, previews, movement, editing, search and JSON persistence. Next is Verify Dependency.
+
+SysML Requirements local Verify checkpoint, editor 85dd518a7b4c. Restored Verify Dependency and both Verify Callout variants from their pinned templates. Edge verified order, previews, native attachment, movement, multiline edits, search and JSON persistence. Next is Refine Dependency.
