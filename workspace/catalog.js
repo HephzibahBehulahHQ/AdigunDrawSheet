@@ -373,7 +373,7 @@ const catalog = {
     "GCP / General Icons",
     "GCP Icons / AI and Machine Learning (GCP2)",
     "GCP Icons / AI and Machine Learning",
-    "GCP Icons / Compute",
+    "GCP Icons / Compute (GCP2)",
     "GCP Icons / Compute",
     "GCP Icons / Serverless",
     "GCP Icons / Analytics",

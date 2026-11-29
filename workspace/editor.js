@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcp2ComputeIconsStencils=gcp2ComputeIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Compute (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
 const gcpAiIconsStencils=gcpAiIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / AI and Machine Learning"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3196,6 +3202,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / Compute (GCP2)':gcp2ComputeIconsStencils,
  'GCP Icons / AI and Machine Learning':gcpAiIconsStencils,
  'GCP Icons / AI and Machine Learning (GCP2)':gcp2AiIconsStencils,
  'GCP / General Icons':[...gcpGeneralIconsStencils.keys()],
