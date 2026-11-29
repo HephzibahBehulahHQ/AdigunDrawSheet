@@ -860,3 +860,5 @@ SysML Blocks local Internal Block Diagram checkpoint, editor 30a05a95bbd9. Resto
 SysML Blocks local Property composition checkpoint, editor 243c7a80489e. Restored the pinned 300x120 frame, editable multiplicity/name/value part and dashed reference child. Edge verified order, preview, outline weights, geometry, containment, edits, search and JSON persistence. Paragraph spacing and inherited paint remain open. Package follows.
 
 SysML Blocks local Package checkpoint, editor 006c277ff8e1. Restored the 300x135 pinned package outline, 90-unit header, bold idb prefix and 16 perimeter ports. Edge verified order, preview, size, heading and header-width edits, search and JSON persistence. Width is edited through Edit Data. The standalone Property follows.
+
+SysML Blocks local standalone Property checkpoint, editor 1548e8014f70. Restored the pinned 100x80 stacked card with right-aligned multiplicity, bold name, thin divider, value and additional text. Edge verified order, preview, insertion, edits, search and JSON persistence. Automatic stack reflow remains open. The next Property variant follows.
