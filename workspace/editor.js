@@ -3149,11 +3149,13 @@ function registerGcpCellTemplates(menu,artwork){
 const gcpZones=registerGcpCellTemplates('GCP / Zones',gcpZonesArtwork);
 const gcpServiceCards=registerGcpCellTemplates('GCP / Service Cards',gcpServiceCardsArtwork);
 const gcpUserDeviceCards=registerGcpCellTemplates('GCP / User and Device Cards',gcpUserDeviceCardsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards]);
+const gcpCompute=registerGcpCellTemplates('GCP / Compute',gcpComputeArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
+ 'GCP / Compute':[...gcpCompute.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
@@ -4793,6 +4795,13 @@ function drawAws18Arrow(arrow,style,width=100,height=12){
 function geometry(kind,style,chamfer,data,dimensions){
  const zone=gcpZoneCells.get(kind);
  if(zone){
+  if(zone.style.image)return svg('image',{width:160,height:64,href:zone.style.image,preserveAspectRatio:'none'});
+  if(zone.style.shape==='mxgraph.gcp2.doubleRect'){
+   const dx=8*160/(dimensions?.width??zone.width),dy=8*64/(dimensions?.height??zone.height);
+   const group=svg('g',{style:'filter:drop-shadow(2px 3px 1px #0003)'});
+   for(const [x,y] of [[dx,dy],[0,0]])group.append(svg('rect',{x,y,width:160-dx,height:64-dy,rx:dx/8,ry:dy/8,...style}));
+   return group;
+  }
   const iconId=zone.style.shape?.split('.').at(-1);
   const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId];
   if(icon){
