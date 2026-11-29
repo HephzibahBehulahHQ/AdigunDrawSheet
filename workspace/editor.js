@@ -661,6 +661,14 @@ const sapAI=registerSapIcons('AI',[
  ["Business Entity Recognition","Business_Entity_Recognition"]
 ]);
 
+const sapBtpSaas=registerSapIcons('BTP SaaS',[
+ ["Intelligent Situation Automation","Intelligent_Situation_Automation"],
+ ["SAP S/4HANA Cloud for Intelligent Intercompany Reconciliation","SAP_S4HANA_Cloud_for_Intelligent_Intercompany_Reconciliation"],
+ ["SAP Landscape Management Cloud","SAP_Landscape_Management_Cloud"],
+ ["SAP Omnichannel Promotion Pricing","SAP_Omnichannel_Promotion_Pricing"],
+ ["SAP Variant Configuration and Pricing","SAP_Variant_Configuration_and_Pricing"]
+]);
+
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
@@ -2535,6 +2543,7 @@ const libraryShapes={
  'SAP / App Dev Automation':sapAppDevAutomation,
  'SAP / Data Analytics':sapDataAnalytics,
  'SAP / AI':sapAI,
+ 'SAP / BTP SaaS':sapBtpSaas,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
