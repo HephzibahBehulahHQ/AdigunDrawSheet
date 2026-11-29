@@ -838,3 +838,49 @@ SysML Blocks local Generalization checkpoint, editor 7ad6f03e2f01. Restored the 
 SysML Blocks local Multibranch Generalization checkpoint, editor 1c63e356a3c2. Restored the pinned 4-unit junction, hollow triangle above and two lower elbow branches. Edge verified order, preview, native insertion, elbow geometry, endpoint editor, search and JSON persistence. Elbow guides scale proportionally when endpoints move. Generalization Set follows.
 
 SysML Blocks local Generalization Set checkpoint, editor 9a2737e2fe88. Restored the two pinned variants in order, with native edges and editable disjoint and overlapping constraints. Edge verified previews, topology, edits, search and JSON persistence. Crossing constraint and vertical edges use independent endpoints.
+
+SysML Blocks local Block Namespace Containment checkpoint, editor 264a5783acbd. Restored the pinned 4-unit junction, upper containment-ring connector and two lower elbow branches. Edge verified order, preview, insertion, default elbows, endpoint editor, search and JSON persistence. Participant Property follows.
+
+SysML Blocks local Participant Property checkpoint, editor cad88cd8c827. Restored the first pinned 400x140 composition with separate blocks, association, editable card and dashed midpoint link. Edge verified order, preview, source bounds, two native edges, label and card edits, search and JSON persistence. The midpoint is an independent waypoint and does not follow the association automatically. The second Participant Property follows.
+
+SysML Blocks local structured Participant Property checkpoint, editor e7e0eedd59b9. Restored the second pinned composition with a 360x150 frame and two independently editable dashed child cards. Edge verified order, preview, source offsets, containment, native connectors, edits, search and JSON persistence. The dashed link still uses an independent midpoint waypoint. The third Participant Property follows.
+
+SysML Blocks local compact Participant Property checkpoint, editor 50811612147e. Restored the third pinned 400x80 composition with the 120x20 Association1 card, four independent endpoint labels and dashed link. Edge verified catalog order, preview, source bounds, both native connectors, edits, search and JSON persistence. The link uses the existing independent midpoint waypoint. Association follows.
+
+SysML Blocks local Association cards checkpoint, editor 83a4825f2962. Restored the three pinned 300x80 Association variants with editable participant or structure rows. Edge verified order, previews, divider weights, placement, edits, search and JSON persistence. HTML paragraph spacing and automatic row reflow remain open. Participant follows.
+
+SysML Blocks local standalone Participant checkpoint, editor 330b818bc59d. Restored the pinned 150x80 dashed card with stereotype, end, bold name, and editable additional text. Edge verified catalog order, preview, placement, edits, search and JSON persistence. Automatic stack reflow remains open. Connector Property follows.
+
+SysML Blocks local Connector Property checkpoint, editor e41ab4366998. Restored the first pinned 400x250 frame, five editable child shapes and three native connectors. Edge verified order, preview, containment, source positions, dashed link geometry, field and label edits, search and JSON persistence. The dashed link uses an independent waypoint within the frame and heading spacing approximates the source. The second Connector Property follows.
+
+SysML Blocks local Connector Property compartment checkpoint, editor 49883d1837a6. Restored the second pinned 200x120 variant with two thin dividers, centered connector captions and editable additional text. Edge verified order, preview, bounds, edits, search and JSON persistence. Automatic row reflow remains open. Internal Block Diagram follows.
+
+SysML Blocks local Internal Block Diagram checkpoint, editor 30a05a95bbd9. Restored the pinned 300x100 frame with a bold ibd prefix, two native parts and the c1:a1 connector with target-side 1 and p3 labels. Edge verified order, preview, containment, edits, search, JSON persistence and Block Definition Diagram compatibility. Source paint inheritance remains open. Property follows.
+
+SysML Blocks local Property composition checkpoint, editor 243c7a80489e. Restored the pinned 300x120 frame, editable multiplicity/name/value part and dashed reference child. Edge verified order, preview, outline weights, geometry, containment, edits, search and JSON persistence. Paragraph spacing and inherited paint remain open. Package follows.
+
+SysML Blocks local Package checkpoint, editor 006c277ff8e1. Restored the 300x135 pinned package outline, 90-unit header, bold idb prefix and 16 perimeter ports. Edge verified order, preview, size, heading and header-width edits, search and JSON persistence. Width is edited through Edit Data. The standalone Property follows.
+
+SysML Blocks local standalone Property checkpoint, editor 1548e8014f70. Restored the pinned 100x80 stacked card with right-aligned multiplicity, bold name, thin divider, value and additional text. Edge verified order, preview, insertion, edits, search and JSON persistence. Automatic stack reflow remains open. The next Property variant follows.
+
+SysML Blocks local initial-value Property checkpoint, editor 393aa167fe31. Restored the nested 250x160 composition and standalone 100x100 card in pinned order. Edge verified previews, source geometry, containment, initial value edits, search and JSON persistence. Automatic child-row reflow remains open. Property Specific Type follows.
+
+SysML Blocks local Property Specific Type checkpoint, editor 763ec74db699. Restored the pinned 300x70 normal-distribution and 100x70 integer variants with editable captions and values. Edge verified order, previews, thin dividers, insertion, edits, search and JSON persistence. Automatic row reflow remains open. The second Dependency follows.
+
+SysML Blocks local second Dependency checkpoint, editor b7ac34652495. Restored the second pinned 160-unit dashed connector with the open target arrow and the distinct stereotype1 caption. Edge verified order, preview, free and attached placement, multiline editing, both search entries and JSON persistence. The Property connector follows.
+
+SysML Blocks local connector checkpoint, editor 11252c4eae10. Restored the decoded Property, Binding Connector and Bidirectional Connector in pinned order with their source widths, stroke weights and editable captions. Edge verified preview, unmarked ends, free and attached placement, label edits, search and JSON persistence. Exact attached elbow geometry remains open.
+
+SysML Blocks local final connector checkpoint, editor e7f428117d33. Restored Unidirectional Connector with the same unmarked orthogonal geometry and five labels as the source Bidirectional entry. Edge matched all 60 palette names in pinned order and verified previews, free and attached placement, edits, search and JSON persistence for the final four connectors. Detailed geometry and behavior limits remain as recorded above. SysML Ports and Flows follows.
+
+SysML Ports and Flows local first ports checkpoint, editor 886061cf5d55. Restored Port and Port (Conjugated Ports) from the pinned port renderers with separate editable child terminals. Edge verified order, previews, source body and terminal dimensions, containment, right port anchor, child edits, search and JSON persistence. Source inherited paint and caption wrapping remain open. Ports with Flow Properties follows.
+
+SysML Ports and Flows local Ports with Flow Properties checkpoint, editor e16c0e055bee. Restored the pinned 160x80 Port3 geometry, three direction glyphs and editable external terminal captions. Edge verified order, preview, source labels, insertion, lower port anchor, editing, search and JSON persistence. Captions edit as fields on the port. Port (Compartment Notation) follows.
+
+SysML Ports and Flows local Port (Compartment Notation) checkpoint, editor b52c16ba13e8. Restored the pinned 160x70 card with a bold Transmission heading, thin divider, italic ports heading and editable port row. Edge verified order, preview, insertion, edits, source search and JSON persistence. Automatic row reflow remains open. Nested Port follows.
+
+SysML Ports and Flows local Nested Port checkpoint, editor fdac35759d36. Restored the 160x60 pinned body, outer port, three terminal rectangles and four separately editable port captions. Edge verified order, preview, geometry, lower terminal anchor, edits, search and JSON persistence. The terminals are vector geometry with anchor points on one node. Proxy Port follows.
+
+SysML Ports and Flows local Proxy and Full Port checkpoint, editor 4f071a06ec90. Restored both pinned Port1 bodies with a native contained left terminal, multiline stereotype and p1 caption. Edge verified order, previews, dimensions, containment, left anchors, edits, search and JSON persistence. Inherited paint remains open. Flow Property follows.
+
+SysML Ports and Flows local Flow Property checkpoint, editor d03192e6e7d2. Restored the three editable flow rows and source headings in catalog order. The pinned template starts at 200x70 and enables parent resize; the source row heights total 100, which is used as the fixed insertion height so all rows remain visible. Edge verified preview, dimensions, edits, search and JSON persistence. Dynamic stack reflow remains open. Required/Provided Feature follows.
