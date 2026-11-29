@@ -1137,10 +1137,10 @@ const sapFoundationalAssets=[
 ];
 const sapIconPoints=[[.625,0],[1,.5],[.625,1],[0,.325],[0,.675],[.25,0],[1,0],[1,1],[.25,1]];
 function registerSapIcons(category,assets){
- return assets.map(([name,id])=>{
+ return assets.map(([name,id,tags])=>{
   const key='SAP '+category+': '+name+(assets.filter(([label])=>label===name).length>1?' ('+id+')':'');
   const url='https://raw.githubusercontent.com/jgraph/drawio/v31.4.2/src/main/webapp/img/lib/sap/'+encodeURIComponent(id)+'.svg';
-  libraryImageEntries.set(key,{name,url,width:50,height:50,points:sapIconPoints,svg:true,captionBelow:true,sourceSize:true,sapIcon:true});
+  libraryImageEntries.set(key,{name,url,width:50,height:50,points:sapIconPoints,svg:true,captionBelow:true,sourceSize:true,sapIcon:true,tags});
   return key;
  });
 }
@@ -1219,6 +1219,20 @@ const sapAI=registerSapIcons('AI',[
 const sapAITags=["sap btp service icons ai artificial intelligence data attribute recommendation","sap btp service icons ai artificial intelligence document information extraction","sap btp service icons ai artificial intelligence personalized recommendation","sap btp service icons ai artificial intelligence translation hub","sap btp service icons ai artificial intelligence sap digital assistant","sap btp service icons ai artificial intelligence ai core artificial intelligence","sap btp service icons ai artificial intelligence invoice object recommendation","sap btp service icons ai artificial intelligence ai launchpad artificial intelligence","sap btp service icons ai artificial intelligence document grounding","sap btp service icons ai artificial intelligence service ticket intelligence","sap btp service icons ai artificial intelligence hana cloud","sap btp service icons ai artificial intelligence business entity recognition"];
 sapAI.forEach((kind,index)=>{libraryImageEntries.get(kind).tags=sapAITags[index];});
 
+const sapOther=registerSapIcons('Other',[
+ ["SAP Responsibility Management Service","SAP_Responsibility_Management_Service","sap btp service icons other responsibility management service"],
+ ["SAP Green Token","SAP_Green_Token","sap btp service icons other green token"],
+ ["SAP Health Data Services for FHIR","SAP_Health_Data_Services_for_FHIR","sap btp service icons other health data services for fhir"],
+ ["SAP Digital Manufacturing","SAP_Digital_Manufacturing","sap btp service icons other digital manufacturing"],
+ ["SAP Sustainability Data Exchange","SAP_Sustainability_Data_Exchange","sap btp service icons other sustainability data exchange"],
+ ["SAP Collaborative Demand and Capacity Management","SAP_Collaborative_Demand_and_Capacity_Management","sap btp service icons other collaborative demand and capacity management"],
+ ["SAP Watch List Screening","SAP_Watch_List_Screening","sap btp service icons other watch list screening"],
+ ["Business Process Model Connector for SAP Signavio Solutions","Business_Process_Model_Connector_for_SAP_Signavio_Solutions","sap btp service icons other business process model connector for signavio solutions"],
+ ["SAP Asset Performance Management","SAP_Asset_Performance_Management","sap btp service icons other asset performance management"],
+ ["SAP Project and Resource Management","SAP_Project_and_Resource_Management","sap btp service icons other project and resource management"],
+ ["SAP S/4HANA for MS Teams","SAP_S4HANA_for_MS_Teams","sap btp service icons other s4 hana 4hana for ms teams"],
+ ["SAP Cloud ALM","SAP_Cloud_ALM","sap btp service icons other cloud alm"]
+]);
 const sapBtpSaas=registerSapIcons('BTP SaaS',[
  ["Intelligent Situation Automation","Intelligent_Situation_Automation"],
  ["SAP S/4HANA Cloud for Intelligent Intercompany Reconciliation","SAP_S4HANA_Cloud_for_Intelligent_Intercompany_Reconciliation"],
@@ -3949,6 +3963,7 @@ const libraryShapes={
  'SAP / Data Analytics':sapDataAnalytics,
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
+ 'SAP / Other':sapOther,
  'SAP / Generic Icons':sapGenericIcons,
  'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols,sapHttpsProtocol,sapUserStore],
  'SAP / Components':[sapEssentialsImage,sapComponentsUserClients,sapComponentsLegend,...sapComponentsSolutionBoxes.keys(),sapComponentsBtp,sapComponentsNonSap,sapComponentsBiggerBox,...[...sapComponentsFrames.keys()].slice(1)],
