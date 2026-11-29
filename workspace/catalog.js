@@ -398,7 +398,7 @@ const catalog = {
     "GCP Icons / Open Source Icons",
     "GCP Icons / Data Analytics",
     "GCP Icons / Developer Tools",
-    "GCP Icons / Expanded Produ...",
+    "GCP Icons / Expanded Product Card Icons",
     "GCP Icons / Generic",
     "GCP Icons / Management To...",
     "IBM / Analytics",
