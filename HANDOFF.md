@@ -994,3 +994,5 @@ SysML Interactions local connector checkpoint, editor c8cb5a66b768. Restored Los
 SysML State Machines local Choice Pseudo State checkpoint, editor f5787d95b062. Restored the pinned rhombus, incoming edge, and two outgoing guards as native edges with editable labels. Edge verified catalog order, preview, direction, movement, editing, search and JSON persistence. Next is Composite State.
 
 SysML State Machines local Composite State checkpoint, editor 6ce16102a15e. Restored both pinned variants with a fixed tab, editable nested states, and attached transitions. Edge verified catalog order, previews, geometry on resize, nesting, connection points, movement, caption edits, search and JSON persistence. Next is Entry Point.
+
+SysML State Machines local Entry Point checkpoint, editor 31275a1b92e2. Restored the pinned 20x20 hollow circle with continuous ellipse perimeter, fixed-size canvas handles and editable lower-left caption. Edge verified order, geometry, anchors, edit, search and JSON persistence. Next is Exit Point.
