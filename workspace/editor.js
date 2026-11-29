@@ -1061,6 +1061,47 @@ const atlassianTables=new Map([
   [0,20,40,10,"","none","#3384FF",null,12,false,false,false,"line",false,2,{strokeWidth:2}],
  ]}],
 ]);
+// Draw.io v31.4.2 Sidebar-Atlassian.js toggle templates.
+const atlassianToggles=new Map([
+ ["Atlassian: Subtle toggle",{name:"Subtle toggle",width:30,height:16,parts:[
+  [0,0,30,16,"","#36B37E","none","#000000",20,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":8}],
+  [16,2,12,12,"","#ffffff","none","#000000",20,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [4,5,6,5,"","none","#ffffff","#000000",20,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 3.3333333333333335L1.5 5L6 0"}],
+ ]}],
+ ["Atlassian: Bold toggle",{name:"Bold toggle",width:40,height:20,parts:[
+  [0,0,40,20,"","#36B37E","none","#000000",20,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":10}],
+  [22,2,16,16,"","#ffffff","none","#000000",20,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [6,5,10,8,"","none","#ffffff","#000000",20,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":2,"path":"M0 5.333333333333333L2.5 8L10 0"}],
+ ]}],
+ ["Atlassian: Bold toggle with tooltip",{name:"Bold toggle with tooltip",width:280,height:112,parts:[
+  [0,0,240,20,"Allow pull requests","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [0,25,40,20,"","#36B37E","none","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":10}],
+  [22,27,16,16,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [6,30,10,8,"","none","#ffffff","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":2,"path":"M0 5.333333333333333L2.5 8L10 0"}],
+  [45,25,115,20,"Disable pull requests","#172B4D","none","#ffffff",11,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":2}],
+  [0,50,280,20,"Allow other users to merge this branch via pull request","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [5,75,12,12,"Rewriting history","#F0F2F5","#D8DCE3","#000000",12,true,false,true,"checkbox2",true,10,{"font":"Arial","strokeWidth":1,"radius":1.7999999999999998,"labelOutside":true,"atlassianCheckbox":true,"checkedFill":"#0057D8"}],
+  [5,100,12,12,"Branch deletion","#F0F2F5","#D8DCE3","#000000",12,true,false,true,"checkbox2",true,10,{"font":"Arial","strokeWidth":1,"radius":1.7999999999999998,"labelOutside":true,"atlassianCheckbox":true,"checkedFill":"#0057D8"}],
+ ]}],
+ ["Atlassian: Bold toggle disabled (Subscribed)",{name:"Bold toggle disabled",width:110,height:20,parts:[
+  [0,2,30,16,"","#36B37E","none","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":8}],
+  [16,4,12,12,"","#9AD9BE","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [4,7,6,5,"","none","#9AD9BE","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 3.3333333333333335L1.5 5L6 0"}],
+  [35,0,75,20,"Subscribed","#172B4D","none","#ffffff",11,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":2}],
+ ]}],
+ ["Atlassian: Bold toggle disabled (Cancelled)",{name:"Bold toggle disabled",width:110,height:20,parts:[
+  [0,0,40,20,"","#F1F2F4","none","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":10}],
+  [2,2,16,16,"","#C2C7D0","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [28,7,6,6,"","none","#C2C7D0","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":2,"path":"M0 0L6 6M6 0L0 6"}],
+  [45,0,65,20,"Cancelled","#172B4D","none","#ffffff",11,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":2}],
+ ]}],
+ ["Atlassian: Bold subtle disabled",{name:"Bold subtle disabled",width:110,height:20,parts:[
+  [0,2,30,16,"","#F1F2F4","none","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":8}],
+  [2,4,12,12,"","#C2C7D0","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [20,7,5,5,"","none","#C2C7D0","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 0L5 5M5 0L0 5"}],
+  [45,0,65,20,"Cancelled","#172B4D","none","#ffffff",11,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":2}],
+ ]}],
+]);
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -1070,7 +1111,10 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianInlineMessage,atlassianCompositeKeys[13]];
  if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,atlassianRadioGroup,...atlassianSingleSelects.keys(),...atlassianTables.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
- if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
+ if(kind==='Atlassian: Tooltip'){
+  const fields=atlassianCompositeKeys.slice(18),lastTooltip=fields.indexOf('Atlassian: Text field with tooltip variant 2');
+  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),...fields.slice(lastTooltip+1),kind];
+ }
  return [kind];
 });
 const issueShape='Atlassian: Issue';
@@ -1375,7 +1419,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -3966,7 +4010,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
@@ -4438,7 +4482,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(name===issueShape)attributes={width:200,height:50,lineWidth:1,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:18,Left:-6,Font:'Arial','Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
  const composite=diagramComposites.get(name);
- if(composite)attributes={width:composite.width,height:isAtlassianRemovableTag(name)?composite.height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
+ if(composite)attributes={width:composite.width,height:isAtlassianRemovableTag(name)||atlassianToggles.has(name)?composite.height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
  const extra=bootstrapExtras.get(name);
  if(extra){
   const {width,height,label,fill,stroke,color,size,align,layout}=extra;
