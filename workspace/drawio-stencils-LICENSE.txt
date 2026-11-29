@@ -207,3 +207,5 @@ This restriction does not apply to end-user diagram output (such as exported ima
 Office Clouds stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Office Communications stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Office Concepts stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
