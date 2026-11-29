@@ -113,11 +113,11 @@ const advancedPrimitives={
  Cross:{width:80,height:80,profile:true},
  Corner:{width:80,height:80,profile:true},
  Tee:{width:80,height:80,profile:true},
- 'Advanced Data Store':{width:60,height:60,path:'M3 2H157V62H3 M28 2V62'},
- 'Advanced Or':{width:80,height:80,base:'Ellipse',divider:'M24 11L136 53 M136 11L24 53'},
- Sum:{width:80,height:80,base:'Ellipse',divider:'M1 32H159 M80 2V62'},
- 'Ellipse with horizontal divider':{width:80,height:80,base:'Ellipse',divider:'M1 32H159'},
- 'Ellipse with vertical divider':{width:80,height:80,base:'Ellipse',divider:'M80 2V62'},
+ 'Advanced Data Store':{width:60,height:60,dataStore:true},
+ 'Advanced Or':{width:80,height:80,base:'Ellipse',divider:'M0 32H160M80 0V64'},
+ Sum:{width:80,height:80,base:'Ellipse',divider:'M23.2 9.28L136.8 54.72M136.8 9.28L23.2 54.72'},
+ 'Ellipse with horizontal divider':{width:80,height:80,base:'Ellipse',divider:'M0 32H160'},
+ 'Ellipse with vertical divider':{width:80,height:80,base:'Ellipse',divider:'M80 0V64'},
  Sort:{width:80,height:80,path:'M80 2L157 32L80 62L3 32Z M3 32H157'},
  Collate:{width:80,height:80,path:'M4 2H156L4 62H156Z'},
  Switch:{width:60,height:60,path:'M3 10H157V54H3Z M27 21H132 M114 15L132 21L114 27 M132 43H27 M45 37L27 43L45 49'},
@@ -2655,6 +2655,18 @@ function geometry(kind,style,chamfer,data,dimensions){
   };
   return svg('path',{d:paths[shape],...style,transform:'scale('+160/width+' '+64/height+')'});
  }
+ if(advanced?.dataStore){
+  const width=dimensions?.width??60,height=dimensions?.height??60;
+  const depth=Math.min(height/2,Math.round(height/8)+(style['stroke-width']??1)-1);
+  const group=svg('g',{transform:'scale('+160/width+' '+64/height+')'});
+  const shell='M0 '+depth+'C0 '+(-depth/3)+' '+width+' '+(-depth/3)+' '+width+' '+depth+'V'+(height-depth)+'C'+width+' '+(height+depth/3)+' 0 '+(height+depth/3)+' 0 '+(height-depth)+'Z';
+  const ribs=[1,1.5,2].map(level=>{
+   const y=level*depth,control=y+depth;
+   return 'M0 '+y+'C0 '+control+' '+width+' '+control+' '+width+' '+y;
+  }).join('');
+  group.append(svg('path',{d:shell,...style}),svg('path',{d:ribs,...style,fill:'none'}));
+  return group;
+ }
  if(advanced?.path)return svg('path',{d:advanced.path,...style});
  if(advanced?.base){
   const group=svg('g',{});
@@ -2950,7 +2962,7 @@ function decorateRelationEdge(group,path,relation){
 }
 function stencilPreview(shape){
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
- if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined||advanced?.profile){
+ if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined||advanced?.profile||advanced?.dataStore||advanced?.divider){
   const {width,height}=advancedPrimitives[shape];
   const ratio=Math.min(152/width,60/height);
   const thumbnail=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
@@ -3929,6 +3941,15 @@ function editLabel(index){
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
 function closestLibraryAnchor(node,target){
+ if(Object.hasOwn(advancedPrimitives,node.kind)&&advancedPrimitives[node.kind].divider){
+  const rx=(node.width??80)/2,ry=(node.height??80)/2;
+  const cx=node.x+rx,cy=node.y+ry;
+  const tx=target.x+(target.width??160)/2-cx,ty=target.y+(target.height??64)/2-cy;
+  const radians=(node.angle??0)*Math.PI/180,cos=Math.cos(radians),sin=Math.sin(radians);
+  const dx=tx*cos+ty*sin,dy=ty*cos-tx*sin;
+  const distance=Math.hypot(dx/rx,dy/ry);
+  if(distance)return [cx+tx/distance,cy+ty/distance];
+ }
  if(node.kind==='Waypoint')return [node.x+(node.width??20)/2,node.y+(node.height??20)/2];
  if(node.kind==='Horizontal Backbone'||node.kind==='Vertical Backbone'){
   const width=node.width??160,height=node.height??10;
