@@ -2865,7 +2865,7 @@ function geometry(kind,style,chamfer,data,dimensions){
   })(),
   Container:'M0 0H160V64H0Z',
   'Vertical Container':'M0 0H160V64H0Z M0 '+Math.min(64,2560/(dimensions?.height??200))+'H160',
-  'Advanced Container':'M1 1H159V63H1Z M1 10H159',
+  'Advanced Container':'M0 0H160V64H0Z M0 '+Math.min(64,2560/(dimensions?.height??200))+'H160',
   'Horizontal Container':'M0 0H160V64H0Z M'+Math.min(160,6400/(dimensions?.width??200))+' 0V64',
   'List Item':'M0 0H160V64H0Z',
   Or:'M0 0Q160 0 160 32Q160 64 0 64Q80 32 0 0Z',
@@ -3166,7 +3166,7 @@ function stencilPreview(shape){
   const title=svg('text',{x:80,y:17,'text-anchor':'middle',fill:'var(--green)','font-size':13});
   title.textContent='Process Bar';el.append(title);
   for(let index=0;index<3;index++){
-   const step=geometry('Step',style);
+   const step=geometry('Step',style,undefined,undefined,{width:100,height:57});
    step.setAttribute('transform',`translate(${5+index*47} 23) scale(.33 .53)`);
    const label=svg('text',{x:27+index*47,y:44,'text-anchor':'middle',fill:'var(--green)','font-size':10});
    label.textContent='Step '+(index+1);el.append(step,label);
@@ -3387,9 +3387,9 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   ...(kubernetes.label?{data:[['Icon label',kubernetes.label]]}:{}),...attributes};
  const newShapeGroup=name==='Shape Group'&&!Object.keys(attributes).length;
  const newProcessBar=name==='Process Bar'&&!Object.keys(attributes).length;
- if(newProcessBar)attributes={width:296,height:100,text:{Vertical:'Top'}};
- if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{Vertical:'Top'},...attributes};
- if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',text:{Alignment:'Left'},...attributes};
+ if(newProcessBar)attributes={width:296,height:100,fillEnabled:false,lineEnabled:false,text:{Vertical:'Top'}};
+ if(name==='Advanced Container')attributes={width:200,height:200,name:'Container',text:{'Word Wrap':false},...attributes};
+ if(name==='Advanced List Item')attributes={width:60,height:26,name:'List Item',fillEnabled:false,lineEnabled:false,text:{Alignment:'Left',Vertical:'Top'},...attributes};
  if(miscPartialRectangles.has(name))attributes={width:120,height:60,name:'',fillEnabled:false,...attributes};
  if(Object.hasOwn(miscLinearShapes,name))attributes={...miscLinearShapes[name],...attributes};
  if(Object.hasOwn(generalPrimitives,name))attributes={...structuredClone(generalPrimitives[name]),...attributes};
@@ -3605,7 +3605,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
  const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+8+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=node.kind==='Vertical Container'?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||miscImages[node.kind]?.outside)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||miscImages[node.kind]?.outside)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
@@ -3985,7 +3985,8 @@ function closestLibraryAnchor(node,target){
   const y=header+(row+.5)*(1-header)/rows;
   return [[0,y],[1,y]];
  }).flat():null;
- const points=rowPorts??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
+ const listPorts=node.kind==='Advanced List Item'?[[0,.5],[1,.5]]:null;
+ const points=rowPorts??listPorts??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
@@ -4261,7 +4262,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
    frame.append(handle);
   }
-  if(n.kind!=='Waypoint'){
+  if(n.kind!=='Waypoint'&&n.kind!=='Advanced List Item'){
   frame.append(svg('path',{d:'M80 -5V-22',stroke:'#22c55e','pointer-events':'none'}));
   const rotate=svg('circle',{cx:80,cy:-25,r:5,fill:'#22c55e',class:'rotate-handle'});
   rotate.style.cursor='grab';rotate.onpointerdown=e=>beginTransform(e,n,'rotate');
