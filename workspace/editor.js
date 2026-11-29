@@ -3066,7 +3066,10 @@ const citrixUsersAndDevicesStencils=new Map([...registerCiscoStencils('Users and
 const citrixCloudServicesStencils=new Map([...registerCiscoStencils('Cloud Services',citrixCloudServicesArtwork,'Citrix')].map(([kind,entry])=>[
  kind,{...entry,aspectLocked:true},
 ]));
-const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils]);
+const citrixComponentsStencils=new Map([...registerCiscoStencils('Components',citrixComponentsArtwork.map(([id,...row],index)=>[id+' '+(index+1),...row]),'Citrix')].map(([kind,entry])=>[
+ kind,{...entry,aspectLocked:true},
+]));
+const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3081,6 +3084,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Citrix / Components':[...citrixComponentsStencils.keys()],
  'Citrix / Cloud Services':[...citrixCloudServicesStencils.keys()],
  'Citrix / Users and Devices':[...citrixUsersAndDevicesStencils.keys()],
  'Citrix / Locations':[...citrixLocationsStencils.keys()],
