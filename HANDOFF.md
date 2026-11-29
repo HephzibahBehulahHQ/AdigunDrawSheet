@@ -932,3 +932,5 @@ SysML Activities local Is Control checkpoint, editor e70f775d1700. Restored the 
 SysML Activities local Is Stream checkpoint, editor f293e9d4c6ff. Restored both decoded action variants in source order, with unfilled tabs and editable stream captions on the first, and filled tabs and unlabeled connectors on the second. Edge verified previews, port fill, native branches, caption edits, search and JSON persistence. The Is Stream activity frame follows.
 
 SysML Activities local Is Stream frame checkpoint, editor 184490b1d40c. Edge verified the pinned frame and tab geometry, midpoint attachment, editable stream constraint, search and JSON persistence.
+
+SysML Activities local Local Pre- and Postconditions checkpoint, editor c64201c3ddc0. Restored the decoded folded notes and rounded action as three editable nodes with two attached arrowless elbows. Edge verified catalog order, preview geometry, insertion bounds, attached movement, caption editing, search and JSON persistence. Next is Merge Node.
