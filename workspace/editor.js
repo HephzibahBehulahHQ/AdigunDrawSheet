@@ -669,6 +669,12 @@ const sapBtpSaas=registerSapIcons('BTP SaaS',[
  ["SAP Variant Configuration and Pricing","SAP_Variant_Configuration_and_Pricing"]
 ]);
 
+const sapGenericIcons=sapGenericIconData.map(([name,width,height,encoded])=>{
+ const key='SAP Generic Icons: '+name;
+ const image='data:image/svg+xml;base64,'+encoded;
+ libraryImageEntries.set(key,{name,width,height,image,url:image,captionBelow:true,sourceSize:true});
+ return key;
+});
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
@@ -2544,6 +2550,7 @@ const libraryShapes={
  'SAP / Data Analytics':sapDataAnalytics,
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
+ 'SAP / Generic Icons':sapGenericIcons,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -6652,7 +6659,7 @@ function validateDiagram(file){
    if(typeof node?.name!=='string'||node.name.length>10000||typeof node.kind!=='string'||node.kind.length>250||
       !Number.isFinite(node.x)||!Number.isFinite(node.y)||!color.test(node.fill)||
       (node.groupId!==undefined&&(typeof node.groupId!=='string'||!/^group-[0-9]+$/.test(node.groupId)))||
-      (node.image!==undefined&&!diagramImage(node.image))||
+      (node.image!==undefined&&!diagramImage(node.image)&&node.image!==libraryImageEntries.get(node.kind)?.image)||
       (node.tags!==undefined&&(!Array.isArray(node.tags)||node.tags.length>30||node.tags.some(tag=>typeof tag!=='string'||!tag.trim()||tag.length>60)))||
       (node.link!==undefined&&!shapeLink(node.link))||
       (node.tooltip!==undefined&&(typeof node.tooltip!=='string'||node.tooltip.length>1000))||
