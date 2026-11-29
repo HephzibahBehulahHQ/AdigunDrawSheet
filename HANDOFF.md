@@ -962,3 +962,5 @@ SysML Activities local standalone Rate connector checkpoint, editor aa2699e02918
 SysML Activities local Activity Association checkpoint, editor b7c87bb847e1. Restored the pinned bdd frame, four nested editable rectangles, and the diamond and plain native associations with source captions. Edge verified catalog order, previews, nesting, linked movement, multiline edits, search and JSON persistence. Next is Activity Partition.
 
 SysML Activities local Activity Partition checkpoint, editor 15c55213e44b. Restored the pinned rotated 3-unit rails and 2-unit rounded action with source labels. Edge verified both previews, catalog order, rotation, bounds, anchors, caption editing, search and JSON persistence. Next is Interruptible Activity Region.
+
+SysML Activities local Interruptible Activity Region checkpoint, editor 7610437f7209. Restored the pinned dashed region and editable caption with an attached exit using the pinned lean-map zigzag geometry. Edge verified order, preview, native IDs, rerouting on movement, editing, search and JSON persistence. Next is Structured Activity Node.
