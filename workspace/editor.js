@@ -2964,17 +2964,18 @@ const alibabaCloudStencils=new Map(alibabaCloudArtwork.map(([id,name,tags,width,
  'Alibaba Cloud: '+id,{name,tags,width,height,viewWidth,viewHeight,points,path},
 ]));
 function registerAws17Stencils(menu,rows){
- return new Map(rows.map(([id,name,tags,width,height,viewWidth,viewHeight,points,paints,items])=>{
+ return new Map(rows.map(([id,name,tags,width,height,viewWidth,viewHeight,points,paints,items,gradient])=>{
   const color=paint=>paints.includes(paint)?'Color '+(paints.indexOf(paint)+1):paint;
   return ['AWS17 / '+menu+': '+id,{name,tags,width,height,viewWidth,viewHeight,points,
-   fields:paints.map((paint,index)=>['Color '+(index+1),paint]),
+   fields:paints.map((paint,index)=>['Color '+(index+1),paint]),gradient:gradient&&[color(gradient[0]),color(gradient[1]),gradient[2]],
    artwork:items.map(([tag,attributes,paint,text])=>[tag,{...attributes,fill:color(paint),stroke:color(attributes.stroke??'none')},text])}];
  }));
 }
 const aws17AnalyticsStencils=registerAws17Stencils('Analytics',aws17AnalyticsArtwork);
 const aws17ApplicationServicesStencils=registerAws17Stencils('Application Services',aws17ApplicationServicesArtwork);
 const aws17ArtificialIntelligenceStencils=registerAws17Stencils('Artificial Intelligence',aws17ArtificialIntelligenceArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils]);
+const aws17BusinessProductivityStencils=registerAws17Stencils('Business Productivity',aws17BusinessProductivityArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -2989,6 +2990,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Business Productivity':[...aws17BusinessProductivityStencils.keys()],
  'AWS17 / Artificial Intelligence':[...aws17ArtificialIntelligenceStencils.keys()],
  'AWS17 / Application Services':[...aws17ApplicationServicesStencils.keys()],
  'AWS17 / Analytics':[...aws17AnalyticsStencils.keys()],
@@ -4507,6 +4509,7 @@ function drawAlibabaCloudStencil(icon,style){
  group.append(drawing);
  return group;
 }
+let vendorGradientSequence=0;
 function drawVendorIcon(icon,style,data){
  const group=svg('g',{opacity:style.opacity??1});
  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
@@ -4517,8 +4520,20 @@ function drawVendorIcon(icon,style,data){
   const edited=edits.get(value);
   return /^(?:#[0-9a-f]{6}|none)$/i.test(edited)?edited:defaults.get(value);
  };
+ let gradientFill;
+ if(icon.gradient){
+  const [from,to,direction]=icon.gradient;
+  const [x1,y1,x2,y2]={north:[0,1,0,0],south:[0,0,0,1],east:[0,0,1,0],west:[1,0,0,0]}[direction];
+  const id='vendor-gradient-'+(++vendorGradientSequence);
+  const defs=svg('defs',{}),gradient=svg('linearGradient',{id,x1,y1,x2,y2});
+  for(const [offset,key] of [[0,from],[1,to]]){
+   const value=paint(key);
+   gradient.append(svg('stop',{offset,'stop-color':value==='none'?'#000000':value,'stop-opacity':value==='none'?0:1}));
+  }
+  defs.append(gradient);group.append(defs);gradientFill=`url(#${id})`;
+ }
  for(const [tag,attrs,text] of icon.artwork){
-  const element=svg(tag,{...attrs,fill:paint(attrs.fill),stroke:paint(attrs.stroke)});
+  const element=svg(tag,{...attrs,fill:icon.gradient&&attrs.fill===icon.gradient[0]?gradientFill:paint(attrs.fill),stroke:paint(attrs.stroke)});
   if(text!==undefined)element.textContent=text;
   surface.append(element);
  }
