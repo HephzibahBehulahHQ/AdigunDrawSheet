@@ -2674,12 +2674,12 @@ function geometry(kind,style,chamfer,data,dimensions){
  const androidControl=androidControls.get(shape);
  if(androidControl){
   if(androidControl.label)return svg('rect',{x:1,y:5,width:158,height:54,rx:7,...style});
-  const artwork=svg('g',{});
-  artwork.append(svg('rect',{width:160,height:64,...style}));
-  const glyph={fill:'none',stroke:androidControl.textColor,'stroke-width':2,'stroke-linecap':'round'};
   const landscape=androidControl.width>200;
-  artwork.append(svg('path',{d:landscape?'M4 32h10 m-5 -10l-5 10 5 10 M135 18v28':'M7 32h13 m-7 -11l-6 11 6 11 M133 18v28',...glyph}));
-  for(const cy of [20,32,44])artwork.append(svg('circle',{cx:150,cy,r:1.6,fill:androidControl.textColor}));
+  const width=landscape?280:174;
+  const artwork=svg('g',{transform:'scale('+160/width+' '+64/30+')'});
+  artwork.append(svg('rect',{width,height:30,fill:style.fill,opacity:style.opacity??1}));
+  artwork.append(svg('path',{d:'M10 8L5 15L10 22',fill:'none',stroke:'#999999','stroke-width':2,opacity:style.opacity??1}));
+  for(const y of [6,12.5,19])artwork.append(svg('rect',{x:landscape?260:155,y,width:5,height:5,fill:'#999999',opacity:style.opacity??1}));
   return artwork;
  }
  if(Object.hasOwn(androidDevices,shape)){
