@@ -1102,6 +1102,46 @@ const atlassianToggles=new Map([
   [45,0,65,20,"Cancelled","#172B4D","none","#ffffff",11,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":2}],
  ]}],
 ]);
+// Draw.io v31.4.2 Sidebar-Atlassian.js Comment and Discussion templates.
+const atlassianDiscussions=new Map([
+ ["Atlassian: Comment (Author)",{name:"Comment",width:470,height:125,parts:[
+  [0,0,32,32,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [40,0,90,20,"Jim Bunnings","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [125,0,55,20,"AUTHOR","#F2F3F5","none","#596780",10,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [190,0,110,20,"30, August 2016","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [40,20,240,20,"Thanks for the write-up.","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [40,45,430,60,"You've mentioned the reasons for changing the name. But what were the reasons for holding onto the old name so long? I remember @Jesse Byler suggesting the name change back in January in: Re: Y U NO use Confluence","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["@Jesse Byler",{"fill":"#4c9aff"},128]],"wrap":true,"vertical":"top","top":0}],
+  [40,105,240,20,"Reply • Edit • Delete • Like","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+ ]}],
+ ["Atlassian: Linear discussion",{name:"Linear discussion",width:470,height:125,parts:[
+  [0,0,24,24,"Martin Papy 27, April 16 \nHi Sam, I have ordered your new 24\" monitor. When it arrives, I will notify you \nand you can come and collect it from teh IT department.","#ffffff","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["Martin Papy",{"font-weight":"700","fill":"#596780"},0],[" 27, April 16 ",{"fill":"#596780"},11]],"wrap":true,"vertical":"top","top":-10,"labelOutside":true,"iosIcon":"User"}],
+  [0,75,24,24,"Sam Lawrence 27, April 16 \nAre we still proviging 24\" monitors? I thought we only provided laptops now...;\ncan you confirm. @Martin ?","#ffffff","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["Sam Lawrence",{"font-weight":"700","fill":"#596780"},0],[" 27, April 16 ",{"fill":"#596780"},12],["@Martin",{"fill":"#4c9aff"},124]],"wrap":true,"vertical":"top","top":-10,"labelOutside":true,"iosIcon":"User"}],
+ ]}],
+ ["Atlassian: Nested discussion",{name:"Nested discussion",width:450,height:160,parts:[
+  [0,0,32,32,"Raj Shah 12, November 2016\n@Matthew Wu, can we re-run this once create/edit is out the door?\nReply • Edit • Delete • Like","#ffffff","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["Raj Shah",{"font-weight":"700","fill":"#596780"},0],[" 12, November 2016",{"fill":"#596780"},8],["@Matthew Wu",{"fill":"#4c9aff"},27],["Reply • Edit • Delete • Like",{"fill":"#596780"},93]],"wrap":true,"vertical":"top","top":-10,"labelOutside":true,"iosIcon":"User"}],
+  [40,75,16,16,"Matthew WuAUTHOR 13, November 2016\nSure we can do that. We have a summary report every month. This is\nthe last one: Mobile Feedback Scorecard - October 2016\nReply • Edit • Delete • Like","#ffffff","#253858","#000000",12,true,false,false,"mxgraph.ios7.icons.user",true,5,{"font":"Arial","strokeWidth":1,"captionStyles":[["Matthew Wu",{"font-weight":"700","fill":"#596780"},0],["AUTHOR",{"font-weight":"700","font-size":"10"},10],[" 13, November 2016",{"fill":"#596780"},16],["Reply • Edit • Delete • Like",{"fill":"#596780"},157]],"wrap":true,"vertical":"top","top":-10,"labelOutside":true,"iosIcon":"User"}],
+ ]}],
+ ["Atlassian: Comment (Actions)",{name:"Comment",width:320,height:213,parts:[
+  [0,0,90,20,"Comment","none","none","#000000",15,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,20,320,10,"","none","#596780","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":1}],
+  [20,40,32,32,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [60,40,90,20,"Jim Bunnings","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [150,40,110,20,"30, August 2016","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [60,60,240,20,"Thanks for the write-up.","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [60,85,260,55,"You've mentioned the reasons for changing the name. But what were the reasons for holding onto the old name so long?","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"vertical":"top","top":0}],
+  [60,140,240,20,"Reply • Likes","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [20,180,32,32,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [60,180,260,33,"Type something","#ffffff","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [292,189.5,14,14,"","#42526E","#42526E","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M7 0V14M0 7H14"}],
+  [280,28,40,24,"","#42526E","none","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":5.5200000000000005}],
+  [290,38,4,4,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [298,38,4,4,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [306,38,4,4,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [190,61,130,78,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":3.12,"shadow":true}],
+  [190,67,130,33,"Edit","#F4F5F7","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
+  [190,100,130,33,"Delete","none","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
+ ]}],
+]);
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -1113,7 +1153,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip'){
   const fields=atlassianCompositeKeys.slice(18),lastTooltip=fields.indexOf('Atlassian: Text field with tooltip variant 2');
-  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),...fields.slice(lastTooltip+1),kind];
+  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),...atlassianDiscussions.keys(),...fields.slice(lastTooltip+1),kind];
  }
  return [kind];
 });
@@ -1419,7 +1459,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -4010,7 +4050,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
