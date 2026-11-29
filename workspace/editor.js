@@ -1164,8 +1164,8 @@ const androidFinalShapes=new Map([
  ['Textfield Activated',174,30,'field',null,'#33b5e5'],
  ['Text Insertion Point',20,30,'caret',null,null],
  ['Text Selection Handles',168.8,42.2,'handles','#33b5e5','#0099cc'],
- ['Time Picker (Bright)',150,230,'time','#f5f5f5','#222222'],
- ['Time Picker (Dark)',150,230,'time','#242b33','#ffffff'],
+ ['Time Picker (Bright)',150,230,'time','#f7f7f7',null],
+ ['Time Picker (Dark)',150,230,'time','#222222',null],
  ...['33b5e5','0099cc','aa66cc','9933cc','99cc00','669900','ffbb33','ff8800','ff4444','cc0000'].map(color=>['Color #'+color,50,50,'swatch','#'+color,null]),
 ].map(([name,width,height,type,fill,stroke,labelColor,activeFill])=>['Android: '+name,{width,height,type,fill,stroke,labelColor,activeFill}]));
 const androidTabCaptions='Tab 1\nTab 2\nTab 3\nTab 4';
@@ -1226,11 +1226,28 @@ function drawAndroidFinalShape(template,style,dimensions){
    rect(w-15,bottom,15,15,{fill:style.stroke})
   );
   group.append(handles);
- }else{
-  group.append(rect(1,1,158,62,{rx:4,fill:style.fill,stroke:style.stroke}));
-  group.append(path('M0 13H160 M0 53H160 M80 14V53'));
-  group.append(text(80,9,'Set time',{'font-size':9}),text(39,36,'12',{'font-size':16}),text(119,36,'00',{'font-size':16}));
-  group.append(text(40,60,'Cancel',{'font-size':8}),text(119,60,'Set',{'font-size':8}));
+ }else if(type==='time'){
+  const art=svg('g',{class:'android-time-picker',transform:'scale('+160/150+' '+64/230+')'});
+  art.append(
+   rect(0,0,150,230,{fill:style.fill}),
+   rect(0,0,150,50,{fill:template.fill==='#222222'?'#444444':'#ffffff'}),
+   svg('circle',{cx:75,cy:125,r:65,fill:'#ffffff'}),
+   svg('circle',{cx:22,cy:191,r:12,fill:'#ffffff'}),
+   svg('circle',{cx:128,cy:191,r:12,fill:'#d6f0f9'}),
+   path('M0 210H150',{stroke:'#dddddd','stroke-width':1}),
+   svg('circle',{cx:125,cy:125,r:10,fill:'#d6f0f9'}),
+   path('M75 125H115',{stroke:'#d6f0f9','stroke-width':1})
+  );
+  const labels=[
+   [80,23,25,':08'],[101,20,6,'PM'],[22,192,8,'AM'],[128,192,8,'PM'],
+   [75,74,8,'12'],[99,81,8,'1'],[118,98,8,'2'],[125,124,8,'3'],
+   [118,149,8,'4'],[99,169,8,'5'],[75,174,8,'6'],[50,169,8,'7'],
+   [32,149,8,'8'],[25,124,8,'9'],[32,98,8,'10'],[50,81,8,'11'],
+   [75,220,6,'Done'],[57,23,26,'3','#33b5e6'],
+  ];
+  for(const [x,y,size,value,fill='#aaaaaa'] of labels)
+   art.append(text(x,y,value,{fill,'font-size':size,'font-family':'Arial','dominant-baseline':'central'}));
+  group.append(art);
  }
  return group;
 }
