@@ -109,6 +109,10 @@ const sapConnectors=new Map([
 ]);
 const sapUserClientConnector='SAP Essentials: User and Client arrow';
 sapConnectors.set(sapUserClientConnector,{color:'#475E75',weight:1,from:false,to:true,routing:'Straight',type:'Directional Arrow'});
+const sapSamlIncoming='SAP Essentials: SAML/OIDC incoming';
+const sapSamlOutgoing='SAP Essentials: SAML/OIDC outgoing';
+sapConnectors.set(sapSamlIncoming,{color:'#188918',weight:1.5,from:false,to:false,routing:'Straight',type:'Line'});
+sapConnectors.set(sapSamlOutgoing,{color:'#188918',weight:1.5,from:false,to:true,routing:'Orthogonal',type:'Directional Arrow'});
 const attachablePaletteConnectors={
  ...Object.fromEntries([...sapConnectors].map(([key,connector])=>[key,connector.type])),
  'Manual Line':'Directional Arrow',
@@ -1871,7 +1875,13 @@ const sapEssentialsCloudTemplate={name:'Cloud Connector',width:200,height:160,pa
 const sapWideDiagramTitleTemplate={name:'Diagram Title',width:500,height:50,parts:[
  [0,0,500,50,'Diagram Level L1\nText for short description of diagram which should not exceed 3 lines of texts.\nAdvice: Keep it short and simple and just explain what it is, not every single step of the flow.','none','none','#475E75',12,true,false,false,null,true,2,{font:'Arial',wrap:true,captionStyles:[['Diagram Level L1',{'font-weight':'700'}]]}],
 ]};
-const diagramComposites=new Map([[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+// Draw.io v31.4.2 Sidebar-SAP.js SAML/OIDC.
+const sapSamlOidc='SAP Essentials: SAML/OIDC';
+const sapSamlLabel='SAP Essentials: SAML2/OIDC label';
+const sapSamlLabelTemplate={name:'SAML2/OIDC',width:72,height:16,parts:[
+ [0,0,72,16,'SAML2/OIDC','#f5fae5','#188918','#266f3a',10,false,true,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
+]};
+const diagramComposites=new Map([[sapSamlLabel,sapSamlLabelTemplate],[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2619,7 +2629,7 @@ const libraryShapes={
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
  'Atlassian / Logos':[...atlassianLogos.keys()],
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
- 'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind!==sapUserClientConnector),
+ 'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -2627,7 +2637,7 @@ const libraryShapes={
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
- 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort],
+ 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -4407,6 +4417,17 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ if(shape===sapSamlOidc){
+  const preview=svg('svg',{viewBox:'-4 -4 128 108','aria-hidden':'true'});
+  const label=svg('g',{transform:'translate(0 84) scale(.45 .25)'});
+  label.append(drawDiagramComposite(sapSamlLabelTemplate,{}));preview.append(label);
+  for(const [d,id] of [['M36 0V84',sapSamlIncoming],['M72 92H120',sapSamlOutgoing]]){
+   const attributes={d,fill:'none'};
+   styleSapConnector(attributes,sapConnectors.get(id),preview);
+   preview.append(svg('path',attributes));
+  }
+  return preview;
+ }
  if(shape===sapUserAndClient){
   const preview=svg('svg',{viewBox:'-26 -4 150 165','aria-hidden':'true'});
   for(const [,name,width,height,y,image] of sapUserClientNodes){
@@ -4906,7 +4927,24 @@ function insertSapUserAndClient(point){
  current.edges.push({from:user.nodeId,to:client.nodeId,...style},{from:client.nodeId,to:endpoint.nodeId,...style});
  selectShapes([user]);
 }
+function insertSapSamlOidc(point){
+ checkpoint();
+ const current=pages[page],{nodes}=current;
+ revealActiveLayer(current);
+ const layerId=current.activeLayer||'background',x=point?.x??350,y=point?.y??180;
+ const label={kind:sapSamlLabel,name:'SAML2/OIDC',width:72,height:16,x,y:y+84,layerId,fill:'#163a32',fillEnabled:false,lineEnabled:false};
+ const terminal=(cx,cy)=>({kind:'Waypoint',name:'',x:x+cx-10,y:y+cy-10,width:20,height:20,layerId,fill:'#163a32',fillEnabled:false,lineEnabled:false});
+ const start=terminal(36,0),end=terminal(120,92);
+ for(const node of [start,label,end]){ensureNodeId(node,nodes);nodes.push(node);}
+ current.edges??=[];
+ current.edges.push(
+  {from:start.nodeId,to:label.nodeId,type:'Line',routing:'Straight',paletteKind:sapSamlIncoming},
+  {from:label.nodeId,to:end.nodeId,type:'Directional Arrow',routing:'Orthogonal',paletteKind:sapSamlOutgoing},
+ );
+ selectShapes([label]);
+}
 async function insertLibraryShape(kind,point){
+ if(kind===sapSamlOidc){insertSapSamlOidc(point);return;}
  if(kind===sapUserAndClient){insertSapUserAndClient(point);return;}
  const relation=entityRelationEdges.get(kind);
  const generalType=Object.hasOwn(attachablePaletteConnectors,kind)?attachablePaletteConnectors[kind]:null;
