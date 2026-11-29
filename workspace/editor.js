@@ -4003,6 +4003,15 @@ const sysmlSharedDiamondBranch={...sysmlPartBranches[2],kind:'SysML Multibranch 
 const sysmlMultibranchGeneralization='SysML / Blocks: Multibranch Generalization';
 const sysmlMultibranchGeneralizationStencil={...sysmlMultibranchPartStencil,
  name:'Multibranch Generalization',tags:'sysml block multibranch generalization'};
+const sysmlDisjointSet='SysML / Blocks: Generalization Set';
+const sysmlOverlappingSet='SysML / Blocks: Generalization Set (Overlapping)';
+const sysmlDisjointSetStencil={...sysmlMultibranchGeneralizationStencil,name:'Generalization Set',
+ tags:'sysml block generalization set',labelPlacement:'bottom'};
+const sysmlSetConstraint='SysML Generalization Set: Constraint';
+const sysmlSetSegments=[
+ ...[10,40,70].map(x=>({from:[x,80],to:[x,0],kind:'SysML / Blocks: Generalization'})),
+ {from:[0,40],to:[80,40],kind:sysmlSetConstraint}
+];
 const sysmlGeneralizationBranches=[
  {x:70,y:0,style:{endArrow:'block',endSize:'12',endFill:'0'}},
  {x:140,y:50,bend:110},
@@ -4012,7 +4021,7 @@ const sysmlMultibranchAssociations=new Map([
  [sysmlMultibranchPart,sysmlPartBranches],
  [sysmlMultibranchShared,[...sysmlPartBranches.slice(0,2),sysmlSharedDiamondBranch]]
 ]);
-const networkVectorStencils=new Map([[sysmlMultibranchGeneralization,sysmlMultibranchGeneralizationStencil],[sysmlMultibranchShared,sysmlMultibranchSharedStencil],[sysmlMultibranchPart,sysmlMultibranchPartStencil],[sysmlInstanceProperties,sysmlInstancePropertiesStencil],...sysmlNestedInstanceStencils,[sysmlInstanceValue,sysmlInstanceValueStencil],[sysmlInstancePair,sysmlInstanceStencil],[sysmlInstance,sysmlInstanceStencil],[sysmlQuantityKind,sysmlQuantityKindStencil],[sysmlUnit,sysmlUnitStencil],[sysmlUnitCompartment,sysmlUnitCompartmentStencil],[sysmlStructure,sysmlStructureStencil],[sysmlNamespaceBlock,sysmlNamespaceBlockStencil],[sysmlNamespace,sysmlNamespaceStencil],[sysmlStereotypeCompartment,sysmlStereotypeCompartmentStencil],...sysmlAbstractDefinitions,[sysmlEnumeration,sysmlEnumerationStencil],[sysmlValueType,sysmlValueTypeStencil],[sysmlActor,sysmlActorStencil],[sysmlActorBlock,sysmlActorBlockStencil],[sysmlBlock,sysmlBlockArtwork],[sysmlBlockDefinition,sysmlBlockDefinitionStencil],...sysmlFlowDirections,[sysmlViewpoint,sysmlViewpointStencil],...sysmlSimpleElements,...sysmlPackageTemplates,[sysmlSubpackage,sysmlSubpackageStencil],[sysmlModel,sysmlModelStencil],...bpmnGateways,...bpmnEvents,...bpmnParticipantNodes,...[...bpmnParticipants].filter(([,entry])=>entry.band).map(([kind,entry])=>[kind,{...entry,...entry.band,labelPlacement:'center',fontSize:12,points:[[.5,0],[.5,1]]}]),[bpmnParticipantMessage,bpmnParticipantMessageStencil],...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const networkVectorStencils=new Map([[sysmlDisjointSet,sysmlDisjointSetStencil],[sysmlOverlappingSet,sysmlDisjointSetStencil],[sysmlMultibranchGeneralization,sysmlMultibranchGeneralizationStencil],[sysmlMultibranchShared,sysmlMultibranchSharedStencil],[sysmlMultibranchPart,sysmlMultibranchPartStencil],[sysmlInstanceProperties,sysmlInstancePropertiesStencil],...sysmlNestedInstanceStencils,[sysmlInstanceValue,sysmlInstanceValueStencil],[sysmlInstancePair,sysmlInstanceStencil],[sysmlInstance,sysmlInstanceStencil],[sysmlQuantityKind,sysmlQuantityKindStencil],[sysmlUnit,sysmlUnitStencil],[sysmlUnitCompartment,sysmlUnitCompartmentStencil],[sysmlStructure,sysmlStructureStencil],[sysmlNamespaceBlock,sysmlNamespaceBlockStencil],[sysmlNamespace,sysmlNamespaceStencil],[sysmlStereotypeCompartment,sysmlStereotypeCompartmentStencil],...sysmlAbstractDefinitions,[sysmlEnumeration,sysmlEnumerationStencil],[sysmlValueType,sysmlValueTypeStencil],[sysmlActor,sysmlActorStencil],[sysmlActorBlock,sysmlActorBlockStencil],[sysmlBlock,sysmlBlockArtwork],[sysmlBlockDefinition,sysmlBlockDefinitionStencil],...sysmlFlowDirections,[sysmlViewpoint,sysmlViewpointStencil],...sysmlSimpleElements,...sysmlPackageTemplates,[sysmlSubpackage,sysmlSubpackageStencil],[sysmlModel,sysmlModelStencil],...bpmnGateways,...bpmnEvents,...bpmnParticipantNodes,...[...bpmnParticipants].filter(([,entry])=>entry.band).map(([kind,entry])=>[kind,{...entry,...entry.band,labelPlacement:'center',fontSize:12,points:[[.5,0],[.5,1]]}]),[bpmnParticipantMessage,bpmnParticipantMessageStencil],...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -4288,7 +4297,10 @@ const sysmlDiamondAssociations=new Map(
 const sysmlGeneralization='SysML / Blocks: Generalization';
 const sysmlGeneralizationSpec={name:'Generalization',tags:'sysml block generalization',
  edge:true,width:160,height:0,routing:'Straight',style:{endArrow:'block',endSize:'12',endFill:'0'}};
-const paletteRelationshipStencils=new Map([[sysmlGeneralization,sysmlGeneralizationSpec],...[...sysmlPartBranches,sysmlSharedDiamondBranch,...sysmlGeneralizationBranches].map(branch=>[branch.kind,{
+const paletteRelationshipStencils=new Map([[sysmlSetConstraint,{
+ edge:true,width:80,height:0,routing:'Straight',style:{dashed:'1',endArrow:'none'},
+ labels:[{value:'{overlapping}',x:1,dy:4,anchor:'start'}]
+}],[sysmlGeneralization,sysmlGeneralizationSpec],...[...sysmlPartBranches,sysmlSharedDiamondBranch,...sysmlGeneralizationBranches].map(branch=>[branch.kind,{
  edge:true,width:125,height:0,routing:branch.bend?'Orthogonal':'Straight',style:branch.style??{},
  labels:branch.property?[{value:branch.property,x:1,dy:-5,anchor:branch.anchor},{value:branch.multiplicity,x:1,dy:12,anchor:branch.anchor}]:[]
 }]),...sysmlDiamondAssociations,...sysmlReferenceAssociations,[sysmlBlocksDependency,sysmlBlocksDependencySpec],[sysmlInstanceRelation,{...sysmlInstanceLinkSpec,name:'Relation',tags:'sysml block relation',width:160}],[sysmlInstanceLink,sysmlInstanceLinkSpec],[sysmlOrthogonalRelation,sysmlOrthogonalRelationSpec],[sysmlStructureLink,sysmlStructureLinkSpec],[sysmlBlockRelation,{...sysmlBlockDefinitionLinkSpec,name:'Relation',tags:'sysml block relation'}],...sysmlModelRelationships,[sysmlTextualPath,sysmlTextualPathSpec],[sysmlPackageImport,sysmlPackageImportSpec],[sysmlBlockDefinitionLink,sysmlBlockDefinitionLinkSpec],[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows, ...bpmnMessageFlows,...sysmlNoteLinkSpecs,[bpmnParticipantAssociation,{edge:true,width:0,height:30,style:{dashed:'1',dashPattern:'1 2'},tags:''}]]);
@@ -4305,7 +4317,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
- 'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys(),...sysmlMultibranchAssociations.keys(),sysmlGeneralization,sysmlMultibranchGeneralization],
+ 'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys(),...sysmlMultibranchAssociations.keys(),sysmlGeneralization,sysmlMultibranchGeneralization,sysmlDisjointSet,sysmlOverlappingSet],
  'SysML / Model Elements':[...sysmlModelNotes.keys(),sysmlTextualBox,sysmlTextualPath,sysmlModel,...sysmlPackageTemplates.keys(),...sysmlSimpleElements.keys(),sysmlViewpoint,...sysmlModelRelationships.keys(),...sysmlFlowDirections.keys()],
  'ArchiMate 2.1':[...archimate2Palette.keys()],
  'Archimate 3.2 / Implementat...':[...archimate3Implementation.keys()],
@@ -7666,8 +7678,19 @@ function setConnectorCaption(element,value){
  }
 }
 function stencilPreview(shape){
- if(sysmlMultibranchAssociations.has(shape)||shape===sysmlMultibranchGeneralization){
-  const generalization=shape===sysmlMultibranchGeneralization;
+ if(shape===sysmlOverlappingSet){
+  const preview=svg('svg',{viewBox:'-5 -5 160 90','aria-hidden':'true'});
+  for(const {from,to,kind} of sysmlSetSegments){
+   const edge={d:'M'+from.join(' ')+'L'+to.join(' '),fill:'none'};
+   styleIbmCloudConnector(edge,paletteRelationshipEdges.get(kind),preview);
+   preview.append(svg('path',edge));
+  }
+  const label=svg('text',{x:80,y:44,'font-size':12,fill:'#000000'});
+  label.textContent='{overlapping}';preview.append(label);
+  return preview;
+ }
+ if(sysmlMultibranchAssociations.has(shape)||shape===sysmlMultibranchGeneralization||shape===sysmlDisjointSet){
+  const generalization=shape===sysmlMultibranchGeneralization||shape===sysmlDisjointSet;
   const cx=generalization?70:125,cy=generalization?25:2;
   const preview=svg('svg',{viewBox:generalization?'-6 -6 152 62':'-6 -17 262 80','aria-hidden':'true'});
   const branches=generalization?sysmlGeneralizationBranches:sysmlMultibranchAssociations.get(shape);
@@ -7681,9 +7704,9 @@ function stencilPreview(shape){
    }
   }
   preview.append(svg('circle',{cx,cy,r:2,fill:'#000000'}));
-  if(generalization)return preview;
-  const name=svg('text',{x:125,y:-5,'text-anchor':'middle','font-size':11});
-  name.textContent='association1';preview.append(name);
+  if(generalization&&shape!==sysmlDisjointSet)return preview;
+  const name=svg('text',{x:cx,y:generalization?40:-5,'text-anchor':'middle','font-size':11});
+  name.textContent=generalization?'{disjoint}':'association1';preview.append(name);
   return preview;
  }
  if(shape===sysmlNestedInstance){
@@ -8828,13 +8851,29 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
- if(sysmlMultibranchAssociations.has(kind)||kind===sysmlMultibranchGeneralization){
-  const generalization=kind===sysmlMultibranchGeneralization;
+ if(kind===sysmlOverlappingSet){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,terminals=[];
+  const terminal=([left,top])=>{
+   const node={kind:'Waypoint',name:'',x:x+left-10,y:y+top-10,width:20,height:20,
+    layerId,fill:'#000000',fillEnabled:false,lineEnabled:false};
+   ensureNodeId(node,nodes);nodes.push(node);terminals.push(node);return node.nodeId;
+  };
+  current.edges??=[];
+  for(const {from,to,kind} of sysmlSetSegments){
+   current.edges.push({from:terminal(from),to:terminal(to),type:'Line',routing:'Straight',paletteKind:kind});
+  }
+  selectShapes(terminals);return;
+ }
+ if(sysmlMultibranchAssociations.has(kind)||kind===sysmlMultibranchGeneralization||kind===sysmlDisjointSet){
+  const generalization=kind===sysmlMultibranchGeneralization||kind===sysmlDisjointSet;
   checkpoint();
   const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
   revealActiveLayer(current);
   const x=point?.x??350,y=point?.y??180;
-  const junction={kind,name:generalization?'':'association1',x:x+(generalization?68:123),y:y+(generalization?23:0),width:4,height:4,fill:'#000000',layerId,
+  const junction={kind,name:kind===sysmlDisjointSet?'{disjoint}':generalization?'':'association1',x:x+(generalization?68:123),y:y+(generalization?23:0),width:4,height:4,fill:'#000000',layerId,
    fillEnabled:false,lineEnabled:false,text:{Size:11,Vertical:'Top',Top:-18,'Word Wrap':false,'Font Color':'#000000'}};
   ensureNodeId(junction,nodes);nodes.push(junction);
   current.edges??=[];
@@ -10233,7 +10272,7 @@ function connectorPath(source,target,routing,paletteKind){
  const branch=generalization??(paletteKind===sysmlSharedDiamondBranch.kind?sysmlSharedDiamondBranch:sysmlPartBranches.find(entry=>entry.kind===paletteKind));
  if(branch){
   const center=node=>[node.x+(node.width??160)/2,node.y+(node.height??64)/2];
-  const [x1,y1]=(sysmlMultibranchAssociations.has(source.kind)||source.kind===sysmlMultibranchGeneralization)?center(source):closestLibraryAnchor(source,target)??center(source);
+  const [x1,y1]=(sysmlMultibranchAssociations.has(source.kind)||source.kind===sysmlMultibranchGeneralization||source.kind===sysmlDisjointSet)?center(source):closestLibraryAnchor(source,target)??center(source);
   const [x2,y2]=closestLibraryAnchor(target,source)??center(target);
   return sysmlPartBranchPath(x1,y1,x2,y2,branch,generalization?70:125);
  }
