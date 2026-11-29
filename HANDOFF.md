@@ -1018,3 +1018,5 @@ SysML State Machines local final checkpoint, editor 76e734639ef0. Restored Termi
 SysML UseCases local Use Case checkpoint, editor e80c354fea60. Restored both pinned ellipses in order with bold names and editable extension point fields. Edge verified geometry, attachment, edits, search and JSON persistence. Next is Actor.
 
 SysML UseCases local Actor checkpoint, editor e86db236bb51. Restored the pinned 30x60 UML actor and 80x40 stereotype card. Edge verified order, previews, geometry, attachment, independent caption edits, search and JSON persistence. Next is Subject.
+
+SysML UseCases local Subject and connector checkpoint, editor 0bdf035c488e. Restored the pinned Subject rectangle and Communication Path, Include and Extend in order. Edge verified previews, title style, native attachment, label editing, search and JSON persistence. Next is Extend with Condition.
