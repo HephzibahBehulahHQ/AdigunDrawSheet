@@ -3432,7 +3432,8 @@ const ibmCloudDevOps=registerGcpCellTemplates('IBM / DevOps (Cloud)',ibmCloudDev
 const ibmCloudNetwork=registerGcpCellTemplates('IBM / Network',ibmCloudNetworkArtwork);
 const ibmCloudObservability=registerGcpCellTemplates('IBM / Observability',ibmCloudObservabilityArtwork);
 const ibmCloudSecurity=registerGcpCellTemplates('IBM / Security (Cloud)',ibmCloudSecurityArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups,...ibmActors,...ibmAi,...ibmCompute,...ibmContainers,...ibmCloudData,...ibmCloudDevOps,...ibmCloudNetwork,...ibmCloudObservability,...ibmCloudSecurity]);
+const ibmCloudStorage=registerGcpCellTemplates('IBM / Storage',ibmCloudStorageArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups,...ibmActors,...ibmAi,...ibmCompute,...ibmContainers,...ibmCloudData,...ibmCloudDevOps,...ibmCloudNetwork,...ibmCloudObservability,...ibmCloudSecurity,...ibmCloudStorage]);
 const ibmBoxes=new Map(ibmBoxesArtwork.map(entry=>['IBM / Boxes: '+entry.name,entry]));
 const libraryShapes={
  'IBM / Boxes':[...ibmBoxes.keys()],
@@ -3447,6 +3448,7 @@ const libraryShapes={
  'IBM / Network':[...ibmCloudNetwork.keys()],
  'IBM / Observability':[...ibmCloudObservability.keys()],
  'IBM / Security (Cloud)':[...ibmCloudSecurity.keys()],
+ 'IBM / Storage':[...ibmCloudStorage.keys()],
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
@@ -5168,7 +5170,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   const iconId=zone.style.shape?.split('.').at(-1);
-  const icon=zone.style.shape?.startsWith("mxgraph.ibm_cloud.")?(ibmGroupIcons[iconId]??ibmActorIcons[iconId]??ibmAiIcons[iconId]??ibmComputeIcons[iconId]??ibmContainersIcons[iconId]??ibmCloudDataIcons[iconId]??ibmCloudDevOpsIcons[iconId]??ibmCloudNetworkIcons[iconId]??ibmCloudObservabilityIcons[iconId]??ibmCloudSecurityIcons[iconId]):gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
+  const icon=zone.style.shape?.startsWith("mxgraph.ibm_cloud.")?(ibmGroupIcons[iconId]??ibmActorIcons[iconId]??ibmAiIcons[iconId]??ibmComputeIcons[iconId]??ibmContainersIcons[iconId]??ibmCloudDataIcons[iconId]??ibmCloudDevOpsIcons[iconId]??ibmCloudNetworkIcons[iconId]??ibmCloudObservabilityIcons[iconId]??ibmCloudSecurityIcons[iconId]??ibmCloudStorageIcons[iconId]):gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
