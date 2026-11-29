@@ -1064,3 +1064,5 @@ SysML Profiles local closing checkpoint, editor 890dbe7d0a73. Restored Extension
 SysML Stereotypes local opening checkpoint, editor 658e75306bbf. Restored both pinned Stereotype Note variants with editable note fields, native connectors and an editable path name in the paired variant. Edge verified order, previews, topology, editing, search and JSON persistence. Next is Stereotype (Node).
 
 SysML Stereotypes local Node and Compartment checkpoint, editor 8b6150e736aa. Restored the pinned multiline Node and 400x100 Compartment with independently editable rows. Edge verified order, previews, label and field editing, search and JSON persistence. Next is Stereotype (Edge).
+
+SysML Stereotypes local closing checkpoint, editor ee07540dae6a. Restored the pinned Edge and compact Compartment entries. Edge verified six entries, previews, native direction, multiline label edits, compartment edits and JSON persistence.
