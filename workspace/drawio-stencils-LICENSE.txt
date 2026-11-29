@@ -205,3 +205,5 @@ The icon sets and stencil libraries included in this software, and any derivativ
 This restriction does not apply to end-user diagram output (such as exported images or documents) created using this software.
 
 Office Clouds stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Office Communications stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
