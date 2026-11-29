@@ -537,6 +537,64 @@ const activeDirectoryFiles=[
  ["Writing","writing.svg",49.0,50,[[0.5,0.363,0],[0.5,0.604,0],[0.36,0.5,0],[0.604,0.5,0],[0.972,0.025,0],[0.003,0.975,0]]],
 ];
 const libraryImageEntries=new Map();
+// Draw.io v31.4.2 Sidebar-SAP.js and mxSAP.js.
+const sapFoundationalAssets=[
+ ["Cloud Integration Automation","Cloud_Integration_Automation"],
+ ["SAP Audit Log Service","SAP_Audit_Log_Service"],
+ ["SAP BTP, Cloud Foundry Runtime","SAP_BTP,_Cloud_Foundry_runtime"],
+ ["SAP Keystore Service","SAP_Keystore_Service"],
+ ["SAP Event Broker for SAP Cloud Applications","SAP_Event_Broker_for_SAP_Cloud_Applications"],
+ ["SAP Cloud Identity, SAP Malware Scanning Service","SAP_Cloud_Identity,_SAP_Malware_Scanning_Service"],
+ ["Application Autoscaler","Application_Autoscaler"],
+ ["SAP Service Manager","SAP_Service_Manager"],
+ ["SAP Application Logging service for SAP BTP","SAP_Application_Logging_service_for_SAP_BTP"],
+ ["SAP BTP, Kyma runtime","SAP_BTP,_Kyma_runtime"],
+ ["Cloud Connector","Cloud_Connector2"],
+ ["SAP Custom Domain service","SAP_Custom_Domain_service"],
+ ["SAP Connectivity Service","SAP_Connectivity_Service"],
+ ["SAP Destination service","SAP_Destination_service"],
+ ["SAP Job Scheduling service","SAP_Job_Scheduling_service"],
+ ["SAP Authorization and Trust Management service","SAP_Authorization_and_Trust_Management_service"],
+ ["Object Store on SAP BTP","Object_Store_on_SAP_BTP"],
+ ["SAP Alert Notification service for SAP BTP","SAP_Alert_Notification_service_for_SAP_BTP"],
+ ["SAP Credential Store","SAP_Credential_Store"],
+ ["SAP_Cloud_Logging","SAP_Cloud_Logging"],
+ ["SAP Monitoring service for SAP BTP","SAP_Monitoring_service_for_SAP_BTP"],
+ ["SAP Master Data Integration","SAP_Master_Data_Integration"],
+ ["SAP Secure Login Service for SAP GUI","SAP_Secure_Login_Service_for_SAP_GUI"],
+ ["Identity Authentication","Identity_Authentication2"],
+ ["Identity Directory","Identity_Directory2"],
+ ["SAP Cloud Identity Service","SAP_Cloud_Identity_Service"],
+ ["SAP Authorization Management Service","SAP_Authorization_Management_Service"],
+ ["SAP Automation Pilot","SAP_Automation_Pilot"],
+ ["SAP Continuous Integration and Delivery","SAP_Continuous_Integration_and_Delivery"],
+ ["SAP Cloud Transport Management","SAP_Cloud_Transport_Management"],
+ ["SAP Content Agent Service","SAP_Content_Agent_Service"],
+ ["SAP Personal Data Manager","SAP_Personal_Data_Manager"],
+ ["SAP Data Retention Manager","SAP_Data_Retention_Manager"],
+ ["SAP Data Privacy Integration","SAP_Data_Privacy_Integration"],
+ ["SAP Document Management Service","SAP_Document_Management_Service"],
+ ["SAP Solution Lifecycle Management Service","SAP_Solution_Lifecycle_Management_Service"],
+ ["SAP Cloud Management Service","SAP_Cloud_Management_Service"],
+ ["SAP Software as a Service Provisioning Service","SAP_Software_as_a_Service_Provisioning_Service"],
+ ["Landscape Portal for SAP S/4HANA Cloud, ABAP Environment","Landscape_Portal_for_SAP_S4HANA_Cloud_ABAP_Environment"],
+ ["OAuth 2.0","OAuth_20"],
+ ["SAP PKI Certificate Service","SAP_PKI_Certificate_Service"],
+ ["Application Vulnerability Report","Application_Vulnerability_Report"],
+ ["Identity Provisioning","Identity_Provisioning2"],
+ ["SAP Private Link service","SAP_Private_Link_service"],
+ ["Identity Directory","Identity_Directory"],
+ ["Identity Provisioning","Identity_Provisioning"],
+ ["Identity Authentication","Identity_Authentication"]
+];
+const sapIconPoints=[[.625,0],[1,.5],[.625,1],[0,.325],[0,.675],[.25,0],[1,0],[1,1],[.25,1]];
+const sapFoundational=sapFoundationalAssets.map(([name,id])=>{
+ const key='SAP Foundational: '+name+(sapFoundationalAssets.filter(([label])=>label===name).length>1?' ('+id+')':'');
+ const url='https://raw.githubusercontent.com/jgraph/drawio/v31.4.2/src/main/webapp/img/lib/sap/'+encodeURIComponent(id)+'.svg';
+ libraryImageEntries.set(key,{name,url,width:50,height:50,points:sapIconPoints,svg:true,captionBelow:true,sourceSize:true,sapIcon:true});
+ return key;
+});
+
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
@@ -2406,6 +2464,7 @@ const libraryShapes={
  'Atlassian / Logos':[...atlassianLogos.keys()],
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()],
+ 'SAP / Foundational':sapFoundational,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -4163,6 +4222,18 @@ function styleSapConnector(attributes,connector,parent){
   if(connector.to)attributes['marker-end']='url(#'+id+')';
  }
 }
+let sapIconGradientSequence=0;
+function drawSapIcon(href,width,height,style={}){
+ const group=svg('g',{opacity:style.opacity??1});
+ const id='sap-icon-gradient-'+(++sapIconGradientSequence);
+ const defs=svg('defs',{});
+ const gradient=svg('linearGradient',{id,x1:'100%',y1:'0%',x2:'0%',y2:'0%'});
+ gradient.append(svg('stop',{offset:'0%', 'stop-color':style.fill??'#EDEFF0'}),svg('stop',{offset:'100%', 'stop-color':style.gradientColor??'#FCFCFC'}));
+ defs.append(gradient);group.append(defs);
+ group.append(svg('ellipse',{cx:width/2,cy:height/2,rx:width/2,ry:height/2,fill:style.fill==='none'?'none':'url(#'+id+')',stroke:style.stroke??'#D5DADD','stroke-width':style['stroke-width']??1,'vector-effect':'non-scaling-stroke'}));
+ group.append(svg('image',{x:width*.2,y:height*.2,width:width*.6,height:height*.6,href}));
+ return group;
+}
 function stencilPreview(shape){
  const sap=sapConnectors.get(shape);
  if(sap){
@@ -4365,7 +4436,9 @@ function stencilPreview(shape){
  if(clipart){
   const ratio=clipart.width?clipart.width/clipart.height:1;
   const width=Math.min(160,64*ratio),height=width/ratio;
-  el.append(svg('image',{x:(160-width)/2,y:(64-height)/2,width,height,href:clipart.url}));
+  if(clipart.sapIcon){
+   const icon=drawSapIcon(clipart.url,width,height);icon.setAttribute('transform','translate('+((160-width)/2)+' '+((64-height)/2)+')');el.append(icon);
+  }else el.append(svg('image',{x:(160-width)/2,y:(64-height)/2,width,height,href:clipart.url}));
   return el;
  }
  const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidBarTemplate(shape),detail=androidDetailShapes.get(shape),spinner=androidSpinners.get(shape),androidFinal=androidFinalShapes.get(shape);
@@ -4657,6 +4730,7 @@ async function insertLibraryShape(kind,point){
   const ratio=clipart.sourceSize?1:Math.max(120/Math.max(width,height),44/Math.min(width,height));
   insert(kind,point?.x,point?.y,{
    name:clipart.captionBelow?'':clipart.name,image:image.data,width:width*ratio,height:height*ratio,aspectLocked:true,
+   ...(clipart.sapIcon?{fill:'#edeff0',stroke:'#d5dadd',lineWidth:1}:{}),
   },point);
  }catch{
   if(pages[page]===destination&&!$('dialog').open)dialog('Shape Library',[make('p','The image could not be loaded. Try again.')]);
@@ -5602,8 +5676,13 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64});
  if(n.image){
-  g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));
   const asset=libraryImageEntries.get(n.kind);
+  if(asset?.sapIcon){
+   const width=n.width,height=n.height;
+   const icon=drawSapIcon(n.image,width,height,{...style,fill:n.fillEnabled===false?'none':n.fill,gradientColor:n.gradientColor});
+   icon.setAttribute('transform','scale('+160/width+' '+64/height+')');g.append(icon);
+  }
+  else g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));
   if(asset?.captionBelow&&n.name&&n.name!==asset.name)g.append(shapeLabel(n,sx,sy));
  }else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
