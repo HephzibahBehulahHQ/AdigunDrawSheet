@@ -856,3 +856,5 @@ SysML Blocks local Connector Property checkpoint, editor e41ab4366998. Restored 
 SysML Blocks local Connector Property compartment checkpoint, editor 49883d1837a6. Restored the second pinned 200x120 variant with two thin dividers, centered connector captions and editable additional text. Edge verified order, preview, bounds, edits, search and JSON persistence. Automatic row reflow remains open. Internal Block Diagram follows.
 
 SysML Blocks local Internal Block Diagram checkpoint, editor 30a05a95bbd9. Restored the pinned 300x100 frame with a bold ibd prefix, two native parts and the c1:a1 connector with target-side 1 and p3 labels. Edge verified order, preview, containment, edits, search, JSON persistence and Block Definition Diagram compatibility. Source paint inheritance remains open. Property follows.
+
+SysML Blocks local Property composition checkpoint, editor 243c7a80489e. Restored the pinned 300x120 frame, editable multiplicity/name/value part and dashed reference child. Edge verified order, preview, outline weights, geometry, containment, edits, search and JSON persistence. Paragraph spacing and inherited paint remain open. Package follows.
