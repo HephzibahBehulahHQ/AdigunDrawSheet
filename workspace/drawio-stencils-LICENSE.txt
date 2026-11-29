@@ -235,3 +235,5 @@ Rack Cisco stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd a
 Rack Dell stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Rack F5 stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack HP stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
