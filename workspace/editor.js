@@ -3733,7 +3733,11 @@ const archimate2Palette=new Map(archimate2Artwork.map((entry,index,rows)=>{
 const archimate2Edges=[...archimate2Palette].filter(([,entry])=>entry.edge);
 const bpmnGeneralData=new Map(bpmnGeneralDataArtwork.map((entry,index,rows)=>['BPMN 2.0 General: '+entry.name+(rows.some(other=>other!==entry&&other.name===entry.name)?(entry.element?' (element)':' (icon)'):''),entry]));
 const bpmnGeneralBasic=new Map(bpmnGeneralBasicArtwork.map(entry=>['BPMN 2.0 General: '+entry.name+(entry.name==='Data Object'?' (dashed outline)':''),entry]));
-const networkVectorStencils=new Map([...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const bpmnGeneralLanes=new Map(bpmnGeneralLaneArtwork.map((entry,index,rows)=>{
+ const number=rows.slice(0,index+1).filter(lane=>lane.name===entry.name).length;
+ return ['BPMN 2.0 General: '+entry.name+' ('+number+')',entry];
+}));
+const networkVectorStencils=new Map([...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -4227,7 +4231,7 @@ const libraryShapes={
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
   ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
-  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys()],
+  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys()],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
@@ -5737,7 +5741,24 @@ function drawRackCabinet(icon,style,data,dimensions){
  }
  group.append(surface);return group;
 }
+function drawBpmnLane(icon,style,data,dimensions){
+ const {top,headerSize,divider,collection,weight}=icon.lane;
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const start=Math.min(headerSize,top?height:width);
+ const defaults=new Map(icon.fields),edits=new Map(data);
+ const paint=key=>/^(?:#[0-9a-f]{6}|none)$/i.test(edits.get(key))?edits.get(key):defaults.get(key);
+ const stroke=paint('Line color');
+ const surface=svg('svg',{width:160,height:64,viewBox:`0 0 ${width} ${height}`,preserveAspectRatio:'none',opacity:style.opacity??1});
+ const head=top?'M0 '+start+'V0H'+width+'V'+start:'M'+start+' 0H0V'+height+'H'+start;
+ const body=top?'M0 '+start+'V'+height+'H'+width+'V'+start:'M'+start+' 0H'+width+'V'+height+'H'+start;
+ surface.append(svg('rect',{width,height,fill:'transparent'}),svg('path',{d:head,fill:paint('Header fill'),stroke,'stroke-width':weight}));
+ if(start<(top?height:width))surface.append(svg('path',{d:body,fill:paint('Body fill'),stroke,'stroke-width':weight}));
+ if(divider&&start>0)surface.append(svg('path',{d:top?'M0 '+start+'H'+width:'M'+start+' 0V'+height,fill:'none',stroke,'stroke-width':weight}));
+ if(collection)surface.append(svg('path',{d:[-3.6,0,3.6].map(offset=>'M'+(width/2+offset)+' '+(height-12)+'v12').join(' '),fill:'none',stroke,'stroke-width':weight}));
+ return surface;
+}
 function drawVendorIcon(icon,style,data,dimensions){
+ if(icon.lane)return drawBpmnLane(icon,style,data,dimensions);
  if(icon.sourceStyle?.rackUnitSize)return drawRackCabinet(icon,style,data,dimensions);
  if(icon.network2025)return drawNetwork2025Icon(icon,style,data);
  const group=svg('g',{opacity:style.opacity??1});
@@ -7840,7 +7861,7 @@ function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set([...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
-for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys()])containerKinds.add(kind);
+for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys(),...bpmnGeneralLanes.keys()])containerKinds.add(kind);
 for(const [kind,cell] of gcpZoneCells){
  if(cell.children.length||cell.points?.length||cell.style.container==='1')containerKinds.add(kind);
 }
@@ -8856,14 +8877,15 @@ function shapeLabel(node,sx,sy,preview=false){
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const sapLogoCaption=sapBrandLogos.has(node.kind);
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
- const x=outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&networkVectorStencils.get(node.kind).labelPlacement!=="center"))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const lane=bpmnGeneralLanes.get(node.kind)?.lane;
+ const x=lane&&!lane.top?80-width/2+Math.min(width,lane.headerSize)/2:outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const y=lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&networkVectorStencils.get(node.kind).labelPlacement!=="center"))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
  else if((basicStencils.has(node.kind)||arrowStencils.has(node.kind)||flowchartStencils.has(node.kind))&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
- const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
+ const textTransform=lane&&!lane.top?"rotate(-90)":Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind==='Horizontal Container'){
   const headerX=80-width/2+Math.min(width,40)/2;
