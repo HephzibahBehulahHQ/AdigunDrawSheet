@@ -951,6 +951,11 @@ const bootstrapPalette=(()=>{
 })();
 const diagramComposites=new Map([...atlassianComposites,...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
+// Phone2 and Tab2 paths decoded from the pinned Android XML.
+const androidDeviceGeometry={
+ Phone2:[["path",{"d":"M0 36A36 36 0 0 1 36 0L164 0A36 36 0 0 1 200 36L200 354A36 36 0 0 1 164 390L36 390A36 36 0 0 1 0 354ZZM8 35L8 355L193 355L193 35Z"},"#ffffff"],["ellipse",{"cx":67,"cy":8,"rx":3,"ry":3},"#ffffff"],["rect",{"x":76,"y":366,"width":48,"height":14,"rx":6.0004},"#ffffff"],["rect",{"x":77,"y":7,"width":45,"height":5,"rx":2},"#ffffff"],["ellipse",{"cx":130,"cy":8,"rx":3,"ry":3},"#ffffff"],["ellipse",{"cx":140,"cy":8,"rx":3,"ry":3},"#ffffff"],["ellipse",{"cx":165,"cy":12,"rx":4,"ry":4},"#ffffff"],["path",{"d":"M8 35L8 355L193 355L193 35Z"},"none"]],
+ Tab2:[["path",{"d":"M0 36A36 36 0 0 1 36 0L436 0A36 36 0 0 1 472 36L472 650A36 36 0 0 1 436 686L36 686A36 36 0 0 1 0 650ZM52 52L52 636L417 636L417 52Z"},"#ffffff"],["ellipse",{"cx":444,"cy":368,"rx":4,"ry":4},"#ffffff"],["path",{"d":"M5 41A30 30 0 0 1 32 12L442 12A30 30 0 0 1 469 41L469 647A30 30 0 0 1 439 677L32 677A30 30 0 0 1 5 647Z"},"none"],["path",{"d":"M267 12A5 5 0 0 1 272 7L396 7A5 5 0 0 1 401 12"},"none"],["path",{"d":"M267 677A5 5 0 0 0 272 682L396 682A5 5 0 0 0 401 677"},"none"],["path",{"d":"M52 52L52 636L417 636L417 52Z"},"none"]],
+};
 const androidDevices={
  'Android: Phone':{width:200,height:390,phone:true},
  'Android: Phone (landscape)':{width:390,height:200,phone:true,landscape:true},
@@ -2679,15 +2684,12 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  if(Object.hasOwn(androidDevices,shape)){
   const {phone,landscape}=androidDevices[shape];
-  const group=svg('g',{});
-  const insetX=landscape?10:7,insetY=landscape?3:6;
-  group.append(
-   svg('rect',{x:1,y:1,width:158,height:62,rx:phone?10:5,ry:phone?5:3,...style}),
-   svg('rect',{x:insetX,y:insetY,width:160-insetX*2,height:64-insetY*2,rx:1,fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width'],opacity:style.opacity??1})
-  );
-  if(phone){
-   const speaker=landscape?'M5 26V38':'M68 3.5H92';
-   group.append(svg('path',{d:speaker,fill:'none',stroke:style.stroke,'stroke-width':style['stroke-width'],'stroke-linecap':'round'}));
+  const width=phone?200:472,height=phone?390:686;
+  const group=svg('g',{transform:landscape
+   ?'scale('+160/height+' '+64/width+') '+(phone?'translate('+height+' 0) rotate(90)':'translate(0 '+width+') rotate(-90)')
+   :'scale('+160/width+' '+64/height+')'});
+  for(const [tag,coordinates,fill] of androidDeviceGeometry[phone?'Phone2':'Tab2']){
+   group.append(svg(tag,{...coordinates,...style,fill:fill==='none'?'none':style.fill,stroke:style.stroke,'stroke-width':dimensions?(style['stroke-width']??1):1,'fill-rule':'evenodd'}));
   }
   return group;
  }
@@ -3603,7 +3605,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(Object.hasOwn(androidDevices,name)){
   const {width,height}=androidDevices[name];
-  attributes={width,height,name:'',aspectLocked:true,fillEnabled:false,lineWidth:1.5,...attributes};
+  attributes={width,height,name:'',fill:'#ffffff',stroke:'#c0c0c0',lineWidth:1,...attributes};
  }
  const control=androidControls.get(name)||androidSectionHeaders.get(name);
  if(control){
