@@ -822,3 +822,5 @@ SysML Blocks local value-bearing Instance Specification checkpoint, editor 7100d
 SysML Blocks local nested Instance Specification checkpoint, editor 732a4735db52. Restored the pinned 200x180 composition with three native nodes and two levels of containment. Edge verified order, underlined captions, divider, source bounds, edits, search and JSON persistence. HTML wrapping and automatic stack reflow remain open. The next Instance Specification follows.
 
 SysML Blocks local property-bearing Instance Specification checkpoint, editor e692cdc7c1d0. Used the pinned 200x160 cell bounds, underlined instance, divider and initially blank editable properties field. Edge verified order, preview, bounds, both edits, search and JSON persistence. Automatic stack reflow remains open. Dependency follows.
+
+SysML Blocks local Dependency checkpoint, editor 1b72b3f97d20. Restored the pinned 160-unit straight dashed connector, open target arrow and multiline caption. Edge verified catalog order, preview, free and attached insertion, label edits, search and JSON persistence. Reference Association follows.
