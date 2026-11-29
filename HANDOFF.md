@@ -1044,3 +1044,5 @@ SysML Requirements local Copy Dependency checkpoint, editor c428893197cc. Restor
 SysML Requirements local Master Callout checkpoint, editor 97e2f069edb4. Restored the pinned folded Master note and editable Slave requirement with a native dashed link. Edge verified order, previews, native attachment, link movement, multiline edits, search and JSON persistence. Next is Derive Dependency.
 
 SysML Requirements local Derive Dependency checkpoint, editor 66c9e6638f6e. Restored the pinned Client and Supplier nodes with a native dashed deriveReq edge. Edge verified order, previews, attachment, movement, editing, search and JSON persistence. Next is Derive Callout.
+
+SysML Requirements local Derive Callout checkpoint, editor fa0bdee16294. Restored both pinned folded-note layouts and native dashed links in order. Edge verified previews, geometry, connector movement, multiline edits, search and JSON persistence. Next is Satisfy Dependency.
