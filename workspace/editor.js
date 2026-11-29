@@ -700,13 +700,18 @@ const atlassianFlags=new Map([
  ["Multiple flag message",333,150,[[0,0,333,150,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":6,"shadow":true}],[25,25,14,14,"Nifty concise title","#FF5630","none","#000000",14,true,false,false,"atlassian-alert",true,22,{"labelOutside":true}],[60,50,230,60,"It's best if the title is in sentence case and this description text is super informative and awesome.","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true}],[294,25,14,14,"","none","#B3B3B3","#000000",20,false,false,false,"x",false,2,{"strokeWidth":2}],[60,112,230,20,"Link to more info  •  Link to action","none","none","#0049B0",14,true,false,false,null,true,2,{}]]],
  ["Flag message",333,120,[[0,0,333,120,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":4.8,"shadow":true}],[25,25,14,14,"You are now connected","#36B37E","none","#000000",14,true,false,false,"atlassian-checkbox",true,22,{"labelOutside":true}],[60,50,230,60,"You have been added to the group \"Find the Haiku on this site.\"","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true}],[294,25,14,14,"","none","#B3B3B3","#000000",20,false,false,false,"x",false,2,{"strokeWidth":2}]]],
 ].map(([name,width,height,parts])=>['Atlassian: '+name+(name==='Flag message'?' ('+(height===90?'Issue created':'Connected')+')':''),{name,width,height,parts}]));
+// Inline dialog composites from the pinned Atlassian sidebar.
+const atlassianInlineDialogs=new Map([
+ ["Inline dialog",292,228,[[0,0,292,190,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":7.6,"shadow":true}],[25,21,240,20,"Use the HipChat app","none","none","#000000",14,true,true,false,null,true,2,{}],[25,50,240,60,"Would you rather open links in the HipChat application instead of your browser?","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true}],[30,120,12,12,"Open in the HipChat app?","#f0f2f5","#d8dce3","#000000",12,true,false,false,"checkbox2",true,12,{"labelOutside":true,"checked":true,"checkedFill":"#0057D8","atlassianCheckbox":true}],[25,152,240,20,"Don't have the app? Get it!","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true,"accent":["Get it!","#0057d8"]}],[242,195,50,33,"","#42526E","none","#000000",20,false,false,true,null,false,2,{"radius":3.96}],[257,201.5,20,20,"","#ffffff","none","#000000",20,false,false,false,"settings",false,2,{}]]],
+ ["Inline dialog",340,450,[[0,0,40,20,"20","#DEE1E6","none","#000000",12,false,false,true,null,true,2,{"radius":10}],[40,0,200,20,"Start watching this issue","none","none","#000000",12,true,false,true,null,true,12,{"radius":10}],[0,30,340,420,"","#ffffff","#DFE1E5","#000000",14,true,false,true,null,false,2,{"radius":3.4,"shadow":true}],[25,55,240,20,"Add watchers","none","none","#000000",11,true,false,false,null,true,2,{}],[25,80,290,35,"","none","#4C9AFF","#000000",12,false,false,true,null,false,2,{"radius":3.15,"strokeWidth":2}],[285,90,15,15,"","none","#243759","#000000",12,false,false,false,"looking_glass",false,2,{"strokeWidth":2,"iosIcon":"Looking Glass"}],[25,130,24,24,"Paige Turner","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,162,24,24,"Sam Samuels","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,194,24,24,"Leana Stevens","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,226,24,24,"Casey Chambers","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,258,24,24,"Lisa Simpson","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,290,24,24,"Tammy McDonald","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,322,24,24,"Amy Turner","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,354,24,24,"Cristopher Bunnings","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,386,24,24,"Tyler Smith","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,418,24,24,"Cindy Hobbs","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}]]],
+].map(([name,width,height,parts])=>['Atlassian: '+name+' ('+(width===292?'HipChat':'Watchers')+')',{name,width,height,parts}]));
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
  if(kind==='Atlassian: Subtle Badge')return [kind,...atlassianBanners.keys()];
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
- if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),atlassianCompositeKeys[13]];
+ if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),atlassianCompositeKeys[13]];
  if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianAvatarSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
@@ -1014,7 +1019,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1843,6 +1848,8 @@ function drawDiagramComposite(template,style,data){
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
    group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...paint}),
     svg('path',{class:'atlassian-button-mark',d:mark,fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+  }else if(type==='settings'&&layout){
+   group.append(svg('path',{class:'atlassian-inline-settings',d:'M12.62 56.77A38 38 0 0 1 12.62 43.17L1.62 38.47A3 3 0 0 1 0.12 35.57L4.62 24.97A3 3 0 0 1 8.12 24.17L18.72 28.37A38 38 0 0 1 28.32 18.87L24.12 8.07A3 3 0 0 1 25.52 4.27L35.32 0.27A3 3 0 0 1 38.52 1.67L43.12 12.67A38 38 0 0 1 56.72 12.67L61.32 1.97A3 3 0 0 1 64.52 0.27L74.92 4.67A3 3 0 0 1 76.12 7.37L71.52 18.67A38 38 0 0 1 81.12 28.37L91.92 23.97A3 3 0 0 1 95.52 25.57L99.32 34.57A3 3 0 0 1 98.32 38.47L87.32 42.87A38 38 0 0 1 87.32 56.87L98.12 61.37A3 3 0 0 1 99.72 64.57L95.32 74.77A3 3 0 0 1 91.92 75.87L81.22 71.57A38 38 0 0 1 71.52 81.37L75.82 91.77A3 3 0 0 1 74.92 95.27L63.92 99.77A3 3 0 0 1 61.32 98.17L56.92 87.37A38 38 0 0 1 43.22 87.37L38.52 97.97A3 3 0 0 1 35.22 99.47L24.72 95.27A3 3 0 0 1 23.72 92.57L28.32 81.37A38 38 0 0 1 18.62 71.57L8.32 75.77A3 3 0 0 1 4.42 74.77L0.52 64.77A3 3 0 0 1 1.92 61.27ZZM23.42 49.97A26.5 26.5 0 0 0 49.92 76.47A26.5 26.5 0 0 0 76.42 49.97A26.5 26.5 0 0 0 49.92 23.47A26.5 26.5 0 0 0 23.42 49.97Z',...paint,'fill-rule':'evenodd',transform:'translate('+x+' '+y+') scale('+w/100.03+' '+h/99.77+')'}));
   }else if(type==='atlassian-alert'){
    group.append(svg('path',{class:'atlassian-flag-alert',d:atlassianAlertPath,'fill-rule':'evenodd',...paint,transform:'translate('+x+' '+y+') scale('+w/100.19+' '+h/85.37+')'}));
   }else if(type==='mxgraph.mscae.intune.subscription_portal'){
@@ -1941,7 +1948,11 @@ function drawDiagramComposite(template,style,data){
   const labelY=layout?.vertical==='top'?y+(layout.top||0)+fontSize:
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
   const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
-  if(lines.length===1){
+  if(layout?.accent&&lines.length===1&&value===initial&&value.endsWith(layout.accent[0])){
+   const [accent,fill]=layout.accent;
+   label.textContent=value.slice(0,-accent.length);
+   const suffix=svg('tspan',{fill});suffix.textContent=accent;label.append(suffix);
+  }else if(lines.length===1){
    const email=layout?.email?lines[0].match(/(\s+\S+@\S+)$/):null;
    label.textContent=email?lines[0].slice(0,email.index):lines[0];
    if(email){const suffix=svg('tspan',{fill:'#596780'});suffix.textContent=email[1];label.append(suffix);}
@@ -3556,7 +3567,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
