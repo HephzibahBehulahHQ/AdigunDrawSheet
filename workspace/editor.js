@@ -3747,7 +3747,10 @@ const bpmnPoolLaneStencils=new Map(bpmnPoolLaneKinds.map((kind,index)=>[kind,{
  fields:[['Header fill','#ffffff'],['Body fill','none'],['Line color','#000000']],
 }]));
 const bpmnGeneralGroup='BPMN 2.0 General: Group';
-const networkVectorStencils=new Map([[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const bpmnTasks=new Map([...bpmnTaskArtwork,...bpmnTypedTaskArtwork,...bpmnSubprocessTaskArtwork,...bpmnEventSubprocessArtwork,...bpmnCallActivityArtwork].map((entry,index,rows)=>[
+ 'BPMN 2.0 Tasks: '+entry.name+(rows.some(row=>row!==entry&&row.name===entry.name)?(entry.task.markers.includes('subprocess')?' (with subprocess)':' (task)'):''),entry,
+]));
+const networkVectorStencils=new Map([...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -4246,7 +4249,7 @@ const libraryShapes={
   ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
   'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys(),...bpmnMessageFlows.keys()],
- 'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
+ 'BPMN 2.0 Tasks':[...bpmnTasks.keys()],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
  'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway','Event-Based Gateway','Complex Gateway'],
@@ -5787,7 +5790,55 @@ function drawBpmnConversation(icon,style,data,dimensions){
  }
  return surface;
 }
+function appendBpmnTaskMarker(surface,name,x,y,line,fill){
+ const glyph=bpmnTaskMarkerGlyphs[name];
+ if(glyph){
+  const compensation=name==='compensation',adHoc=name==='adHoc';
+  const image=svg('svg',{x:x+(compensation?0:1),y:y+(adHoc?4:1),width:compensation?14:12,height:adHoc?6:12,
+   viewBox:'0 0 '+glyph.width+' '+glyph.height,preserveAspectRatio:'none',overflow:'visible'});
+  image.append(svg('path',{d:glyph.d,fill:adHoc?line:compensation?fill:'none',stroke:adHoc?'none':line,'stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+  surface.append(image);return;
+ }
+ if(name==='subprocess'){
+  surface.append(svg('rect',{x,y,width:14,height:14,fill:'none',stroke:line}));
+  surface.append(svg('path',{d:'M'+(x+4)+' '+(y+7)+'h6M'+(x+7)+' '+(y+4)+'v6',fill:'none',stroke:line}));return;
+ }
+ const strokes=[2.4,6,9.6].map(offset=>name==='parallel'?'M'+(x+1+offset)+' '+(y+1)+'v12':'M'+(x+1)+' '+(y+1+offset)+'h12').join(' ');
+ surface.append(svg('path',{d:strokes,fill:'none',stroke:line}));
+}
+function drawBpmnTask(icon,style,data,dimensions){
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const {radius,markers,innerInset=0,dashed,event,borderWeight=1}=icon.task,arc=Math.min(radius,width/2,height/2);
+ const edits=new Map(data);
+ const paint=(key,fallback)=>/^(?:#[0-9a-f]{6}|none)$/i.test(edits.get(key))?edits.get(key):fallback;
+ const fill=paint('Fill color','#ffffff'),line=paint('Line color','#000000');
+ const surface=svg('svg',{width:160,height:64,viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',opacity:style.opacity??1});
+ surface.append(svg('rect',{width,height,rx:arc,ry:arc,fill,stroke:line,'stroke-width':borderWeight,...(dashed?{'stroke-dasharray':'3 3'}:{})}));
+ if(event?.length){
+  const marker=svg('g',{class:'bpmn-event-marker'});
+  const resolve=value=>value==='Line color'?line:value==='Fill color'?fill:value;
+  for(const [tag,attrs] of event)marker.append(svg(tag,{...attrs,fill:resolve(attrs.fill),stroke:resolve(attrs.stroke)}));
+  surface.append(marker);
+ }
+ if(innerInset&&width>2*innerInset&&height>2*innerInset){
+  const innerRadius=Math.max(0,arc-innerInset/2);
+  surface.append(svg('rect',{x:innerInset,y:innerInset,width:width-2*innerInset,height:height-2*innerInset,
+   rx:innerRadius,ry:innerRadius,fill:'none',stroke:line}));
+ }
+ if(icon.task.symbol){
+  const {offset,width,height,viewWidth,viewHeight,paths}=icon.task.symbol;
+  const inset=offset+(borderWeight-1)/2;
+  const image=svg('svg',{x:inset,y:inset,width,height,viewBox:'0 0 '+viewWidth+' '+viewHeight,preserveAspectRatio:'none',overflow:'visible'});
+  const resolve=value=>value==='Line color'?line:value==='Fill color'?fill:value;
+  for(const path of paths)image.append(svg('path',{d:path.d,fill:resolve(path.fill),stroke:resolve(path.stroke),'stroke-width':1,'vector-effect':'non-scaling-stroke'}));
+  surface.append(image);
+ }
+ const start=width/2-7*markers.length,y=height-14-borderWeight/2-innerInset;
+ markers.forEach((name,index)=>appendBpmnTaskMarker(surface,name,start+14*index,y,line,fill));
+ return surface;
+}
 function drawVendorIcon(icon,style,data,dimensions){
+ if(icon.task)return drawBpmnTask(icon,style,data,dimensions);
  if(icon===bpmnGeneralGroupArtwork){
   const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
   const {rounding,weight,dash}=icon.outline,arc=Math.min(width,height)*rounding;
@@ -7943,7 +7994,7 @@ function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set([...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
-for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys(),...bpmnGeneralLanes.keys(),...bpmnPoolLaneKinds])containerKinds.add(kind);
+for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys(),...bpmnGeneralLanes.keys(),...bpmnPoolLaneKinds,...bpmnTasks.keys()])containerKinds.add(kind);
 for(const [kind,cell] of gcpZoneCells){
  if(cell.children.length||cell.points?.length||cell.style.container==='1')containerKinds.add(kind);
 }
@@ -8560,7 +8611,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(name===aws17SpotFleet)attributes={width:200,height:230,name:'',fill:'#ffffff',stroke:'#000000',fillEnabled:false,pattern:'Dashed',lineWidth:1,...attributes};
  const vendorIcon=salesforceIcons.get(name)??aws17Stencils.get(name)??networkVectorStencils.get(name);
- if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:vendorIcon.label??'',...((vendorIcon.label||vendorIcon.fontSize)?{text:{Size:vendorIcon.fontSize??11,Alignment:'Center','Font Color':'#000000'}}:{}),aspectLocked:vendorIcon.aspectLocked??true,
+ if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:vendorIcon.label??'',...((vendorIcon.label||vendorIcon.fontSize)?{text:{Size:vendorIcon.fontSize??11,Alignment:'Center','Font Color':'#000000',...vendorIcon.text}}:{}),aspectLocked:vendorIcon.aspectLocked??true,
   fillEnabled:false,lineEnabled:false,data:vendorIcon.fields.map(pair=>[...pair]),...attributes};
  const salesforce=salesforceComponents.get(name);
  if(salesforce){
