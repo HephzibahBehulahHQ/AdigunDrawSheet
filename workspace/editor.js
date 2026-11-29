@@ -839,6 +839,16 @@ const atlassianProgressTrackerTemplate={name:'Progress tracker',width:470,height
  [400,10,70,20,'Your details','none','none','#596780',11,true,false,false,null,true,2,{wrap:true,font:'Arial'}],
  [425,0,10,10,'','#A5ADBA','none',null,12,false,false,false,'ellipse',false,2],
 ]};
+// Draw.io v31.4.2 Sidebar-Atlassian.js Radio button group.
+const atlassianRadioGroup='Atlassian: Radio button group';
+const atlassianRadioGroupTemplate={name:'Radio button group',width:150,height:173,parts:[
+ [0,0,150,20,'Permissions','none','none','#596780',11,true,true,false,null,true,2,{font:'Arial'}],
+ [10,30,12,12,'Read only','#F0F2F5','#D8DCE3','#000000',12,true,false,false,'radioButton2',true,10,{font:'Arial',labelOutside:true,atlassianRadio:true}],
+ [10,55,12,12,'Write','#F0F2F5','#D8DCE3','#000000',12,true,false,false,'radioButton2',true,10,{font:'Arial',labelOutside:true,atlassianRadio:true,checked:true}],
+ [10,80,12,12,'Restricted','#F0F2F5','#D8DCE3','#000000',12,true,false,false,'radioButton2',true,10,{font:'Arial',labelOutside:true,atlassianRadio:true}],
+ [0,115,60,33,'Add','#0057D8','none','#ffffff',14,false,false,true,null,true,2,{font:'Arial',radius:4.95}],
+ [70,115,60,33,'Cancel','none','none','#596780',14,false,false,false,null,true,2,{font:'Arial'}],
+]};
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -846,7 +856,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
  if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianInlineMessage,atlassianCompositeKeys[13]];
- if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,...[...atlassianAvatarSelects.keys()].slice(2)];
+ if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,atlassianRadioGroup,...[...atlassianAvatarSelects.keys()].slice(2)];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
  return [kind];
@@ -1153,7 +1163,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1995,6 +2005,9 @@ function drawDiagramComposite(template,style,data){
   }else if(layout?.iosIcon){
    const icon=svg('g',{transform:'translate('+x+' '+y+') scale('+w/160+' '+h/64+')'});
    icon.append(drawIosArtwork(iosIcons.get('iOS Icon: '+layout.iosIcon),paint));group.append(icon);
+  }else if(layout?.atlassianRadio){
+   const selected=(values.get('Selected '+(caption+1))??(layout.checked?'1':'0'))==='1';
+   group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2-(selected?1:0),ry:h/2-(selected?1:0),fill:selected?'#ffffff':fill,stroke:selected?'#0057D8':stroke,'stroke-width':selected?4:1}));
   }else if(type==='checkbox2'||type==='radioButton2'){
    const selected=(values.get('Selected '+(caption+1))??(layout?.checked?'1':'0'))==='1';
    const markFill=selected?layout?.checkedFill||'#0085fc':paint.fill;
@@ -3730,7 +3743,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
