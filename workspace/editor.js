@@ -2995,7 +2995,8 @@ const aws17MobileServicesStencils=registerAws17Stencils('Mobile Services',aws17M
 const aws17NetworkAndContentDeliveryStencils=registerAws17Stencils('Network and Content Delivery',aws17NetworkAndContentDeliveryArtwork);
 const aws17OnDemandWorkforceStencils=registerAws17Stencils('On-Demand Workforce',aws17OnDemandWorkforceArtwork);
 const aws17SDKStencils=registerAws17Stencils('SDK',aws17SDKArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils,...aws17MigrationStencils,...aws17MobileServicesStencils,...aws17NetworkAndContentDeliveryStencils,...aws17OnDemandWorkforceStencils,...aws17SDKStencils]);
+const aws17SecurityIdentityAndComplianceStencils=registerAws17Stencils('Security Identity and Compliance',aws17SecurityIdentityAndComplianceArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils,...aws17MigrationStencils,...aws17MobileServicesStencils,...aws17NetworkAndContentDeliveryStencils,...aws17OnDemandWorkforceStencils,...aws17SDKStencils,...aws17SecurityIdentityAndComplianceStencils]);
 const aws17GroupFrames=new Map(aws17GroupsFrames.map(([id,name,width,height,top,fill,stroke,lineWidth,dash,badge])=>[
  'AWS17 / Groups: '+id,{name,width,height,top,fill,stroke,lineWidth,dash,badge},
 ]));
@@ -3018,6 +3019,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Security Identity and Compliance':[...aws17SecurityIdentityAndComplianceStencils.keys()],
  'AWS17 / SDK':[...aws17SDKStencils.keys()],
  'AWS17 / On-Demand Workforce':[...aws17OnDemandWorkforceStencils.keys()],
  'AWS17 / Network and Content Delivery':[...aws17NetworkAndContentDeliveryStencils.keys()],
