@@ -1162,7 +1162,7 @@ const androidFinalShapes=new Map([
  ['Textfield Disabled',174,30,'field',null,'#4d4d4d'],
  ['Textfield Normal',174,30,'field',null,'#999999'],
  ['Textfield Activated',174,30,'field',null,'#33b5e5'],
- ['Text Insertion Point',24,30,'caret',null,'#33b5e5'],
+ ['Text Insertion Point',20,30,'caret',null,null],
  ['Text Selection Handles',169,42,'handles','#33b5e5','#0099cc'],
  ['Time Picker (Bright)',150,230,'time','#f5f5f5','#222222'],
  ['Time Picker (Dark)',150,230,'time','#242b33','#ffffff'],
@@ -1209,9 +1209,12 @@ function drawAndroidFinalShape(template,style,dimensions){
    path('M136.5 5V25',{stroke:template.labelColor,'stroke-width':1}));
   group.append(tab);
  }else if(type==='field'){
-  group.append(rect(0,0,160,64,{fill:style.fill}),path('M3 45V56H157V45'));
+  const w=dimensions?.width??width,h=dimensions?.height??template.height;
+  group.append(path('M0 '+(h*5/6)+'V'+h+'H'+w+'V'+(h*5/6),{class:'android-textfield',transform:'scale('+160/w+' '+64/h+')','stroke-width':style['stroke-width']??1}));
  }else if(type==='caret'){
-  group.append(path('M80 3V38 M54 56L80 38L106 56Q80 67 54 56Z',{fill:style.stroke}));
+  const caret=svg('g',{class:'android-text-insertion-point',transform:'scale(8 '+64/30+')'});
+  caret.append(rect(0,10,20,20,{fill:'#0099cc'}),path('M10 0L20 10H0Z',{fill:'#33b5e5',stroke:'none'}));
+  group.append(caret);
  }else if(type==='handles'){
   group.append(rect(9,12,141,29,{fill:style.fill,opacity:.35}),path('M9 7V51m141-44v44'));
   group.append(path('M9 47L2 61H17Z M150 47L143 61H158Z',{fill:style.fill}));
@@ -3887,7 +3890,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const androidFinal=androidFinalShapes.get(name);
  if(androidFinal){
   const {width,height,fill,stroke}=androidFinal;
-  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:androidFinal.type==='tabs'?{name:androidTabCaptions,text:{Font:'Arial',Size:12,Bold:true}}:{}),...attributes};
+  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:androidFinal.type==='tabs'?{name:androidTabCaptions,text:{Font:'Arial',Size:12,Bold:true}}:androidFinal.type==='field'?{lineWidth:1}:{}),...attributes};
  }
  const widget=androidWidgets.get(name);
  if(widget)attributes={...widget,name:'',stroke:'#33b5e5',lineWidth:1,lineEnabled:name==='Android: Indeterminate Progress Bar',fillEnabled:false,...attributes};
