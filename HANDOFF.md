@@ -1038,3 +1038,5 @@ SysML Allocations local closing checkpoint, editor 317ab3c97c77. Restored Alloca
 SysML Requirements local opening checkpoint, editor e92e5cda61e0. Restored Requirement Diagram, Requirement and Test Case in pinned order. Edge verified previews, native bounds, independent field edits, search and JSON persistence. Next is Requirement Containment Relationship.
 
 SysML Requirements local Containment Relationship checkpoint, editor ba2afc56eb18. Restored the pinned Parent and two Child rectangles and native orthogonal containment connectors. Edge verified order, previews, nesting topology, attached movement, editing, search and JSON persistence. Next is Copy Dependency.
+
+SysML Requirements local Copy Dependency checkpoint, editor c428893197cc. Restored the pinned Slave and Master requirements and native dashed copy edge. Edge verified order, preview, attachment, movement, label editing, search and JSON persistence. Next is Master Callout.
