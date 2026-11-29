@@ -820,6 +820,15 @@ const atlassianModalDialogs=new Map([
   [196,125.5,10,7,"","#0A1E43","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":2,"wrap":true,"path":"M10 0L10 2.45L5 7L0 2.45L0 0L5 4.55Z"}],
  ]}],
 ]);
+// Draw.io v31.4.2 Sidebar-Atlassian.js Error message template.
+const atlassianErrorMessage='Atlassian: Error message';
+const atlassianErrorMessageTemplate={name:'Error message',width:340,height:150,parts:[
+ [0,0,150,20,'Issue','none','none','#596780',11,true,false,false,null,true,2,{wrap:true,font:'Arial'}],
+ [0,25,340,33,'IR-83','#ffffff','#4C9AFF','#000000',12,true,false,true,null,true,5,{strokeWidth:2,radius:2.97,font:'Arial'}],
+ [312,34.5,14,14,'','#97A0AF','none',null,12,false,false,false,'atlassian-close',false,2],
+ [0,60,340,90,'The server did not respond','#ffffff','#DFE1E5','#596780',12,false,false,true,null,true,2,{shadow:true,strokeWidth:1,radius:.9,vertical:'top',top:5,font:'Arial'}],
+ [150,100,50,33,'Retry','#F1F2F4','none','#000000',12,false,false,true,null,true,2,{radius:2.97,font:'Arial'}],
+]};
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -827,7 +836,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
  if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianInlineMessage,atlassianCompositeKeys[13]];
- if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...atlassianAvatarSelects.keys()];
+ if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,...[...atlassianAvatarSelects.keys()].slice(2)];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
  return [kind];
@@ -1134,7 +1143,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -3711,7 +3720,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
