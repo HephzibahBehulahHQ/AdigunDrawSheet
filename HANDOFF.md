@@ -942,3 +942,5 @@ SysML Activities local No Buffer checkpoint, editor 9de0f451e567. Restored the p
 SysML Activities local Object Node checkpoint, editor afb3ad09c278. Restored both pinned variants in order. Edge verified the native object rectangle and action ports, editable multiline object and pin captions, connection anchors, search and JSON persistence. Next is Optional.
 
 SysML Activities local Optional checkpoint, editor 601b1cf1d761. Restored the pinned action with two editable stereotype connectors and the activity frame with its bold act caption and editable external stereotype. Edge verified catalog order, previews, native edges, frame attachment, edits, search and JSON persistence. Next is Overwrite.
+
+SysML Activities local Overwrite checkpoint, editor b55c6476e736. Restored the pinned action with two editable overwrite stereotype connectors. Edge verified order, preview, ports, arrow direction, attachment, independent label edits, search and JSON persistence. Next is Parameter Set.
