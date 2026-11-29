@@ -461,6 +461,7 @@ const activeDirectoryKeys=activeDirectoryFiles.map(([name,file,width,height,poin
  libraryImageEntries.set(key,{name,url,width,height,points,svg:true,captionBelow:true,sourceSize:true});
  return key;
 });
+const atlassianLegacyImages=new Set(Object.values(atlassianLegacySvg));
 const atlassianLegacyLogos=[
  ['Atlassian','Atlassian_Logo.svg',66,66],
  ['Bamboo','Bamboo_Logo.svg',64,74],
@@ -481,7 +482,8 @@ const atlassianLegacyLogos=[
  ['Trello','Trello_Logo.svg',70,70],
 ].map(([name,file,width,height])=>{
  const key='Atlassian: '+name;
- libraryImageEntries.set(key,{name,url:diagramAssetBase+'atlassian/'+file,width,height,svg:true});
+ const image=atlassianLegacySvg[file];
+ libraryImageEntries.set(key,{name,url:image,image,width,height,sourceSize:true,captionBelow:true});
  return key;
 });
 const atlassianAppData=[
@@ -3795,6 +3797,10 @@ async function insertLibraryShape(kind,point){
  }
  const clipart=libraryImageEntries.get(kind);
  if(!clipart){insert(kind,point?.x,point?.y,{},point);return;}
+ if(clipart.image){
+  insert(kind,point?.x,point?.y,{name:'',image:clipart.image,width:clipart.width,height:clipart.height,aspectLocked:true},point);
+  return;
+ }
  const destination=pages[page];
  try{
   const response=await fetch(clipart.url,{signal:AbortSignal.timeout(10000)});
@@ -5511,6 +5517,7 @@ async function downloadPdf(){
 }
 const imageTypes=['image/png','image/jpeg','image/webp'];
 function diagramImage(value){
+ if(atlassianLegacyImages.has(value))return true;
  return typeof value==='string'&&value.length<=850000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
 async function makeDiagramImage(file,allowLibrarySvg=false,preservePng=false){
