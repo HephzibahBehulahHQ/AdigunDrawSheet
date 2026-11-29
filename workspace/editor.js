@@ -1114,20 +1114,23 @@ function androidSelectionTable(template){
 }
 function drawAndroidSelection(node,style){
  const {radio}=androidSelection.get(node.kind);
- const group=svg('g',{class:'android-selection'});
+ const width=node.width??165,height=node.height??50;
+ const group=svg('g',{class:'android-selection',transform:'scale('+160/width+' '+64/height+')'});
  const color=node.text?.['Font Color']||style.stroke;
- group.append(svg('rect',{width:160,height:64,fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']}));
+ const stroke=style.stroke;
+ group.append(svg('rect',{width,height,fill:style.fill,stroke:'none','pointer-events':'all'}));
  for(let row=0;row<4;row++){
-  const y=8+row*16,selected=node.table.cells[row*2+1]==='1';
-  const options={fill:'none',stroke:color,'stroke-width':.9};
+  const middle=(row+.5)*height/4;
+  const y=middle-.25;
+  const selected=node.table.cells[row*2+1]==='1';
+  const options={fill:'none',stroke,'stroke-width':style['stroke-width']};
   if(radio){
-   group.append(svg('ellipse',{cx:9,cy:y,rx:4.4,ry:3.3,...options}));
-   if(selected)group.append(svg('ellipse',{cx:9,cy:y,rx:2.6,ry:2,fill:color}));
+   group.append(svg('circle',{cx:5,cy:y,r:2.5,...options,fill:selected?color:'none'}));
   }else{
-   group.append(svg('rect',{x:5,y:y-3,width:8,height:6,...options}));
-   if(selected)group.append(svg('path',{d:`M6 ${y}L8 ${y+1.5}L12 ${y-2}`,...options}));
+   group.append(svg('rect',{x:2.5,y:y-2.5,width:5,height:5,...options}));
+   if(selected)group.append(svg('path',{d:'M6.5 '+(y-1.5)+'L4.5 '+(y+1.5)+'L3.75 '+(y+.5),...options}));
   }
-  const caption=svg('text',{x:19,y:y+2.8,fill:color,'font-size':8,'font-family':'system-ui'});
+  const caption=svg('text',{x:12,y:middle,fill:color,'font-size':node.text?.Size??8,'font-family':'Arial, sans-serif','dominant-baseline':'central'});
   caption.textContent=node.table.cells[row*2];group.append(caption);
  }
  return group;
@@ -3214,7 +3217,8 @@ function stencilPreview(shape){
  }
  const selection=androidSelection.get(shape);
  if(selection){
-  el.append(drawAndroidSelection({kind:shape,table:androidSelectionTable(selection)},{fill:'var(--sub)',stroke:'#33b5e5','stroke-width':1}));
+  el.append(drawAndroidSelection({kind:shape,table:androidSelectionTable(selection)},{fill:'none',stroke:'#33b5e5','stroke-width':1}));
+  el.setAttribute('viewBox','-4 -6 168 76');
   return el;
  }
  const clipart=libraryImageEntries.get(shape);
@@ -3628,7 +3632,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   attributes={width,height:androidControls.get(name)?.label?height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:androidControls.get(name)?.label?10:12,'Font Color':textColor,...(androidSectionHeaders.has(name)?{Alignment:'Left'}:{})},...attributes};
  }
  const selection=androidSelection.get(name);
- if(selection)attributes={width:200,height:112,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{'Font Color':'#33b5e5'},...attributes};
+ if(selection)attributes={width:165,height:50,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{Size:8,'Font Color':'#33b5e5'},...attributes};
  const badge=androidBadges.get(name);
  if(badge){
   const size=badge.size*1.5;
