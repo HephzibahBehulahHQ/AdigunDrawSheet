@@ -669,7 +669,18 @@ const atlassianCompositeData=[
  ["Compact text field",3,290,58,[[0,0,240,20,"Details","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,290,33,"eg. ATP, VOSS etc","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"radius":2.9699999999999998,"strokeWidth":2,"font":"Arial"}]]],
  ["Text field",4,290,65,[[0,0,240,20,"Details","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,290,40,"eg. ATP, VOSS etc","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"radius":3.5999999999999996,"strokeWidth":2,"font":"Arial"}]]],
  ["Text field with placeholder text",1,290,58,[[0,0,240,20,"Form label","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,290,33,"Banana bread","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"radius":2.9699999999999998,"strokeWidth":2,"font":"Arial"}]]],
- ["Text field with tooltip",1,480,80,[[0,0,240,20,"Selected help","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"","#ffffff","#4C9AFF",null,12,true,false,true,null,true,5],[300,0,180,80,"Not greatThe best password is hard to guess. Try again.",null,"#DFE1E5",null,12,true,false,true,null,true,15]]],
+ // Draw.io v31.4.2 Sidebar-Atlassian.js field tooltip examples.
+ ["Text field with tooltip",1,480,80,[
+  [0,0,240,20,"Selected help","none","none","#596780",11,true,true,false,null,true,2,{font:"Arial"}],
+  [0,25,290,33,"","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{font:"Arial",radius:2.97,strokeWidth:2}],
+  [300,0,180,80,"Not great\nThe best password is hard to guess. Try again.","#ffffff","#DFE1E5","#000000",12,true,false,true,null,true,15,{font:"Arial",radius:.8,strokeWidth:1,shadow:true,wrap:true,vertical:"top",top:10,captionStyles:[["Not great",{"font-weight":"700"}]]}],
+ ]],
+ ["Text field with tooltip",2,500,60,[
+  [0,0,240,20,"Hover Icon Help","none","none","#596780",11,true,true,false,null,true,2,{font:"Arial"}],
+  [0,25,290,33,"Sally Hanson","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{font:"Arial",radius:2.97,strokeWidth:2}],
+  [256,32.5,18,18,"i","#6554C0","none","#ffffff",12,false,true,false,"ellipse",true,2,{font:"Arial"}],
+  [300,0,200,60,"Some issues are not available due to the field configuration.","#ffffff","#DFE1E5","#000000",12,true,false,true,null,true,15,{font:"Arial",radius:.6,strokeWidth:1,shadow:true,wrap:true,vertical:"top",top:10,captionStyles:[["field configuration.",{fill:"#4c9aff"}]]}],
+ ]],
  ["Text field",5,290,58,[[0,0,240,20,"Your name","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"Sally Lu","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5]]],
  ["Text field with required fields",1,290,58,[[0,0,240,20,"Requirements*","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"Design, eating, drinking","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5]]],
  ["Disabled text field",1,290,58,[[0,0,240,20,"Guests","none","none","#B3BAC5",11,true,true,false,null,true,4],[0,25,290,33,"Kris Wesley","#F7F8F9","#DEE1E6","#B3BAC5",12,true,false,true,null,true,5]]],
@@ -3955,7 +3966,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
