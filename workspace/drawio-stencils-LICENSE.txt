@@ -217,3 +217,5 @@ Office Devices stencil artwork from the pinned draw.io bundle, JGraph Holdings L
 Office Security stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Office Servers stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Office Services stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
