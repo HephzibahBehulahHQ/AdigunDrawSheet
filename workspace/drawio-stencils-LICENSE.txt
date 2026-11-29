@@ -281,3 +281,5 @@ ArchiMate 4 Application stencil artwork from the pinned draw.io bundle, JGraph H
 ArchiMate 4 Technology stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 ArchiMate 4 Implementation stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+ArchiMate 3.2 Generic stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
