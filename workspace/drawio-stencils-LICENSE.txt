@@ -345,3 +345,5 @@ BPMN participants stencil artwork from the pinned draw.io bundle, JGraph Holding
 BPMN Events stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN Gateways stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+SysML Model Notes stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
