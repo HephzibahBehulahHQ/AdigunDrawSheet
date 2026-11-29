@@ -1138,13 +1138,16 @@ const androidSplitBars=new Map([
 const androidContextualText=template=>({Alignment:'Left',Left:34,Size:12,Font:'Arial',Bold:true,'Font Color':template.textColor==='#ffffff'?'#ffffff':'#000000'});
 const androidBarTemplate=kind=>androidContextBars.get(kind)||androidSplitBars.get(kind);
 const androidSpinners=new Map([
- ['Spinner Normal',110,null,'#999999','#e4eaf0'],
- ['Spinner Focused',110,null,'#33b5e5','#e4eaf0'],
- ['Spinner Disabled Focused',117,'#207585','#999999','#ffffff'],
- ['Spinner Disabled Focused Bright',117,'#ccf2ff','#cccccc','#666666'],
- ['Spinner Pressed',117,'#33b5e5','#aaeeff','#ffffff'],
- ['Spinner Pressed Bright',117,'#33b5e5','#666666','#ffffff'],
-].map(([name,width,fill,mark,textColor])=>['Android: '+name,{width,height:30,fill,mark,textColor}]));
+ ['Spinner Normal',null,'#999999'],
+ ['Spinner Focused',null,'#33b5e5'],
+ ['Spinner Disabled Focused','#207585','#999999','#33b5e5','#ffffff',true],
+ ['Spinner Disabled Focused Bright','#ccf2ff','#cccccc','#88c5f5','#666666'],
+ ['Spinner Pressed','#33b5e5','#aaeeff','#33b5e5','#ffffff'],
+ ['Spinner Pressed Bright','#33b5e5','#666666','#33b5e5','#ffffff'],
+].map(([name,fill,mark,stroke=mark,textColor,bold=false])=>[
+ 'Android: '+name,{width:fill?117:110,height:fill?28:10,fill,mark,stroke,textColor,bold},
+]));
+const androidSpinnerText=spinner=>({Size:12,Font:'Arial',Bold:spinner.bold,...(spinner.fill?{}:{Vertical:'Bottom',Bottom:-8}),...(spinner.textColor?{'Font Color':spinner.textColor}:{})});
 const androidFinalShapes=new Map([
  ['Status bar (portrait)',184,28,'status','#000000','#ffffff'],
  ['Status bar (landscape)',320,28,'status','#000000','#ffffff'],
@@ -2665,9 +2668,16 @@ function geometry(kind,style,chamfer,data,dimensions){
  if(androidFinal)return drawAndroidFinalShape(androidFinal,style);
  const spinner=androidSpinners.get(shape);
  if(spinner){
-  const group=svg('g',{opacity:style.opacity??1});
-  group.append(svg('rect',{width:160,height:64,rx:7,fill:style.fill==='none'?'transparent':style.fill,stroke:spinner.fill?style.stroke:'none','stroke-width':style['stroke-width']}));
-  group.append(svg('path',{d:'M8 55H151 M138 40H151V53Z',stroke:style.stroke,fill:style.stroke,'stroke-width':2}));
+  const width=dimensions?.width??spinner.width,height=dimensions?.height??spinner.height;
+  const group=svg('g',{class:'android-spinner-control',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
+  const composite=Boolean(spinner.fill);
+  group.append(svg('rect',{width,height,rx:composite?Math.min(width,height)*.15:0,fill:composite?style.fill:'transparent',stroke:composite?style.stroke:'none','stroke-width':style['stroke-width']}));
+  const left=composite?3*width/117:0,right=composite?113*width/117:width;
+  const bottom=composite?24*height/28:height;
+  const size=Math.min((right-left)/10,composite?20*height/28:height);
+  const mark=composite?spinner.mark:style.stroke;
+  group.append(svg('path',{d:'M'+left+' '+bottom+'H'+right,stroke:mark,'stroke-width':1}),
+   svg('path',{d:'M'+(right-size)+' '+bottom+'L'+right+' '+(bottom-size)+'V'+bottom+'Z',fill:mark,stroke:mark,'stroke-width':1}));
   return group;
  }
  if(androidSectionHeaders.has(shape)){
@@ -3416,7 +3426,7 @@ function stencilPreview(shape){
  const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidBarTemplate(shape),detail=androidDetailShapes.get(shape),spinner=androidSpinners.get(shape),androidFinal=androidFinalShapes.get(shape);
  const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)?{fill:'#33b5e5',stroke:'#33b5e5','stroke-width':1}:androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5','stroke-width':1}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
- const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke,'stroke-width':template.lineWidth??style['stroke-width']}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'none'}:style);
+ const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke,'stroke-width':template.lineWidth??style['stroke-width']}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.stroke,'stroke-width':1}:detail?{...style,fill:detail.fill,stroke:'none'}:style);
  const searchPanel=iosSearchPanels.get(shape);
  const messagePanel=iosMessagePanels.get(shape);
  const iosMiscPreview=iosMiscStencils.get(shape);
@@ -3486,8 +3496,11 @@ function stencilPreview(shape){
   el.append(captions);
  }
  if(spinner){
-  const label=svg('text',{x:80,y:38,fill:spinner.textColor,'font-size':16,'text-anchor':'middle'});
-  label.textContent='Item';el.append(label);
+  const ratio=160/spinner.width,height=spinner.height*ratio;
+  const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
+  fit.append(outline,shapeLabel({kind:shape,name:'Item',width:spinner.width,height:spinner.height,text:androidSpinnerText(spinner)},spinner.width/160,spinner.height/64,true));
+  el.replaceChildren(fit);
+  return el;
  }
 
  if(Object.hasOwn(generalConnectors,shape)&&generalConnectors[shape].caption){
@@ -3853,7 +3866,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   attributes={width,height,name:split?(contextBar.firstLabel||'Contextual')+'\nAction':'Action',fill,lineEnabled:false,text,...attributes};
  }
  const spinner=androidSpinners.get(name);
- if(spinner)attributes={width:spinner.width,height:spinner.height,name:'Item',fill:spinner.fill||'#1a1a1a',fillEnabled:Boolean(spinner.fill),stroke:spinner.mark,text:{Size:12,'Font Color':spinner.textColor},...attributes};
+ if(spinner)attributes={width:spinner.width,height:spinner.height,name:'Item',fill:spinner.fill||'#1a1a1a',fillEnabled:Boolean(spinner.fill),stroke:spinner.stroke,lineWidth:1,text:androidSpinnerText(spinner),...attributes};
  const androidFinal=androidFinalShapes.get(name);
  if(androidFinal){
   const {width,height,fill,stroke}=androidFinal;
