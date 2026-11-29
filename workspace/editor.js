@@ -236,6 +236,43 @@ const arrowStencilData=[
  ["U Turn Up Arrow",97,62,[[1,null,null,null,"path","M97 0 L97 30 A30 30 0 0 1 33 30 L46 30 L23 0 L0 30 L13 30 A32 32 0 0 0 45 62 L65 62 A30 30 0 0 1 53 59 A30 30 0 0 0 78 30 L78 0 Z"]]],
 ];
 const arrowStencils=registerStencils('Arrows',arrowStencilData);
+// Connection constraints from the pinned arrows.xml stencil bundle.
+const arrowPorts={
+ "Arrow Down":[[0.5,0],[0.5,1]],
+ "Arrow Left":[[0,0.5],[1,0.5]],
+ "Arrow Right":[[0,0.5],[1,0.5]],
+ "Arrow Up":[[0.5,0],[0.5,1]],
+ "Bent Left Arrow":[[0.85,1],[0,0.29]],
+ "Bent Right Arrow":[[0.15,1],[1,0.29]],
+ "Bent Up Arrow":[[0.71,0],[0,0.82]],
+ "Callout Double Arrow":[[0.5,0],[0.5,1]],
+ "Callout Quad Arrow":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Callout Up Arrow":[[0.5,0]],
+ "Chevron Arrow":[[0.31,0.5],[1,0.5]],
+ "Circular Arrow":[[0.12,0.64],[0.794,1]],
+ "Jump-in Arrow 1":[[0,0.024],[0.657,1]],
+ "Jump-in Arrow 2":[[1,0.024],[0.343,1]],
+ "Left and Up Arrow":[[0,0.71],[0.71,0]],
+ "Left Sharp Edged Head Arrow":[[0,0.5],[1,0.5]],
+ "Notched Signal-in Arrow":[[0.13,0.5],[1,0.5]],
+ "Quad Arrow":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Right Notched Arrow":[[0.13,0.5],[1,0.5]],
+ "Sharp Edged Arrow":[[0,0.5],[1,0.5]],
+ "Signal-in Arrow":[[0,0.5],[1,0.5]],
+ "Slender Left Arrow":[[0,0.5],[1,0.5]],
+ "Slender Two Way Arrow":[[0,0.5],[1,0.5]],
+ "Slender Wide Tailed Arrow":[[0,0.5],[0.8,0.5]],
+ "Striped Arrow":[[0,0.5],[1,0.5]],
+ "Stylised Notched Arrow":[[0.13,0.5],[1,0.5]],
+ "Triad Arrow":[[0,0.72],[1,0.72],[0.5,0]],
+ "Two Way Arrow Horizontal":[[0,0.5],[1,0.5]],
+ "Two Way Arrow Vertical":[[0.5,0],[0.5,1]],
+ "U Turn Arrow":[[0.12,1],[0.792,0.71]],
+ "U Turn Down Arrow":[[0.91,1],[0.237,1]],
+ "U Turn Left Arrow":[[0,0.76],[0,0.1]],
+ "U Turn Right Arrow":[[1,0.76],[1,0.1]],
+ "U Turn Up Arrow":[[0.91,0],[0.237,0]],
+};
 const flowchartStencils=registerStencils('Flowchart',[
  ["Annotation 1",50,98,[[0,null,null,null,"path","M50 0 L0 0 L0 98 L50 98"]]],
  ["Annotation 2",100,98,[[0,null,null,null,"path","M100 0 L50 0 L50 98 L100 98"],[0,null,null,null,"path","M0 49 L50 49"]]],
@@ -3567,7 +3604,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const vertical=navigation.name.endsWith('Vertical');
   const length=navigation.name.endsWith('Landscape')||vertical?320:185;
   attributes={width:vertical?30:length,height:vertical?length:30,fill:'#1a1a1a',stroke:'#999999',lineWidth:2,name:'',...attributes};
- }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...(basicStencils.has(name)?{fill:'#ffffff',stroke:'#000000'}:{}),...attributes};
+ }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...(basicStencils.has(name)||arrowStencils.has(name)?{fill:'#ffffff',stroke:'#000000'}:{}),...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
   const {width,height,aspectLocked,doubleOutline}=advancedPrimitives[name];
@@ -3643,7 +3680,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
- else if(basicStencils.has(node.kind)&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
+ else if((basicStencils.has(node.kind)||arrowStencils.has(node.kind))&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
  const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind==='Horizontal Container'){
@@ -4021,7 +4058,8 @@ function closestLibraryAnchor(node,target){
  }).flat():null;
  const listPorts=node.kind==='Advanced List Item'?[[0,.5],[1,.5]]:null;
  const basic=basicStencils.get(node.kind);
- const points=rowPorts??listPorts??(basic?basicPorts[basic.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
+ const arrow=arrowStencils.get(node.kind);
+ const points=rowPorts??listPorts??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
