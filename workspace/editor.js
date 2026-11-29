@@ -3723,7 +3723,15 @@ const archimate3Business=new Map(archimate3BusinessArtwork.map((entry,index,rows
 const archimate3Application=new Map(archimate3ApplicationArtwork.map((entry,index,rows)=>['ArchiMate 3.2 Application: '+entry.name+(rows.some(other=>other!==entry&&other.name===entry.name)?(entry.element?' (element)':' (icon)'):''),entry]));
 const archimate3Technology=new Map(archimate3TechnologyArtwork.map((entry,index,rows)=>['ArchiMate 3.2 Technology: '+entry.name+(rows.some(other=>other!==entry&&other.name===entry.name)?(entry.element?' (element)':' (icon)'):''),entry]));
 const archimate3Implementation=new Map(archimate3ImplementationArtwork.map((entry,index,rows)=>['ArchiMate 3.2 Implementation: '+entry.name+(rows.some(other=>other!==entry&&other.name===entry.name)?(entry.element?' (element)':' (icon)'):''),entry]));
-const networkVectorStencils=new Map([...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const archimate2NameCounts=new Map();
+const archimate2Palette=new Map(archimate2Artwork.map((entry,index,rows)=>{
+ const count=(archimate2NameCounts.get(entry.name)??0)+1;
+ archimate2NameCounts.set(entry.name,count);
+ const duplicate=rows.some(other=>other!==entry&&other.name===entry.name);
+ return ['ArchiMate 2.1: '+entry.name+(duplicate?' ('+count+')':''),entry];
+}));
+const archimate2Edges=[...archimate2Palette].filter(([,entry])=>entry.edge);
+const networkVectorStencils=new Map([...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3939,7 +3947,7 @@ const archimate3Relationships=new Map(archimate3RelationshipsArtwork.map(entry=>
  const suffix=entry.name==='Access'||entry.name==='Association'?' ('+count+')':'';
  return ['ArchiMate 3.2 Relationship: '+entry.name+suffix,entry];
 }));
-const archimateRelationships=new Map([...archimate4Relationships,...archimate3Relationships]);
+const archimateRelationships=new Map([...archimate4Relationships,...archimate3Relationships,...archimate2Edges]);
 const archimateRelationshipEdges=new Map();
 for(const [kind,entry] of archimateRelationships){
  const {style,width,height}=entry;
@@ -3953,6 +3961,7 @@ for(const [kind,entry] of archimateRelationships){
  }
 }
 const libraryShapes={
+ 'ArchiMate 2.1':[...archimate2Palette.keys()],
  'Archimate 3.2 / Implementat...':[...archimate3Implementation.keys()],
  'Archimate 3.2 / Implementation and Migration':[...archimate3Implementation.keys()],
  'Archimate 3.2 / Technology':[...archimate3Technology.keys()],
@@ -7074,8 +7083,8 @@ function stencilPreview(shape){
  if(relationship){
   const {width,height}=relationship;
   if(relationship.edge){
-   const preview=svg('svg',{viewBox:'-6 -18 '+(width+12)+' 34','aria-hidden':'true'});
-   const spec=archimateRelationshipEdges.get(shape),attributes={d:'M0 0H'+width,fill:'none'};
+   const preview=svg('svg',{viewBox:'-6 -18 '+(width+12)+' '+(height+34),'aria-hidden':'true'});
+   const spec=archimateRelationshipEdges.get(shape),attributes={d:height?'M0 0V'+(height/2)+'H'+width+'V'+height:'M0 0H'+width,fill:'none'};
    styleIbmCloudConnector(attributes,spec,preview);preview.append(svg('path',attributes));
    for(const label of spec.labels){
     const caption=svg('text',{x:width*(label.x+1)/2,y:-7,fill:'#000000','font-size':12,'text-anchor':label.x<0?'start':'end'});
