@@ -3115,7 +3115,10 @@ const gcpCategoriesStencils=new Map(gcpCategoriesArtwork.map(([id,name,tags,widt
 const gcpCoreProductsStencils=new Map(gcpCoreProductsArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,label])=>[
  'GCP Core Products: '+id,{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,label,aspectLocked:true},
 ]));
-const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils]);
+const gcpGeneralIconsStencils=new Map(gcpGeneralIconsArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,label],index)=>[
+ 'GCP / General Icons: '+id+' '+(index+1),{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,label,aspectLocked:true},
+]));
+const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3181,6 +3184,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP / General Icons':[...gcpGeneralIconsStencils.keys()],
  'GCP / Product Cards':[...gcpProductCards.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
