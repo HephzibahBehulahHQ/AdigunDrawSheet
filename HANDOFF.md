@@ -918,3 +918,5 @@ SysML Activities local opening checkpoint, editor 13b0cb8b3dc0. Restored Action,
 SysML Activities local parameter and operator checkpoint, editor 5b4d8a5ca27e. Restored Activity Parameter Node and both Control Operator variants in pinned order. Edge verified the three parameter ports, source previews and bounds, lower anchor, caption edits, search and JSON persistence. Parameter port artwork scales with the frame on resize. Decision Node follows.
 
 SysML Activities local Decision Node checkpoint, editor 67e55353756a. Restored the pinned diamond, three native branches, open arrow placement and editable guard captions. Edge verified order, preview, source positions and anchors, guard editing, search and JSON persistence. Exact elbow routing after moving endpoints remains open. Flow Final follows.
+
+SysML Activities local Flow Final checkpoint, editor b6b5744f4814. Restored the pinned 40x40 circle-and-cross with 2-unit strokes, eight anchors, and editable external caption. Edge verified order, preview, geometry, north anchor, editing, search and JSON persistence. Fork Node follows.
