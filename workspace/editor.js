@@ -3750,7 +3750,8 @@ const bpmnGeneralGroup='BPMN 2.0 General: Group';
 const bpmnTasks=new Map([...bpmnTaskArtwork,...bpmnTypedTaskArtwork,...bpmnSubprocessTaskArtwork,...bpmnEventSubprocessArtwork,...bpmnCallActivityArtwork].map((entry,index,rows)=>[
  'BPMN 2.0 Tasks: '+entry.name+(rows.some(row=>row!==entry&&row.name===entry.name)?(entry.task.markers.includes('subprocess')?' (with subprocess)':' (task)'):''),entry,
 ]));
-const networkVectorStencils=new Map([...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
+const bpmnChoreographies=new Map(bpmnChoreographyTaskArtwork.map(entry=>['BPMN 2.0 Choreographies: '+entry.name,entry]));
+const networkVectorStencils=new Map([...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -4250,7 +4251,7 @@ const libraryShapes={
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
   'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys(),...bpmnMessageFlows.keys()],
  'BPMN 2.0 Tasks':[...bpmnTasks.keys()],
- 'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
+ 'BPMN 2.0 Choreographies':[...bpmnChoreographies.keys()],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
  'BPMN 2.0 Gateways':['Exclusive Gateway','Parallel Gateway','Inclusive Gateway','Event-Based Gateway','Complex Gateway'],
 };
@@ -5837,7 +5838,29 @@ function drawBpmnTask(icon,style,data,dimensions){
  markers.forEach((name,index)=>appendBpmnTaskMarker(surface,name,start+14*index,y,line,fill));
  return surface;
 }
+function drawBpmnChoreography(icon,style,data,dimensions){
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ const {top,bottom,radius,markers}=icon.choreography,lower=height-bottom,arc=Math.min(radius,top,bottom,width/2);
+ const defaults=new Map(icon.fields),values=new Map(data);
+ const value=key=>values.get(key)??defaults.get(key);
+ const paint=key=>/^(?:#[0-9a-f]{6}|none)$/i.test(value(key))?value(key):defaults.get(key);
+ const line=paint('Line color'),body=paint('Activity fill');
+ const surface=svg('svg',{width:160,height:64,viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',opacity:style.opacity??1});
+ const upperPath='M0 '+top+'V'+arc+'Q0 0 '+arc+' 0H'+(width-arc)+'Q'+width+' 0 '+width+' '+arc+'V'+top+'Z';
+ const lowerPath='M0 '+lower+'H'+width+'V'+(height-arc)+'Q'+width+' '+height+' '+(width-arc)+' '+height+'H'+arc+'Q0 '+height+' 0 '+(height-arc)+'Z';
+ surface.append(svg('path',{d:upperPath,fill:paint('Top fill'),stroke:line}),
+  svg('rect',{y:top,width,height:Math.max(0,lower-top),fill:body,stroke:line}),
+  svg('path',{d:lowerPath,fill:paint('Bottom fill'),stroke:line}));
+ for(const [key,center] of [['Top participant',top/2],['Activity',(top+lower)/2],['Bottom participant',lower+bottom/2]]){
+  const label=svg('text',{x:width/2,y:center,'font-size':12,'text-anchor':'middle','dominant-baseline':'central',fill:'#000000'});
+  label.textContent=value(key);surface.append(label);
+ }
+ const start=width/2-7*markers.length;
+ markers.forEach((name,index)=>appendBpmnTaskMarker(surface,name,start+14*index,lower-14.5,line,body));
+ return surface;
+}
 function drawVendorIcon(icon,style,data,dimensions){
+ if(icon.choreography)return drawBpmnChoreography(icon,style,data,dimensions);
  if(icon.task)return drawBpmnTask(icon,style,data,dimensions);
  if(icon===bpmnGeneralGroupArtwork){
   const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
@@ -9349,6 +9372,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(bpmnChoreographies.has(node.kind)){editShapeData(node);return;}
  if(salesforceComponents.has(node.kind)){editShapeData(node);return;}
  if(mockupText.get(node.kind)?.type==='bar'){editShapeData(node);return;}
  if(mockupNavigation.get(node.kind)?.fields.length){editShapeData(node);return;}

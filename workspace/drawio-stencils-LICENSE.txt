@@ -331,3 +331,5 @@ BPMN subprocess and transaction tasks stencil artwork from the pinned draw.io bu
 BPMN event subprocesses stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN call activities stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN choreography tasks stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
