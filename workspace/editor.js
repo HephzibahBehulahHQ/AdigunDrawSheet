@@ -2987,7 +2987,8 @@ const aws17DeveloperToolsStencils=registerAws17Stencils('Developer Tools',aws17D
 const aws17GameDevelopmentStencils=registerAws17Stencils('Game Development',aws17GameDevelopmentArtwork);
 const aws17GeneralStencils=registerAws17Stencils('General',aws17GeneralArtwork);
 const aws17GroupBadges=registerAws17Stencils('Groups',aws17GroupsArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges]);
+const aws17InternetOfThingsStencils=registerAws17Stencils('Internet of Things',aws17InternetOfThingsArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils]);
 const aws17GroupFrames=new Map(aws17GroupsFrames.map(([id,name,width,height,top,fill,stroke,lineWidth,dash,badge])=>[
  'AWS17 / Groups: '+id,{name,width,height,top,fill,stroke,lineWidth,dash,badge},
 ]));
@@ -3010,6 +3011,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Internet of Things':[...aws17InternetOfThingsStencils.keys()],
  'AWS17 / Groups':[...aws17GroupFrames.keys()],
  'AWS17 / General':[...aws17GeneralStencils.keys()],
  'AWS17 / Game Development':[...aws17GameDevelopmentStencils.keys()],
