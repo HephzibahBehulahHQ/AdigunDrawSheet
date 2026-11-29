@@ -1814,6 +1814,8 @@ function drawDiagramComposite(template,style,data){
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
    group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...paint}),
     svg('path',{class:'atlassian-button-mark',d:mark,fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+  }else if(type==='mxgraph.mscae.intune.subscription_portal'){
+   group.append(svg('path',{class:'atlassian-subscription-portal',d:'M1.8 89.95A1.4 1.4 0 0 1 0.2 88.05L2.4 79.85A1.3 1.3 0 0 1 3.9 79.45L10.6 86.05A1.3 1.3 0 0 1 9.8 87.95ZM8 70.25A3 3 0 0 1 8 66.95L62.5 12.55A3 3 0 0 1 65.4 12.55L77.8 24.95A3 3 0 0 1 77.8 27.55L23.3 82.35A3 3 0 0 1 20.3 82.35ZM69 8.85A3 3 0 0 1 69 5.85L73.2 2.05A10 10 0 0 1 82 1.05A15 15 0 0 1 89.1 7.85A10 10 0 0 1 88.6 15.95L84.1 20.95A3 3 0 0 1 81.2 20.95Z',...paint,transform:'translate('+x+' '+y+') scale('+w/90.08+' '+h/90.07+')'}));
   }else if(layout?.iosIcon){
    const icon=svg('g',{transform:'translate('+x+' '+y+') scale('+w/160+' '+h/64+')'});
    icon.append(drawIosArtwork(iosIcons.get('iOS Icon: '+layout.iosIcon),paint));group.append(icon);
@@ -1888,8 +1890,6 @@ function drawDiagramComposite(template,style,data){
    if(type==='checkbox'||type==='close'){
     const d=type==='checkbox'?`M${x+w*.2} ${y+h*.5}l${w*.22} ${h*.22}l${w*.38} ${-h*.42}`:`M${x+w*.25} ${y+h*.25}l${w/2} ${h/2}m0 ${-h/2}l${-w/2} ${h/2}`;
     group.append(svg('path',{d,fill:'none',stroke:'#ffffff','stroke-width':1.5,'stroke-linecap':'round'}));
-   }else if(type==='mxgraph.mscae.intune.subscription_portal'){
-    group.append(svg('path',{d:`M${x} ${y+h*.2}H${x+w}V${y+h}H${x}Z M${x} ${y+h*.44}H${x+w}`,fill:'none',stroke:color||'#596780','stroke-width':1.2}));
    }
   }
   if(!editable)continue;
