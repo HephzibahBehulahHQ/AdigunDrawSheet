@@ -2654,10 +2654,19 @@ function geometry(kind,style,chamfer,data,dimensions){
   return group;
  }
  if(androidBadges.has(shape)){
-  const artwork=svg('g',{opacity:style.opacity??1});
-  artwork.append(svg('rect',{x:2,y:1,width:156,height:62,rx:5,...style}));
-  artwork.append(svg('ellipse',{cx:80,cy:20,rx:20,ry:9,fill:'#a5c5d3'}));
-  artwork.append(svg('path',{d:'M35 55V49C38 31 122 31 125 49V55Z',fill:'#a5c5d3'}));
+  // All six pinned sidebar entries reference contact_badge_focused.
+  const width=dimensions?.width??64,height=dimensions?.height??64;
+  const artwork=svg('g',{class:'android-contact-badge',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
+  const fill=style.fill??'#2d5462';
+  artwork.append(svg('rect',{width,height,fill,stroke:style.stroke??'#2f7d9a','stroke-width':style['stroke-width']??1}));
+  const glyph=svg('g',{transform:'scale('+width/100+' '+height/100+')'});
+  glyph.append(
+   svg('path',{d:'M10 100A30 30 0 0 1 35 70A35 35 0 0 0 65 70A30 30 0 0 1 90 100Z',fill:'#3c6373'}),
+   svg('circle',{cx:50,cy:40,r:29,fill:'#3c6373'}),
+   svg('path',{d:'M30 50H70A22 22 0 0 1 30 50Z',fill}),
+   svg('path',{d:'M80 100L100 80V100Z',fill:'#33b5e5'})
+  );
+  artwork.append(glyph);
   return artwork;
  }
  const contextBar=androidBarTemplate(shape);
@@ -3085,6 +3094,12 @@ function decorateRelationEdge(group,path,relation){
  }
 }
 function stencilPreview(shape){
+ if(androidBadges.has(shape)){
+  const preview=svg('svg',{viewBox:'-4 -4 72 72','aria-hidden':'true'});
+  const fit=svg('g',{transform:'scale(.4 1)'});
+  fit.append(geometry(shape,{}));preview.append(fit);
+  return preview;
+ }
  const buttonTemplate=androidControls.get(shape);
  if(buttonTemplate?.label){
   const {width,height,label,fill,stroke,textColor,lineWidth}=buttonTemplate;
@@ -3228,8 +3243,8 @@ function stencilPreview(shape){
   el.append(svg('image',{x:(160-width)/2,y:(64-height)/2,width,height,href:clipart.url}));
   return el;
  }
- const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidBarTemplate(shape),badge=androidBadges.get(shape),detail=androidDetailShapes.get(shape),spinner=androidSpinners.get(shape),androidFinal=androidFinalShapes.get(shape);
- const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:badge?{fill:'#294353',stroke:'#33b5e5','stroke-width':3}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)||androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
+ const control=androidControls.get(shape)||androidSectionHeaders.get(shape),contextBar=androidBarTemplate(shape),detail=androidDetailShapes.get(shape),spinner=androidSpinners.get(shape),androidFinal=androidFinalShapes.get(shape);
+ const style=control?{fill:control.fill,stroke:control.stroke||'none','stroke-width':control.lineWidth*2}:contextBar?{fill:contextBar.fill,stroke:'none'}:androidNavigationStencils.has(shape)?{fill:'#1a1a1a',stroke:'#999999','stroke-width':2}:androidProgress.has(shape)||androidQuickscroll.has(shape)?{fill:'#33b5e5',stroke:'#66d5f5'}:{fill:'var(--sub)',stroke:'var(--green)','stroke-width':3};
  const template=tableTemplate(shape);
  const outline=template?drawTable({kind:shape,name:template.title||'Table',table:{...template,cells:miscTableCells(template)}},{...style,fill:template.fillEnabled===false?'none':template.fill||style.fill,stroke:template.stroke||style.stroke}):geometry(shape,androidFinal?{fill:androidFinal.fill||'none',stroke:androidFinal.stroke||'none'}:spinner?{fill:spinner.fill||'none',stroke:spinner.mark,'stroke-width':2}:detail?{...style,fill:detail.fill,stroke:'#8c9ca7','stroke-width':1}:style);
  const searchPanel=iosSearchPanels.get(shape);
@@ -3635,8 +3650,8 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(selection)attributes={width:165,height:50,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{Size:8,'Font Color':'#33b5e5'},...attributes};
  const badge=androidBadges.get(name);
  if(badge){
-  const size=badge.size*1.5;
-  attributes={width:size,height:size,name:'',fill:'#294353',stroke:'#33b5e5',aspectLocked:true,...attributes};
+  const {size}=badge;
+  attributes={width:size,height:size,name:'',fill:'#2d5462',stroke:'#2f7d9a',lineWidth:1,...attributes};
  }
  const contextBar=androidBarTemplate(name);
  if(contextBar){
