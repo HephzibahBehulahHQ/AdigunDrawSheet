@@ -864,3 +864,5 @@ SysML Blocks local Package checkpoint, editor 006c277ff8e1. Restored the 300x135
 SysML Blocks local standalone Property checkpoint, editor 1548e8014f70. Restored the pinned 100x80 stacked card with right-aligned multiplicity, bold name, thin divider, value and additional text. Edge verified order, preview, insertion, edits, search and JSON persistence. Automatic stack reflow remains open. The next Property variant follows.
 
 SysML Blocks local initial-value Property checkpoint, editor 393aa167fe31. Restored the nested 250x160 composition and standalone 100x100 card in pinned order. Edge verified previews, source geometry, containment, initial value edits, search and JSON persistence. Automatic child-row reflow remains open. Property Specific Type follows.
+
+SysML Blocks local Property Specific Type checkpoint, editor 763ec74db699. Restored the pinned 300x70 normal-distribution and 100x70 integer variants with editable captions and values. Edge verified order, previews, thin dividers, insertion, edits, search and JSON persistence. Automatic row reflow remains open. The second Dependency follows.
