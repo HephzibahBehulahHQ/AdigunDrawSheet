@@ -980,3 +980,5 @@ SysML Interactions local Combined Fragment checkpoint, editor a3758478145a. Rest
 SysML Interactions local State Invariant / Continuations checkpoint, editor 6e2c1f28c9f9. Restored the decoded :Y header, resizable continuation capsule, bold editable condition and native attached dashed stems. Edge verified order, geometry, resize, attachments, editing, search and JSON persistence. Next is Coregion.
 
 SysML Interactions local Coregion checkpoint, editor c69af2f571f6. Restored the pinned brackets, lifeline, junctions and two editable incoming dashed messages. Edge verified order, preview, geometry, attached movement, message edits, search and JSON persistence. Next is Creation/Destruction Event.
+
+SysML Interactions local Creation/Destruction Event checkpoint, editor 807dfeedb670. Restored two editable participants, the activation bar, native messages and dashed stem ending in the pinned X marker. Edge verified order, preview, six attached edges, marker, movement, edits, search and JSON persistence. Next is Duration Constraint.
