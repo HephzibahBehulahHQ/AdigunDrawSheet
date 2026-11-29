@@ -249,3 +249,5 @@ Rack IBM stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and
 Rack Oracle stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Veeam Auxiliary stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Veeam Data Center stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
