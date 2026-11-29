@@ -2900,7 +2900,33 @@ const mockupNavigation=new Map([
   fill:type==='pages'?'#999999':type.endsWith('teps')?'#666666':'#ffffff',
   stroke:type==='pages'?'#ddeeff':type.endsWith('teps')?'#c4c4c4':'#999999'},
 ]));
+const mockupText=new Map([
+ ['Link',150,30,'link','Link',{Underline:true,'Font Color':'#0000ff'}],
+ ['Horizontal Button Bar',500,25,'bar','',{}],
+ ...['NW','NE','SW','SE'].map(dir=>['Callout',200,100,dir,'Callout',{
+  Alignment:dir.endsWith('W')?'Left':'Right',Vertical:dir.startsWith('N')?'Top':'Bottom',
+ }]),
+ ['Sticky Note',200,200,'note','Note Line 1\nNote Line 2\nNote Line 3',{}],
+ ['Bulleted List',150,135,'plain','-Line 1\n-Line 2\n-Line 3\n-Line 4',{Alignment:'Left',Vertical:'Top'}],
+ ['Text Box',150,30,'box','Line 1',{Alignment:'Left',Left:-4}],
+ ['Captcha',150,50,'captcha','fG2yQ23',{Size:25}],
+ ['Alphanumeric',450,50,'plain','0-9 A B C D E F G H I J K L M N O P Q R S T U V W X Y Z',{Underline:true,'Font Color':'#0000ff'}],
+ ['Paragraph of Text',250,470,'plain','Use this space to describe the proposed design, summarize the decisions behind it, and record any open questions for review.',
+  {Size:12,Alignment:'Left',Vertical:'Top',Font:'Helvetica'}],
+].map(([name,width,height,type,label,text])=>{
+ const callout=name==='Callout';
+ const filled=callout||['bar','note','box','captcha'].includes(type);
+ return ['Mockup Text: '+name+(callout?' ('+type+')':''),{
+  name,width,height,type,label,text:{Size:17,'Font Color':'#666666',...text},
+  fill:type==='note'?'#ffffcc':filled?'#ffffff':'none',stroke:callout||filled?type==='note'?'#f62e00':'#666666':'none',
+  fields:type==='bar'?[...mockupButtonFields,['Selected button','1']]:callout?[['Direction',type],['Style','Line']]:
+   type==='captcha'?[['Pattern color','#88aaff']]:[],
+ }];
+}));
+const mockupButtonBarFrame='Mockup Text: Button Bar Frame';
+mockupMiscFrames.add(mockupButtonBarFrame);
 const libraryShapes={
+ 'Mockup Text':[...mockupText.keys()],
  'Mockup Navigation':[...mockupNavigation.keys()],
  'Mockup Misc':[...mockupMisc.keys()],
  'Mockup Markup':[...mockupMarkup.keys()],
@@ -4306,6 +4332,49 @@ function drawMockupNavigation(template,style,data,dimensions=template){
  }
  return group;
 }
+function mockupCalloutDirection(template,data){
+ const direction=data?.find(([name])=>name==='Direction')?.[1]?.trim().toUpperCase();
+ return ['NW','NE','SW','SE'].includes(direction)?direction:template.type;
+}
+function drawMockupText(template,style,data,dimensions=template){
+ const {type,fields}=template;
+ const {width:w,height:h}=dimensions;
+ const group=svg('g',{transform:`scale(${160/w} ${64/h})`,opacity:style.opacity??1});
+ const path=(d,fill='none',stroke=style.stroke)=>group.append(svg('path',{d,fill,stroke,'stroke-width':style['stroke-width']??1}));
+ const value=key=>data?.find(([name])=>name===key)?.[1]??fields.find(([name])=>name===key)?.[1];
+ group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
+ if(template.name==='Callout'){
+  const direction=mockupCalloutDirection(template,data);
+  const left=direction.endsWith('W'),top=direction.startsWith('N'),start=left?0:w,ledge=left?70:w-70,y=top?25.5:h;
+  const box=value('Style').trim().toLowerCase();
+  if(box==='rectangle'||box==='rounded rectangle'){
+   group.append(svg('rect',{x:left?0:w-70,y:top?0:h-25.5,width:70,height:25.5,rx:box==='rectangle'?0:6.375,
+    fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']??1}));
+   path(`M${left?35:w-35} ${top?25.5:h-25.5}L${w-start} ${top?h:0}`);
+  }else path(`M${start} ${y}H${ledge}L${w-start} ${top?h:0}`);
+ }else if(type==='note'){
+  path(`M${.03*w} ${.07*h}L${.89*w} ${.06*h}A${2.81*w} ${2.92*h} 1 0 0 ${.99*w} ${.98*h}L${.09*w} ${.99*h}A${2.81*w} ${2.92*h} 1 0 1 ${.03*w} ${.07*h}Z`,style.fill,'none');
+  path(`M${.28*w} 0H${.59*w}L${.6*w} ${.12*h}L${.28*w} ${.13*h}Z`,style.stroke,'none');
+ }else if(['bar','box','captcha'].includes(type)){
+  group.append(svg('rect',{width:w,height:h,fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']??1}));
+  if(type==='captcha'){
+   const paint=value('Pattern color');
+   path(`M0 0H${.35*w}L${.55*w} ${.85*h}L${.4*w} ${.75*h}ZM${.7*w} ${.1*h}L${.95*w} ${.23*h}L${w} ${.4*h}V${h}H${.8*w}Z`,
+    /^#[0-9a-f]{6}$/i.test(paint)?paint:'#88aaff','none');
+  }
+  if(type==='bar'){
+   const buttonWidth=w/4;
+   const active=Math.min(4,Math.max(1,Math.trunc(Number(value('Selected button'))||1)));
+   for(let i=0;i<4;i++){
+    const x=i*buttonWidth,selected=i+1===active;
+    group.append(svg('rect',{x,width:buttonWidth,height:h,fill:selected?'#008cff':style.fill,stroke:selected?'#008cff':style.stroke}));
+    const label=svg('text',{x:x+buttonWidth/2,y:h/2,fill:selected?'#ffffff':'#0000ff','font-size':17,'text-anchor':'middle','dominant-baseline':'central'});
+    label.textContent=value('Button '+(i+1));group.append(label);
+   }
+  }
+ }
+ return group;
+}
 function geometry(kind,style,chamfer,data,dimensions){
  if(kind===mockupBreadcrumbFrame||kind===mockupBreadcrumbLabel)return svg('rect',{width:160,height:64,fill:'transparent'});
  if(kind==='Mockup Misc: Status Indicator')return svg('path',{...style,d:'M0 32H160',fill:'none'});
@@ -4341,6 +4410,8 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
 
  const shape=aliases[kind]||kind;
+ const mockText=mockupText.get(shape);
+ if(mockText)return drawMockupText(mockText,style,data,dimensions);
  const navigation=mockupNavigation.get(shape);
  if(navigation)return drawMockupNavigation(navigation,style,data,dimensions);
  const misc=mockupMisc.get(shape);
@@ -5373,6 +5444,16 @@ function stencilPreview(shape){
   }
   el.append(fit);return el;
  }
+ const mockText=mockupText.get(shape);
+ if(mockText){
+  const {width:w,height:h,label,text}=mockText;
+  const width=Math.min(160,64*w/h),height=width*h/w;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(drawMockupText(mockText,mockText));
+  if(label)fit.append(shapeLabel({kind:shape,name:label,width:w,height:h,text},w/160,h/64));
+  el.append(fit);
+  return el;
+ }
  const navigation=mockupNavigation.get(shape);
  if(navigation){
   const width=Math.min(160,64*navigation.width/navigation.height),height=width*navigation.height/navigation.width;
@@ -6059,6 +6140,12 @@ async function insertLibraryShape(kind,point){
  }
 }
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
+ const mockText=mockupText.get(name);
+ if(mockText){
+  const {width,height,label,fill,stroke,text,fields}=mockText;
+  attributes={width,height,name:label,fill:fill==='none'?'#ffffff':fill,stroke:stroke==='none'?'#666666':stroke,text:{...text},lineWidth:1,fillEnabled:fill!=='none',lineEnabled:stroke!=='none',
+   data:fields.map(pair=>[...pair]),...attributes};
+ }
  const mockupNav=mockupNavigation.get(name);
  if(mockupNav){
   const {width,height,fill,stroke,fields}=mockupNav;
@@ -6287,6 +6374,21 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
  nodes.push(node);
+ if(mockText?.type==='bar'){
+  const containerId=ensureNodeId(node,nodes),fields=new Map(node.data),width=node.width/4;
+  const active=Math.min(4,Math.max(1,Math.trunc(Number(fields.get('Selected button'))||1)));
+  node.kind=mockupButtonBarFrame;
+  delete node.data;
+  for(let i=0;i<4;i++){
+   const picked=i+1===active;
+   const child={kind:'Rectangle',name:fields.get('Button '+(i+1))??'',x:x+i*width,y,width,height:node.height,
+    fill:picked?'#008cff':node.fill,stroke:picked?'#008cff':node.stroke,lineWidth:1,layerId,containerId,
+    text:{Font:'Arial',Size:17,'Font Color':picked?'#ffffff':'#0000ff','Word Wrap':true}};
+   ensureNodeId(child,nodes);nodes.push(child);
+  }
+  if(dropPoint)setShapeContainer(node,dropPoint);
+  selectShapes([node]);return;
+ }
  if(mockupNav?.type==='crumb'){
   const containerId=ensureNodeId(node,nodes),labels=node.data;
   node.kind=mockupBreadcrumbFrame;
@@ -6341,6 +6443,17 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy,preview=false){
+ const callout=mockupText.get(node.kind);
+ if(callout?.name==='Callout'){
+  const direction=mockupCalloutDirection(callout,node.data),width=node.width??200,height=node.height??100;
+  const x=direction.endsWith('W')?35:width-35,y=direction.startsWith('N')?12.75:height-12.75;
+  const fmt=node.text??{};
+  const label=svg('text',{class:'shape-label',transform:`translate(${160*x/width} ${64*y/height}) scale(${1/sx} ${1/sy})`,
+   fill:fmt['Font Color']??'#666666','font-family':fmt.Font??'Arial','font-size':fmt.Size??17,'font-weight':fmt.Bold?700:400,
+   'font-style':fmt.Italic?'italic':'normal','text-decoration':fmt.Underline?'underline':'none','text-anchor':'middle','dominant-baseline':'central'});
+  label.textContent=node.name;
+  return label;
+ }
  const banner=atlassianBanners.get(node.kind);
  if(banner){
   const left=node.text?.Left??19;
@@ -6704,6 +6817,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(mockupText.get(node.kind)?.type==='bar'){editShapeData(node);return;}
  if(mockupNavigation.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupMisc.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupGraphics.get(node.kind)?.fields.length){editShapeData(node);return;}
@@ -7102,7 +7216,9 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   g.append(frame);
  }
 
- if(toggles.has('Connection Arrows')){const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});for(const d of ['M75 -14l5 -8 5 8Z','M75 79l5 8 5 -8Z','M-14 27l-8 5 8 5Z','M174 27l8 5-8 5Z'])arrows.append(svg('path',{d}));g.append(arrows);}
+ const selectedBar=nodes[selected];
+ const insideSelectedBar=selectedBar?.kind===mockupButtonBarFrame&&selectedBar.nodeId===n.containerId;
+ if(toggles.has('Connection Arrows')&&!insideSelectedBar){const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});for(const d of ['M75 -14l5 -8 5 8Z','M75 79l5 8 5 -8Z','M-14 27l-8 5 8 5Z','M174 27l8 5-8 5Z'])arrows.append(svg('path',{d}));g.append(arrows);}
  g.onpointerdown=e=>{
   if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||n.locked||connectionSource||freehand||spacePan)return;
   const origin=canvasPoint(e);
@@ -7157,6 +7273,15 @@ function openShapeLink(node){
  const url=shapeLink(node.link);
  if(url)window.open(url,'_blank','noopener,noreferrer');
 }
+function mockupButtonBarButtons(node){
+ if(node.kind!==mockupButtonBarFrame||!node.nodeId)return [];
+ return pages[page].nodes.filter(child=>child.containerId===node.nodeId).sort((a,b)=>a.x-b.x);
+}
+function layoutMockupButtonBar(node,buttons){
+ if(!buttons.length)return;
+ const width=node.width/buttons.length;
+ buttons.forEach((child,index)=>Object.assign(child,{x:node.x+index*width,y:node.y,width,height:node.height}));
+}
 function editShapeGeometry(){
  const node=pages[page].nodes[selected];if(!node)return;
  const fields=[
@@ -7165,7 +7290,7 @@ function editShapeGeometry(){
  ].map(([key,label,value])=>{
   const row=property(label,value),input=row.lastChild;
   input.required=true;input.step='any';input.disabled=Boolean(node.locked);
-  input.min=['width','height'].includes(key)?12:-1000000;
+  input.min=key==='width'?12*Math.max(1,mockupButtonBarButtons(node).length):key==='height'?12:-1000000;
   input.max=1000000;
   return {key,row,input,value};
  });
@@ -7175,6 +7300,7 @@ function editShapeGeometry(){
   if(changes.length){
    checkpoint();
    for(const {key,input} of changes)node[key]=input.valueAsNumber;
+   layoutMockupButtonBar(node,mockupButtonBarButtons(node));
    render();
   }
   $('dialog').close();
@@ -7262,17 +7388,20 @@ function applyArrangeValue(active,label,initial,field){
  const key=({'Constrain Proportions':'aspectLocked','Flip Horizontal':'flipX','Flip Vertical':'flipY'})[label]||label.toLowerCase();
  const next=field.type==='checkbox'?field.checked:field.valueAsNumber;
  const size=key==='width'||key==='height';
- if(typeof next==='number'&&(!Number.isFinite(next)||(size&&next<12))){field.value=initial;return;}
+ const buttons=mockupButtonBarButtons(active),minWidth=12*Math.max(1,buttons.length);
+ if(typeof next==='number'&&(!Number.isFinite(next)||(size&&next<(key==='width'?minWidth:12)))){field.value=initial;return;}
  const previous=active[key]??initial;
  if(next===previous)return;
  checkpoint();
  if(active.aspectLocked&&key==='width')active.height=(active.height??64)*next/(active.width??160);
- if(active.aspectLocked&&key==='height')active.width=(active.width??160)*next/(active.height??64);
+ if(active.aspectLocked&&key==='height')active.width=Math.max(buttons.length?minWidth:0,(active.width??160)*next/(active.height??64));
  if(key==='x'||key==='y'){
   const delta=next-previous;
   for(const node of movingShapes(active))if(node!==active&&!node.locked)node[key]+=delta;
  }
- active[key]=next;render();
+ active[key]=next;
+ if(size)layoutMockupButtonBar(active,buttons);
+ render();
 }
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(t,()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
@@ -7333,7 +7462,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
@@ -7521,16 +7650,18 @@ function beginTransform(event,node,mode,hx=0,hy=0){
  event.stopPropagation();event.preventDefault();
  const width=node.width??160,height=node.height??64,angle=node.angle??0;
  drag={mode,id:event.pointerId,shape:node,origin,hx,hy,width,height,angle,x:node.x,y:node.y,before:snapshot(),original:{x:node.x,y:node.y,width:node.width,height:node.height,angle:node.angle,chamfer:node.chamfer}};
+ if(mode==='resize')drag.barButtons=mockupButtonBarButtons(node).map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
  canvas.setPointerCapture(event.pointerId);
 }
 function resizeBounds(state,point,lockAspect){
  const angle=state.angle*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
  const dx=point.x-state.origin.x,dy=point.y-state.origin.y;
  const dw=state.hx*(dx*cos+dy*sin),dh=state.hy*(-dx*sin+dy*cos);
- let width=Math.max(12,state.width+dw),height=Math.max(12,state.height+dh);
+ const minWidth=12*Math.max(1,state.barButtons?.length??0);
+ let width=Math.max(minWidth,state.width+dw),height=Math.max(12,state.height+dh);
  if(lockAspect){
   const factor=state.hx&&(!state.hy||Math.abs(dw/state.width)>=Math.abs(dh/state.height))?width/state.width:height/state.height;
-  const scale=Math.max(factor,12/state.width,12/state.height);
+  const scale=Math.max(factor,minWidth/state.width,12/state.height);
   width=state.width*scale;height=state.height*scale;
  }
  const shiftX=state.hx*(width-state.width)/2,shiftY=state.hy*(height-state.height)/2;
@@ -7616,7 +7747,9 @@ canvas.onpointermove=e=>{
  if(['resize','rotate','chamfer'].includes(drag.mode)){
   const point=canvasPoint(e);if(!point)return;
   if(!drag.moved&&Math.hypot(point.x-drag.origin.x,point.y-drag.origin.y)<1)return;
-  drag.moved=true;Object.assign(drag.shape,transformShape(drag,point,e.shiftKey));render();return;
+  drag.moved=true;Object.assign(drag.shape,transformShape(drag,point,e.shiftKey));
+  if(drag.barButtons)layoutMockupButtonBar(drag.shape,drag.barButtons.map(({child})=>child));
+  render();return;
  }
  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
  const point=canvasPoint(e);if(!point)return;
@@ -7658,7 +7791,11 @@ canvas.onpointercancel=e=>{
  else if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
  else if(drag.mode==='shape'&&drag.moved){for(const member of drag.members){member.node.x=member.x;member.node.y=member.y;}render();}
  else if(drag.mode==='marquee')drawing.querySelector('.selection-marquee')?.remove();
- else if(drag.moved&&drag.mode!=='pan'){Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});render();}
+ else if(drag.moved&&drag.mode!=='pan'){
+  Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});
+  for(const {child,...bounds} of drag.barButtons??[])Object.assign(child,bounds);
+  render();
+ }
  drag=null;drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
 };
 function pageBox(){
