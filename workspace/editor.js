@@ -1849,7 +1849,19 @@ const sapAnnotations=new Map([
   [0,0,125,16,'',edge,edge,null,10,false,false,false,'inline-edit-path',false,2,{strokeWidth:1.5,path:'M119 6L124.25 7.95L119 9.9Z'}],
  ]}]),
 ]);
-const diagramComposites=new Map([...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+// Draw.io v31.4.2 Sidebar-SAP.js Cloud Connector and wide Diagram Title.
+const sapEssentialsCloud='SAP Essentials: Cloud Connector';
+const sapWideDiagramTitle='SAP Essentials: Diagram Title (Wide)';
+const sapEssentialsCloudTemplate={name:'Cloud Connector',width:200,height:160,parts:[
+ [0,0,200,160,'','#FFFFFF','#0070F2',null,12,false,false,true,null,false,2,{radius:8,strokeWidth:1.5}],
+ [15,15,28,30,'SAP On-Premise\nSolutions','none','none','#000000',16,true,true,false,null,true,15,{image:"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0wLjUgLTAuNSAyNi4wODQgMjgiIGhlaWdodD0iMjgiIHdpZHRoPSIyNi4wODQiPiYjeGE7CSAgPHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3QwIHsgc3RvcC1jb2xvcjogcmdiKDM1LCAxNDksIDI1NSk7IH0gLnN0MSB7IHN0b3AtY29sb3I6IHJnYigwLCA4NywgMjEwKTsgfSA8L3N0eWxlPiYjeGE7CTxkZWZzPiYjeGE7CQk8bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHkyPSIyMy43OTIiIHgyPSIyMy4yNTYiIHkxPSIzLjQ3NCIgeDE9IjEuODY1IiBpZD0iQSI+JiN4YTsJCQk8c3RvcCBjbGFzcz0ic3QwIi8+JiN4YTsJCQk8c3RvcCBjbGFzcz0ic3QxIiBvZmZzZXQ9IjEiLz4mI3hhOwkJPC9saW5lYXJHcmFkaWVudD4mI3hhOwk8L2RlZnM+JiN4YTsJPHBhdGggZmlsbD0idXJsKCNBKSIgZD0iTTI0LjEwNCA4LjEwMmE0Ljk3IDQuOTcgMCAwIDEgMS4wNDIgMS41MzRjLjI5MS41NDkuNDM4IDEuMTUyLjQzOCAxLjgxdjExLjcyNWMwIDEuMjQxLS40MjEgMi4yNjUtMS4yNjIgMy4wNjgtLjgzOC44NDItMS44OCAxLjI2MS0zLjEyMSAxLjI2MUgzLjgyN2E0LjE4IDQuMTggMCAwIDEtMy4wNjgtMS4yNjFDLS4wODEgMjUuNDM2LS41IDI0LjQxMi0uNSAyMy4xNzFWMTEuNDQ0YzAtMS4zODcuNDkxLTIuNTAyIDEuNDc4LTMuMzQyTDkuNjM4LjU5NkE0LjUgNC41IDAgMCAxIDEyLjU5NC0uNSA0LjA5IDQuMDkgMCAwIDEgMTUuNDQ0LjU5NnptLTkuMzcgNy44MzZIMTAuMzV2OC43MTNoNC4zODR6bTcuNzgyLTQuNDk0YzAtLjQ3My0uMTQ3LS44NTktLjQzOC0xLjE1bC04LjY1OC03LjUwNmMtLjYyMS0uNDczLTEuMjYxLS40NzMtMS45MTggMGwtOC42NTUgNy41MDZjLS4yOTMuMjkzLS40MzguNjc3LS40MzggMS4xNTJ2MTEuNzI1YzAgLjQzOC4xMjguODAzLjM4NCAxLjA5NmExLjUzIDEuNTMgMCAwIDAgMS4wNC4zODRoMy42MTd2LTguNzEzYzAtLjgwMy4yNzQtMS40OC44MjEtMi4wMjcuNTg2LS41ODYgMS4yOC0uODc3IDIuMDgzLS44NzdoNC4zODRhMi42NiAyLjY2IDAgMCAxIDIuMDI3Ljg3N2MuNTQ5LjU0Ny44MjIgMS4yMjQuODIyIDIuMDI3djguNzEzaDMuNjE3Yy40MzggMCAuNzg0LS4xMjggMS4wNC0uMzg0LjE0NC0uMTQzLjI1Ny0uMzE0LjMzMy0uNTAzcy4xMTEtLjM5LjEwNi0uNTkzeiIvPiYjeGE7PC9zdmc+",font:'Arial',labelOutside:true,wrap:true}],
+ [86,65,50,50,'','#EDEFF0','#D5DADD',null,12,false,false,false,'sap-service-icon',false,2,{image:libraryImageEntries.get('SAP Foundational: Cloud Connector').url}],
+ [61,115,100,39,'Cloud\nConnector','none','none','#000000',12,false,false,false,null,true,2,{font:'Arial',wrap:true,vertical:'top',top:0}],
+]};
+const sapWideDiagramTitleTemplate={name:'Diagram Title',width:500,height:50,parts:[
+ [0,0,500,50,'Diagram Level L1\nText for short description of diagram which should not exceed 3 lines of texts.\nAdvice: Keep it short and simple and just explain what it is, not every single step of the flow.','none','none','#475E75',12,true,false,false,null,true,2,{font:'Arial',wrap:true,captionStyles:[['Diagram Level L1',{'font-weight':'700'}]]}],
+]};
+const diagramComposites=new Map([[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2605,7 +2617,7 @@ const libraryShapes={
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
- 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle],
+ 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -2706,7 +2718,10 @@ function drawDiagramComposite(template,style,data){
  let caption=0;
  for(const [x,y,w,h,initial,fill,stroke,color,size,left,bold,rounded,type,editable,padding,layout] of parts){
   const paint={fill:fill||'none',stroke:stroke||'none','stroke-width':layout?.strokeWidth??1.2,opacity:layout?.opacity??1};
-  if(layout?.image){
+  if(type==='sap-service-icon'){
+   const icon=drawSapIcon(layout.image,w,h,paint);
+   icon.setAttribute('transform','translate('+x+' '+y+')');group.append(icon);
+  }else if(layout?.image){
    group.append(svg('image',{x,y,width:w,height:h,href:layout.image}));
   }else if(type==='sap-legend-arrow'){
    const attributes={d:'M'+x+' '+y+'H'+(x+w),fill:'none'};
@@ -4533,7 +4548,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape===sapLegend||shape===sapDiagramTitle||sapEssentialsComposites.has(shape)||sapAnnotations.has(shape)||shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
+  if(shape===sapEssentialsCloud||shape===sapWideDiagramTitle||shape===sapLegend||shape===sapDiagramTitle||sapEssentialsComposites.has(shape)||sapAnnotations.has(shape)||shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
