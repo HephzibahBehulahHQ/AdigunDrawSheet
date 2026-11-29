@@ -1103,7 +1103,7 @@ const androidSectionHeaders=new Map([
  ['Focused, Bright','#99e5ff','#33b5e5','#4d4d4d'],
  ['Disabled focused, Bright','#99e5ff','#33b5e5','#b3b3b3'],
  ['Disabled, Bright','#ffffff','#ffffff','#b3b3b3'],
-].map(([name,fill,stroke,textColor])=>['Android: Section Header ('+name+')',{width:168.8,height:28,label:name.split(',')[0],fill,stroke,textColor,lineWidth:1}]));
+].map(([name,fill,stroke,textColor])=>['Android: Section Header ('+name+')',{width:168.8,height:16.88,label:name.split(',')[0],fill,stroke,textColor,lineWidth:1}]));
 function progressValue(data,key,fallback){
  const raw=data?.find(([name])=>name===key)?.[1];
  const value=raw?.trim()?Number(raw):NaN;
@@ -2670,7 +2670,11 @@ function geometry(kind,style,chamfer,data,dimensions){
   group.append(svg('path',{d:'M8 55H151 M138 40H151V53Z',stroke:style.stroke,fill:style.stroke,'stroke-width':2}));
   return group;
  }
- if(androidSectionHeaders.has(shape))return svg('rect',{width:160,height:64,...style});
+ if(androidSectionHeaders.has(shape)){
+  const header=androidSectionHeaders.get(shape);
+  const width=dimensions?.width??header.width,height=dimensions?.height??header.height;
+  return svg('rect',{width,height,...style,transform:'scale('+160/width+' '+64/height+')'});
+ }
  if(shape==='Android: Quick Contact'){
   const art=svg('g',{class:'android-quick-contact',opacity:style.opacity??1,transform:'scale('+160/150+' '+64/166.25+')'});
   const path=(d,fill,stroke='none',opacity=1)=>svg('path',{d,fill,stroke,opacity});
@@ -3266,14 +3270,14 @@ function stencilPreview(shape){
   fit.append(geometry(shape,{}));preview.append(fit);
   return preview;
  }
- const buttonTemplate=androidControls.get(shape);
+ const buttonTemplate=androidControls.get(shape)||androidSectionHeaders.get(shape);
  if(buttonTemplate?.label){
   const {width,height,label,fill,stroke,textColor,lineWidth}=buttonTemplate;
   const ratio=144/width;
   const preview=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
   const group=svg('g',{transform:'translate(8 '+(32-height*ratio/2)+') scale('+width*ratio/160+' '+height*ratio/64+')'});
   group.append(geometry(shape,{fill,stroke,'stroke-width':lineWidth},undefined,undefined,{width,height}));
-  group.append(shapeLabel({kind:shape,name:label,width,height,text:{Size:10,'Font Color':textColor}},width/160,height/64,true));
+  group.append(shapeLabel({kind:shape,name:label,width,height,text:{Size:10,'Font Color':textColor,...(androidSectionHeaders.has(shape)?{Alignment:'Left',Font:'Arial'}:{})}},width/160,height/64,true));
   preview.append(group);
   return preview;
  }
@@ -3833,7 +3837,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const control=androidControls.get(name)||androidSectionHeaders.get(name);
  if(control){
   const {width,height,label,fill,stroke,textColor,lineWidth}=control;
-  attributes={width,height:androidControls.get(name)?.label?height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:androidControls.get(name)?.label?10:12,'Font Color':textColor,...(androidSectionHeaders.has(name)?{Alignment:'Left'}:{})},...attributes};
+  attributes={width,height,name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:label?10:12,'Font Color':textColor,...(androidSectionHeaders.has(name)?{Alignment:'Left',Font:'Arial'}:{})},...attributes};
  }
  const selection=androidSelection.get(name);
  if(selection)attributes={width:165,height:50,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{Size:8,'Font Color':'#33b5e5'},...attributes};
@@ -3937,7 +3941,7 @@ function shapeLabel(node,sx,sy,preview=false){
  }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
- const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+8+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
  const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
