@@ -1002,3 +1002,5 @@ SysML State Machines local Exit Point checkpoint, editor 986acff60b4b. Restored 
 SysML State Machines local Final State checkpoint, editor 6bfed0cd6376. Restored the 40x40 ring, fixed 5-unit inset, eight anchors and optional editable caption on a white backing. Edge verified catalog order, previews, resize, anchors, caption edits, search and JSON persistence. Next are Deep and Shallow History.
 
 SysML State Machines local History checkpoint, editor 3a5ba8edb6f5. Restored Deep and Shallow History in pinned order with 40x40 outlines, editable H* and H labels at 18 units, and continuous ellipse anchors. Edge verified previews, bounds, anchors, editing, search and JSON persistence. Next is Initial Pseudo State.
+
+SysML State Machines local Initial and Junction Pseudo State checkpoint, editor 0baaacaf2344. Restored both pinned 40x40 solid ellipses in order with stroke-linked fill, continuous perimeter and white text. Edge verified previews, geometry, anchors, editing, search and JSON persistence. Next is Receive Signal Action.
