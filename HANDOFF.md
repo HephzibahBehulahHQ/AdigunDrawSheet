@@ -1056,3 +1056,5 @@ SysML Requirements local Verify checkpoint, editor 85dd518a7b4c. Restored Verify
 SysML Requirements local Refine checkpoint, editor e3c47514595d. Restored Refine Dependency and both pinned Refine Callout layouts. Edge verified source order, previews, native attachment, movement, multiline editing, name search and JSON persistence. Next is Trace Dependency.
 
 SysML Requirements local Trace checkpoint, editor 0e600344099e. Restored Trace Dependency and both adjacent callouts, retaining the pinned Refine Callout title for the TracedFrom variant. Edge verified source order, previews, native attachment, movement, edits, search and JSON persistence.
+
+SysML Profiles local opening checkpoint, editor d407fae93648. Restored Stereotype, Metaclass, Profile and Model Library in pinned order. Edge verified previews, native bounds, fixed tab on resize, multiline edits, search and JSON persistence. Next is Extension.
