@@ -974,3 +974,5 @@ SysML Interactions local Lifeline checkpoint, editor 462053641960. Restored the 
 SysML Interactions local Execution Specification checkpoint, editor b0988dfe44ab. Restored both decoded variants with independently editable header and execution node and attached dashed stems. Edge verified order, geometry, movement, captions, search and JSON persistence. Next is Interaction Use.
 
 SysML Interactions local Interaction Use checkpoint, editor 8abbd6115810. Restored the pinned 160x60 frame, 40-unit tab, bold ref caption and centered Interaction3. Edge verified order, defaults, resize alignment, attachment, independent caption and tab edits, search and JSON persistence. Next is Combined Fragment.
+
+SysML Interactions local Combined Fragment checkpoint, editor a3758478145a. Restored the pinned sequence and alt frames, three lifelines, dashed operand divider, and native message connectors with distinct editable guards and captions. Edge verified catalog order, previews, nesting, seven edges, attached movement, edits, search and JSON persistence. Next is State Invariant / Continuations.
