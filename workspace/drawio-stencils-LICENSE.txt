@@ -225,3 +225,25 @@ Office Sites stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd
 Office Users stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 OpenStack Blue stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack General stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack APC stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Cisco stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Dell stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack F5 stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack HP stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Aruba Gateways stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Aruba Security stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Aruba Switches stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack IBM stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack Oracle stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.

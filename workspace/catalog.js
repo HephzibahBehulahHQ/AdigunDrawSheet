@@ -469,7 +469,7 @@ const catalog = {
     "Rack / Dell",
     "Rack / F5",
     "Rack / HP",
-    "Rack / HPE Aruba / Gateways...",
+    "Rack / HPE Aruba / Gateways and Controllers",
     "Rack / HPE Aruba / Security",
     "Rack / HPE Aruba / Switches",
     "Rack / IBM",
