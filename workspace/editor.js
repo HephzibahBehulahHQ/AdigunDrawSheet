@@ -634,6 +634,13 @@ for(const [kind,name,width,height,,image] of sapUserClientNodes){
 const sapComponentsUserClients='SAP Components: User and Application Clients';
 const sapComponentsLegend='SAP Components: Legend';
 const sapComponentsLegendRows=[50,70,90,110];
+const sapComponentsSolutionBoxes=new Map([
+ ['SAP Components: SAP On-Premise Solution Box',{label:'SAP On-Premise\nSolutions',width:28,height:30,image:sapEssentialsComposites.get('SAP Essentials: SAP On-Premise Solution Box').parts[1][15].image}],
+ ['SAP Components: SAP Cloud Solutions',{label:'SAP Cloud\nSolutions',width:34,height:22,image:'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0wLjUgLTAuNSAyOCAxOC40MTIiIGhlaWdodD0iMTguNDEyIiB3aWR0aD0iMjgiPiYjeGE7CSAgPHN0eWxlIHR5cGU9InRleHQvY3NzIj4uc3QwIHsgc3RvcC1jb2xvcjogcmdiKDM1LCAxNDksIDI1NSk7IH0gLnN0MSB7IHN0b3AtY29sb3I6IHJnYigwLCA4NywgMjEwKTsgfSA8L3N0eWxlPiYjeGE7CTxkZWZzPiYjeGE7CQk8bGluZWFyR3JhZGllbnQgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiIHkyPSIyMi4wMDgiIHgyPSIxNC44NjkiIHkxPSIyLjExMyIgeDE9IjIuMDM5IiBpZD0iQSI+JiN4YTsJCQk8c3RvcCBjbGFzcz0ic3QwIi8+JiN4YTsJCQk8c3RvcCBjbGFzcz0ic3QxIiBvZmZzZXQ9IjEiLz4mI3hhOwkJPC9saW5lYXJHcmFkaWVudD4mI3hhOwk8L2RlZnM+JiN4YTsJPHBhdGggZmlsbD0idXJsKCNBKSIgZD0iTTUuOTAzIDYuMDQ3QzYuNDM0IDIuMzQ1IDkuNjE5LS41IDEzLjQ2Ny0uNWMyLjgwMSAwIDUuMjQ3IDEuNTA2IDYuNTc3IDMuNzQ5aC4xMjRjNC4wNDkgMCA3LjMzMSAzLjI4MiA3LjMzMSA3LjMzMXMtMy4yODIgNy4zMzEtNy4zMzEgNy4zMzFoLTQuMDU0Yy0uMDg3IDAtLjE3My0uMDAyLS4yNTktLjAwNS0uMDc4LjAwMy0uMTU1LjAwNS0uMjMzLjAwNUg1LjQzMmMtMy4yNzYgMC01LjkzMi0yLjY1Ni01LjkzMi01LjkzMnMyLjY1Ni01LjkzMiA1LjkzMi01LjkzMnpNMTMuNDY3IDIuM2MtMi42NzQgMC00Ljg0MiAyLjE2OC00Ljg0MiA0Ljg0MmE0Ljk0IDQuOTQgMCAwIDAgLjAwNi4yMzggMS40IDEuNCAwIDAgMS0xLjM5OCAxLjQ2N2gtMS44Yy0xLjczIDAtMy4xMzIgMS40MDItMy4xMzIgMy4xMzJzMS40MDIgMy4xMzIgMy4xMzIgMy4xMzJoMTAuMTlhMy4xNCAzLjE0IDAgMCAwIC4xNi0uMDA0IDEuMzkgMS4zOSAwIDAgMSAuMTMxIDBjLjA2Ny4wMDMuMTM0LjAwNC4yMDIuMDA0aDQuMDU0YTQuNTMgNC41MyAwIDEgMCAwLTkuMDYyaC0uOTc3YTEuNCAxLjQgMCAwIDEtMS4yODMtLjg0QzE3LjE2MSAzLjQ5NCAxNS40NTIgMi4zIDEzLjQ2NyAyLjN6IiBmaWxsLXJ1bGU9ImV2ZW5vZGQiLz4mI3hhOzwvc3ZnPg=='}],
+]);
+for(const [kind,{width,height,image}] of sapComponentsSolutionBoxes){
+ libraryImageEntries.set(kind+' icon',{name:kind+' icon',width,height,image,url:image,sourceSize:true});
+}
 const sapComponentsClientFrame='SAP Components: Client frame';
 const sapComponentsClientNodes=[
  {kind:sapUserClientNodes[0][0],name:'User',x:65,y:0,width:48,height:48,image:sapUserClientNodes[0][5],aspectLocked:true,text:{Size:12}},
@@ -2704,7 +2711,7 @@ const libraryShapes={
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
  'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols,sapHttpsProtocol,sapUserStore],
- 'SAP / Components':[sapEssentialsImage,sapComponentsUserClients,sapComponentsLegend],
+ 'SAP / Components':[sapEssentialsImage,sapComponentsUserClients,sapComponentsLegend,...sapComponentsSolutionBoxes.keys()],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -3717,6 +3724,10 @@ function drawMockupForm(template,style,data){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ if(sapComponentsSolutionBoxes.has(kind)){
+  const {width,height}=dimensions??{width:200,height:70};
+  return svg('rect',{width:160,height:64,rx:1600/width,ry:640/height,...style});
+ }
  if(kind===sapComponentsLegend)return svg('rect',{width:160,height:64,...style});
  if(kind===sapComponentsClientFrame){
   const {width,height}=dimensions??{width:170,height:140},radius=Math.min(width,height)*.025;
@@ -4491,6 +4502,18 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ const solutionBox=sapComponentsSolutionBoxes.get(shape);
+ if(solutionBox){
+  const {label,width,height,image}=solutionBox;
+  const preview=svg('svg',{viewBox:'-2 -2 204 74','aria-hidden':'true'});
+  preview.append(svg('rect',{width:200,height:70,rx:10,fill:'#ffffff',stroke:'#0070F2','stroke-width':2}),
+   svg('image',{x:15,y:(70-height)/2,width,height,href:image,preserveAspectRatio:'none'}));
+  for(const [index,line] of label.split('\n').entries()){
+   const text=svg('text',{x:30+width,y:31+index*19,fill:'#000000','font-family':'Arial','font-size':16,'font-weight':'bold'});
+   text.textContent=line;preview.append(text);
+  }
+  return preview;
+ }
  if(shape===sapComponentsLegend){
   const preview=svg('svg',{viewBox:'0 0 210 130','aria-hidden':'true'});
   const label=(value,x,y,size,fill,bold=false)=>{
@@ -4947,7 +4970,7 @@ function movingShapes(node){
 function setShapeContainer(node,point){
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
- const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
+ const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||sapComponentsSolutionBoxes.has(candidate.kind)||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
   (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
@@ -5125,6 +5148,22 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ const solutionBox=sapComponentsSolutionBoxes.get(kind);
+ if(solutionBox){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const {label,width,height,image}=solutionBox;
+  const frame={kind,name:'',x,y,width:200,height:70,fill:'#ffffff',stroke:'#0070F2',lineWidth:2,layerId};
+  ensureNodeId(frame,nodes);nodes.push(frame);
+  const child={fill:'#ffffff',fillEnabled:false,lineEnabled:false,layerId,containerId:frame.nodeId};
+  const icon={...child,kind:kind+' icon',name:'',x:x+15,y:y+(70-height)/2,width,height,image,aspectLocked:true};
+  const caption={...child,kind:'Text',name:label,x:x+22+width,y:y+12,width:170-width,height:46,
+   text:{Alignment:'Left',Size:16,Font:'Arial',Bold:true,'Font Color':'#000000','Word Wrap':false}};
+  for(const node of [icon,caption]){ensureNodeId(node,nodes);nodes.push(node);}
+  selectShapes([frame]);return;
+ }
  if(kind===sapComponentsLegend){
   checkpoint();
   const current=pages[page],{nodes}=current;
