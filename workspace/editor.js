@@ -630,6 +630,60 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcpNetworkingIconsStencils=gcpNetworkingIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Networking"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2NetworkingIconsStencils=gcp2NetworkingIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Networking (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcp2OperationsIconsStencils=gcp2OperationsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Operations"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcp2AnalyticsIconsStencils=gcp2AnalyticsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Analytics"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcp2ServerlessIconsStencils=gcp2ServerlessIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Serverless"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpComputeIconsStencils=gcpComputeIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Compute"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2ComputeIconsStencils=gcp2ComputeIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Compute (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpAiIconsStencils=gcpAiIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / AI and Machine Learning"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2AiIconsStencils=gcp2AiIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / AI and Machine Learning (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
 const dynamics365SubAppStencils=dynamics365SubAppArtwork.map(([id,name,tags,width,height,points,image])=>{
  const kind='Dynamics365 / Sub App: '+id;
  libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true});
@@ -3115,7 +3169,10 @@ const gcpCategoriesStencils=new Map(gcpCategoriesArtwork.map(([id,name,tags,widt
 const gcpCoreProductsStencils=new Map(gcpCoreProductsArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,label])=>[
  'GCP Core Products: '+id,{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,label,aspectLocked:true},
 ]));
-const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils]);
+const gcpGeneralIconsStencils=new Map(gcpGeneralIconsArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,label],index)=>[
+ 'GCP / General Icons: '+id+' '+(index+1),{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,label,aspectLocked:true},
+]));
+const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3162,7 +3219,8 @@ const gcpOperations=registerGcpCellTemplates('GCP / Operations',gcpOperationsArt
 const gcpNetworking=registerGcpCellTemplates('GCP / Networking',gcpNetworkingArtwork);
 const gcpCiCd=registerGcpCellTemplates('GCP / CI - CD',gcpCiCdArtwork);
 const gcpExpandedProductCards=registerGcpCellTemplates('GCP / Expanded Product Cards',gcpExpandedProductCardsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards]);
+const gcpProductCards=registerGcpCellTemplates('GCP / Product Cards',gcpProductCardsArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
@@ -3180,6 +3238,17 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / Networking':gcpNetworkingIconsStencils,
+ 'GCP Icons / Networking (GCP2)':gcp2NetworkingIconsStencils,
+ 'GCP Icons / Operations':gcp2OperationsIconsStencils,
+ 'GCP Icons / Analytics':gcp2AnalyticsIconsStencils,
+ 'GCP Icons / Serverless':gcp2ServerlessIconsStencils,
+ 'GCP Icons / Compute':gcpComputeIconsStencils,
+ 'GCP Icons / Compute (GCP2)':gcp2ComputeIconsStencils,
+ 'GCP Icons / AI and Machine Learning':gcpAiIconsStencils,
+ 'GCP Icons / AI and Machine Learning (GCP2)':gcp2AiIconsStencils,
+ 'GCP / General Icons':[...gcpGeneralIconsStencils.keys()],
+ 'GCP / Product Cards':[...gcpProductCards.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
@@ -4827,7 +4896,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   const iconId=zone.style.shape?.split('.').at(-1);
-  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId];
+  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
@@ -6765,7 +6834,7 @@ async function insertLibraryShape(kind,point){
  const clipart=libraryImageEntries.get(kind);
  if(!clipart){insert(kind,point?.x,point?.y,{},point);return;}
  if(clipart.image){
-  insert(kind,point?.x,point?.y,{name:cumulus?.label??'',image:clipart.image,width:clipart.width,height:clipart.height,aspectLocked:true,...(cumulus?{text:{Size:Number(cumulus.style.fontSize),'Font Color':cumulus.style.fontColor,Alignment:'Center',Vertical:'Middle'}}:{})},point);
+  insert(kind,point?.x,point?.y,{name:clipart.captionStyle?clipart.label:(cumulus?.label??''),image:clipart.image,width:clipart.width,height:clipart.height,aspectLocked:true,...(clipart.captionStyle?{text:{...clipart.captionStyle}}:cumulus?{text:{Size:Number(cumulus.style.fontSize),'Font Color':cumulus.style.fontColor,Alignment:'Center',Vertical:'Middle'}}:{})},point);
   return;
  }
  const destination=pages[page];
