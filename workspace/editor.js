@@ -663,6 +663,16 @@ const sapAreaShapes=new Map([
  ['SAP Area: Gray area dashed',{fill:'#F5F6F7',stroke:'#475E75',pattern:'Dashed',dash:'12 12'}],
  ['SAP Area: Gray area dotted',{fill:'#F5F6F7',stroke:'#475E75',pattern:'Dotted',dash:'1.5 3'}],
  ['SAP Area: Stacked gray area',{member:'SAP Area: Gray area'}],
+ ['SAP Area: White area with slate outline',{fill:'#ffffff',stroke:'#475E75',pattern:'Solid'}],
+ ['SAP Area: White area with dashed slate outline',{fill:'#ffffff',stroke:'#475E75',pattern:'Dashed',dash:'12 12'}],
+ ['SAP Area: White area with dotted slate outline',{fill:'#ffffff',stroke:'#475E75',pattern:'Dotted',dash:'1.5 3'}],
+ ['SAP Area: Stacked white area with slate outline',{member:'SAP Area: White area with slate outline'}],
+ ...[
+  ['Blue bar','#EBF8FF','#0070F2'],
+  ['White bar with blue outline','#ffffff','#0070F2'],
+  ['Gray bar','#F5F6F7','#475E75'],
+  ['White bar with slate outline','#ffffff','#475E75'],
+ ].map(([name,fill,stroke])=>['SAP Area: '+name,{fill,stroke,pattern:'Solid',width:111,height:20,radius:8}]),
 ]);
 const sapAreaStackOffsets=[8,0];
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
@@ -3783,8 +3793,9 @@ function drawMockupForm(template,style,data){
 }
 function geometry(kind,style,chamfer,data,dimensions){
  if(sapAreaShapes.has(kind)){
-  const {width,height}=dimensions??{width:160,height:160};
-  return svg('rect',{width:160,height:64,rx:1920/width,ry:768/height,...style});
+  const {width:sourceWidth=160,height:sourceHeight=160,radius=12}=sapAreaShapes.get(kind);
+  const {width,height}=dimensions??{width:sourceWidth,height:sourceHeight};
+  return svg('rect',{width:160,height:64,rx:160*radius/width,ry:64*radius/height,...style});
  }
  const biggerRadius=sapComponentsBiggerRadius.get(kind);
  if(biggerRadius){
@@ -4580,9 +4591,10 @@ function stencilPreview(shape){
  const sapArea=sapAreaShapes.get(shape);
  if(sapArea){
   const stacked=Boolean(sapArea.member),area=stacked?sapAreaShapes.get(sapArea.member):sapArea;
-  const preview=svg('svg',{viewBox:stacked?'-2 -2 172 172':'-2 -2 164 164','aria-hidden':'true'});
+  const {width=160,height=160,radius=12}=area,extra=stacked?sapAreaStackOffsets[0]:0;
+  const preview=svg('svg',{viewBox:`-2 -2 ${width+extra+4} ${height+extra+4}`,'aria-hidden':'true'});
   for(const offset of stacked?sapAreaStackOffsets:[0]){
-   preview.append(svg('rect',{x:offset,y:offset,width:160,height:160,rx:12,fill:area.fill,stroke:area.stroke??'#0070F2','stroke-width':1.5,'stroke-dasharray':area.dash??'none'}));
+   preview.append(svg('rect',{x:offset,y:offset,width,height,rx:radius,fill:area.fill,stroke:area.stroke??'#0070F2','stroke-width':1.5,'stroke-dasharray':area.dash??'none'}));
   }
   return preview;
  }
@@ -5283,7 +5295,8 @@ async function insertLibraryShape(kind,point){
   selectShapes(members);return;
  }
  if(sapArea){
-  insert(kind,point?.x,point?.y,{name:'',width:160,height:160,fill:sapArea.fill,stroke:sapArea.stroke??'#0070F2',lineWidth:1.5,pattern:sapArea.pattern},point);
+  const {width=160,height=160,fill,stroke='#0070F2',pattern}=sapArea;
+  insert(kind,point?.x,point?.y,{name:'',width,height,fill,stroke,lineWidth:1.5,pattern},point);
   return;
  }
  const defaultConnector=sapDefaultConnectors.get(kind);
