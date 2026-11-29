@@ -705,13 +705,41 @@ const atlassianInlineDialogs=new Map([
  ["Inline dialog",292,228,[[0,0,292,190,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":7.6,"shadow":true}],[25,21,240,20,"Use the HipChat app","none","none","#000000",14,true,true,false,null,true,2,{}],[25,50,240,60,"Would you rather open links in the HipChat application instead of your browser?","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true}],[30,120,12,12,"Open in the HipChat app?","#f0f2f5","#d8dce3","#000000",12,true,false,false,"checkbox2",true,12,{"labelOutside":true,"checked":true,"checkedFill":"#0057D8","atlassianCheckbox":true}],[25,152,240,20,"Don't have the app? Get it!","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true,"accent":["Get it!","#0057d8"]}],[242,195,50,33,"","#42526E","none","#000000",20,false,false,true,null,false,2,{"radius":3.96}],[257,201.5,20,20,"","#ffffff","none","#000000",20,false,false,false,"settings",false,2,{}]]],
  ["Inline dialog",340,450,[[0,0,40,20,"20","#DEE1E6","none","#000000",12,false,false,true,null,true,2,{"radius":10}],[40,0,200,20,"Start watching this issue","none","none","#000000",12,true,false,true,null,true,12,{"radius":10}],[0,30,340,420,"","#ffffff","#DFE1E5","#000000",14,true,false,true,null,false,2,{"radius":3.4,"shadow":true}],[25,55,240,20,"Add watchers","none","none","#000000",11,true,false,false,null,true,2,{}],[25,80,290,35,"","none","#4C9AFF","#000000",12,false,false,true,null,false,2,{"radius":3.15,"strokeWidth":2}],[285,90,15,15,"","none","#243759","#000000",12,false,false,false,"looking_glass",false,2,{"strokeWidth":2,"iosIcon":"Looking Glass"}],[25,130,24,24,"Paige Turner","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,162,24,24,"Sam Samuels","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,194,24,24,"Leana Stevens","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,226,24,24,"Casey Chambers","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,258,24,24,"Lisa Simpson","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,290,24,24,"Tammy McDonald","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,322,24,24,"Amy Turner","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,354,24,24,"Cristopher Bunnings","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,386,24,24,"Tyler Smith","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}],[25,418,24,24,"Cindy Hobbs","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"labelOutside":true,"iosIcon":"User"}]]],
 ].map(([name,width,height,parts])=>['Atlassian: '+name+' ('+(width===292?'HipChat':'Watchers')+')',{name,width,height,parts}]));
+// Draw.io v31.4.2 Sidebar-Atlassian.js Inline edit templates.
+const atlassianInlineEdits=new Map([
+ ["Atlassian: Inline Edit (Expanded)",{name:"Inline edit",width:130,height:222,parts:[
+  [0,0,130,20,"Priority","none","none","#596780",11,true,false,false,null,true,2,{}],
+  [0,25,130,35,"High","#253858","none","#ffffff",20,true,false,true,null,true,30,{"strokeWidth":2,"radius":3.15}],
+  [10,35.5,10,14,"","#FF0000","none","#000000",20,false,false,false,"inline-edit-path",false,2,{"path":"M4.1 14 L4.1 4.02 L1.3 7.37 L0 5.92 L5 0 L10 5.92 L8.7 7.37 L5.9 4.02 L5.9 14Z"}],
+  [106,39.5,10,7,"","#FFFFFF","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M10 0 L10 2.45 L5 7 L0 2.45 L0 0 L5 4.55Z"}],
+  [0,70,130,152,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"strokeWidth":1,"shadow":true,"radius":3.9}],
+  [0,76,130,33,"Major","#F4F5F7","none","#253858",12,true,false,false,null,true,30,{}],
+  [10,85.5,10,7,"","#ff0000","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M0 7 L0 4.55 L5 0 L10 4.55 L10 7 L5 2.45Z"}],
+  [10,92.5,10,7,"","#ff0000","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M0 7 L0 4.55 L5 0 L10 4.55 L10 7 L5 2.45Z"}],
+  [0,109,130,33,"Medium","none","none","#253858",12,true,false,false,null,true,30,{}],
+  [10,120.5,10,10,"","none","#FFAB00","#000000",20,false,false,false,"line",false,2,{"strokeWidth":2}],
+  [0,142,130,33,"Low","none","none","#253858",12,true,false,false,null,true,30,{}],
+  [10,151.5,10,14,"","#2DB07C","none","#000000",20,false,false,false,"inline-edit-path",false,2,{"path":"M5.9 0 L5.9 9.98 L8.7 6.63 L10 8.08 L5 14 L0 8.08 L1.3000000000000007 6.63 L4.1 9.98 L4.1 0Z"}],
+  [0,175,130,33,"Minor","none","none","#253858",12,true,false,false,null,true,30,{}],
+  [10,184.5,10,7,"","#2DB07C","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M10 0 L10 2.45 L5 7 L0 2.45 L0 0 L5 4.55Z"}],
+  [10,191.5,10,7,"","#2DB07C","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M10 0 L10 2.45 L5 7 L0 2.45 L0 0 L5 4.55Z"}],
+ ]}],
+ ["Atlassian: Inline Edit (Focused)",{name:"Inline edit",width:230,height:60,parts:[
+  [0,0,170,20,"Priority","none","none","#596780",11,true,false,false,null,true,2,{}],
+  [0,25,170,35,"Low","#ffffff","#4C9AFF","#000000",20,true,false,true,null,true,30,{"strokeWidth":2,"radius":3.15}],
+  [10,35.5,10,14,"","#2DB07C","none","#000000",20,false,false,false,"inline-edit-path",false,2,{"path":"M5.9 0 L5.9 9.98 L8.7 6.63 L10 8.08 L5 14 L0 8.08 L1.3000000000000007 6.63 L4.1 9.98 L4.1 0Z"}],
+  [146,39.5,10,7,"","#42526E","none","#000000",14,true,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M10 0 L10 2.45 L5 7 L0 2.45 L0 0 L5 4.55Z"}],
+  [190,38,10,8,"","none","#42526E","#000000",20,false,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M0 5.333333333333333L2.5 8L10 0"}],
+  [220,37,10,10,"","none","#42526E","#000000",20,false,false,false,"inline-edit-path",false,2,{"strokeWidth":2,"path":"M0 0L10 10M10 0L0 10"}],
+ ]}],
+]);
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
  if(kind==='Atlassian: Subtle Badge')return [kind,...atlassianBanners.keys()];
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
- if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),atlassianCompositeKeys[13]];
+ if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianCompositeKeys[13]];
  if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianAvatarSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
@@ -1019,7 +1047,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1842,7 +1870,9 @@ function drawDiagramComposite(template,style,data){
  let caption=0;
  for(const [x,y,w,h,initial,fill,stroke,color,size,left,bold,rounded,type,editable,padding,layout] of parts){
   const paint={fill:fill||'none',stroke:stroke||'none','stroke-width':layout?.strokeWidth??1.2,opacity:layout?.opacity??1};
-  if(type==='atlassian-checkbox'||type==='atlassian-close'){
+  if(type==='inline-edit-path'){
+   group.append(svg('path',{d:layout.path,transform:`translate(${x} ${y})`,...paint}));
+  }else if(type==='atlassian-checkbox'||type==='atlassian-close'){
    const mark=type==='atlassian-checkbox'
     ?'M46.57 73.87L20.47 50.27L28.27 41.67L45.57 57.57L72.42 26.47L81.17 33.97Z'
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
@@ -3567,7 +3597,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
