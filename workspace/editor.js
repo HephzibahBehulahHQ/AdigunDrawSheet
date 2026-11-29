@@ -3965,7 +3965,8 @@ const archimate3Relationships=new Map(archimate3RelationshipsArtwork.map(entry=>
 }));
 const bpmnAssociations=new Map(bpmnAssociationArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
 const bpmnConversationLink='BPMN 2.0 General: Conversation Link';
-const paletteRelationshipStencils=new Map([[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations]);
+const bpmnSequenceFlows=new Map(bpmnSequenceFlowArtwork.map(entry=>['BPMN 2.0 General: '+entry.name,entry]));
+const paletteRelationshipStencils=new Map([[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows]);
 const paletteRelationshipEdges=new Map();
 for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
@@ -4243,7 +4244,7 @@ const libraryShapes={
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
   ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
   'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
-  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink],
+  'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys()],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
  'BPMN 2.0 Events':['Start Event','Intermediate Event','End Event','Timer Event','Message Event','Signal Event'],
@@ -7045,13 +7046,21 @@ function styleIbmCloudConnector(attributes,connector,parent){
  const outlines={diamondThin:'M1 4.5L4.5 2L8 4.5L4.5 7Z',openAsync:'M1 1L8 4.5',block:'M1 1L8 4.5L1 8Z',open:'M1 1L8 4.5L1 8',diamond:'M1 4.5L4.5 1L8 4.5L4.5 8Z',oval:'M8 4.5A3.5 3.5 0 1 1 1 4.5A3.5 3.5 0 1 1 8 4.5Z'};
  for(const [side,end] of [['start','start'],['end','end']]){
   const type=style[side+'Arrow'];
-  if(type!=='openThin'&&!Object.hasOwn(outlines,type))continue;
+  const customMarker=type==='openThin'||type==='blockThin'||type==='dash'||(type==='diamondThin'&&style.endArrow==='blockThin');
+  if(!customMarker&&!Object.hasOwn(outlines,type))continue;
   const id='ibm-cloud-marker-'+(++sapMarkerSequence);
-  if(type==='openThin'){
-   const size=Number(style[side+'Size']??6)+weight,tip=-weight*1.118,half=size/3;
-   const width=size+weight*3,height=2*(half+weight);
-   const marker=svg('marker',{id,viewBox:[-width+weight,-height/2,width,height].join(' '),refX:0,refY:0,markerWidth:width,markerHeight:height,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
-   marker.append(svg('path',{d:'M'+(tip-size)+' '+half+'L'+tip+' 0L'+(tip-size)+' '+(-half),fill:'none',stroke:color,'stroke-width':weight}));
+  if(customMarker){
+   const size=Number(style[side+'Size']??6)+weight;
+   const diamond=type==='diamondThin',dash=type==='dash';
+   const tip=-weight*(diamond?0.9862:1.118),half=dash?(size+1)/2:diamond?size/3.4:size/3;
+   const left=dash?-3*half:tip-size,mid=tip-size/2;
+   const d=dash?'M'+(-half)+' '+half+'L'+left+' '+(-half):
+    diamond?'M'+tip+' 0L'+mid+' '+half+'L'+left+' 0L'+mid+' '+(-half)+'Z':
+    'M'+left+' '+half+'L'+tip+' 0L'+left+' '+(-half)+(type==='blockThin'?'Z':'');
+   const fill=type==='blockThin'&&style[side+'Fill']!=='0'?color:diamond||type==='blockThin'?'var(--surface, #fff)':'none';
+   const markerLeft=left-weight*2,markerWidth=-markerLeft+weight*2,markerHeight=2*(half+weight*2);
+   const marker=svg('marker',{id,viewBox:[markerLeft,-markerHeight/2,markerWidth,markerHeight].join(' '),refX:0,refY:0,markerWidth,markerHeight,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   marker.append(svg('path',{d,fill,stroke:color,'stroke-width':weight}));
    const defs=svg('defs',{});defs.append(marker);parent.append(defs);
    attributes['marker-'+end]='url(#'+id+')';
    continue;

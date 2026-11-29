@@ -317,3 +317,5 @@ BPMN General swimlanes and vertical pools stencil artwork from the pinned draw.i
 BPMN General Group stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN General associations stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN General sequence flows stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
