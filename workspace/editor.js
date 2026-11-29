@@ -538,7 +538,7 @@ const atlassianApps=new Map(atlassianAppData.map(([name,width,height,tile,glyph,
 ]));
 const atlassianSourcetree=atlassianApps.get('Atlassian Apps: Sourcetree');
 libraryImageEntries.set('Atlassian Apps: Sourcetree',{
- ...atlassianSourcetree,url:diagramAssetBase+'atlassian/Sourcetree_Logo.svg',svg:true,
+ ...atlassianSourcetree,sourceSize:true,url:diagramAssetBase+'atlassian/Sourcetree_Logo.svg',svg:true,
 });
 const atlassianWorkTypeData=[
  ["Blog",48,48,"#669DF1","#292A2E",null,false,1,[24,24,["M4 8 A2 2 0 0 1 6 6 L9 6 A2 2 0 0 1 11 8 L11 14 A4 4 0 0 1 7 18 L7 16.5 A2.5 2.5 0 0 0 9.5 14 L9.5 13 L6 13 A2 2 0 0 1 4 11 L4 8 Z M9.5 11.5 L9.5 8 A0.5 0.5 0 0 0 9 7.5 L6 7.5 A0.5 0.5 0 0 0 5.5 8 L5.5 11 A0.5 0.5 0 0 0 6 11.5 L9.5 11.5 Z M13 8 A2 2 0 0 1 15 6 L18 6 A2 2 0 0 1 20 8 L20 14 A4 4 0 0 1 16 18 L16 16.5 A2.5 2.5 0 0 0 18.5 14 L18.5 13 L15 13 A2 2 0 0 1 13 11 L13 8 Z M18.5 11.5 L18.5 8 A0.5 0.5 0 0 0 18 7.5 L15 7.5 A0.5 0.5 0 0 0 14.5 8 L14.5 11 A0.5 0.5 0 0 0 15 11.5 L18.5 11.5 Z"]]],
@@ -4633,7 +4633,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  const app=atlassianVectorTemplates.get(name);
  if(app?.vector){
-  const scale=app.lockup?Math.max(180/Math.max(app.width,app.height),28/Math.min(app.width,app.height)):120/Math.max(app.width,app.height);
+  const scale=app.lockup?Math.max(180/Math.max(app.width,app.height),28/Math.min(app.width,app.height)):atlassianApps.has(name)?1:120/Math.max(app.width,app.height);
   attributes={width:app.width*scale,height:app.height*scale,aspectLocked:true,name:'',fill:app.glyph||'#101214',lineEnabled:false,...attributes};
  }
  if(name===issueShape)attributes={width:200,height:50,lineWidth:1,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:18,Left:-6,Font:'Arial','Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
