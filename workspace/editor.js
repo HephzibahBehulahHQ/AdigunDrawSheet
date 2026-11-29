@@ -634,6 +634,13 @@ for(const [kind,name,width,height,,image] of sapUserClientNodes){
 const sapComponentsUserClients='SAP Components: User and Application Clients';
 const sapComponentsLegend='SAP Components: Legend';
 const sapComponentsLegendRows=[50,70,90,110];
+const sapComponentsNonSap='SAP Components: Non-SAP Content';
+const sapComponentsNonSapPanel='SAP Components: Non-SAP Content panel';
+const sapComponentsNonSapParts=[
+ {kind:sapComponentsNonSap,name:'Big Title (L0)',x:0,y:0,width:390,height:440,fill:'#F5F6F7',
+  text:{Alignment:'Left',Vertical:'Top',Left:12,Top:10,Font:'Arial',Size:16,Bold:true,'Font Color':'#000000'}},
+ {kind:sapComponentsNonSapPanel,name:'',x:20,y:55,width:350,height:365,fill:'#ffffff'},
+];
 const sapComponentsBtp='SAP Components: BTP Basic Layer';
 const sapComponentsBtpIcon='SAP Components: BTP logo';
 const sapComponentsBtpImage='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiIHN0YW5kYWxvbmU9Im5vIj8+CjxzdmcKICAgdmVyc2lvbj0iMS4xIgogICB3aWR0aD0iMzcuNDA4NTAxIgogICBoZWlnaHQ9IjE4LjUwNjA5OCIKICAgdmlld0JveD0iLTAuNSAtMC41IDM3LjQwODUwMSAxOC41MDYwOTgiCiAgIGlkPSJzdmcxMTQiCiAgIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIKICAgeG1sbnM6c3ZnPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CiAgPGRlZnMKICAgICBpZD0iZGVmczIiPgogICAgPGRlZnMKICAgICAgIGlkPSJkZWZzOTEiPgogICAgICA8bGluZWFyR3JhZGllbnQKICAgICAgICAgaWQ9ImIiCiAgICAgICAgIHgxPSI0MC4yNTc5OTkiCiAgICAgICAgIHkxPSIwIgogICAgICAgICB4Mj0iNDAuMjU3OTk5IgogICAgICAgICB5Mj0iMzkuODMyMDAxIgogICAgICAgICBncmFkaWVudFVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+CiAgICAgICAgPHN0b3AKICAgICAgICAgICBvZmZzZXQ9IjAiCiAgICAgICAgICAgc3RvcC1jb2xvcj0iIzAwYjhmMSIKICAgICAgICAgICBpZD0ic3RvcDc4IiAvPgogICAgICAgIDxzdG9wCiAgICAgICAgICAgb2Zmc2V0PSIuMDE2IgogICAgICAgICAgIHN0b3AtY29sb3I9IiMwMGI1ZWYiCiAgICAgICAgICAgaWQ9InN0b3A4MCIgLz4KICAgICAgICA8c3RvcAogICAgICAgICAgIG9mZnNldD0iLjMwOCIKICAgICAgICAgICBzdG9wLWNvbG9yPSIjMGQ5MGQ4IgogICAgICAgICAgIGlkPSJzdG9wODIiIC8+CiAgICAgICAgPHN0b3AKICAgICAgICAgICBvZmZzZXQ9Ii41NzgiCiAgICAgICAgICAgc3RvcC1jb2xvcj0iIzE2NzVjOCIKICAgICAgICAgICBpZD0ic3RvcDg0IiAvPgogICAgICAgIDxzdG9wCiAgICAgICAgICAgb2Zmc2V0PSIuODE3IgogICAgICAgICAgIHN0b3AtY29sb3I9IiMxYzY0YmUiCiAgICAgICAgICAgaWQ9InN0b3A4NiIgLz4KICAgICAgICA8c3RvcAogICAgICAgICAgIG9mZnNldD0iMSIKICAgICAgICAgICBzdG9wLWNvbG9yPSIjMWU1ZmJiIgogICAgICAgICAgIGlkPSJzdG9wODgiIC8+CiAgICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8L2RlZnM+CiAgPC9kZWZzPgogIDxwb2x5bGluZQogICAgIHBvaW50cz0iMCAzOS44MzIgNDAuNjkyIDM5LjgzMiA4MC41MTcgMCAwIDAgMCAzOS44MzIiCiAgICAgZmlsbD0idXJsKCNiKSIKICAgICBmaWxsLXJ1bGU9ImV2ZW5vZGQiCiAgICAgaWQ9InBvbHlsaW5lOTMiCiAgICAgc3R5bGU9ImZvbnQtZmFtaWx5OmluaXRpYWw7ZmlsbDp1cmwoI2IpIgogICAgIHRyYW5zZm9ybT0ibWF0cml4KDAuNDY0NjAzNzYsMCwwLDAuNDY0NjAzNzYsLTAuNSwtMC41KSIgLz4KICA8cGF0aAogICAgIGQ9Im0gMjEuNjk5Njk3LDIuOTc5NDE3NiAtMy42ODE5ODUsLTAuMDAyMzIgViAxMS43MzI1NTMgTCAxNC44MDA3OTYsMi45NzcwOTQ1IEggMTEuNjExMjkxIEwgOC44NjQ1NTM0LDEwLjI5ODc4NSBDIDguNTcxODUzLDguNDUyOTE0NSA2LjY2MjMzMTYsNy44MTU0NzgxIDUuMTU5ODAzLDcuMzM3NDAwOCA0LjE2Nzg3NCw3LjAxODY4MjYgMy4xMTUwODE5LDYuNTUwMzYyMSAzLjEyNDgzODUsNi4wMzIzMjg5IGMgMC4wMDc5LC0wLjQyNTExMjUgMC41NjQ0OTM2LC0wLjgyMDAyNTcgMS42Njc0NjI5LC0wLjc2MDU1NjQgMC43NDEwNDMsMC4wMzkwMjcgMS4zOTQyNzU5LDAuMDk4OTYxIDIuNjk0NzAxOCwwLjcyNjE3NTcgTCA4Ljc2NjA1NzQsMy43NzAxNzMyIEMgNy41Nzg5OTQ4LDMuMTY2MTg4MyA1LjkzODQ3ODksMi43ODQ3NDg2IDQuNTk0ODQ0OCwyLjc4MzM1NDggaCAtMC4wMDc5IGMgLTEuNTY3NTczMSwwIC0yLjg3MzU3NDMsMC41MDc4MTE5IC0zLjY4MzM3ODY0LDEuMzQ0NTYzMyBDIDAuMzM5NTM4OTksNC43MTIzODk2IDAuMDM1MjIzNTMsNS40NTQ4MjY0IDAuMDIyNjc5MjMsNi4yNzU3ODEyIDAuMDAyMjM2NjYsNy40MDU2OTc2IDAuNDE2NjYzMjIsOC4yMDcxMzkxIDEuMjg2ODY2MSw4Ljg0NjQzMzggYyAwLjczNTQ2NzcsMC41Mzg5NDA0IDEuNjc1MzYxMSwwLjg4ODMyMjQgMi41MDQyMTQyLDEuMTQ1MjQ4IDEuMDIyNTkyOSwwLjMxNjM5NTIgMS44NTY1NTY3LDAuNTkxOTA1MiAxLjg0NjgsMS4xNzk2MjkyIC0wLjAwNzQzLDAuMjEzMjUzIC0wLjA4ODczOSwwLjQxMjU2OCAtMC4yNDIwNTg2LDAuNTc0MjUxIEMgNS4xNDEyMTg5LDEyLjAwODUyNyA0Ljc0OTU1NzksMTIuMTA3NDg4IDQuMjA4NzU5MSwxMi4xMTY3OCAzLjE2NjE4ODMsMTIuMTM5MDggMi4zOTIxNTg0LDExLjk3NjAwNSAxLjE2MDAyOTIsMTEuMjQ3OTcxIEwgMC4wMjI2NzkyMywxMy41MDY0MSBjIDEuMjI4NDEyMzcsMC42OTk2OTMgMi42ODM1NTEyNywxLjEwOTQ3NCA0LjE2ODQyNDk3LDEuMTA5NDc0IGwgMC4xOTA5NTIxLC0wLjAwMjggQyA1LjY3NDU4NCwxNC41ODk4NTQgNi43MTcxNTQ4LDE0LjIyMTg4OCA3LjU1MDY1NCwxMy41NTEgNy41OTg1MDgsMTMuNTEzMzcgNy42NDE3MTYsMTMuNDczODcgNy42ODU4NTM2LDEzLjQzNDg0OSBsIC0wLjM2OTM1OTksMC45ODYzNTQgaCAzLjM0NTE0NzMgbCAwLjU2MTI0MSwtMS43MDY5NTUgYyAwLjU4NzcyNCwwLjIwMTE3NCAxLjI1NjI4OSwwLjMxMTc0OSAxLjk2NjIwMywwLjMxMTc0OSAwLjY5MDg2NiwwIDEuMzQyMjQsLTAuMTA2Mzk0IDEuOTE5Mjc4LC0wLjI5NTAyMyBsIDAuNTQwNzk5LDEuNjg5NzY0IGggNS40NTUzNzcgdiAtMy41MzQyMjkgaCAxLjE4OTg1MSBjIDIuODc0OTY4LDAgNC41NzY4MTEsLTEuNDY1MzYwMyA0LjU3NjgxMSwtMy45MTkzOTc0IDAsLTIuNzM0MTkzMSAtMS42NTI1OTUsLTMuOTg4NjIzMiAtNS4xNzE5NjksLTMuOTg4NjIzMiB6IE0gMTMuMTg5NTUsMTAuNDcwNjg5IGMgLTAuNDI5NzU5LDAgLTAuODMyNTcsLTAuMDc0MzQgLTEuMTc5NjI5LC0wLjIwNTgyIGwgMS4xNjcwODQsLTMuNjgyNDQ5MyBoIDAuMDIyMyBsIDEuMTQ2NjQzLDMuNjkyNjcxMyBjIC0wLjM0NDczNiwwLjEyMjE5IC0wLjczODI1NiwwLjE5NTU5OCAtMS4xNTU5MzUsMC4xOTU1OTggeiBNIDIxLjkxNjIwMiw4LjM1NTM0NzcgSCAyMS4xMDUwMDQgViA1LjM4ODM4ODEgaCAwLjgxMTE5OCBjIDEuMDgxNTk4LDAgMS45NDQzNjcsMC4zNTkxMzg3IDEuOTQ0MzY3LDEuNDYzOTY2NCAwLDEuMTQzMzg5OSAtMC44NjI3NjksMS41MDM0NTc4IC0xLjk0NDM2NywxLjUwMzQ1NzgiCiAgICAgZmlsbD0iI2ZmZmZmZiIKICAgICBmaWxsLXJ1bGU9ImV2ZW5vZGQiCiAgICAgaWQ9InBhdGg5NSIKICAgICBzdHlsZT0iZm9udC1mYW1pbHk6aW5pdGlhbDtzdHJva2Utd2lkdGg6MC40NjQ2MDQiIC8+Cjwvc3ZnPgo=';
@@ -2715,7 +2722,7 @@ const libraryShapes={
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
  'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols,sapHttpsProtocol,sapUserStore],
- 'SAP / Components':[sapEssentialsImage,sapComponentsUserClients,sapComponentsLegend,...sapComponentsSolutionBoxes.keys(),sapComponentsBtp],
+ 'SAP / Components':[sapEssentialsImage,sapComponentsUserClients,sapComponentsLegend,...sapComponentsSolutionBoxes.keys(),sapComponentsBtp,sapComponentsNonSap],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -3728,6 +3735,10 @@ function drawMockupForm(template,style,data){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ if(kind===sapComponentsNonSap||kind===sapComponentsNonSapPanel){
+  const {width,height}=dimensions??{width:390,height:440};
+  return svg('rect',{width:160,height:64,rx:1920/width,ry:768/height,...style});
+ }
  if(kind===sapComponentsBtp){
   const {width,height}=dimensions??{width:290,height:250};
   return svg('rect',{width:160,height:64,rx:2560/width,ry:1024/height,...style});
@@ -4510,6 +4521,16 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ if(shape===sapComponentsNonSap){
+  const preview=svg('svg',{viewBox:'-2 -2 394 444','aria-hidden':'true'});
+  for(const {x,y,width,height,fill} of sapComponentsNonSapParts){
+   preview.append(svg('rect',{x,y,width,height,fill,rx:12,stroke:'#475E75','stroke-width':1.5}));
+  }
+  const title=svg('text',{x:20,y:26,fill:'#000000','font-family':'Arial','font-size':16,'font-weight':'bold'});
+  title.textContent=sapComponentsNonSapParts[0].name;
+  preview.append(title);
+  return preview;
+ }
  if(shape===sapComponentsBtp){
   const preview=svg('svg',{viewBox:'-2 -2 294 254','aria-hidden':'true'});
   const label=svg('text',{x:57,y:35,fill:'#002A86','font-family':'Arial','font-size':16,'font-weight':'bold'});
@@ -4986,7 +5007,7 @@ function movingShapes(node){
 function setShapeContainer(node,point){
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
- const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsSolutionBoxes.has(candidate.kind)||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
+ const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||candidate.kind===sapComponentsNonSap||candidate.kind===sapComponentsNonSapPanel||sapComponentsSolutionBoxes.has(candidate.kind)||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
   (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
@@ -5164,6 +5185,19 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ if(kind===sapComponentsNonSap){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const [frame,panel]=sapComponentsNonSapParts.map(part=>({
+   ...structuredClone(part),x:x+part.x,y:y+part.y,layerId,stroke:'#475E75',lineWidth:1.5,
+  }));
+  panel.containerId=ensureNodeId(frame,nodes);
+  nodes.push(frame);
+  ensureNodeId(panel,nodes);nodes.push(panel);
+  selectShapes([frame]);return;
+ }
  if(kind===sapComponentsBtp){
   checkpoint();
   const current=pages[page],{nodes}=current;
