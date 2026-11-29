@@ -2325,29 +2325,53 @@ const libraryShapes={
 };
 const knownShapes=new Set(Object.values(libraryShapes).flat());
 const aliases={'Use Case':'Ellipse',Decision:'Diamond',Relationship:'Diamond',Attribute:'Ellipse',Terminator:'Rounded Rectangle',Data:'Parallelogram',Merge:'Triangle','Data Store':'Cylinder/Database','External Entity':'Rectangle',Entity:'Rectangle',Connector:'Horizontal Line','Data Flow':'Directional Arrow'};
-function drawAtlassianGlyph(template,style){
-  const {tile,outline,hex,scale,vector}=template;
-  const group=svg('g',{});
-  if(tile){
-   const paint={fill:tile,stroke:outline||'none','stroke-width':2};
-   group.append(hex?svg('path',{d:'M76 2Q80 0 84 2L151 16Q158 18 158 22V42Q158 46 151 48L84 62Q80 64 76 62L9 48Q2 46 2 42V22Q2 18 9 16Z',...paint}):svg('rect',{width:160,height:64,rx:40,ry:16,...paint}));
+function drawAtlassianGlyph(template,style,tileWidth=template.width,tileHeight=template.height){
+ const {tile,outline,hex,scale,vector}=template;
+ const group=svg('g',{transform:`scale(${160/tileWidth} ${64/tileHeight})`});
+ const border=outline?Math.max(1,tileWidth/24):0;
+ const inset=border/2;
+ if(tile){
+  const paint={fill:tile,stroke:outline||'none','stroke-width':border};
+  if(hex){
+   const w=tileWidth-border,h=tileHeight-border,r=Math.max(0,h*.1146-inset*.5);
+   const vertices=[[w/2,0],[w,h/4],[w,3*h/4],[w/2,h],[0,3*h/4],[0,h/4]];
+   const edges=vertices.map(([x,y],index)=>{
+    const [nx,ny]=vertices[(index+1)%vertices.length];
+    const trim=r/(Math.sqrt(3)*Math.hypot(nx-x,ny-y));
+    const dx=(nx-x)*trim,dy=(ny-y)*trim;
+    return [x+dx+inset,y+dy+inset,nx-dx+inset,ny-dy+inset];
+   });
+   const path='M'+edges[0].slice(0,2).join(' ')+edges.map((edge,index)=>
+    'L'+edge.slice(2).join(' ')+'A'+r+' '+r+' 0 0 1 '+edges[(index+1)%edges.length].slice(0,2).join(' ')
+   ).join('')+'Z';
+   group.append(svg('path',{d:path,...paint}));
+  }else{
+   group.append(svg('rect',{x:inset,y:inset,width:tileWidth-border,height:tileHeight-border,rx:tileWidth*.25-inset,ry:tileHeight*.25-inset,...paint}));
   }
-  const [width,height,paths]=vector;
-  const art=svg('g',{transform:`translate(${80*(1-scale)} ${32*(1-scale)}) scale(${160*scale/width} ${64*scale/height})`});
-  for(const d of paths)art.append(svg('path',{d,fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']}));
-  group.append(art);return group;
+ }
+ const [width,height,paths]=vector;
+ // The two agent stencils share a 24-unit canvas. Rovo Dev has an authored tile box.
+ const boxWidth=hex?(template.name.startsWith('Rovo Dev Agent')?21.53:height*.8971):width;
+ const boxLeft=hex&&template.name.startsWith('Rovo Dev Agent')?1.31:(width-boxWidth)/2;
+ const sx=tileWidth*scale/boxWidth,sy=tileHeight*scale/height;
+ const dx=tileWidth*(1-scale)/2-boxLeft*sx,dy=tileHeight*(1-scale)/2;
+ const art=svg('g',{transform:`translate(${dx} ${dy}) scale(${sx} ${sy})`});
+ for(const d of paths)art.append(svg('path',{d,fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']}));
+ group.append(art);
+ return group;
 }
 function drawAtlassianTemplate(template,style){
  const group=svg('g',{opacity:style.opacity??1});
  group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
- const art=drawAtlassianGlyph(template,style);
  const {lockup,width,height}=template;
- if(!lockup){group.append(art);return group;}
+ if(!lockup){group.append(drawAtlassianGlyph(template,style));return group;}
  const [heightRatio,offset]=lockup.box;
  const iconHeight=height/heightRatio;
  const iconTop=iconHeight*offset;
  const iconWidth=Math.min(width,iconHeight*(template.hex?.8971:1));
  const layer=svg('g',{transform:`scale(${160/width} ${64/height})`});
+ const art=svg('g',{});
+ art.append(drawAtlassianGlyph(template,style,iconWidth,iconHeight));
  art.setAttribute('transform',`translate(0 ${iconTop}) scale(${iconWidth/160} ${iconHeight/64})`);
  layer.append(art);
  let right=iconWidth;
