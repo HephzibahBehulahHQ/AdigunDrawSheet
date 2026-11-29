@@ -2673,7 +2673,11 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  const androidControl=androidControls.get(shape);
  if(androidControl){
-  if(androidControl.label)return svg('rect',{x:1,y:5,width:158,height:54,rx:7,...style});
+  if(androidControl.label){
+   const width=dimensions?.width??androidControl.width,height=dimensions?.height??androidControl.height;
+   const radius=Math.min(width,height)*.15;
+   return svg('rect',{width,height,rx:radius,...style,transform:'scale('+160/width+' '+64/height+')'});
+  }
   const landscape=androidControl.width>200;
   const width=landscape?280:174;
   const artwork=svg('g',{transform:'scale('+160/width+' '+64/30+')'});
@@ -3078,6 +3082,17 @@ function decorateRelationEdge(group,path,relation){
  }
 }
 function stencilPreview(shape){
+ const buttonTemplate=androidControls.get(shape);
+ if(buttonTemplate?.label){
+  const {width,height,label,fill,stroke,textColor,lineWidth}=buttonTemplate;
+  const ratio=144/width;
+  const preview=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+  const group=svg('g',{transform:'translate(8 '+(32-height*ratio/2)+') scale('+width*ratio/160+' '+height*ratio/64+')'});
+  group.append(geometry(shape,{fill,stroke,'stroke-width':lineWidth},undefined,undefined,{width,height}));
+  group.append(shapeLabel({kind:shape,name:label,width,height,text:{Size:10,'Font Color':textColor}},width/160,height/64,true));
+  preview.append(group);
+  return preview;
+ }
  const advanced=Object.hasOwn(advancedPrimitives,shape)?advancedPrimitives[shape]:null;
  if(advanced?.doubleOutline||advanced?.flowOutline||advanced?.arrowAngle!==undefined||advanced?.profile||advanced?.dataStore||advanced?.divider||['Sort','Collate','Switch'].includes(shape)){
   const {width,height}=advancedPrimitives[shape];
@@ -3610,7 +3625,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const control=androidControls.get(name)||androidSectionHeaders.get(name);
  if(control){
   const {width,height,label,fill,stroke,textColor,lineWidth}=control;
-  attributes={width,height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:12,'Font Color':textColor,...(androidSectionHeaders.has(name)?{Alignment:'Left'}:{})},...attributes};
+  attributes={width,height:androidControls.get(name)?.label?height:Math.max(height,28),name:label,fill,lineWidth,lineEnabled:Boolean(stroke),...(stroke?{stroke}:{}),text:{Size:androidControls.get(name)?.label?10:12,'Font Color':textColor,...(androidSectionHeaders.has(name)?{Alignment:'Left'}:{})},...attributes};
  }
  const selection=androidSelection.get(name);
  if(selection)attributes={width:200,height:112,name:selection.title,table:androidSelectionTable(selection),stroke:'#33b5e5',fillEnabled:false,text:{'Font Color':'#33b5e5'},...attributes};
