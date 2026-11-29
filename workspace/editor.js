@@ -606,6 +606,16 @@ const atlassianPrimitiveData=[
  ["Tag link",60,20,"Tag link","#F0F2F5","none","#3384FF",11,false,true,true,"center"],
  ["Tooltip",65,20,"Tooltip","#172B4D","none","#ffffff",11,false,true,false,"center"],
 ];
+const atlassianCheckboxOff='Atlassian: Checkbox (off)';
+const atlassianCheckboxGroup='Atlassian: Checkbox group';
+const atlassianCheckboxGroupTemplate={name:'Checkbox group',width:150,height:173,parts:[
+ [0,0,150,20,'Selected coffees','none','none','#596780',11,true,true,false,null,true,2],
+ ...['Espresso','Cappuccino','Flat white','Long black'].map((name,index)=>[
+  10,30+25*index,12,12,name,'#f0f2f5','#d8dce3','#000000',12,true,false,true,'checkbox2',true,12,{labelOutside:true,checked:index===1||index===2,checkedFill:'#0057d8',atlassianCheckbox:true},
+ ]),
+ [0,140,60,33,'Add','#0057d8','none','#ffffff',14,false,false,true,null,true,2],
+ [70,140,60,33,'Cancel','none','none','#596780',14,false,false,false,null,true,2],
+]};
 const atlassianStandaloneButtons=new Set(['Primary','Standard','Link'].map(name=>'Atlassian: Button ('+name+')'));
 const atlassianBreadcrumb='Atlassian: Breadcrumb';
 const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align])=>[
@@ -684,7 +694,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Subtle Badge')return [kind,...atlassianBanners.keys()];
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
- if(kind==='Atlassian: Checkbox (off)')return [kind,atlassianCompositeKeys[13]];
+ if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,atlassianCompositeKeys[13]];
  if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianAvatarSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
@@ -992,7 +1002,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1830,9 +1840,12 @@ function drawDiagramComposite(template,style,data){
    const selected=(values.get('Selected '+(caption+1))??(layout?.checked?'1':'0'))==='1';
    const markFill=selected?layout?.checkedFill||'#0085fc':paint.fill;
    const frame={...paint,fill:markFill,stroke:stroke||'#adb5bd'};
-   if(type==='radioButton2')group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...frame}));
+   if(layout?.atlassianCheckbox){
+    group.append(svg('rect',{x,y,width:w,height:h,rx:Math.min(w,h)*(selected?.1:.15),fill:markFill,stroke:selected?'none':stroke,'stroke-width':1}));
+    if(selected)group.append(svg('path',{class:'atlassian-checkbox-mark',d:'M10.4 63.4L36.4 87L90.2 25L81.5 17.3L35.4 70.8L18.1 54.9Z',fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+   }else if(type==='radioButton2')group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...frame}));
    else group.append(svg('rect',{x,y,width:w,height:h,rx:2,...frame}));
-   if(selected){
+   if(selected&&!layout?.atlassianCheckbox){
     if(type==='radioButton2')group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w*.24,ry:h*.24,fill:'#ffffff'}));
     else group.append(svg('path',{d:`M${x+w*.2} ${y+h*.5}l${w*.22} ${h*.22}l${w*.38} ${-h*.42}`,fill:'none',stroke:'#ffffff','stroke-width':1.4}));
    }
@@ -2797,9 +2810,9 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   if(atlassian.ellipse)return svg('ellipse',{cx:80,cy:32,rx:78,ry:30,...style});
-  if(atlassianStandaloneButtons.has(shape)){
+  if(atlassianStandaloneButtons.has(shape)||shape===atlassianCheckboxOff){
    const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
-   return svg('rect',{class:'atlassian-standalone-button',width,height,rx:atlassian.rounded?Math.min(width,height)*.15:0,...style,'pointer-events':'all',transform:'scale('+160/width+' '+64/height+')'});
+   return svg('rect',{class:shape===atlassianCheckboxOff?'atlassian-checkbox-off':'atlassian-standalone-button',width,height,rx:atlassian.rounded?Math.min(width,height)*.15:0,...style,'pointer-events':'all',transform:'scale('+160/width+' '+64/height+')'});
   }
   const rx=atlassian.radius?Math.min(79,160*atlassian.radius/atlassian.width):atlassian.rounded?5:0;
   const ry=atlassian.radius?Math.min(31,64*atlassian.radius/atlassian.height):rx;
@@ -3529,7 +3542,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
@@ -3548,6 +3561,13 @@ function stencilPreview(shape){
   const node={kind:shape,width:200,height:50,name:'Task description',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:18,Left:-6,Font:'Arial','Font Color':'#172b4d'}};
   const fit=svg('g',{transform:'translate(0 12) scale(1 .625)'});
   fit.append(geometry(shape,{fill:'#eeeeee',stroke:'#a8adb0','stroke-width':1}),shapeLabel(node,200/160,50/64,true));
+  el.append(fit);
+  return el;
+ }
+ if(shape===atlassianCheckboxOff){
+  const node={kind:shape,width:12,height:12,name:atlassian.label,text:{Size:12,Font:'Arial',Alignment:'Left','Font Color':'#000000'}};
+  const fit=svg('g',{transform:'translate(8 14) scale(.225 .5625)'});
+  fit.append(geometry(shape,{fill:atlassian.fill,stroke:atlassian.stroke,'stroke-width':1}),shapeLabel(node,12/160,12/64,true));
   el.append(fit);
   return el;
  }
@@ -4006,11 +4026,12 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
-  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb?1:Math.max(1,28/Math.min(width,height));
+  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb||name===atlassianCheckboxOff?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
   if(isAtlassianAvatar(name)||isAtlassianBadge(name))text['Word Wrap']=false;
   if(atlassian.banner){text.Left=19;text.Font='Arial';}
-  if(name===atlassianBreadcrumb||atlassianStandaloneButtons.has(name))text.Font='Arial';
+  if(name===atlassianBreadcrumb||atlassianStandaloneButtons.has(name)||name===atlassianCheckboxOff)text.Font='Arial';
+  if(name===atlassianCheckboxOff)text['Font Color']='#000000';
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
  }
@@ -4153,8 +4174,8 @@ function shapeLabel(node,sx,sy,preview=false){
   size=Math.min(size,Math.max(1,(width-12)/(longest*.66)),Math.max(1,(height-8)/(lines.length*1.18)));
  }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
- const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
- const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff?1:0;
+ const x=outside?80+outside*(width/2+(node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
  const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
