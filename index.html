@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Map systems, workflows, and decisions in AdigunDrawSheet Diagram Studio.">
   <title>AdigunDrawSheet · Diagram Studio</title>
-  <link rel="stylesheet" href="overview.css">
-  <script defer src="overview.js"></script>
+  <link rel="stylesheet" href="overview.css?v=request-trace-1">
+  <script defer src="overview.js?v=request-trace-1"></script>
 </head>
 <body>
   <div id="overview">
@@ -19,18 +19,20 @@
       <section class="hero">
         <div>
           <p class="eyebrow">DIAGRAM STUDIO</p>
-          <h1>Make complex systems <em>click.</em></h1>
-          <p class="intro">Map how a request moves through a service, trace a decision from start to finish, or sketch an interface before you build it.</p>
+          <h1>See how your <em>systems work.</em></h1>
+          <p class="intro">Follow a request through an API, untangle an approval loop, or sketch your own system. Build and edit the whole diagram in your browser.</p>
           <a class="pill primary" href="#studio">Launch Studio <span aria-hidden="true">→</span></a>
         </div>
         <figure class="preview">
-          <figcaption><span>Architecture sandbox</span><span class="signal">Animated request trace</span></figcaption>
-          <div class="trace" aria-label="A client request passes through an API gateway to a service and its database">
-            <div class="trace-track" aria-hidden="true"></div>
-            <div class="trace-node"><small>01 · REQUEST</small>Client</div>
-            <div class="trace-node"><small>02 · ROUTE</small>API gateway</div>
-            <div class="trace-node"><small>03 · EXECUTE</small>Service</div>
-            <div class="trace-node"><small>04 · STORE</small>Database</div>
+          <figcaption><span>Follow a request</span><span class="signal">Architecture sandbox</span></figcaption>
+          <svg id="trace" class="trace" role="img" aria-label="Request path from client to API gateway, service, and database" viewBox="0 0 560 210"></svg>
+          <div class="trace-console">
+            <p id="trace-explanation">The client sends a request for data.</p>
+            <div class="trace-controls">
+              <button id="trace-play" type="button">Pause trace</button>
+              <button id="trace-next" type="button" aria-describedby="trace-explanation">Next step →</button>
+            </div>
+            <span id="trace-announcement" class="visually-hidden" role="status"></span>
           </div>
           <a href="#studio/architecture">Open this architecture in Studio →</a>
         </figure>
@@ -38,9 +40,9 @@
       <section class="guide" aria-labelledby="guide-title">
         <h2 id="guide-title">From a sketch to a system map</h2>
         <div class="cards">
-          <article><h3>Build the graph</h3><p>Drop shapes onto the canvas and give each one a job. Use Connect Shapes to link two objects. Move either one to see its connection follow.</p><a href="#studio/architecture">Explore the request path →</a></article>
+          <article><h3>See how routing works</h3><p>Shapes are nodes and connectors are edges. An orthogonal edge takes right-angle turns and follows its endpoints when a node moves. Drag the gateway down to try it.</p><a href="#studio/architecture">Explore the request path →</a></article>
           <article><h3>Follow the decisions</h3><p>Use a diamond for a question and give each outcome its own path. Try moving a branch and editing its label to see how the diagram changes.</p><a href="#studio/workflow">Try the review workflow →</a></article>
-          <article><h3>Work at your own scale</h3><p>Zoom from the toolbar, use the Format panel to edit a selected shape, and hide the sidebar when you need more canvas. Save the diagram to keep a copy.</p><a href="#studio">Start with a blank canvas →</a></article>
+          <article><h3>Make room to draw</h3><p>Zoom from the toolbar, select a shape to open its Format controls, or hide the sidebar for more canvas. Use Save to keep a copy in your browser.</p><a href="#studio">Start with a blank canvas →</a></article>
         </div>
       </section>
     </main>

@@ -65,6 +65,68 @@ route();
 const sky = document.querySelector('#starfield');
 const context = sky.getContext('2d');
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+const trace = document.querySelector('#trace');
+const tracePlay = document.querySelector('#trace-play');
+const traceExplanation = document.querySelector('#trace-explanation');
+const traceSteps = [
+  'The client sends a request for data.',
+  'The API gateway routes the request to the right service.',
+  'The service handles the request and asks the database for the records it needs.',
+  'The database returns matching records to the service, which can now answer the client.',
+];
+const traceNodes = presets.architecture.labels.map((label, index) => {
+  const x = 74 + index * 137;
+  const outline = index === 3
+    ? '<path d="M-54 9v49c0 17 108 17 108 0V9Z"/><ellipse cy="9" rx="54" ry="9"/>'
+    : '<rect x="-54" width="108" height="67" rx="9"/>';
+  return '<g class="trace-node" transform="translate(' + x + ' 78)">' + outline +
+    '<text y="41">' + label + '</text></g>';
+});
+const traceEdges = presets.architecture.links.map(([from, to]) =>
+  '<path class="trace-edge" d="M' + (133 + from * 137) + ' 112H' +
+  (13 + to * 137) + 'l-5 -4m5 4l-5 4"/>');
+trace.innerHTML = traceEdges.join('') + traceNodes.join('');
+const traceNodeElements = trace.querySelectorAll('.trace-node');
+const traceEdgeElements = trace.querySelectorAll('.trace-edge');
+let traceStep = 0;
+let tracePlaying = !reducedMotion.matches;
+let traceTimer;
+
+function showTraceStep(announce = false) {
+  traceNodeElements.forEach((node, index) => node.classList.toggle('active', index === traceStep));
+  traceEdgeElements.forEach((edge, index) => edge.classList.toggle('active', index + 1 === traceStep));
+  traceExplanation.textContent = traceSteps[traceStep];
+  if (announce) document.querySelector('#trace-announcement').textContent = traceSteps[traceStep];
+}
+
+function scheduleTrace() {
+  clearInterval(traceTimer);
+  tracePlay.textContent = tracePlaying ? 'Pause trace' : 'Play trace';
+  if (!tracePlaying || overview.hidden || document.hidden) return;
+  traceTimer = setInterval(() => {
+    traceStep = (traceStep + 1) % traceSteps.length;
+    showTraceStep();
+  }, 3600);
+}
+
+tracePlay.addEventListener('click', () => {
+  tracePlaying = !tracePlaying;
+  scheduleTrace();
+});
+document.querySelector('#trace-next').addEventListener('click', () => {
+  tracePlaying = false;
+  traceStep = (traceStep + 1) % traceSteps.length;
+  showTraceStep(true);
+  scheduleTrace();
+});
+reducedMotion.addEventListener('change', () => {
+  if (reducedMotion.matches) tracePlaying = false;
+  scheduleTrace();
+});
+document.addEventListener('visibilitychange', scheduleTrace);
+window.addEventListener('hashchange', scheduleTrace);
+showTraceStep();
+scheduleTrace();
 if (context) {
   const stars = Array.from({ length: 100 }, () => [Math.random(), Math.random(), Math.random()]);
   function paint(time) {
@@ -90,6 +152,7 @@ document.querySelector('#back').addEventListener('click', event => {
   event.preventDefault();
   history.pushState(null, '', location.pathname + location.search);
   route();
+  scheduleTrace();
   document.querySelector('.nav .pill').focus({ preventScroll: true });
 });
 
