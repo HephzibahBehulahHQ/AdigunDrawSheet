@@ -1142,6 +1142,77 @@ const atlassianDiscussions=new Map([
   [190,100,130,33,"Delete","none","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
  ]}],
 ]);
+// Draw.io v31.4.2 Sidebar-Atlassian.js date-picker templates.
+const atlassianDatePickers=new Map([
+ ["Atlassian: Date picker",{name:"Date picker",width:240,height:58,parts:[
+  [0,0,240,20,"Due date","none","none","#596780",11,true,true,false,null,true,2,{"font":"\"Architects Daughter\", cursive","strokeWidth":1}],
+  [0,25,150,33,"Your name","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"\"Architects Daughter\", cursive","strokeWidth":2,"radius":2.9699999999999998}],
+  [121,32.5,18,18,"","#5A6881","none","#000000",20,false,false,false,"atlassian-calendar",false,2,{"font":"\"Architects Daughter\", cursive","strokeWidth":1}],
+ ]}],
+ ["Atlassian: The Title",{name:"The Title",width:240,height:58,parts:[
+  [0,0,240,20,"Due date","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [0,25,150,33,"Your name","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [121,32.5,18,18,"","#5A6881","none","#000000",12,false,false,false,"atlassian-calendar",false,2,{"font":"Arial","strokeWidth":1}],
+ ]}],
+ ["Atlassian: Date picker (expanded)",{name:"Date picker",width:320,height:415,parts:[
+  [0,0,240,20,"Due date","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [0,25,150,33,"Today","#ffffff","#0057D8","#253858",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":2.9699999999999998}],
+  [121,32.5,18,18,"","#253858","none","#000000",12,false,false,false,"atlassian-calendar",false,2,{"font":"Arial","strokeWidth":1}],
+  [0,65,320,350,"","#ffffff","#DFE1E5","#000000",12,false,false,false,null,false,2,{"font":"Arial","strokeWidth":1,"shadow":true,"radius":5}],
+  [60,81,200,40,"November 2015","none","none","#253858",16,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [16,81,50,40,"<","none","none","#253858",19,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [254,81,50,40,">","none","none","#253858",19,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,121,40,40,"SUN","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,121,40,40,"MON","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,121,40,40,"TUE","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,121,40,40,"WED","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [180,121,40,40,"THU","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [220,121,40,40,"FRI","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,121,40,40,"SAT","none","none","#999999",12,false,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,161,40,40,"31","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,161,40,40,"1","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,161,40,40,"2","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,161,40,40,"3","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [180,161,40,40,"4","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [220,161,40,40,"5","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,161,40,40,"6","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,201,40,40,"7","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,201,40,40,"8","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,201,40,40,"9","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,201,40,40,"10","none","none","#0057D8",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"underline":true}],
+  [180,201,40,40,"11","#ECEDF0","none","#000000",16,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":4}],
+  [220,201,40,40,"12","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,201,40,40,"13","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,241,40,40,"14","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,241,40,40,"15","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,241,40,40,"16","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,241,40,40,"17","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [180,241,40,40,"18","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [220,241,40,40,"19","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,241,40,40,"20","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,281,40,40,"21","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,281,40,40,"22","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,281,40,40,"23","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,281,40,40,"24","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [180,281,40,40,"25","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [220,281,40,40,"26","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,281,40,40,"27","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,321,40,40,"28","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,321,40,40,"29","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,321,40,40,"30","none","none","#000000",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,321,40,40,"1","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [180,321,40,40,"2","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [220,321,40,40,"3","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,321,40,40,"4","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [20,361,40,40,"5","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,361,40,40,"6","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [100,361,40,40,"7","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [140,361,40,40,"8","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [180,361,40,40,"9","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [220,361,40,40,"10","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [260,361,40,40,"11","none","none","#999999",16,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+ ]}],
+]);
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -1153,7 +1224,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip'){
   const fields=atlassianCompositeKeys.slice(18),lastTooltip=fields.indexOf('Atlassian: Text field with tooltip variant 2');
-  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),...atlassianDiscussions.keys(),...fields.slice(lastTooltip+1),kind];
+  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),...atlassianDiscussions.keys(),...atlassianDatePickers.keys(),...fields.slice(lastTooltip+1),kind];
  }
  return [kind];
 });
@@ -1459,7 +1530,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2290,6 +2361,8 @@ function drawDiagramComposite(template,style,data){
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
    group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...paint}),
     svg('path',{class:'atlassian-button-mark',d:mark,fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+  }else if(type==='atlassian-calendar'){
+   group.append(svg('path',{class:'atlassian-calendar',d:'M5 100A5 5 0 0 1 0 95V15A5 5 0 0 1 5 10H20V0H30V10H70V0H80V10H95A5 5 0 0 1 100 15V95A5 5 0 0 1 95 100ZM10 90H90V30H10ZM40 80V50H80V80ZM55 70H65V60H55Z','fill-rule':'evenodd',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')',...paint}));
   }else if(type==='atlassian-table-glyph'){
    const glyph=atlassianTableGlyphs[layout.glyph];
    const art=svg('g',{transform:'translate('+x+' '+y+') scale('+w/glyph.w+' '+h/glyph.h+')',...paint});
@@ -2405,7 +2478,7 @@ function drawDiagramComposite(template,style,data){
   const lineHeight=fontSize*1.15,spacing=(lines.length-1)*lineHeight;
   const labelY=layout?.vertical==='top'?y+(layout.top||0)+fontSize:
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
-  const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':layout?.alignRight?'end':'middle','font-size':fontSize,'font-family':layout?.font??'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
+  const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':layout?.alignRight?'end':'middle','font-size':fontSize,'font-family':layout?.font??'system-ui','text-decoration':layout?.underline?'underline':null,'font-weight':bold?'700':'400',fill:color||'#172b4d'});
   if(layout?.captionStyles&&value===initial){
    const ranges=layout.captionStyles.map(([phrase,attributes,offset])=>{
     const start=offset??value.indexOf(phrase);
@@ -4050,7 +4123,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
@@ -6248,7 +6321,7 @@ function validateDiagram(file){
       (node.tags!==undefined&&(!Array.isArray(node.tags)||node.tags.length>30||node.tags.some(tag=>typeof tag!=='string'||!tag.trim()||tag.length>60)))||
       (node.link!==undefined&&!shapeLink(node.link))||
       (node.tooltip!==undefined&&(typeof node.tooltip!=='string'||node.tooltip.length>1000))||
-      (node.data!==undefined&&(!Array.isArray(node.data)||node.data.length>40||node.data.some(entry=>!Array.isArray(entry)||entry.length!==2||
+      (node.data!==undefined&&(!Array.isArray(node.data)||node.data.length>Math.max(40,atlassianDatePickers.get(node.kind)?.parts.length??0)||node.data.some(entry=>!Array.isArray(entry)||entry.length!==2||
         typeof entry[0]!=='string'||!entry[0].trim()||entry[0].length>100||typeof entry[1]!=='string'||entry[1].length>1000)||
         new Set(node.data.map(entry=>entry[0])).size!==node.data.length))||
       (node.table!==undefined&&(!node.table||!Number.isInteger(node.table.columns)||node.table.columns<1||node.table.columns>8||
