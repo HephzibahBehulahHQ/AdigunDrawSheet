@@ -1010,3 +1010,5 @@ SysML State Machines local Actions checkpoint, editor 459fe480af26. Restored Rec
 SysML State Machines local Region checkpoint, editor 00bce7b2eb3b. Restored the pinned rounded region, fixed double-stroke tab and dashed central divider. Edge verified order, preview, resizing, anchors, caption editing, search and JSON persistence. Next is Simple State.
 
 SysML State Machines local Simple State and State List checkpoint, editor e848f231e4aa. Restored the pinned simple, compartment and comma-separated list variants. Edge verified catalog order, previews, defaults, the resized divider, independent action edits, search and JSON persistence. Next is State Machine.
+
+SysML State Machines local State Machine checkpoint, editor 775f7f79a8ec. Restored the pinned rounded body, fixed exit-ring geometry, source anchors, and independently editable name and exit caption. Edge verified order, preview, resizing, attachment point, edits and JSON persistence. Next is Terminate Node.
