@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const ibmSecurityStencils=ibmSecurityArtwork.map(([id,name,tags,width,height,points,image])=>{
+ const kind='IBM / Security: '+id;
+ libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  label:'',ellipsePerimeter:true,captionStyle:{Size:12,'Font Color':'#4277BB'}});
+ return kind;
+});
 const ibmMiscellaneousStencils=ibmMiscellaneousArtwork.map(([id,name,tags,width,height,points,image])=>{
  const kind='IBM / Miscellaneous: '+id;
  libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3412,6 +3418,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'IBM / Security':ibmSecurityStencils,
  'IBM / Miscellaneous':ibmMiscellaneousStencils,
  'IBM / Management':ibmManagementStencils,
  'IBM / Infrastructure':ibmInfrastructureStencils,
