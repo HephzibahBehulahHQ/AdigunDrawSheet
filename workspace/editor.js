@@ -691,6 +691,20 @@ const sapAreaShapes=new Map([
  }),
 ]);
 const sapAreaStackOffsets=[8,0];
+const sapNumbers=new Map([
+ ['Slate','#5b738b','#223548',7],
+ ['Blue','#2395FF','#0057D2',8],
+ ['Violet','#9B76FF','#470CED',1],
+ ['Magenta','#F65AF2','#A100C2',1],
+ ['Red','#FF5C77','#AA0808',1],
+ ['Green','#5DC122','#256F3A',1],
+ ['Orange','#FFB300','#C35500',1],
+ ['Teal','#00CEAC','#07838F',1],
+].flatMap(([color,fill,gradientColor,count])=>Array.from({length:count},(_,index)=>{
+ const name=String(index+1);
+ return ['SAP Number: '+color+' '+name,{name,fill,gradientColor}];
+})));
+let sapNumberGradientSequence=0;
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
 const sapComponentsNonSapPanel='SAP Components: Non-SAP Content panel';
 const sapComponentsFrames=new Map([
@@ -2788,6 +2802,7 @@ const libraryShapes={
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
  'SAP / Area Shapes':[...sapAreaShapes.keys()],
  'SAP / Default Shapes':[...sapAreaShapes.keys()].slice(0,20),
+ 'SAP / Numbers':[...sapNumbers.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -3809,6 +3824,7 @@ function drawMockupForm(template,style,data){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ if(sapNumbers.has(kind))return svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style});
  if(sapAreaShapes.has(kind)){
   const {width:sourceWidth=160,height:sourceHeight=160,radius=12}=sapAreaShapes.get(kind);
   const {width,height}=dimensions??{width:sourceWidth,height:sourceHeight};
@@ -4605,6 +4621,19 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ const sapNumber=sapNumbers.get(shape);
+ if(sapNumber){
+  const preview=svg('svg',{viewBox:'-1 -1 32 32','aria-hidden':'true'});
+  const id='sap-number-gradient-'+(++sapNumberGradientSequence),defs=svg('defs',{});
+  const gradient=svg('linearGradient',{id,x1:'0%',y1:'0%',x2:'100%',y2:'0%'});
+  gradient.append(svg('stop',{offset:'0%','stop-color':sapNumber.fill}),svg('stop',{offset:'100%','stop-color':sapNumber.gradientColor}));
+  defs.append(gradient);
+  const number=svg('text',{x:15,y:15,'text-anchor':'middle','dominant-baseline':'central',fill:'#FFFFFF',
+   'font-family':'Helvetica, Arial','font-size':16,'font-weight':'bold'});
+  number.textContent=sapNumber.name;
+  preview.append(defs,svg('circle',{cx:15,cy:15,r:15,fill:'url(#'+id+')'}),number);
+  return preview;
+ }
  const sapArea=sapAreaShapes.get(shape);
  if(sapArea){
   const stacked=Boolean(sapArea.member),area=stacked?sapAreaShapes.get(sapArea.member):sapArea;
@@ -5297,6 +5326,12 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ const sapNumber=sapNumbers.get(kind);
+ if(sapNumber){
+  insert(kind,point?.x,point?.y,{...sapNumber,width:30,height:30,aspectLocked:true,gradient:true,gradientDirection:'East',
+   lineEnabled:false,text:{Font:'Helvetica',Size:16,Bold:true,'Font Color':'#FFFFFF'}},point);
+  return;
+ }
  const sapArea=sapAreaShapes.get(kind);
  if(sapArea?.member){
   checkpoint();
