@@ -1064,6 +1064,7 @@ const sapComponentsBiggerRects=[
  [sapComponentsBiggerLayer,'',40,240,180,160,'#EBF8FF','#0070F2'],
  ...[300,330,360].map(y=>[sapComponentsBiggerRow,'',65,y,130,20,'#ffffff','#0070F2']),
 ];
+const sapWorkzoneFrame='SAP Workzone: Solution Diagram Example';
 const sapComponentsBiggerRadius=new Map([
  [sapComponentsBiggerBox,12],[sapComponentsBiggerPanel,12],[sapComponentsBiggerLayer,12],[sapComponentsBiggerRow,8],
 ]);
@@ -3487,7 +3488,14 @@ const salesforceConnectors=new Map([
 ].map(([key,name,end,badge,dashed])=>['Salesforce / Components: '+key,{
  name,notation:'crow',start:badge?end:'',end,dashed,badge:badge?'Relationship':'',open:dashed&&end==='ERzeroToMany',
 }]));
-const relationStencil=kind=>entityRelationEdges.get(kind)||salesforceConnectors.get(kind);
+const uml25Connectors=new Map([
+ ['Interface Generalization','interfaceOval','','Interface1, Interface2...'],
+ ['Required Interface','interfaceSocket','','Interface1'],
+ ['Port with provided interface','umlPort','interfaceOval',''],
+ ['Port with required interface','umlPort','interfaceSocket',''],
+ ['Object Flow','','umlOpen',''],
+].map(([name,start,end,caption])=>['UML 2.5: '+name,{name,start,end,caption,notation:'straight',uml:true}]));
+const relationStencil=kind=>entityRelationEdges.get(kind)||salesforceConnectors.get(kind)||uml25Connectors.get(kind);
 const alibabaCloudStencils=new Map(alibabaCloudArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,path])=>[
  'Alibaba Cloud: '+id,{name,tags,width,height,viewWidth,viewHeight,points,path},
 ]));
@@ -3675,7 +3683,91 @@ const ibmCloudSecurity=registerGcpCellTemplates('IBM / Security (Cloud)',ibmClou
 const ibmCloudStorage=registerGcpCellTemplates('IBM / Storage',ibmCloudStorageArtwork);
 const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups,...ibmActors,...ibmAi,...ibmCompute,...ibmContainers,...ibmCloudData,...ibmCloudDevOps,...ibmCloudNetwork,...ibmCloudObservability,...ibmCloudSecurity,...ibmCloudStorage]);
 const ibmBoxes=new Map(ibmBoxesArtwork.map(entry=>['IBM / Boxes: '+entry.name,entry]));
+const uml25Entries=new Map([
+ ['Diagram',340,180,'frame',[['Heading','Diagram Heading']]],
+ ['Comment',120,60,'note',[['Text','Comment1 body']]],
+ ['Template signature',200,20,'signature',[['Text','Template1 signature']]],
+ ['Template signature (parameters)',200,50,'signature',[['Text','Template parameter 1\nTemplate parameter 2']]],
+ ['Constraint',160,60,'note',[['Keyword','«keyword»'],['Text','Constraint1 specification']]],
+ ['Classifier (attributes and operations)',140,183,'classifier',[
+  ['Keyword','«keyword»'],['Name','Classifier1'],['Modifier','{abstract}'],['Attribute 1','attribute1'],
+  ['Attribute 2','inherited attribute2'],['Operation','operation1'],
+ ]],
+ ['Classifier (compact)',140,40,'compact',[['Name','Classifier1']]],
+ ['Classifier (internal structure)',140,183,'structure',[
+  ['Name','Classifier1'],['Property 1','property1'],['Property 2','property2'],['Connector','connector1'],
+ ]],
+ ['Association',140,30,'association',[['Name','Association1']]],
+ ['Classifier (instance structure)',140,138,'instanceStructure',[
+  ['Name','Instance1'],['Slot','slot1'],['Nested instance','instance2'],
+ ]],
+ ['Instance',120,40,'instance',[['Name','Instance1 value']]],
+ ['Classifier (enumeration)',140,70,'enumeration',[['Keyword','«enumeration»'],['Name','Enum1'],['Literal','literal1']]],
+ ['Property (multiplicity)',120,50,'propertyMultiplicity',[['Name','Property1'],['Multiplicity','0..1']]],
+ ['Property',140,30,'property',[['Name','Property1']]],
+ ['Port',70,30,'port',[['Name','port1']]],
+ ['Component',140,161,'component',[['Name','Component'],['Provided interface','Interface1'],['Required interface','Interface2']]],
+ ['Classifier (collaboration)',270,230,'collaboration',[
+  ['Name','Collaboration1'],['Classifier 1','Classifier1'],['Collaboration use','Collaboration use 1'],
+  ['Classifier 2','Classifier2'],['Upper connector','property1'],['Lower connector','property1'],
+ ]],
+ ['Package',150,80,'package',[['Name','Package1']]],
+ ['Package (packaged element)',150,100,'packageElement',[['Name','Package1'],['Element','Packaged element1']],true],
+ ['Package (text)',150,100,'packageText',[['Name','Package'],['Text','Text']],true],
+ ['Model',150,80,'model',[['Name','Model1']]],
+ ['Stereotype',160,75,'stereotype',[['Name','«stereotype1»'],['Property 1','stereotype property 1'],['Property 2','stereotype property 2']]],
+ ['Class (stereotype)',140,79,'stereotypedClass',[['Name','Class1'],['Stereotype','«stereotype1»'],['Property','stereotype property 1']]],
+ ['Stereotype Label',200,25,'stereotypeLabel',[['Text','«stereotype1, stereotype2...»']]],
+ ['Icon',50,25,'icon',[['Text','icon']]],
+ ['Region',130,100,'region',[['Left region','Region 1'],['Right region','Region 2']]],
+ ['State (composite)',140,176,'stateComposite',[
+  ['Name','State1'],['Invariant','[invariant1]'],['Kind','«extended/final»'],['Nested state','State2'],
+  ['Behavior','behavior1'],['Transition','transition1'],
+ ]],
+ ['State (dashed)',140,40,'stateDashed',[['Name','State1']]],
+ ['State',140,40,'state',[['Name','State']]],
+ ['State (folder)',140,90,'stateFolder',[['Name','State1']]],
+ ['State (list)',140,40,'state',[['Name','State1, State2, ...']]],
+ ['State (collapsed)',140,60,'stateCollapsed',[['Name','State1']]],
+ ['State with entry point',180,60,'stateEntry',[['Name','State1'],['Point label','Entry1']]],
+ ['State with exit point',180,60,'stateExit',[['Name','State1'],['Point label','Exit1']]],
+ ['Initial preudostate / node',30,30,'stateInitial',[]],
+ ['Final state / node',30,30,'stateFinal',[]],
+ ['Shallow History',30,30,'stateCircle',[['Text','H']]],
+ ['Deep History',30,30,'stateCircle',[['Text','H*']]],
+ ['Entry Point',30,30,'stateCircle',[]],
+ ['Exit Point / Flow Final Node',30,30,'stateFlowFinal',[]],
+ ['Junction',20,20,'stateInitial',[]],
+ ['Choice / Merge Node / Decision Node',30,30,'stateChoice',[]],
+ ['Terminate',30,30,'stateTerminate',[]],
+ ['Join/Fork Node',5,80,'stateFork',[]],
+ ['Opaque Action',140,40,'stereotypeLabel',[['Text','OpaqueAction1 spec.']]],
+ ['Trigger',160,40,'stateTrigger',[['Text','Trigger1 spec.']]],
+ ['Send Signal Action',160,40,'stateSend',[['Text','SendSignalAction1']]],
+ ['Single Execution',300,160,'stateExecution',[['Text','«singleExecution»']]],
+ ['Parameter',140,40,'parameter',[['Text','Parameter1 spec.']]],
+ ['Action',140,40,'state',[['Name','Action1']]],
+ ['Activity Partition',140,70,'activityPartition',[['Kind','«external»'],['Action','Action1'],['Partition','(partition1)']]],
+ ['Object Node',140,90,'objectNode',[['Name','ObjectNode1'],['States','[State1, State2...]'],['Annotation','{annotation1}']]],
+ ['Activity Parameter Node',140,90,'activityParameter',[['Name','Parameter1 spec.'],['Annotation','{stream}']]],
+ ['Object Node (ribbon)',160,40,'objectRibbon',[['Text','ObjectNode1']]],
+ ['Behavior',160,60,'note',[['Keyword','«keyword»'],['Text','Behavior1 spec.']]],
+ ['Join Node',150,80,'joinNode',[['Text','{joinSpec = join spec}']]],
+ ['Activity Partition (grid)',180,200,'activityGrid',[
+  ['Dimension','dimension1'],['Column 1','Partition1'],['Column 2','Partition2'],['Row 1','Partition3'],['Row 2','Partition4'],
+ ],true],
+ ['Interruptible Activity Region',200,100,'interruptible',[],true],
+ ['State (dashed, centered)',140,40,'stateDashedCentered',[['Name','State1']]],
+ ['Constraint / Precondition / Postcondition',160,60,'note',[['Keyword','«keyword»'],['Text','Constraint1 spec.']]],
+ ['Port (annotated)',155,76,'annotatedPort',[['Name','Pin1'],['State','[State1]'],['Kind','{control}'],['Parameter','Parameter1 spec.']]],
+ ['Pin',30,30,'pin',[]],
+ ['Input Pin',30,30,'inputPin',[]],
+ ['Input Pin (filled)',30,30,'inputPinFilled',[]],
+ ['Output Pin',30,30,'outputPin',[]],
+ ['Output Pin (filled)',30,30,'outputPinFilled',[]],
+].map(([name,width,height,type,fields,container=false])=>['UML 2.5: '+name,{width,height,type,fields,container}]));
 const libraryShapes={
+ 'SAP / Build Workzone':[sapWorkzoneFrame],
  'IBM / Boxes':[...ibmBoxes.keys()],
  'IBM / Connectors':[...ibmConnectors.keys()],
  'IBM / Groups':[...ibmGroups.keys()],
@@ -3878,7 +3970,11 @@ const libraryShapes={
   ...[...entityRelationShapes.keys()].slice(1,-1),'ER: Hierarchy','ER: Note',...entityRelationEdges.keys(),
  ],
  UML:['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation'],
- 'UML 2.5':['Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
+ 'UML 2.5':[...[...uml25Entries.keys()].slice(0,12),'UML 2.5: Interface Generalization','UML 2.5: Required Interface',
+  'UML 2.5: Property (multiplicity)','UML 2.5: Property','UML 2.5: Port',
+  'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
+  ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
+  'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
  'BPMN 2.0 General':['Start Event','End Event','Exclusive Gateway','Swimlane/Container'],
  'BPMN 2.0 Tasks':['Task','User Task','Service Task','Manual Task','Script Task'],
  'BPMN 2.0 Choreographies':['Choreography Task','Collaboration Pool'],
@@ -5408,6 +5504,223 @@ function drawAws17Group(frame,style){
    'stroke-dasharray':style['stroke-dasharray']==='8 5'?frame.dash:style['stroke-dasharray']??frame.dash}));
  return group;
 }
+function drawUml25(template,style,data){
+ const {width:w,height:h,type,fields}=template;
+ const group=svg('g',{transform:`scale(${160/w} ${64/h})`,opacity:style.opacity??1});
+ const values=new Map(fields);
+ for(const [key,value] of data??[])values.set(key,value);
+ const outline={fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']??1};
+ const path=(d,attrs={})=>group.append(svg('path',{d,...outline,...attrs}));
+ const text=(label,x,y,attrs={})=>{
+  const node=svg('text',{x,y,fill:style.stroke,'font-size':12,'dominant-baseline':'central',...attrs});
+  node.textContent=label;group.append(node);
+ };
+ if(type==='frame'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path('M0 28H146L160 15V0',{fill:'none'});
+  text(values.get('Heading'),8,14,{'font-weight':700});
+ }else if(type==='note'){
+  path(`M0 0H${w-25}L${w} 25V${h}H0Z M${w-25} 0V25H${w}`);
+  if(values.has('Keyword'))text(values.get('Keyword'),6,11);
+  const lines=wrapLabel(values.get('Text'),Math.floor((w-27)/6.5));
+  lines.forEach((line,i)=>text(line,w/2,(values.has('Keyword')?30:14)+i*14,{'text-anchor':'middle'}));
+ }else if(type==='signature'){
+  group.append(svg('rect',{width:w,height:h,...outline,'stroke-dasharray':'4 3'}));
+  values.get('Text').split('\n').forEach((line,i)=>text(line,5,10+i*16));
+ }else if(type==='classifier'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path('M0 55H140M0 119H140',{fill:'none'});
+  for(const [key,y] of [['Keyword',11],['Name',26],['Modifier',41]])text(values.get(key),70,y,{'text-anchor':'middle','font-weight':key==='Name'?700:400});
+  text('attributes',70,65,{'text-anchor':'middle'});
+  text(values.get('Attribute 1'),5,85);text(values.get('Attribute 2'),5,105,{fill:'#808080'});
+  text('operations',70,135,{'text-anchor':'middle'});text(values.get('Operation'),5,155);
+ }else if(type==='structure'||type==='instanceStructure'){
+  const instance=type==='instanceStructure',center={'text-anchor':'middle'};
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path(instance?'M0 30H140M0 68H140':'M0 30H140M0 60H140',{fill:'none'});
+  text(values.get('Name'),70,15,{...center,'font-weight':instance?400:700,'text-decoration':instance?'underline':'none'});
+  text('internal structure',70,instance?78:45,center);
+  if(instance){
+   text(values.get('Slot'),6,49);
+   group.append(svg('rect',{x:30,y:98,width:80,height:30,...outline}));
+   text(values.get('Nested instance'),70,113,center);
+  }else{
+   for(const [i,y] of [80,150].entries()){
+    group.append(svg('rect',{x:20,y,width:100,height:30,...outline}));
+    text(values.get('Property '+(i+1)),70,y+15,center);
+   }
+   path('M35 110V150',{fill:'none'});
+   text(values.get('Connector'),39,130);
+  }
+ }else if(type==='enumeration'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path('M0 40H140',{fill:'none'});
+  text(values.get('Keyword'),70,11,{'text-anchor':'middle'});
+  text(values.get('Name'),70,28,{'text-anchor':'middle','font-weight':700});
+  text(values.get('Literal'),5,55);
+ }else if(type==='propertyMultiplicity'||type==='property'){
+  group.append(svg('rect',{width:w,height:h,...outline,...(type==='property'?{'stroke-dasharray':'4 3'}:{})}));
+  if(type==='propertyMultiplicity')text(values.get('Multiplicity'),w-4,10,{'text-anchor':'end'});
+  text(values.get('Name'),w/2,type==='propertyMultiplicity'?35:15,{'text-anchor':'middle'});
+ }else if(type==='port'){
+  group.append(svg('rect',{width:30,height:h,...outline}));
+  text(values.get('Name'),34,h/2);
+ }else if(type==='component'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  group.append(svg('rect',{x:115,y:9,width:16,height:20,...outline}));
+  for(const y of [12,22])group.append(svg('rect',{x:110,y,width:10,height:4,...outline}));
+  text(values.get('Name'),8,20,{'font-weight':700});
+  text('provided interfaces',70,52,{'text-anchor':'middle'});
+  text(values.get('Provided interface'),8,77);
+  text('required interfaces',70,102,{'text-anchor':'middle'});
+  text(values.get('Required interface'),8,129);
+ }else if(type==='collaboration'){
+  group.append(svg('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,...outline,'stroke-dasharray':'4 3'}));
+  const center={'text-anchor':'middle'};
+  text(values.get('Name'),135,22,center);
+  path('M39 34H231',{fill:'none','stroke-dasharray':'4 3'});
+  for(const [y,key] of [[50,'Classifier 1'],[170,'Classifier 2']]){
+   group.append(svg('rect',{x:85,y,width:100,height:30,...outline}));
+   text(values.get(key),135,y+15,center);
+  }
+  group.append(svg('ellipse',{cx:135,cy:125,rx:70,ry:15,...outline,'stroke-dasharray':'4 3'}));
+  path('M135 80V110M135 140V170',{fill:'none'});
+  text(values.get('Collaboration use'),135,125,center);
+  text(values.get('Upper connector'),140,95);
+  text(values.get('Lower connector'),140,155);
+ }else if(type.startsWith('package')||type==='model'){
+  const tab=type==='package'?80:110;
+  path(`M0 0H${tab}V30H${w}V${h}H0Z M0 30H${tab}`);
+  const center={'text-anchor':'middle'};
+  text(values.get('Name'),template.container?tab/2:w/2,template.container?15:55,{...center,'font-weight':700});
+  if(type==='packageElement'){
+   group.append(svg('rect',{x:20,y:50,width:110,height:30,...outline}));
+   text(values.get('Element'),75,65,center);
+  }
+  if(type==='packageText')text(values.get('Text'),75,65,center);
+  if(type==='model')path('M134 38L142 50H126Z',{fill:'none'});
+ }else if(type==='stereotype'||type==='stereotypedClass'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  if(type==='stereotype'){
+   for(const [i,key] of ['Name','Property 1','Property 2'].entries())text(values.get(key),5,12.5+i*25);
+  }else{
+   path('M0 29H140',{fill:'none'});
+   text(values.get('Name'),70,14,{'text-anchor':'middle','font-weight':700});
+   text(values.get('Stereotype'),70,42,{'text-anchor':'middle'});
+   text(values.get('Property'),5,67);
+  }
+ }else if(type==='region'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
+  path('M65 0V100',{fill:'none','stroke-dasharray':'20 20'});
+  text(values.get('Left region'),58,50,{'text-anchor':'end'});
+  text(values.get('Right region'),72,50);
+ }else if(type==='stateComposite'){
+  const center={'text-anchor':'middle'};
+  group.append(svg('rect',{width:w,height:h,rx:25,...outline}));
+  path('M0 60H140M0 114H140M0 143H140',{fill:'none'});
+  text(values.get('Name'),70,13,{...center,'text-decoration':'underline'});
+  text(values.get('Invariant'),70,31,center);text(values.get('Kind'),70,49,center);
+  group.append(svg('rect',{x:30,y:70,width:80,height:30,rx:5,...outline}));
+  text(values.get('Nested state'),70,85,center);
+  text(values.get('Behavior'),7,128);text(values.get('Transition'),7,157);
+ }else if(type==='state'||type==='stateDashed'||type==='stateFolder'||type==='stateCollapsed'){
+  if(type==='stateFolder'){
+   path('M0 5Q0 0 5 0H95Q100 0 100 5V30H135Q140 30 140 35V85Q140 90 135 90H5Q0 90 0 85Z M0 30H100');
+  }else group.append(svg('rect',{width:w,height:h,rx:5,...outline,...(type==='stateDashed'?{'stroke-dasharray':'4 3'}:{})}));
+  text(values.get('Name'),type==='stateFolder'?50:70,type==='stateCollapsed'?16:12,{'text-anchor':'middle'});
+  if(type==='stateCollapsed'){
+   for(const x of [58,74])group.append(svg('rect',{x,y:44,width:8,height:6,rx:2,...outline}));
+   path('M66 47H74',{fill:'none'});
+  }
+ }else if(type==='stateEntry'||type==='stateExit'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{x:40,width:140,height:50,rx:5,...outline}));
+  group.append(svg('circle',{cx:40,cy:25,r:7,...outline}));
+  if(type==='stateExit')path('M36 21L44 29M44 21L36 29',{fill:'none'});
+  text(values.get('Name'),110,25,{'text-anchor':'middle'});
+  text(values.get('Point label'),24,50,{'text-anchor':'middle'});
+ }else if(['stateInitial','stateFinal','stateCircle','stateFlowFinal'].includes(type)){
+  group.append(svg('circle',{cx:w/2,cy:h/2,r:w/2-.5,...outline,...(type==='stateInitial'?{fill:style.stroke}:{})}));
+  if(type==='stateFinal')group.append(svg('circle',{cx:w/2,cy:h/2,r:w*.32,fill:style.stroke}));
+  if(type==='stateFlowFinal')path('M5 5L25 25M25 5L5 25',{fill:'none'});
+  if(values.has('Text'))text(values.get('Text'),w/2,h/2,{'text-anchor':'middle'});
+ }else if(type==='stateChoice'){
+  path('M15 0L30 15L15 30L0 15Z');
+ }else if(type==='stateTerminate'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
+  path('M2 2L28 28M28 2L2 28',{fill:'none','stroke-width':2});
+ }else if(type==='stateFork'){
+  group.append(svg('rect',{width:w,height:h,fill:style.stroke}));
+ }else if(type==='stateTrigger'||type==='stateSend'||type==='stateExecution'){
+  if(type==='stateExecution')group.append(svg('rect',{width:w,height:h,rx:25,...outline}));
+  else path(type==='stateTrigger'?'M0 0H160V40H0L20 20Z':'M0 0H140L160 20L140 40H0Z');
+  text(values.get('Text'),type==='stateExecution'?w-30:w/2,type==='stateExecution'?22:h/2,
+   {'text-anchor':type==='stateExecution'?'end':'middle','font-size':14});
+ }else if(type==='parameter'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{y:10,width:30,height:30,...outline}));
+  path('M50 40L65 25L80 40Z');
+  text(values.get('Text'),90,10,{'text-anchor':'middle'});
+ }else if(type==='activityPartition'){
+  group.append(svg('rect',{width:w,height:h,rx:5,...outline}));
+  ['Kind','Action','Partition'].forEach((key,i)=>text(values.get(key),70,17+i*18,{'text-anchor':'middle'}));
+ }else if(type==='objectNode'||type==='activityParameter'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{width:w,height:60,...outline}));
+  text(values.get('Name'),70,type==='objectNode'?14:30,{'text-anchor':'middle'});
+  if(type==='objectNode')text(values.get('States'),70,46,{'text-anchor':'middle'});
+  text(values.get('Annotation'),70,75,{'text-anchor':'middle'});
+ }else if(type==='objectRibbon'){
+  path('M0 0H140L160 20L140 40H0L20 20Z');
+  text(values.get('Text'),80,20,{'text-anchor':'middle','font-size':14});
+ }else if(type==='joinNode'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{width:5,height:h,fill:style.stroke}));
+  text(values.get('Text'),10,12);
+ }else if(type==='activityGrid'){
+  group.append(svg('rect',{width:w,height:h,fill:style.fill}));
+  path('M20 20H180V200H0V40H180M20 20V200M100 20V200M0 110H180',{fill:'none'});
+  const center={'text-anchor':'middle'};
+  text(values.get('Dimension'),90,10,center);
+  text(values.get('Column 1'),60,30,center);text(values.get('Column 2'),140,30,center);
+  for(const [key,y] of [['Row 1',75],['Row 2',155]]){
+   text(values.get(key),10,y,{...center,transform:`rotate(-90 10 ${y})`});
+  }
+ }else if(type==='interruptible'||type==='stateDashedCentered'){
+  group.append(svg('rect',{width:w,height:h,rx:type==='interruptible'?10:5,...outline,'stroke-dasharray':'4 3'}));
+  if(values.has('Name'))text(values.get('Name'),w/2,h/2,{'text-anchor':'middle'});
+ }else if(type==='annotatedPort'){
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{y:23,width:30,height:30,...outline}));
+  ['Name','State','Kind','Parameter'].forEach((key,i)=>text(values.get(key),35,14+i*16));
+ }else if(/^(?:pin|(?:input|output)Pin(?:Filled)?)$/.test(type)){
+  const dark=type==='pin'||type.endsWith('Filled');
+  group.append(svg('rect',{width:w,height:h,...outline,fill:dark?style.stroke:style.fill}));
+  if(type!=='pin')path('M22.5 15H7.5M12 12L7.5 15L12 18',{
+   fill:'none',stroke:dark?style.fill:style.stroke,transform:type.startsWith('output')?'translate(30 0) scale(-1 1)':'none',
+  });
+ }else if(type==='stereotypeLabel'||type==='icon'){
+  if(type==='icon')group.append(svg('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,...outline}));
+  else group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
+  text(values.get('Text'),w/2,h/2,{'text-anchor':'middle'});
+ }else{
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  if(type==='compact')path(`M5 0V${h}M${w-5} 0V${h}`,{fill:'none'});
+  text(values.get('Name'),w/2,h/2,{'text-anchor':'middle','font-weight':type==='instance'?400:700});
+ }
+ return group;
+}
+function drawAws17SpotFleet(style){
+ const group=svg('g',{opacity:style.opacity??1});
+ group.append(svg('rect',{width:160,height:64,fill:'transparent'}),
+  svg('rect',{y:64*30/230,width:160,height:64*200/230,rx:16,ry:64*20/230,fill:style.fill,
+   stroke:style.stroke,'stroke-width':style['stroke-width']??1,'stroke-dasharray':style['stroke-dasharray']??'8 5'}));
+ return group;
+}
+function drawAws17Group(frame,style){
+ const top=64*frame.top/frame.height,arc=Math.min(frame.width,frame.height-frame.top)/10;
+ const group=svg('g',{opacity:style.opacity??1});
+ group.append(svg('rect',{width:160,height:64,fill:'transparent'}),
+  svg('rect',{y:top,width:160,height:64-top,rx:160*arc/frame.width,ry:64*arc/frame.height,fill:style.fill,
+   stroke:style.stroke,'stroke-width':style['stroke-width']??frame.lineWidth,
+   'stroke-dasharray':style['stroke-dasharray']==='8 5'?frame.dash:style['stroke-dasharray']??frame.dash}));
+ return group;
+}
 let aws18MarkerSequence=0;
 function styleAws18Arrow(attributes,arrow,parent){
  const color=attributes.stroke,weight=Number(attributes['stroke-width']??1),size=6+weight;
@@ -5490,7 +5803,7 @@ function geometry(kind,style,chamfer,data,dimensions){
   const {width,height}=dimensions??{width:sourceWidth,height:sourceHeight};
   return svg('rect',{width:160,height:64,rx:160*radius/width,ry:64*radius/height,...style});
  }
- const biggerRadius=sapComponentsBiggerRadius.get(kind);
+ const biggerRadius=kind===sapWorkzoneFrame?12:sapComponentsBiggerRadius.get(kind);
  if(biggerRadius){
   const {width,height}=dimensions??{width:630,height:440};
   return svg('rect',{width:160,height:64,rx:160*biggerRadius/width,ry:64*biggerRadius/height,...style});
@@ -5514,6 +5827,8 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
 
  const shape=aliases[kind]||kind;
+ const uml25=uml25Entries.get(shape);
+ if(uml25)return drawUml25(uml25,style,data);
  const alibabaCloud=alibabaCloudStencils.get(shape);
  if(alibabaCloud)return drawAlibabaCloudStencil(alibabaCloud,style);
  const vendorIcon=salesforceIcons.get(shape)??aws17Stencils.get(shape)??networkVectorStencils.get(shape);
@@ -6492,6 +6807,20 @@ function stencilPreview(shape){
   const fit=svg('g',{transform:'translate(0 26) scale(1 .1875)'});
   fit.append(drawAws18Arrow(aws18Arrows.get(shape),{stroke:'#545b64'}));preview.append(fit);return preview;
  }
+ if(shape===sapWorkzoneFrame){
+  const preview=svg('svg',{viewBox:'-2 -2 924 663','aria-hidden':'true'});
+  preview.append(svg('rect',{x:90,y:49,width:830,height:610,rx:12,fill:'#EBF8FF',stroke:'#0070F2','stroke-width':1.5}),
+   svg('rect',{x:100,y:99,width:810,height:430,rx:12,fill:'#FFFFFF',stroke:'#475E75','stroke-width':1.5}),
+   svg('image',{x:110,y:69,width:37,height:19,href:sapComponentsBtpImage,preserveAspectRatio:'none'}));
+  for(const [value,x,y,size,fill,bold] of [
+   ['Solution Diagram Example: Work Zone',8,20,16,'#0070F2',true],['BTP',147,84,16,'#002A86',true],
+   ['Subaccount',110,125,16,'#000000',true],['Multi-Cloud',110,140,12,'#000000',false],
+  ]){
+   const label=svg('text',{x,y,fill,'font-family':'Helvetica, Arial','font-size':size,'font-weight':bold?'bold':'normal'});
+   label.textContent=value;preview.append(label);
+  }
+  return preview;
+ }
  if(sapBrandLogos.has(shape)){
   const name=sapBrandLogos.get(shape);
   const preview=svg('svg',{viewBox:`0 0 ${37+name.length*10} 19`,'aria-hidden':'true'});
@@ -6748,6 +7077,12 @@ function stencilPreview(shape){
    fit.append(shapeLabel({...template,kind:shape,name:template.name??shape,text:{...template.text,'Font Color':'var(--green)'}},w/160,h/64,true));
   }
   el.append(fit);return el;
+ }
+ const uml25=uml25Entries.get(shape);
+ if(uml25){
+  const width=Math.min(160,64*uml25.width/uml25.height),height=width*uml25.height/uml25.width;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(drawUml25(uml25,{fill:'#ffffff',stroke:'#475569'}));el.append(fit);return el;
  }
  const alibabaCloud=alibabaCloudStencils.get(shape);
  if(alibabaCloud){
@@ -7114,7 +7449,7 @@ function setShapeContainer(node,point){
  if(node.containerId&&pages[page].nodes.some(parent=>parent.nodeId===node.containerId&&mockupMiscFrames.has(parent.kind)))return;
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
- const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||sapComponentsSolutionBoxes.has(candidate.kind))&&!excluded.has(candidate)&&
+ const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||candidate.kind===sapWorkzoneFrame||sapComponentsSolutionBoxes.has(candidate.kind))&&!excluded.has(candidate)&&
   (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
@@ -7306,6 +7641,25 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ if(kind===sapWorkzoneFrame){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const add=(kind,name,dx,dy,width,height,attributes={})=>{
+   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',fillEnabled:false,lineEnabled:false,...attributes};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  };
+  const text=(size,color,bold=true)=>({Font:'Helvetica',Size:size,Bold:bold,Alignment:'Left','Font Color':color,'Word Wrap':false});
+  const outer=add(kind,'',90,49,830,610,{fill:'#EBF8FF',stroke:'#0070F2',fillEnabled:true,lineEnabled:true,lineWidth:1.5});
+  add(sapComponentsBtpIcon,'',110,69,37,19,{image:sapComponentsBtpImage,aspectLocked:true,containerId:outer.nodeId});
+  add('Text','BTP',139,69,50,19,{text:text(16,'#002A86'),containerId:outer.nodeId});
+  const sub=add(sapComponentsBiggerPanel,'Subaccount',100,99,810,430,{fillEnabled:true,lineEnabled:true,stroke:'#475E75',lineWidth:1.5,
+   text:{...text(16,'#000000'),Vertical:'Top',Top:10,Left:2},containerId:outer.nodeId});
+  add('Text','Multi-Cloud',102,125,110,20,{text:text(12,'#000000',false),containerId:sub.nodeId});
+  add('Autosize Text','Solution Diagram Example: Work Zone',0,0,320,30,{text:text(16,'#0070F2')});
+  selectShapes([outer]);return;
+ }
  const protocol=sapAnnotationProtocols.get(kind);
  if(protocol){
   checkpoint();
@@ -7584,6 +7938,11 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const ibmBox=ibmBoxes.get(name);
  if(ibmBox)attributes={...ibmBoxDefaults(ibmBox),...attributes};
  if(aws18Arrows.has(name))attributes={width:100,height:12,name:'',fill:'#ffffff',stroke:'#545b64',lineWidth:1,fillEnabled:false,...attributes};
+ const uml25=uml25Entries.get(name);
+ if(uml25){
+  const {width,height,fields}=uml25;
+  attributes={width,height,name:'',fill:'#ffffff',stroke:'#475569',lineWidth:1,data:fields.map(pair=>[...pair]),...attributes};
+ }
  const alibabaCloud=alibabaCloudStencils.get(name);
  if(alibabaCloud)attributes={width:alibabaCloud.width,height:alibabaCloud.height,name:'',aspectLocked:true,
   fill:'#ff6a00',lineEnabled:false,...attributes};
@@ -8335,6 +8694,7 @@ function editLabel(index){
  if(mockupText.get(node.kind)?.type==='bar'){editShapeData(node);return;}
  if(mockupNavigation.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupMisc.get(node.kind)?.fields.length){editShapeData(node);return;}
+ if(uml25Entries.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupGraphics.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupForms.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupContainers.get(node.kind)?.fields.length){editShapeData(node);return;}
@@ -8876,7 +9236,7 @@ function editShapeData(node=pages[page].nodes[selected]){
  function add(key='',value=''){
   if(fields.length>=40)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
-  const k=make('input'),v=make((ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message')?'textarea':'input');
+  const k=make('input'),v=make((ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||uml25Entries.get(node.kind)?.height===50&&key==='Text')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
    input.value=initial;input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=max;input.style.minWidth=0;
   }
@@ -9696,7 +10056,7 @@ function validateDiagram(file){
        !Number.isInteger(node.table.rows)||node.table.rows<1||node.table.rows>8||!Array.isArray(node.table.cells)||
        node.table.cells.length!==node.table.columns*node.table.rows||node.table.cells.some(cell=>typeof cell!=='string'||cell.length>200)))||
       (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>160))||
-      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??gcpZoneCells.get(node.kind)?.[key]??12))))||
+      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??gcpZoneCells.get(node.kind)?.[key]??uml25Entries.get(node.kind)?.[key]??12))))||
       (node.gradientDirection!==undefined&&!['South','North','East','West'].includes(node.gradientDirection))||
       ['stroke','gradientColor'].some(key=>node[key]!==undefined&&!color.test(node[key]))||
       (node.text!==undefined&&(!node.text||Array.isArray(node.text)||typeof node.text!=='object'||
