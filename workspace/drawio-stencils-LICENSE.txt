@@ -247,3 +247,5 @@ Rack Aruba Switches stencil artwork from the pinned draw.io bundle, JGraph Holdi
 Rack IBM stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Rack Oracle stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Veeam Auxiliary stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
