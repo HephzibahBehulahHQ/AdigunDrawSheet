@@ -3151,13 +3151,15 @@ const gcpServiceCards=registerGcpCellTemplates('GCP / Service Cards',gcpServiceC
 const gcpUserDeviceCards=registerGcpCellTemplates('GCP / User and Device Cards',gcpUserDeviceCardsArtwork);
 const gcpCompute=registerGcpCellTemplates('GCP / Compute',gcpComputeArtwork);
 const gcpApiManagement=registerGcpCellTemplates('GCP / API Management',gcpApiManagementArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement]);
+const gcpSecurity=registerGcpCellTemplates('GCP / Security',gcpSecurityArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
  'GCP / Compute':[...gcpCompute.keys()],
  'GCP / API Management':[...gcpApiManagement.keys()],
+ 'GCP / Security':[...gcpSecurity.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
