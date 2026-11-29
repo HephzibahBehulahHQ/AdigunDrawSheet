@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const ibmBlockchainStencils=ibmBlockchainArtwork.map(([id,name,tags,width,height,points,image])=>{
+ const kind='IBM / Blockchain: '+id;
+ libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  label:'',ellipsePerimeter:true,captionStyle:{Size:12,'Font Color':'#4277BB'}});
+ return kind;
+});
 const ibmApplicationsStencils=ibmApplicationsArtwork.map(([id,name,tags,width,height,points,image])=>{
  const kind='IBM / Applications: '+id;
  libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3376,6 +3382,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'IBM / Blockchain':ibmBlockchainStencils,
  'IBM / Applications':ibmApplicationsStencils,
  'IBM / Analytics':ibmAnalyticsStencils,
  'GCP Icons / Management Tools':gcpManagementToolsIconsStencils,
