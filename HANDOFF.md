@@ -990,3 +990,5 @@ SysML Interactions local Time Constraint checkpoint, editor 9e1e684b57e7. Restor
 SysML Interactions local Message checkpoint, editor 91e72e3d1ad6. Restored the pinned editable participant headers, dashed lifelines, asynchronous and synchronous calls, and dashed reply. Edge verified source order, geometry, arrow styles, movement, label editing, search and JSON persistence.
 
 SysML Interactions local connector checkpoint, editor c8cb5a66b768. Restored Lost Message, Found Message and General Ordering in pinned order. Edge verified 15 catalog entries, source markers and dash, free insertion, native attachment, editing, search and JSON persistence. Next palette is SysML State Machines.
+
+SysML State Machines local Choice Pseudo State checkpoint, editor f5787d95b062. Restored the pinned rhombus, incoming edge, and two outgoing guards as native edges with editable labels. Edge verified catalog order, preview, direction, movement, editing, search and JSON persistence. Next is Composite State.
