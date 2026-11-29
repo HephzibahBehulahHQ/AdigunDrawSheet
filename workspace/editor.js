@@ -113,6 +113,12 @@ const sapSamlIncoming='SAP Essentials: SAML/OIDC incoming';
 const sapSamlOutgoing='SAP Essentials: SAML/OIDC outgoing';
 sapConnectors.set(sapSamlIncoming,{color:'#188918',weight:1.5,from:false,to:false,routing:'Straight',type:'Line'});
 sapConnectors.set(sapSamlOutgoing,{color:'#188918',weight:1.5,from:false,to:true,routing:'Orthogonal',type:'Directional Arrow'});
+const sapIdpGreen='SAP Essentials: IdP authentication';
+const sapIdpPurple='SAP Essentials: IdP authorization';
+const sapIdpElbow='SAP Essentials: IdP authorization elbow';
+for(const [kind,color,routing] of [[sapIdpGreen,'#188918','Straight'],[sapIdpPurple,'#470BED','Straight'],[sapIdpElbow,'#470BED','Orthogonal']]){
+ sapConnectors.set(kind,{color,weight:1.5,dash:'4.5 4.5',from:false,to:false,routing,type:'Line'});
+}
 const attachablePaletteConnectors={
  ...Object.fromEntries([...sapConnectors].map(([key,connector])=>[key,connector.type])),
  'Manual Line':'Directional Arrow',
@@ -1881,7 +1887,17 @@ const sapSamlLabel='SAP Essentials: SAML2/OIDC label';
 const sapSamlLabelTemplate={name:'SAML2/OIDC',width:72,height:16,parts:[
  [0,0,72,16,'SAML2/OIDC','#f5fae5','#188918','#266f3a',10,false,true,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
 ]};
-const diagramComposites=new Map([[sapSamlLabel,sapSamlLabelTemplate],[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+// Draw.io v31.4.2 Sidebar-SAP.js 3rd Party IdP and Protocols.
+const sapIdpProtocols='SAP Essentials: 3rd Party IdP and Protocols';
+const sapIdpImage='SAP Essentials: Protocol identity provider';
+const sapIdpImageData="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0wLjUgLTAuNSAyOCAyOCIgaGVpZ2h0PSIyOCIgd2lkdGg9IjI4Ij4mI3hhOwkgIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+LnN0MCB7IHN0b3AtY29sb3I6IHJnYig5MSwgMTE1LCAxMzkpOyB9IC5zdDEgeyBzdG9wLWNvbG9yOiByZ2IoMzQsIDUzLCA3Mik7IH0gPC9zdHlsZT4mI3hhOwk8ZGVmcz4mI3hhOwkJPGxpbmVhckdyYWRpZW50IGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB5Mj0iMjUuMzA5IiB4Mj0iMjMuNDU0IiB5MT0iMy40NzQiIHgxPSIyLjAzOSIgaWQ9IkEiPiYjeGE7CQkJPHN0b3AgY2xhc3M9InN0MCIvPiYjeGE7CQkJPHN0b3AgY2xhc3M9InN0MSIgb2Zmc2V0PSIxIi8+JiN4YTsJCTwvbGluZWFyR3JhZGllbnQ+JiN4YTsJPC9kZWZzPiYjeGE7CTxwYXRoIGZpbGw9InVybCgjQSkiIGQ9Ik0yMS43NDcgMTMuMmExMS4zNSAxMS4zNSAwIDAgMSA0LjE2NCAzLjk0NWMxLjA1OSAxLjY4IDEuNTg5IDMuNTc5IDEuNTg5IDUuNjk5djMuMTIzYzAgMS4wMjItLjUzIDEuNTM0LTEuNTg5IDEuNTM0SDcuMjgyYy0uNDc1IDAtLjg1OS0uMTQ2LTEuMTUyLS40MzgtLjI5MS0uMjU2LS40MzgtLjYyMS0uNDM4LTEuMDk2di0xLjU4OUgxLjAzNGMtMS4wMjIgMC0xLjUzNC0uNTEyLTEuNTM0LTEuNTM0VjE5LjcyYTcuMjcgNy4yNyAwIDAgMSAxLjI2MS00LjE2NmMuODAzLTEuMjA5IDEuOTIxLTIuMTc1IDMuMjMzLTIuNzkzLS40NjQtLjUyOC0uODE4LTEuMTQzLTEuMDQyLTEuODA5YTYuODggNi44OCAwIDAgMS0uMzMtMi4wODFjMC0uODc3LjE2NS0xLjY4LjQ5NC0yLjQxMWE2LjE3IDYuMTcgMCAwIDEgMS4zMTUtMS45NzNjLjU2OC0uNTczIDEuMjM3LTEuMDM3IDEuOTczLTEuMzY5YTYuMDYgNi4wNiAwIDAgMSAyLjQxMS0uNDkzYy4yNTYgMCAuNDkzLjAxOC43MTIuMDUzYTIuNjUgMi42NSAwIDAgMSAuNzEyLjExQTcuNDEgNy40MSAwIDAgMSAxMi45MjYuMzc3YzEuMTM0LS41ODUgMi4zOTQtLjg4NiAzLjY3LS44NzcgMS4wOTYgMCAyLjEyLjIwMiAzLjA2OC42MDNzMS43NzEuOTY4IDIuNDY1IDEuNjk5Yy42OTQuNjk0IDEuMjQzIDEuNTE1IDEuNjQ1IDIuNDY1LjQwMy45MTIuNjAzIDEuOTE4LjYwMyAzLjAxNC4wMDMgMS4xNTItLjIzOSAyLjI5MS0uNzEyIDMuMzQyLS40MjIgMS4wMDEtMS4wOCAxLjg4NS0xLjkxOCAyLjU3NnpNMTYuNTk0IDIuNjIzYy0xLjMxNSAwLTIuNDI4LjQ1Ni0zLjM0MiAxLjM3MS0uODc3Ljg3Ny0xLjMxNSAxLjk3My0xLjMxNSAzLjI4OHMuNDM4IDIuNDI4IDEuMzE1IDMuMzQyYy45MTIuODc3IDIuMDI3IDEuMzE1IDMuMzQyIDEuMzE1czIuNDExLS40MzggMy4yODgtMS4zMTVhNC41NCA0LjU0IDAgMCAwIDEuMzY5LTMuMzQyYzAtMS4zMTUtLjQ1Ni0yLjQxMS0xLjM2OC0zLjI4OC0uODc3LS45MTQtMS45NzQtMS4zNzEtMy4yODktMS4zNzF6TTguNjUxIDUuNzQ5Yy0uODQyIDAtMS41NzEuMzEtMi4xOTIuOTMxLS41ODQuNTg0LS44NzcgMS4zMTUtLjg3NyAyLjE5MmEzLjA5IDMuMDkgMCAwIDAgLjg3NyAyLjE5MiAzLjA5IDMuMDkgMCAwIDAgMi4xOTIuODc3aDEuNzUzYTcuOTggNy45OCAwIDAgMS0xLjE1LTIuMTM3IDcuNjMgNy42MyAwIDAgMS0uNDM4LTIuNTJ2LS43NzFhNC4wMSA0LjAxIDAgMCAxIC4xNjMtLjc2NmgtLjMyOHpNMi42MjMgMjEuMzExaDMuMjMzYy4zMy0yLjUyMSAxLjM2OS00LjYwMyAzLjEyMy02LjI0N0g3LjI4M2MtMS4zMTUgMC0yLjQzLjQ1Ni0zLjM0NCAxLjM2OS0uODc3Ljg3Ny0xLjMxNSAxLjk3NC0xLjMxNSAzLjI4OXptMjEuNzU0IDEuNTM0YTcuNCA3LjQgMCAwIDAtLjYwMy0zLjAxNGMtLjM4My0uOTIxLS45NDItMS43NTgtMS42NDUtMi40NjVhNy4yNiA3LjI2IDAgMCAwLTIuNDY1LTEuNjk5Yy0uOTcxLS40MDYtMi4wMTUtLjYxMS0zLjA2OC0uNjAzLTEuMDk2IDAtMi4xMTguMjAyLTMuMDY4LjYwMy0uOTEyLjQwMy0xLjczNi45NjgtMi40NjUgMS42OTlhNy42NyA3LjY3IDAgMCAwLTEuNjQ1IDIuNDY1IDcuNCA3LjQgMCAwIDAtLjYwMSAzLjAxNHYxLjUzNGgxNS41NjF6Ii8+JiN4YTs8L3N2Zz4=";
+libraryImageEntries.set(sapIdpImage,{name:'Identity provider',width:28,height:28,image:sapIdpImageData,url:sapIdpImageData,captionBelow:true,sourceSize:true});
+const sapScimLabel='SAP Essentials: SCIM label';
+const sapScimTemplate={name:'SCIM',width:38,height:16,parts:[
+ [0,0,38,16,'SCIM','#f1ecff','#470BED','#470bed',10,false,true,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
+]};
+const sapIdpCaption='3rd party identity provider /\nidentity management';
+const diagramComposites=new Map([[sapScimLabel,sapScimTemplate],[sapSamlLabel,sapSamlLabelTemplate],[sapEssentialsCloud,sapEssentialsCloudTemplate],[sapWideDiagramTitle,sapWideDiagramTitleTemplate],...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapLegendShort,sapLegendShortTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2637,7 +2653,7 @@ const libraryShapes={
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
- 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc],
+ 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -4417,6 +4433,22 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ if(shape===sapIdpProtocols){
+  const preview=svg('svg',{viewBox:'-4 -4 208 104','aria-hidden':'true'});
+  for(const [d,id] of [['M36 0V20',sapIdpGreen],['M36 36V50',sapIdpGreen],['M119 0V20',sapIdpPurple],['M119 36V48H130V54',sapIdpElbow]]){
+   const attributes={d,fill:'none'};styleSapConnector(attributes,sapConnectors.get(id),preview);preview.append(svg('path',attributes));
+  }
+  for(const [x,width,template] of [[0,72,sapSamlLabelTemplate],[100,38,sapScimTemplate]]){
+   const badge=svg('g',{transform:'translate('+x+' 20) scale('+width/160+' .25)'});
+   badge.append(drawDiagramComposite(template,{}));preview.append(badge);
+  }
+  preview.append(svg('image',{x:22,y:60,width:28,height:28,href:sapIdpImageData}));
+  sapIdpCaption.split('\n').forEach((line,index)=>{
+   const label=svg('text',{x:62,y:70+12*index,fill:'#556B82','font-size':10,'font-family':'Helvetica, Arial'});
+   label.textContent=line;preview.append(label);
+  });
+  return preview;
+ }
  if(shape===sapSamlOidc){
   const preview=svg('svg',{viewBox:'-4 -4 128 108','aria-hidden':'true'});
   const label=svg('g',{transform:'translate(0 84) scale(.45 .25)'});
@@ -4943,7 +4975,28 @@ function insertSapSamlOidc(point){
  );
  selectShapes([label]);
 }
+function insertSapIdpProtocols(point){
+ checkpoint();
+ const current=pages[page],{nodes}=current;
+ revealActiveLayer(current);
+ const layerId=current.activeLayer||'background',x=point?.x??350,y=point?.y??180;
+ const add=(kind,name,dx,dy,width,height,style={})=>{
+  const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#163a32',fillEnabled:false,lineEnabled:false,...style};
+  ensureNodeId(node,nodes);nodes.push(node);return node;
+ };
+ const saml=add(sapSamlLabel,'SAML2/OIDC',0,20,72,16);
+ const scim=add(sapScimLabel,'SCIM',100,20,38,16);
+ const icon=add(sapIdpImage,'',22,60,28,28,{image:sapIdpImageData,aspectLocked:true});
+ const text=add('Text',sapIdpCaption,60,54,140,40,{text:{Size:10,Alignment:'Left',Font:'Helvetica','Font Color':'#556B82','Word Wrap':false}});
+ const startSaml=add('Waypoint','',26,-10,20,20),startScim=add('Waypoint','',109,-10,20,20);
+ current.edges??=[];
+ for(const [from,to,kind] of [[startSaml,saml,sapIdpGreen],[saml,icon,sapIdpGreen],[startScim,scim,sapIdpPurple],[scim,text,sapIdpElbow]]){
+  current.edges.push({from:from.nodeId,to:to.nodeId,type:'Line',routing:paletteConnectorRouting(kind),paletteKind:kind});
+ }
+ selectShapes([saml]);
+}
 async function insertLibraryShape(kind,point){
+ if(kind===sapIdpProtocols){insertSapIdpProtocols(point);return;}
  if(kind===sapSamlOidc){insertSapSamlOidc(point);return;}
  if(kind===sapUserAndClient){insertSapUserAndClient(point);return;}
  const relation=entityRelationEdges.get(kind);
