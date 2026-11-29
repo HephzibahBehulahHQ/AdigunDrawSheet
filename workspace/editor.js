@@ -625,6 +625,11 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const dynamics365AppStencils=dynamics365AppArtwork.map(([id,name,tags,width,height,points,image])=>{
+ const kind='Dynamics365 / App: '+id;
+ libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true});
+ return kind;
+});
 for(const [kind,entry] of cumulusStencils){
  if(!entry.image)continue;
  const points=entry.style.points?JSON.parse(entry.style.points).map(([x,y])=>[x,y]):undefined;
@@ -3099,6 +3104,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Dynamics365 / App':dynamics365AppStencils,
  'Citrix (legacy)':[...citrixLegacyStencils.keys()],
  'Citrix / Authentication':[...citrixAuthenticationStencils.keys()],
  'Citrix / Networking':[...citrixNetworkingStencils.keys()],
