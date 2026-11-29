@@ -1226,6 +1226,8 @@ const sapBtpSaas=registerSapIcons('BTP SaaS',[
  ["SAP Omnichannel Promotion Pricing","SAP_Omnichannel_Promotion_Pricing"],
  ["SAP Variant Configuration and Pricing","SAP_Variant_Configuration_and_Pricing"]
 ]);
+const sapBtpSaasTags=["sap btp service icons saas software as intelligent situation automation","sap btp service icons saas software as s4hana hana cloud for intelligent intercompany reconciliation","sap btp service icons saas software as landscape management cloud","sap btp service icons saas software as omnichannel promotion pricing","sap btp service icons saas software as variant configuration config and pricing"];
+sapBtpSaas.forEach((kind,index)=>{libraryImageEntries.get(kind).tags=sapBtpSaasTags[index];});
 
 const sapGenericIcons=sapGenericIconData.map(([name,width,height,encoded])=>{
  const key='SAP Generic Icons: '+name;
