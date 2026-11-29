@@ -2992,7 +2992,8 @@ const aws17ManagementToolsStencils=registerAws17Stencils('Management Tools',aws1
 const aws17MessagingStencils=registerAws17Stencils('Messaging',aws17MessagingArtwork);
 const aws17MigrationStencils=registerAws17Stencils('Migration',aws17MigrationArtwork);
 const aws17MobileServicesStencils=registerAws17Stencils('Mobile Services',aws17MobileServicesArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils,...aws17MigrationStencils,...aws17MobileServicesStencils]);
+const aws17NetworkAndContentDeliveryStencils=registerAws17Stencils('Network and Content Delivery',aws17NetworkAndContentDeliveryArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils,...aws17MigrationStencils,...aws17MobileServicesStencils,...aws17NetworkAndContentDeliveryStencils]);
 const aws17GroupFrames=new Map(aws17GroupsFrames.map(([id,name,width,height,top,fill,stroke,lineWidth,dash,badge])=>[
  'AWS17 / Groups: '+id,{name,width,height,top,fill,stroke,lineWidth,dash,badge},
 ]));
@@ -3015,6 +3016,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Network and Content Delivery':[...aws17NetworkAndContentDeliveryStencils.keys()],
  'AWS17 / Mobile Services':[...aws17MobileServicesStencils.keys()],
  'AWS17 / Migration':[...aws17MigrationStencils.keys()],
  'AWS17 / Messaging':[...aws17MessagingStencils.keys()],
