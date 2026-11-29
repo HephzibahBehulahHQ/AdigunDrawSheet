@@ -651,12 +651,16 @@ const sapComponentsUserClients='SAP Components: User and Application Clients';
 const sapComponentsLegend='SAP Components: Legend';
 const sapComponentsLegendRows=[50,70,90,110];
 const sapAreaShapes=new Map([
- ['SAP Area: Blue area',{pattern:'Solid'}],
- ['SAP Area: Blue area dashed',{pattern:'Dashed',dash:'12 12'}],
- ['SAP Area: Blue area dotted',{pattern:'Dotted',dash:'1.5 3'}],
+ ['SAP Area: Blue area',{fill:'#EBF8FF',pattern:'Solid'}],
+ ['SAP Area: Blue area dashed',{fill:'#EBF8FF',pattern:'Dashed',dash:'12 12'}],
+ ['SAP Area: Blue area dotted',{fill:'#EBF8FF',pattern:'Dotted',dash:'1.5 3'}],
+ ['SAP Area: Stacked blue area',{member:'SAP Area: Blue area'}],
+ ['SAP Area: White area with blue outline',{fill:'#ffffff',pattern:'Solid'}],
+ ['SAP Area: White area with dashed blue outline',{fill:'#ffffff',pattern:'Dashed',dash:'12 12'}],
+ ['SAP Area: White area with dotted blue outline',{fill:'#ffffff',pattern:'Dotted',dash:'1.5 3'}],
+ ['SAP Area: Stacked white area with blue outline',{member:'SAP Area: White area with blue outline'}],
 ]);
-const sapAreaBlueStack='SAP Area: Stacked blue area';
-const sapAreaBlueStackOffsets=[8,0];
+const sapAreaStackOffsets=[8,0];
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
 const sapComponentsNonSapPanel='SAP Components: Non-SAP Content panel';
 const sapComponentsFrames=new Map([
@@ -2752,7 +2756,7 @@ const libraryShapes={
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
- 'SAP / Area Shapes':[...sapAreaShapes.keys(),sapAreaBlueStack],
+ 'SAP / Area Shapes':[...sapAreaShapes.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -4569,17 +4573,13 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
- if(shape===sapAreaBlueStack){
-  const preview=svg('svg',{viewBox:'-2 -2 172 172','aria-hidden':'true'});
-  for(const offset of sapAreaBlueStackOffsets){
-   preview.append(svg('rect',{x:offset,y:offset,width:160,height:160,rx:12,fill:'#EBF8FF',stroke:'#0070F2','stroke-width':1.5}));
-  }
-  return preview;
- }
  const sapArea=sapAreaShapes.get(shape);
  if(sapArea){
-  const preview=svg('svg',{viewBox:'-2 -2 164 164','aria-hidden':'true'});
-  preview.append(svg('rect',{width:160,height:160,rx:12,fill:'#EBF8FF',stroke:'#0070F2','stroke-width':1.5,'stroke-dasharray':sapArea.dash??'none'}));
+  const stacked=Boolean(sapArea.member),area=stacked?sapAreaShapes.get(sapArea.member):sapArea;
+  const preview=svg('svg',{viewBox:stacked?'-2 -2 172 172':'-2 -2 164 164','aria-hidden':'true'});
+  for(const offset of stacked?sapAreaStackOffsets:[0]){
+   preview.append(svg('rect',{x:offset,y:offset,width:160,height:160,rx:12,fill:area.fill,stroke:'#0070F2','stroke-width':1.5,'stroke-dasharray':area.dash??'none'}));
+  }
   return preview;
  }
  if(shape===sapComponentsBiggerBox){
@@ -5264,21 +5264,22 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
- if(kind===sapAreaBlueStack){
+ const sapArea=sapAreaShapes.get(kind);
+ if(sapArea?.member){
   checkpoint();
   const current=pages[page],{nodes}=current;
   revealActiveLayer(current);
   const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background',groupId=nextGroupId(nodes);
-  const members=sapAreaBlueStackOffsets.map(offset=>{
-   const node={kind:'SAP Area: Blue area',name:'',x:x+offset,y:y+offset,width:160,height:160,
-    fill:'#EBF8FF',stroke:'#0070F2',lineWidth:1.5,pattern:'Solid',layerId,groupId};
+  const area=sapAreaShapes.get(sapArea.member);
+  const members=sapAreaStackOffsets.map(offset=>{
+   const node={kind:sapArea.member,name:'',x:x+offset,y:y+offset,width:160,height:160,
+    fill:area.fill,stroke:'#0070F2',lineWidth:1.5,pattern:area.pattern,layerId,groupId};
    ensureNodeId(node,nodes);nodes.push(node);return node;
   });
   selectShapes(members);return;
  }
- const sapArea=sapAreaShapes.get(kind);
  if(sapArea){
-  insert(kind,point?.x,point?.y,{name:'',width:160,height:160,fill:'#EBF8FF',stroke:'#0070F2',lineWidth:1.5,pattern:sapArea.pattern},point);
+  insert(kind,point?.x,point?.y,{name:'',width:160,height:160,fill:sapArea.fill,stroke:'#0070F2',lineWidth:1.5,pattern:sapArea.pattern},point);
   return;
  }
  const defaultConnector=sapDefaultConnectors.get(kind);
