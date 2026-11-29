@@ -388,7 +388,7 @@ const catalog = {
     "GCP Icons / Internet of Things",
     "GCP Icons / Databases (GCP2)",
     "GCP Icons / Databases",
-    "GCP Icons / Storage",
+    "GCP Icons / Storage (GCP2)",
     "GCP Icons / Storage",
     "GCP Icons / Security",
     "GCP Icons / Security",
