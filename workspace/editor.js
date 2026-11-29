@@ -3750,7 +3750,7 @@ const bpmnGeneralGroup='BPMN 2.0 General: Group';
 const bpmnTasks=new Map([...bpmnTaskArtwork,...bpmnTypedTaskArtwork,...bpmnSubprocessTaskArtwork,...bpmnEventSubprocessArtwork,...bpmnCallActivityArtwork].map((entry,index,rows)=>[
  'BPMN 2.0 Tasks: '+entry.name+(rows.some(row=>row!==entry&&row.name===entry.name)?(entry.task.markers.includes('subprocess')?' (with subprocess)':' (task)'):''),entry,
 ]));
-const bpmnChoreographies=new Map(bpmnChoreographyTaskArtwork.map(entry=>['BPMN 2.0 Choreographies: '+entry.name,entry]));
+const bpmnChoreographies=new Map([...bpmnChoreographyTaskArtwork,...bpmnSubChoreographyArtwork].map(entry=>['BPMN 2.0 Choreographies: '+entry.name,entry]));
 const networkVectorStencils=new Map([...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
@@ -5840,7 +5840,7 @@ function drawBpmnTask(icon,style,data,dimensions){
 }
 function drawBpmnChoreography(icon,style,data,dimensions){
  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
- const {top,bottom,radius,markers}=icon.choreography,lower=height-bottom,arc=Math.min(radius,top,bottom,width/2);
+ const {top,bottom,radius,markers,expanded}=icon.choreography,lower=height-bottom,arc=Math.min(radius,top,bottom,width/2);
  const defaults=new Map(icon.fields),values=new Map(data);
  const value=key=>values.get(key)??defaults.get(key);
  const paint=key=>/^(?:#[0-9a-f]{6}|none)$/i.test(value(key))?value(key):defaults.get(key);
@@ -5853,6 +5853,7 @@ function drawBpmnChoreography(icon,style,data,dimensions){
   svg('path',{d:lowerPath,fill:paint('Bottom fill'),stroke:line}));
  for(const [key,center] of [['Top participant',top/2],['Activity',(top+lower)/2],['Bottom participant',lower+bottom/2]]){
   const label=svg('text',{x:width/2,y:center,'font-size':12,'text-anchor':'middle','dominant-baseline':'central',fill:'#000000'});
+  if(expanded&&key==='Activity'){label.setAttribute('x',5);label.setAttribute('y',top+8);label.setAttribute('text-anchor','start');}
   label.textContent=value(key);surface.append(label);
  }
  const start=width/2-7*markers.length;
@@ -8017,6 +8018,7 @@ function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set([...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
+for(const [kind,spec] of bpmnChoreographies)if(spec.choreography.expanded)containerKinds.add(kind);
 for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys(),...bpmnGeneralLanes.keys(),...bpmnPoolLaneKinds,...bpmnTasks.keys()])containerKinds.add(kind);
 for(const [kind,cell] of gcpZoneCells){
  if(cell.children.length||cell.points?.length||cell.style.container==='1')containerKinds.add(kind);
@@ -9987,13 +9989,17 @@ function useShapeStyle(kind){
  if(kind==='default'){checkpoint();defaultStyle=extractShapeStyle(node);renderInspector();return;}
  if(kind==='paste'&&styleClipboard){checkpoint();applyShapeStyle(node,styleClipboard);render();}
 }
+function minimumChoreographyHeight(kind){
+ const layout=bpmnChoreographies.get(kind)?.choreography;
+ return layout?layout.top+layout.bottom+(layout.markers.length?16:12):12;
+}
 function applyArrangeValue(active,label,initial,field){
  if(active.locked){renderInspector();return;}
  const key=({'Constrain Proportions':'aspectLocked','Flip Horizontal':'flipX','Flip Vertical':'flipY'})[label]||label.toLowerCase();
  const next=field.type==='checkbox'?field.checked:field.valueAsNumber;
  const size=key==='width'||key==='height';
  const buttons=mockupButtonBarButtons(active),minWidth=12*Math.max(1,buttons.length);
- if(typeof next==='number'&&(!Number.isFinite(next)||(size&&next<(key==='width'?minWidth:12)))){field.value=initial;return;}
+ if(typeof next==='number'&&(!Number.isFinite(next)||(size&&next<(key==='width'?minWidth:minimumChoreographyHeight(active.kind))))){field.value=initial;return;}
  const previous=active[key]??initial;
  if(next===previous)return;
  checkpoint();
@@ -10280,10 +10286,11 @@ function resizeBounds(state,point,lockAspect){
  const dx=point.x-state.origin.x,dy=point.y-state.origin.y;
  const dw=state.hx*(dx*cos+dy*sin),dh=state.hy*(-dx*sin+dy*cos);
  const minWidth=12*Math.max(1,state.barButtons?.length??0);
- let width=Math.max(minWidth,state.width+dw),height=Math.max(12,state.height+dh);
+ const minHeight=minimumChoreographyHeight(state.shape?.kind);
+ let width=Math.max(minWidth,state.width+dw),height=Math.max(minHeight,state.height+dh);
  if(lockAspect){
   const factor=state.hx&&(!state.hy||Math.abs(dw/state.width)>=Math.abs(dh/state.height))?width/state.width:height/state.height;
-  const scale=Math.max(factor,minWidth/state.width,12/state.height);
+  const scale=Math.max(factor,minWidth/state.width,minHeight/state.height);
   width=state.width*scale;height=state.height*scale;
  }
  const shiftX=state.hx*(width-state.width)/2,shiftY=state.hy*(height-state.height)/2;
