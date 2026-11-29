@@ -662,6 +662,11 @@ const atlassianCompositeData=[
 const atlassianComposites=new Map(atlassianCompositeData.map(([name,variant,width,height,parts])=>[
  'Atlassian: '+name+' variant '+variant,{name,width,height,parts},
 ]));
+// Editable composites from the pinned Atlassian sidebar.
+const atlassianAvatarSelects=new Map([
+ ["Multi-select with avatars",340,320,[[0,0,150,20,"Assignee","none","none","#596780",11,true,false,false,null,true,2,null],[0,25,340,33,"","#ffffff","#4C9AFF","#000000",12,true,false,true,null,false,32,{"strokeWidth":2,"radius":2.97}],[5,31.5,95,20,"Maryanne","#ECEDF1","none","#000000",11,true,false,true,null,true,25,{"strokeWidth":2,"radius":10}],[86,38.5,7,7,"","none","#58667F","#000000",12,false,false,false,"x",false,2,{"strokeWidth":2}],[5,31.5,20,20,"","none","#253858","#ffffff",12,true,false,false,"user",false,12,{"iosIcon":"User","labelOutside":true,"email":true}],[105,31.5,95,20,"Lisa Hill","#ECEDF1","none","#000000",11,true,false,true,null,true,25,{"strokeWidth":2,"radius":10}],[186,38.5,7,7,"","none","#58667F","#000000",12,false,false,false,"x",false,2,{"strokeWidth":2}],[105,31.5,20,20,"","none","#253858","#ffffff",12,true,false,false,"user",false,12,{"iosIcon":"User","labelOutside":true,"email":true}],[0,60,340,260,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"shadow":true,"radius":2.6}],[0,70,270,33,"SUGGESTIONS","none","none","#596780",11,true,true,false,null,true,22,null],[0,101,340,33,"","#000000","none","#000000",12,false,false,false,null,false,2,{"opacity":0.1}],[20,105,24,24,"Justin Case jscase@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[0,145,270,33,"ALL USERS","none","none","#596780",11,true,true,false,null,true,22,null],[20,178,24,24,"Sam Samuels ssamuels@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,211,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,244,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,277,24,24,"Paige Turner pturner@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}]]],
+ ["Avatar single select",340,470,[[0,0,150,20,"Assignee","none","none","#596780",11,true,false,false,null,true,2,null],[0,25,340,33,"","#ffffff","#4C9AFF","#000000",12,true,false,true,null,false,32,{"strokeWidth":2,"radius":2.97}],[310,34,15,15,"","none","#243759","#000000",12,false,false,false,"looking_glass",false,2,{"iosIcon":"Looking Glass","strokeWidth":2}],[0,60,340,410,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"shadow":true,"radius":3.4}],[0,70,270,33,"SUGGESTIONS","none","none","#596780",11,true,true,false,null,true,22,null],[0,101,340,33,"","#000000","none","#000000",12,false,false,false,null,false,2,{"opacity":0.1}],[20,105,24,24,"Marianne Nguyen mnguyen@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[0,145,270,33,"ALL USERS","none","none","#596780",11,true,true,false,null,true,22,null],[20,178,24,24,"Sam Samuels ssamuels@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,211,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,244,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,277,24,24,"Paige Turner pturner@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,310,24,24,"Marianne Nguyen mnguyen@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,343,24,24,"Casey Chambers cchambers@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,376,24,24,"Sebastian Philip Cloud spcloud@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,409,24,24,"Leana Stevens lstevens@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}],[20,442,24,24,"Justin Case jcase@atlassian.com","none","#253858","#000000",12,true,false,false,"user",true,7,{"iosIcon":"User","labelOutside":true,"email":true}]]],
+].map(([name,width,height,parts])=>['Atlassian: '+name,{name,width,height,parts}]));
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -669,7 +674,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,13)];
  if(kind==='Atlassian: Checkbox (off)')return [kind,atlassianCompositeKeys[13]];
- if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16)];
+ if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianAvatarSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
  return [kind];
@@ -976,7 +981,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1798,8 +1803,11 @@ function drawDiagramComposite(template,style,data){
  group.append(svg('rect',{width,height,fill:'transparent'}));
  let caption=0;
  for(const [x,y,w,h,initial,fill,stroke,color,size,left,bold,rounded,type,editable,padding,layout] of parts){
-  const paint={fill:fill||'none',stroke:stroke||'none','stroke-width':1.2};
-  if(type==='checkbox2'||type==='radioButton2'){
+  const paint={fill:fill||'none',stroke:stroke||'none','stroke-width':layout?.strokeWidth??1.2,opacity:layout?.opacity??1};
+  if(layout?.iosIcon){
+   const icon=svg('g',{transform:'translate('+x+' '+y+') scale('+w/160+' '+h/64+')'});
+   icon.append(drawIosArtwork(iosIcons.get('iOS Icon: '+layout.iosIcon),paint));group.append(icon);
+  }else if(type==='checkbox2'||type==='radioButton2'){
    const selected=(values.get('Selected '+(caption+1))??(layout?.checked?'1':'0'))==='1';
    const markFill=selected?layout?.checkedFill||'#0085fc':paint.fill;
    const frame={...paint,fill:markFill,stroke:stroke||'#adb5bd'};
@@ -1862,11 +1870,11 @@ function drawDiagramComposite(template,style,data){
    group.append(svg('path',{d,...paint}));
   }
   else if(type==='x'){
-   group.append(svg('path',{d:`M${x} ${y}l${w} ${h}m0 ${-h}l${-w} ${h}`,stroke:stroke==='none'?'#596780':stroke||'#596780'}));
+   group.append(svg('path',{d:`M${x} ${y}l${w} ${h}m0 ${-h}l${-w} ${h}`,stroke:stroke==='none'?'#596780':stroke||'#596780','stroke-width':layout?.strokeWidth??1}));
   }else if(type==='mxgraph.azure.azure_alert'){
    group.append(svg('path',{d:`M${x} ${y+h}L${x+w/2} ${y}L${x+w} ${y+h}Z`,fill:fill||'#de350a'}));
   }else{
-   group.append(svg('rect',{x,y,width:w,height:h,rx:rounded?Math.min(5,h/4):0,...paint}));
+   group.append(svg('rect',{x,y,width:w,height:h,rx:layout?.radius??(rounded?Math.min(5,h/4):0),...(layout?.shadow?{style:'filter:drop-shadow(0 2px 2px #0002)'}:{}),...paint}));
    if(type==='checkbox'||type==='close'){
     const d=type==='checkbox'?`M${x+w*.2} ${y+h*.5}l${w*.22} ${h*.22}l${w*.38} ${-h*.42}`:`M${x+w*.25} ${y+h*.25}l${w/2} ${h/2}m0 ${-h/2}l${-w/2} ${h/2}`;
     group.append(svg('path',{d,fill:'none',stroke:'#ffffff','stroke-width':1.5,'stroke-linecap':'round'}));
@@ -1886,7 +1894,11 @@ function drawDiagramComposite(template,style,data){
   const labelY=layout?.vertical==='top'?y+(layout.top||0)+fontSize:
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
   const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
-  if(lines.length===1)label.textContent=lines[0];
+  if(lines.length===1){
+   const email=layout?.email?lines[0].match(/(\s+\S+@\S+)$/):null;
+   label.textContent=email?lines[0].slice(0,email.index):lines[0];
+   if(email){const suffix=svg('tspan',{fill:'#596780'});suffix.textContent=email[1];label.append(suffix);}
+  }
   else lines.forEach((line,index)=>{
    const tspan=svg('tspan',{x:labelX,dy:index?lineHeight:0});tspan.textContent=line;label.append(tspan);
   });
