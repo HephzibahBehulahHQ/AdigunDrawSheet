@@ -884,3 +884,51 @@ SysML Ports and Flows local Nested Port checkpoint, editor fdac35759d36. Restore
 SysML Ports and Flows local Proxy and Full Port checkpoint, editor 4f071a06ec90. Restored both pinned Port1 bodies with a native contained left terminal, multiline stereotype and p1 caption. Edge verified order, previews, dimensions, containment, left anchors, edits, search and JSON persistence. Inherited paint remains open. Flow Property follows.
 
 SysML Ports and Flows local Flow Property checkpoint, editor d03192e6e7d2. Restored the three editable flow rows and source headings in catalog order. The pinned template starts at 200x70 and enables parent resize; the source row heights total 100, which is used as the fixed insertion height so all rows remain visible. Edge verified preview, dimensions, edits, search and JSON persistence. Dynamic stack reflow remains open. Required/Provided Feature follows.
+
+SysML Ports and Flows local Required and Provided Features checkpoint, editor 15cc1dbd1806. Restored the pinned 250x150 cell with separate editable operations and properties rows. Edge verified order, preview, divider, insertion, editing, search and JSON persistence. The source palette requests 200x70 but the cell geometry is 250x150, which is used for insertion. Automatic row reflow remains open. Interface Block follows.
+
+SysML Ports and Flows local Interface Block checkpoint, editor beff46ae17e8. Restored the pinned 200x80 cell with an editable stereotype, name, operation and additional text. Edge verified catalog order, preview, divider, placement, edits, search and JSON persistence. Automatic row reflow remains open. Item Flow follows.
+
+SysML Ports and Flows local Item Flow checkpoint, editor f9429261a637. Decoded the 120x180 composition and restored the engine and transmission as native editable nodes with pinned port rectangles and down glyphs. Edge verified order, preview, vertical connector endpoints, captions, edits, search and JSON persistence. Caption offset and wrapping parity remain open. Item Flow (Item Property) follows.
+
+SysML Ports and Flows local Item Flow (Item Property) checkpoint, editor 3e76baed2c1e. Restored the decoded 140x180 variant with the pinned 20-unit horizontal offset, native engine and transmission nodes and editable torque: Torque caption. Edge verified catalog order, preview, attachment, edits, search and JSON persistence. Exact caption spacing remains open. Item Flow North In follows.
+
+SysML Ports and Flows local directional Item Flow checkpoint, editor 73b252daecb6. Restored the pinned 200x80 North In and East Out variants in order with their source port boxes, arrow paths and editable bold captions. Edge verified previews, insertion, port anchors, editing, search and JSON persistence. Port dimensions scale with the node when resized. The next Item Flow composition follows.
+
+SysML Ports and Flows local structured Item Flow checkpoint, editor 5472638ba69d. Restored the pinned 470x370 composition with two outer blocks, a 470x250 frame, two contained three-port blocks and five native connectors. Edge verified preview, placement, separate port pairs, edits, search and JSON persistence. The dashed elbow starts at an independent waypoint, and source paint inheritance remains open. The next encoded Item Flow follows.
+
+SysML Ports and Flows local standalone Item Flow checkpoint, editor e5876b80ae4a. Restored the two decoded 200x120 left- and right-port blocks in order. Edge verified previews, terminal geometry and anchors, block and terminal edits, search and JSON persistence. The three port captions are editable fields on one node. Interface follows.
+
+SysML Ports and Flows local Interface checkpoint, editor ff2bbf02ffbe. Restored the pinned 200x80 Interface cell with its distinct editable stereotype, name, operation and additional text. Edge verified order, default labels, divider, placement, edits, search and JSON persistence. Automatic row reflow remains open. Required Interface follows.
+
+SysML Ports and Flows local Required and Provided Interface checkpoint, editor 2645004749b1. Restored both pinned 250x60 assemblies with native transmission blocks, contained ports, editable command/data labels, circle and socket markers. Edge verified order, previews, marker shapes, inserted endpoints, edits, search and JSON persistence. Precise source marker shaft shortening and inherited paint remain open. Port, Flow North follows.
+
+SysML Ports and Flows local standalone direction ports checkpoint, editor d4179b10e907. Restored the two pinned 20x20 vertices with renderer-derived arrows and four midpoint anchors. Edge verified order, both glyphs, source sizes, north attachment, stroke edits, search and JSON persistence. Ports follows.
+
+SysML Ports and Flows local Ports composition checkpoint, editor 4730c9e56698. Restored the final pinned palette entry with its 200x140 frame and eight native child ports at source offsets. Edge verified catalog count and last position, preview, arrow types, placement, containment, anchor, editing, search and JSON persistence. Child offsets are fixed when resizing the frame. SysML Constraint Blocks follows.
+
+SysML Constraint Blocks local first stencil checkpoint, editor c1d136fdaa20. Restored the pinned 200x180 Constraint Block with two dividers, italic compartment headings, editable equation and parameters. Edge verified order, preview, size, field edits, source search and JSON persistence. Automatic row reflow remains open. Parametric Diagram follows.
+
+SysML Constraint Blocks local Parametric Diagram checkpoint, editor 88fa0ec24781. Restored the pinned 300x170 par frame, rounded constraint, two editable parameters and native binding edges. Edge verified catalog order, preview, placement, containment, distinct attachment points, edits, search and JSON persistence. Ports scale with the constraint on resize; inherited paint remains open. Constraint Property follows.
+
+SysML Constraint Blocks local final checkpoint, editor 575b7646622f. Decoded both Constraint Property variants and restored the rounded 150x100 and compartmented 150x120 outlines, ports and editable captions. Edge verified the four-entry palette count and final order, both previews, dimensions, parameter edits, search and JSON persistence. Port artwork scales on resize. SysML Activities follows.
+
+SysML Activities local opening checkpoint, editor 13b0cb8b3dc0. Restored Action, Call Behavior Action, Accept Event Action, Time Event, Send Signal Action and Activity Final in pinned order. Edge verified all previews, default geometry, insertion, behavior caption editing, search and JSON persistence. Fixed-size corners and glyphs scale on editor resize. Activity Parameter Node follows.
+
+SysML Activities local parameter and operator checkpoint, editor 5b4d8a5ca27e. Restored Activity Parameter Node and both Control Operator variants in pinned order. Edge verified the three parameter ports, source previews and bounds, lower anchor, caption edits, search and JSON persistence. Parameter port artwork scales with the frame on resize. Decision Node follows.
+
+SysML Activities local Decision Node checkpoint, editor 67e55353756a. Restored the pinned diamond, three native branches, open arrow placement and editable guard captions. Edge verified order, preview, source positions and anchors, guard editing, search and JSON persistence. Exact elbow routing after moving endpoints remains open. Flow Final follows.
+
+SysML Activities local Flow Final checkpoint, editor b6b5744f4814. Restored the pinned 40x40 circle-and-cross with 2-unit strokes, eight anchors, and editable external caption. Edge verified order, preview, geometry, north anchor, editing, search and JSON persistence. Fork Node follows.
+
+SysML Activities local Fork Node checkpoint, editor c83286987b07. Restored the pinned 4x80 bar and five native 3-unit connectors with open arrows. Edge verified order, preview, insertion, five attachment points, caption editing, search and JSON persistence. Exact elbow routing after moving endpoints remains open. Initial Node follows.
+
+SysML Activities local Initial Node checkpoint, editor bc7a72b8c608. Restored the pinned 40x40 solid ellipse, stroke-linked fill, 2-unit stroke, editable external caption and continuous ellipse perimeter. Edge verified order, preview, geometry, axial and off-axis attachment, edit, search and JSON persistence. Join Node follows.
+
+SysML Activities local Join Node checkpoint, editor 5892bdd8bb67. Restored the decoded 4x80 bar, four incoming open arrows and one outgoing open arrow with pinned 3-unit strokes. Edge verified order, previews, insertion, anchor positions, join constraint editing, search and JSON persistence. Exact elbow routing after moving endpoints remains open. Is Control follows.
+
+SysML Activities local Is Control checkpoint, editor e70f775d1700. Restored the decoded rounded action, two tabs, native incoming and outgoing connectors, and editable control captions. Edge verified order, preview, attachment points, editing, search and JSON persistence. Shared branch insertion now uses explicit template geometry.
+
+SysML Activities local Is Stream checkpoint, editor f293e9d4c6ff. Restored both decoded action variants in source order, with unfilled tabs and editable stream captions on the first, and filled tabs and unlabeled connectors on the second. Edge verified previews, port fill, native branches, caption edits, search and JSON persistence. The Is Stream activity frame follows.
+
+SysML Activities local Is Stream frame checkpoint, editor 184490b1d40c. Edge verified the pinned frame and tab geometry, midpoint attachment, editable stream constraint, search and JSON persistence.
