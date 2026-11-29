@@ -3012,9 +3012,9 @@ const aws17SpotFleet='AWS17 / Compute: Spot Fleet';
 const aws17ComputeMenu=[...aws17ComputeStencils.keys()];
 aws17ComputeMenu.splice(22,0,aws17SpotFleet);
 mockupMiscFrames.add(aws17SpotFleet);
-function registerCiscoStencils(menu,rows){
+function registerCiscoStencils(menu,rows,family='Cisco'){
  return new Map(rows.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork])=>[
-  'Cisco / '+menu+': '+id,{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,aspectLocked:false},
+  family+' / '+menu+': '+id,{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,aspectLocked:false},
  ]));
 }
 const ciscoServersStencils=registerCiscoStencils('Servers',ciscoServersArtwork);
@@ -3025,7 +3025,8 @@ const ciscoSafeArchitectureStencils=new Map(ciscoSafeArchitectureArtwork.map(([i
  'Cisco Safe / Architecture: '+id+' '+(index+1),
  {name,tags,width,height,viewWidth,viewHeight,points,fields,artwork:[...ciscoSafeArchitectureBackground,resource],aspectLocked:false},
 ]));
-const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils]);
+const ciscoSafeBusinessIconsStencils=registerCiscoStencils('Business Icons',ciscoSafeBusinessIconsArtwork,'Cisco Safe');
+const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3040,6 +3041,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Cisco Safe / Business Icons':[...ciscoSafeBusinessIconsStencils.keys()],
  'Cisco Safe / Architecture':[...ciscoSafeArchitectureStencils.keys()],
  'Cisco / Wireless':[...ciscoWirelessStencils.keys()],
  'Cisco / Switches':[...ciscoSwitchesStencils.keys()],
