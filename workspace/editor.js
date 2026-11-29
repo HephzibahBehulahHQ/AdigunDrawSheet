@@ -4462,11 +4462,14 @@ const sysmlGeneralizationSpec={name:'Generalization',tags:'sysml block generaliz
 const sysmlSpecificDependency='SysML / Blocks: Dependency (Specific Type)';
 const sysmlSpecificDependencySpec={...sysmlBlocksDependencySpec,
  labels:[{...sysmlBlocksDependencySpec.labels[0],value:'<<stereotype1>>\ndependency1'}]};
+const sysmlDirectionalConnectorLabels=[
+ ['c1 : association',0,-5],['0..1',-1,12],['p1',-1,-5],['0..*',1,12],['p2',1,-5]
+];
 const sysmlBlockConnectors=new Map([
  ['Property (Connector)','Property',2,[['1',-1,12],['0..*',1,12]]],
  ['Binding Connector','Binding Connector',2,[['<<equal>>',0,-5],['1',-1,12],['1',1,12]]],
- ['Bidirectional Connector','Bidirectional Connector',1,
-  [['c1 : association',0,-5],['0..1',-1,12],['p1',-1,-5],['0..*',1,12],['p2',1,-5]]]
+ ['Bidirectional Connector','Bidirectional Connector',1,sysmlDirectionalConnectorLabels],
+ ['Unidirectional Connector','Unidirectional Connector',1,sysmlDirectionalConnectorLabels]
 ].map(([key,name,weight,labels])=>['SysML / Blocks: '+key,{
  name,tags:'sysml block '+name.toLowerCase(),edge:true,width:160,height:0,routing:'Orthogonal',
  style:{endArrow:'none'},weight,
