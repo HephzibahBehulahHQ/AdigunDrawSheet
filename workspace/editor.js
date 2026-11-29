@@ -1549,7 +1549,24 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+// Draw.io v31.4.2 Sidebar-SAP.js annotation templates.
+const sapAnnotations=new Map([
+ ['SAP: Interface (Blue)',{name:'Interface',width:57,height:16,parts:[[0,0,57,16,'Interface','#ffffff','#0070f3','#0a74f3',10,false,true,true,null,true,2,{font:'Arial',radius:8,strokeWidth:1.5}]]}],
+ ['SAP: Interface (Slate)',{name:'Interface',width:57,height:16,parts:[[0,0,57,16,'Interface','#ffffff','#475f75','#475f75',10,false,true,true,null,true,2,{font:'Arial',radius:8,strokeWidth:1.5}]]}],
+ ...[
+  ['Authenticate','','#f5fae5','#188918','#188918','#178b1b'],
+  ['Authorize','','#f1edff','#470bed','#5d36ff','#470bed'],
+  ['Generic Protocol','','#f5f6f7','#475f75','#475f75','#475f75'],
+  ['Trust','','#fff0fa','#CC00DC','#cc00dc','#cc00dc'],
+  ['Protocol',' (Blue)','#EBF8FF','#0070F2','#0070f2','#0070F2'],
+  ['Protocol',' (Teal)','#dafdf5','#07838f','#07838f','#07838f'],
+ ].map(([name,variant,fill,stroke,color,edge])=>['SAP: '+name+variant,{name,width:125,height:16,parts:[
+  [40,0,41.99,16,'TEXT',fill,stroke,color,10,false,true,true,null,true,2,{font:'Arial',radius:8,strokeWidth:1.5}],
+  [0,0,125,16,'','none',edge,null,10,false,false,false,'inline-edit-path',false,2,{strokeWidth:1.5,path:'M0 8H40M82.62 8.08L120 7.95'}],
+  [0,0,125,16,'',edge,edge,null,10,false,false,false,'inline-edit-path',false,2,{strokeWidth:1.5,path:'M119 6L124.25 7.95L119 9.9Z'}],
+ ]}]),
+]);
+const diagramComposites=new Map([...sapAnnotations,...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2296,6 +2313,7 @@ const libraryShapes={
  'Atlassian / Apps':[...atlassianApps.keys()],
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
  'Atlassian / Logos':[...atlassianLogos.keys()],
+ 'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -4166,7 +4184,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
+  if(sapAnnotations.has(shape)||shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
@@ -4637,7 +4655,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(name===issueShape)attributes={width:200,height:50,lineWidth:1,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:18,Left:-6,Font:'Arial','Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
  const composite=diagramComposites.get(name);
- if(composite)attributes={width:composite.width,height:isAtlassianRemovableTag(name)||atlassianToggles.has(name)?composite.height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
+ if(composite)attributes={width:composite.width,height:sapAnnotations.has(name)||isAtlassianRemovableTag(name)||atlassianToggles.has(name)?composite.height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
  const extra=bootstrapExtras.get(name);
  if(extra){
   const {width,height,label,fill,stroke,color,size,align,layout}=extra;
