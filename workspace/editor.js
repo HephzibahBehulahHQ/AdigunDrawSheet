@@ -3161,7 +3161,8 @@ const gcpStorage=registerGcpCellTemplates('GCP / Storage',gcpStorageArtwork);
 const gcpOperations=registerGcpCellTemplates('GCP / Operations',gcpOperationsArtwork);
 const gcpNetworking=registerGcpCellTemplates('GCP / Networking',gcpNetworkingArtwork);
 const gcpCiCd=registerGcpCellTemplates('GCP / CI - CD',gcpCiCdArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpCiCd]);
+const gcpExpandedProductCards=registerGcpCellTemplates('GCP / Expanded Product Cards',gcpExpandedProductCardsArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
@@ -3178,6 +3179,7 @@ const libraryShapes={
  'GCP / Operations':[...gcpOperations.keys()],
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
+ 'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
@@ -4825,7 +4827,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   const iconId=zone.style.shape?.split('.').at(-1);
-  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId];
+  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
@@ -4841,7 +4843,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   if(zone.style.shape==='ellipse')return svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style});
-  const radius=Number(zone.style.arcSize??0)/2;
+  const radius=zone.style.absoluteArcSize==='1'?Number(zone.style.arcSize??0)/2:Math.min(dimensions?.width??zone.width,dimensions?.height??zone.height)*Number(zone.style.arcSize??0)/100;
   return svg('rect',{width:160,height:64,rx:160*radius/(dimensions?.width??zone.width),ry:64*radius/(dimensions?.height??zone.height),
    ...style,...(zone.style.shadow==='1'?{style:'filter:drop-shadow(2px 3px 1px #0003)'}:{})});
  }
@@ -6551,7 +6553,7 @@ function gcpZoneNode(cell,x,y){
  const color=/^#[0-9a-f]{6}$/i.test(style.fontColor)?style.fontColor:'#000000';
  return {kind:cell.kind,x,y,width,height,name:cell.text,fill:style.fillColor==='none'?'#ffffff':style.fillColor??'#ffffff',
   stroke:style.strokeColor==='none'?'#000000':style.strokeColor??'#000000',
-  fillEnabled:Boolean(style.fillColor&&style.fillColor!=='none'),lineEnabled:Boolean(style.strokeColor&&style.strokeColor!=='none'),
+  fillEnabled:Boolean((style.fillColor||style.shadow==='1')&&style.fillColor!=='none'),lineEnabled:Boolean(style.strokeColor&&style.strokeColor!=='none'),
   lineWidth:Number(style.strokeWidth??1),text:{Font:'Arial',Size:Number(style.fontSize??12),Alignment:style.align==='left'?'Left':'Center',
    Vertical:({top:'Top',bottom:'Bottom'})[style.verticalAlign]??'Middle',Bottom:Number(style.spacingBottom??0),Left:Number(style.spacingLeft??style.spacing??8)-8+(style.labelPosition==='right'?width:0),
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
@@ -7138,6 +7140,19 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy,preview=false){
+ const cardCell=gcpZoneCells.get(node.kind);
+ if(cardCell?.divider){
+  const group=svg('g',{class:'shape-label',transform:'scale('+1/sx+' '+1/sy+')'});
+  const fmt=node.text??{},size=fmt.Size??12,left=8+(fmt.Left??0);
+  const baseline=size+(fmt.Top??0),lines=node.name.split('\n');
+  for(const [i,line] of lines.entries()){
+   const y=baseline+i*(size+2)+(i===lines.length-1?5:0);
+   if(i===lines.length-1)group.append(svg('line',{x1:left,x2:left+70,y1:y-size,y2:y-size,stroke:'#aaaaaa'}));
+   const label=svg('text',{x:left,y,fill:i===0?'#000000':fmt['Font Color'],'font-size':i===lines.length-1?Math.min(11,size):size,'font-family':fmt.Font??'Arial'});
+   label.textContent=line;group.append(label);
+  }
+  return group;
+ }
  const salesforcePart=salesforceNativeParts.get(node.kind);
  if(salesforcePart?.values.length===2){
   const [title,...description]=node.name.split('\n');
