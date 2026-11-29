@@ -1151,10 +1151,10 @@ const androidSpinnerText=spinner=>({Size:12,Font:'Arial',Bold:spinner.bold,...(s
 const androidFinalShapes=new Map([
  ['Status bar (portrait)',183.57,15.825,'status','#000000','#ffffff'],
  ['Status bar (landscape)',320.087,15.825,'status','#000000','#ffffff'],
- ['Switch Off (Dark)',80,28,'off','#666666','#e6e6e6'],
- ['Switch Off (Bright)',80,28,'off','#e6e6e6','#666666'],
- ['Switch On (Dark)',80,28,'on','#666666','#33b5e5'],
- ['Switch On (Bright)',80,28,'on','#e6e6e6','#33b5e5'],
+ ['Switch Off (Dark)',80,20,'off','#666666',null],
+ ['Switch Off (Bright)',80,20,'off','#e6e6e6',null],
+ ['Switch On (Dark)',80,20,'on','#666666',null],
+ ['Switch On (Bright)',80,20,'on','#e6e6e6',null],
  ['Textfield Disabled',174,30,'field',null,'#4d4d4d'],
  ['Textfield Normal',174,30,'field',null,'#999999'],
  ['Textfield Activated',174,30,'field',null,'#33b5e5'],
@@ -1190,10 +1190,12 @@ function drawAndroidFinalShape(template,style,dimensions){
    marks.append(rect(x,y,x===-37?6:2,height,{fill:style.stroke}));
   group.append(icons);
  }else if(type==='off'||type==='on'){
-  group.append(rect(1,14,158,36,{rx:14,fill:style.fill}));
   const on=type==='on';
-  group.append(rect(on?83:5,7,72,50,{rx:9,fill:on?style.stroke:'#8996a3'}));
-  group.append(text(on?42:119,39,on?'ON':'OFF',{fill:style.stroke,'font-size':18,'font-weight':'700'}));
+  const layer=svg('g',{class:'android-switch',transform:'scale(2 3.2)'});
+  layer.append(rect(0,0,80,20,{fill:style.fill}),
+   rect(on?41:1.5,1.5,37,17,{rx:17*.1176,fill:on?'#33b5e5':'#999999',stroke:'#cccccc','stroke-width':1}),
+   text(on?58:18,10,on?'ON':'OFF',{fill:'#ffffff','font-family':'Arial','font-size':10,'dominant-baseline':'central'}));
+  group.append(layer);
  }else if(type==='field'){
   group.append(rect(0,0,160,64,{fill:style.fill}),path('M3 45V56H157V45'));
  }else if(type==='caret'){
