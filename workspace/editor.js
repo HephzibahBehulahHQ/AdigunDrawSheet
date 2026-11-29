@@ -912,6 +912,134 @@ const atlassianRadioGroupTemplate={name:'Radio button group',width:150,height:17
  [0,115,60,33,'Add','#0057D8','none','#ffffff',14,false,false,true,null,true,2,{font:'Arial',radius:4.95}],
  [70,115,60,33,'Cancel','none','none','#596780',14,false,false,false,null,true,2,{font:'Arial'}],
 ]};
+// Draw.io v31.4.2 Sidebar-Atlassian.js Table templates and referenced stencil paths.
+const atlassianTableGlyphs={"lock":{"w":38.25,"h":52.49,"paths":["M30 23.25L30 15C30 10.07 25.71 4.5 19.15 4.5C12.54 4.5 8.25 10.04 8.25 15.28L8.25 23.25ZM2.95 52.49C1.38 52.49 0 51.13 0 49.56L0 26.16C0 24.63 1.38 23.25 2.89 23.25L3.75 23.25L3.75 15.13C3.75 7.15 10.63 0 18.92 0C27.91 0 34.5 7.07 34.5 15.15L34.5 23.25L35.32 23.25C36.84 23.25 38.25 24.56 38.25 26.25L38.25 49.53C38.25 51.16 36.86 52.49 35.3 52.49Z"]},"nuclear":{"w":99.12,"h":88.37,"paths":["M99.12 44.18C99.12 37.38 88.58 32.36 74.55 29.65C75.69 26.33 76.64 23.11 77.29 20.11C79.47 10.09 78.42 3.26 74.34 0.88C73.33 0.3 72.16 0 70.88 0C65.31 0 57.54 5.67 49.56 15C41.58 5.66 33.81 0 28.24 0C26.96 0 25.79 0.3 24.78 0.89C18.94 4.29 19.91 16.03 24.61 29.66C10.55 32.35 0 37.38 0 44.18C0 50.98 10.54 56 24.57 58.71C23.42 62.03 22.48 65.25 21.83 68.25C19.66 78.28 20.7 85.11 24.78 87.48C25.79 88.07 26.96 88.37 28.24 88.37C33.82 88.37 41.59 82.7 49.56 73.37C57.54 82.7 65.31 88.37 70.88 88.37C72.17 88.37 73.33 88.07 74.34 87.48C78.42 85.11 79.47 78.28 77.29 68.25C76.64 65.25 75.7 62.03 74.55 58.71C88.58 56.01 99.12 50.98 99.12 44.18ZM70.88 2.58C71.71 2.58 72.45 2.77 73.06 3.12C76.05 4.86 76.68 10.85 74.79 19.56C74.13 22.58 73.18 25.82 72 29.19C67.87 28.5 63.49 28 59.02 27.7C56.47 23.81 53.86 20.24 51.25 17.03C58.77 8.17 66.06 2.58 70.88 2.58ZM61.76 51.29C60.4 53.67 58.99 55.97 57.56 58.19C54.99 58.32 52.32 58.4 49.56 58.4C46.8 58.4 44.13 58.33 41.56 58.19C40.12 55.97 38.72 53.67 37.36 51.29C35.98 48.88 34.71 46.52 33.54 44.21C34.73 41.84 36 39.46 37.36 37.08C38.72 34.7 40.13 32.4 41.56 30.18C44.13 30.05 46.8 29.98 49.56 29.98C52.32 29.98 54.99 30.05 57.56 30.18C59 32.4 60.4 34.7 61.76 37.08C63.12 39.45 64.38 41.83 65.57 44.19C64.38 46.55 63.12 48.92 61.76 51.29ZM66.97 47.06C68.54 50.36 69.94 53.62 71.13 56.78C67.91 57.3 64.43 57.71 60.73 57.98C61.82 56.23 62.9 54.43 63.97 52.58C65.03 50.75 66.02 48.9 66.97 47.06ZM55.8 60.84C53.75 63.86 51.65 66.69 49.56 69.28C47.47 66.69 45.38 63.85 43.32 60.84C45.4 60.93 47.48 60.98 49.56 60.98C51.64 60.98 53.72 60.93 55.8 60.84ZM38.38 57.99C34.68 57.71 31.2 57.31 27.98 56.79C29.17 53.63 30.57 50.38 32.14 47.07C33.1 48.93 34.1 50.77 35.14 52.59C36.2 54.43 37.28 56.24 38.38 57.99ZM32.13 41.33C30.51 37.94 29.11 34.68 27.94 31.59C31.17 31.07 34.66 30.66 38.38 30.38C37.28 32.13 36.2 33.93 35.14 35.79C34.08 37.63 33.09 39.49 32.13 41.33ZM43.32 27.53C45.37 24.51 47.46 21.68 49.55 19.08C51.64 21.67 53.74 24.51 55.79 27.53C53.72 27.44 51.63 27.39 49.55 27.39C47.48 27.39 45.4 27.44 43.32 27.53ZM63.98 35.79C62.92 33.93 61.84 32.13 60.74 30.38C64.44 30.66 67.91 31.07 71.14 31.58C69.95 34.74 68.55 38 66.98 41.3C66.02 39.47 65.03 37.62 63.98 35.79ZM26.06 3.12C26.67 2.76 27.41 2.58 28.24 2.58C33.06 2.58 40.35 8.17 47.87 17.03C45.27 20.24 42.65 23.81 40.1 27.7C35.61 28 31.22 28.5 27.07 29.2C22.22 15.41 22.08 5.44 26.06 3.12ZM2.56 44.18C2.56 39.54 11.19 34.69 25.45 32.02C26.92 35.99 28.69 40.09 30.68 44.16C28.64 48.3 26.87 52.39 25.4 56.33C11.17 53.67 2.56 48.82 2.56 44.18ZM28.24 85.79C27.4 85.79 26.69 85.61 26.06 85.25C23.07 83.51 22.44 77.52 24.33 68.81C24.99 65.79 25.94 62.54 27.12 59.18C31.25 59.88 35.63 60.37 40.1 60.67C42.65 64.56 45.26 68.13 47.87 71.34C40.35 80.2 33.06 85.79 28.24 85.79ZM74.79 68.81C76.68 77.52 76.05 83.51 73.06 85.25C72.44 85.6 71.71 85.79 70.88 85.79C66.06 85.79 58.77 80.2 51.26 71.34C53.87 68.13 56.48 64.55 59.03 60.67C63.5 60.37 67.88 59.87 72.01 59.18C73.18 62.54 74.14 65.79 74.79 68.81ZM73.71 56.33C72.25 52.4 70.48 48.32 68.45 44.18C70.49 40.04 72.25 35.96 73.72 32.03C87.96 34.7 96.57 39.55 96.57 44.18C96.56 48.82 87.95 53.67 73.71 56.33Z"],"dot":[49.559999999999995,44.18,5.44,5.44]},"callout":{"w":109.43,"h":63.15,"paths":["M20.53 46.15A49 25 0 1 1 31.53 50.15A30 30 0 0 1 9.03 63.15A30 30 0 0 0 20.53 46.15Z"]}};
+const atlassianTables=new Map([
+ ["Atlassian: Table (Repositories)",{name:"Table",width:430,height:230,parts:[
+  [0,0,150,20,"Repository","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [300,0,100,20,"Collaborators","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,20,430,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+  [0,40,32,32,"</>","#59ADDF","none","#ffffff",12,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1.6}],
+  [37,46,240,20,"3rd_library","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [320,44,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [300,44,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [350,46,20,20,"+6","#F0F2F5","none","#596780",10,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [400,49,10,14,"","#5E6C84","none","#000000",12,false,false,false,"atlassian-table-glyph",false,2,{"font":"Arial","strokeWidth":1,"glyph":"lock"}],
+  [0,85,32,32,"","#EA4232","none","#ffffff",12,false,true,true,null,false,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1.6}],
+  [6,92,20,18,"","#ffffff","none","#000000",12,false,false,false,"atlassian-table-glyph",false,2,{"font":"Arial","strokeWidth":1,"glyph":"nuclear"}],
+  [37,91,240,20,"a11y-dashboard","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [340,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [320,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [300,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [400,94,10,14,"","#5E6C84","none","#000000",12,false,false,false,"atlassian-table-glyph",false,2,{"font":"Arial","strokeWidth":1,"glyph":"lock"}],
+  [0,130,32,32,"JS","#F1DD3F","none","#000000",12,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1.6}],
+  [37,136,240,20,"aac-sac","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [340,134,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [320,134,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [300,134,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [0,175,32,32,"</>","#59ADDF","none","#ffffff",12,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1.6}],
+  [37,181,240,20,"3rd_library","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [320,179,24,24,"","#ffffff","#253858","#000000",20,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [300,179,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [350,181,20,20,"+6","#F0F2F5","none","#596780",10,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [400,184,10,14,"","#5E6C84","none","#000000",20,false,false,false,"atlassian-table-glyph",false,2,{"font":"Arial","strokeWidth":1,"glyph":"lock"}],
+  [0,220,430,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+ ]}],
+ ["Atlassian: Table (Pull requests)",{name:"Table",width:620,height:238,parts:[
+  [0,0,150,20,"Pull requests","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [490,0,100,20,"Reviewers","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [590,0,30,20,"Builds","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,20,620,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+  [0,44,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [37,41,360,30,"BSERV-7610: Only fire resizes events if element...\nMarcin Szczepanski - #8095, last updated 1 minutes ago in Repo ABC","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["Marcin Szczepanski - #8095, last updated 1 minutes ago in Repo ABC",{"font-weight":"400","fill":"#596780","font-size":"11"},51]],"wrap":true}],
+  [330,44,16,10,"","#C1C7D0","none","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 4.1L11.98 4.1L8.629999999999999 1.3L10.08 0L16 5L10.08 10L8.629999999999999 8.7L11.98 5.9L0 5.9Z"}],
+  [355,39,50,20,"staging","#F2F3F5","none","#596780",12,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [535,44,24,24,"+6","#F0F2F5","none","#596780",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [515,44,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [495,44,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [600,48,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [37,86,360,30,"Feature/BSERVDEV-13108 import...\nLucy Bain - #8092, last updated 15 minutes ago in Bitbucket repository","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["Lucy Bain - #8092, last updated 15 minutes ago in Bitbucket repository",{"font-weight":"400","fill":"#596780","font-size":"11"},33]],"wrap":true}],
+  [245,89,16,10,"","#C1C7D0","none","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 4.1L11.98 4.1L8.629999999999999 1.3L10.08 0L16 5L10.08 10L8.629999999999999 8.7L11.98 5.9L0 5.9Z"}],
+  [270,84,145,20,"feature/BSERVDEV-12...","#F2F3F5","none","#596780",12,false,true,true,"rect",true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [440,93,16,15,"9","#596780","none","#596780",10,true,false,false,"atlassian-table-glyph",true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"labelOutside":true,"glyph":"callout"}],
+  [535,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [515,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [495,89,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [600,93,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,134,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [37,131,360,30,"BSERVDEV-13151: Disable the 'latest' event filtering\nFelix Haenel - #8068, last updated 34 minutes ago in Repository","none","none","#000000",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["Felix Haenel - #8068, last updated 34 minutes ago in Repository",{"font-weight":"400","fill":"#596780","font-size":"11"},53]],"wrap":true}],
+  [342,134,16,10,"","#C1C7D0","none","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 4.1L11.98 4.1L8.629999999999999 1.3L10.08 0L16 5L10.08 10L8.629999999999999 8.7L11.98 5.9L0 5.9Z"}],
+  [365,129,50,20,"staging","#F2F3F5","none","#596780",12,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [600,138,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [0,179,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [37,176,360,30,"Feature/BSERVDEV-13193: commit lvl review...\nJohn Van Der Loo - #8093; last updated 29 Oct 2014 in Repository","none","none","#596780",12,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["John Van Der Loo - #8093; last updated 29 Oct 2014 in Repository",{"font-weight":"400","font-size":"11"},45]],"wrap":true}],
+  [330,179,16,10,"","#C1C7D0","none","#000000",12,false,false,false,"inline-edit-path",false,2,{"font":"Arial","strokeWidth":1,"path":"M0 4.1L11.98 4.1L8.629999999999999 1.3L10.08 0L16 5L10.08 10L8.629999999999999 8.7L11.98 5.9L0 5.9Z"}],
+  [355,174,50,20,"staging","#F2F3F5","none","#A5ADBA",12,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [440,183,16,15,"2","#A5ADBA","none","#596780",10,true,false,false,"atlassian-table-glyph",true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"labelOutside":true,"glyph":"callout"}],
+  [535,179,24,24,"+2","#F0F2F5","none","#596780",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [515,179,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [495,179,24,24,"","#ffffff","#253858","#000000",12,false,false,false,"mxgraph.ios7.icons.user",false,2,{"font":"Arial","strokeWidth":1,"iosIcon":"User"}],
+  [512,177,9,9,"","#A5ADBA","#ffffff","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [600,183,16,16,"","#A5ADBA","none","#ffffff",10,false,false,false,"atlassian-checkbox",false,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [50,210,160,20,"This PR has been merged","#172B4D","none","#ffffff",12,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"radius":1}],
+  [0,228,620,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+ ]}],
+ ["Atlassian: Table (Branches)",{name:"Table",width:640,height:230,parts:[
+  [10,0,150,20,"Branch","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [270,0,40,20,"Behind","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [310,0,40,20,"Ahead","none","none","#596780",11,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"alignRight":true}],
+  [370,0,90,20,"Updated","none","none","#596780",11,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [460,0,90,20,"Pull request","none","none","#596780",11,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [550,0,40,20,"Builds","none","none","#596780",11,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [10,20,630,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+  [0,26,640,30,"","#FAFBFC","none","#000000",12,false,false,false,null,false,2,{"font":"Arial","strokeWidth":1}],
+  [10,31,50,20,"staging","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [60,31,65,20,"Main Branch","#EDEEEF","none","#596780",11,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":3}],
+  [370,31,50,20,"28 minutes ago","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [565,33,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [595,28,40,24,"","#42526E","none","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":5.5200000000000005}],
+  [605,38,4,4,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [613,38,4,4,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [621,38,4,4,"","#ffffff","none","#000000",12,false,false,false,"ellipse",false,2,{"font":"Arial","strokeWidth":1}],
+  [10,61,240,20,"abhin/repo/api/allow_repo_updates","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [270,66,80,10,"","#3384FF","none","#000000",12,false,false,false,"atlassian-table-progress",false,2,{"font":"Arial","strokeWidth":1,"barPos":80,"barFill":"#F2F2F2"}],
+  [270,73,40,20,"107","none","none","#596780",10,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [310,73,40,20,"3","none","none","#596780",10,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"alignRight":true}],
+  [370,61,50,20,"5 minutes ago","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [460,61,50,20,"#10258","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [510,61,40,20,"OPEN","#CCE0FF","none","#3384FF",11,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":3}],
+  [565,63,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [10,91,240,20,"zdavis/BBCDEV-1577","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [270,96,80,10,"","#3384FF","none","#000000",12,false,false,false,"atlassian-table-progress",false,2,{"font":"Arial","strokeWidth":1,"barPos":80,"barFill":"#F2F2F2"}],
+  [270,103,40,20,"103","none","none","#596780",10,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [310,103,40,20,"2","none","none","#596780",10,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"alignRight":true}],
+  [370,91,50,20,"5 minutes ago","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [460,91,50,20,"#10232","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [510,91,40,20,"OPEN","#CCE0FF","none","#3384FF",11,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":3}],
+  [565,93,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [10,121,240,20,"tkells/BBCDEV-1631-fix-require-account=access","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [270,126,80,10,"","#3384FF","none","#000000",12,false,false,false,"atlassian-table-progress",false,2,{"font":"Arial","strokeWidth":1,"barPos":80,"barFill":"#F2F2F2"}],
+  [270,133,40,20,"7","none","none","#596780",10,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [310,133,40,20,"1","none","none","#596780",10,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"alignRight":true}],
+  [370,121,50,20,"25 minutes ago","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [460,121,50,20,"#10267","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [510,121,40,20,"OPEN","#CCE0FF","none","#3384FF",11,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":3}],
+  [565,123,16,16,"•••","#0057D8","none","#ffffff",10,false,false,false,"ellipse",true,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [10,151,240,20,"jmooring/BBDEV-1603","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [270,156,80,10,"","#3384FF","none","#000000",12,false,false,false,"atlassian-table-progress",false,2,{"font":"Arial","strokeWidth":1,"barPos":80,"barFill":"#F2F2F2"}],
+  [270,163,40,20,"2","none","none","#596780",10,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [310,163,40,20,"14","none","none","#596780",10,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"alignRight":true}],
+  [370,151,50,20,"29 minutes ago","none","none","#596780",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [460,151,50,20,"#10244","none","none","#0057D8",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [510,151,40,20,"OPEN","#CCE0FF","none","#3384FF",11,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":3}],
+  [565,153,16,16,"","#008465","none","#ffffff",10,false,false,false,"atlassian-checkbox",false,2,{"font":"Arial","strokeWidth":1,"wrap":true}],
+  [10,179,630,10,"","none","#DFE1E5","#000000",12,false,false,false,"line",false,2,{"font":"Arial","strokeWidth":2}],
+  [530,61,110,78,"","#ffffff","#DFE1E5","#000000",12,false,false,true,null,false,2,{"font":"Arial","strokeWidth":1,"radius":3.12}],
+  [530,67,110,33,"View source","#F4F5F7","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
+  [530,100,110,33,"Delete branch","none","none","#253858",12,true,false,false,null,true,10,{"font":"Arial","strokeWidth":1}],
+ ]}],
+]);
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
@@ -919,7 +1047,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
  if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),...atlassianInlineDialogs.keys(),...atlassianInlineEdits.keys(),atlassianInlineMessage,atlassianCompositeKeys[13]];
- if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,atlassianRadioGroup,...atlassianSingleSelects.keys()];
+ if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianModalDialogs.keys(),...[...atlassianAvatarSelects.keys()].slice(0,2),atlassianErrorMessage,atlassianProgressTracker,atlassianRadioGroup,...atlassianSingleSelects.keys(),...atlassianTables.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
  return [kind];
@@ -1226,7 +1354,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2057,6 +2185,15 @@ function drawDiagramComposite(template,style,data){
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
    group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...paint}),
     svg('path',{class:'atlassian-button-mark',d:mark,fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+  }else if(type==='atlassian-table-glyph'){
+   const glyph=atlassianTableGlyphs[layout.glyph];
+   const art=svg('g',{transform:'translate('+x+' '+y+') scale('+w/glyph.w+' '+h/glyph.h+')',...paint});
+   for(const d of glyph.paths)art.append(svg('path',{d,'fill-rule':'evenodd'}));
+   if(glyph.dot){const [cx,cy,rx,ry]=glyph.dot;art.append(svg('ellipse',{cx,cy,rx,ry}));}
+   group.append(art);
+  }else if(type==='atlassian-table-progress'){
+   group.append(svg('rect',{x,y:y+h/2-5,width:w,height:10,rx:5,...paint}));
+   group.append(svg('rect',{x,y:y+h/2-5,width:w*layout.barPos/100,height:10,rx:5,...paint,fill:layout.barFill}));
   }else if(type==='atlassian-location'){
    group.append(svg('path',{d:'M39.97 100.87L9.97 58.87A36 36 0 1 1 69.97 58.87Z',transform:`translate(${x} ${y+h}) scale(${w/79.94} ${-h/100.87})`,...paint}));
   }else if(type==='rhombus'){
@@ -2156,14 +2293,14 @@ function drawDiagramComposite(template,style,data){
   const value=values.get('Caption '+(++caption))??initial;
   if(!value)continue;
   const inset=Math.max(3,padding);
-  const labelX=layout?.labelOutside?x+w+inset:left?x+inset:x+w/2;
+  const labelX=layout?.labelOutside?x+w+inset:left?x+inset:layout?.alignRight?x+w-inset:x+w/2;
   const availableWidth=layout?.labelOutside?width-labelX:w-inset*2;
   const fontSize=layout?.wrap?size:Math.min(size,Math.max(6,availableWidth/(Math.max(1,value.length)*.52)));
   const lines=layout?.wrap?value.split('\n').flatMap(line=>wrapLabel(line,Math.max(5,Math.floor(availableWidth/(fontSize*.56))))):[value.replaceAll('\n',' ')];
   const lineHeight=fontSize*1.15,spacing=(lines.length-1)*lineHeight;
   const labelY=layout?.vertical==='top'?y+(layout.top||0)+fontSize:
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
-  const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':layout?.font??'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
+  const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':layout?.alignRight?'end':'middle','font-size':fontSize,'font-family':layout?.font??'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
   if(layout?.captionStyles&&value===initial){
    const ranges=layout.captionStyles.map(([phrase,attributes,offset])=>{
     const start=offset??value.indexOf(phrase);
@@ -3808,7 +3945,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
