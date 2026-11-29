@@ -447,7 +447,7 @@ const libraryImageEntries=new Map();
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
-  libraryImageEntries.set(key,{name,preservePng:true,url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
+  libraryImageEntries.set(key,{name,preservePng:true,captionBelow:true,url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
   return key;
  });
  return ['Clipart / '+category,keys];
@@ -456,7 +456,7 @@ const activeDirectoryKeys=activeDirectoryFiles.map(([name,file,width,height,poin
  const baseKey='Active Directory: '+name;
  const key=libraryImageEntries.has(baseKey)?baseKey+' ('+file.slice(0,-4)+')':baseKey;
  const url=diagramAssetBase+'active_directory/'+encodeURIComponent(file);
- libraryImageEntries.set(key,{name,url,width,height,points,svg:true});
+ libraryImageEntries.set(key,{name,url,width,height,points,svg:true,captionBelow:true,sourceSize:true});
  return key;
 });
 const atlassianLegacyLogos=[
@@ -3466,9 +3466,9 @@ async function insertLibraryShape(kind,point){
   const image=await makeDiagramImage(blob,clipart.svg===true,clipart.preservePng===true);
   if(pages[page]!==destination)return;
   const width=clipart.width??image.width,height=clipart.height??image.height;
-  const ratio=Math.max(120/Math.max(width,height),44/Math.min(width,height));
+  const ratio=clipart.sourceSize?1:Math.max(120/Math.max(width,height),44/Math.min(width,height));
   insert(kind,point?.x,point?.y,{
-   name:clipart.preservePng?'':clipart.name,image:image.data,width:width*ratio,height:height*ratio,aspectLocked:true,
+   name:clipart.captionBelow?'':clipart.name,image:image.data,width:width*ratio,height:height*ratio,aspectLocked:true,
   },point);
  }catch{
   if(pages[page]===destination&&!$('dialog').open)dialog('Shape Library',[make('p','The image could not be loaded. Try again.')]);
@@ -3714,7 +3714,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
  const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+8+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.preservePng)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
@@ -4367,7 +4367,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(n.image){
   g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));
   const asset=libraryImageEntries.get(n.kind);
-  if(asset?.preservePng&&n.name&&n.name!==asset.name)g.append(shapeLabel(n,sx,sy));
+  if(asset?.captionBelow&&n.name&&n.name!==asset.name)g.append(shapeLabel(n,sx,sy));
  }else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
