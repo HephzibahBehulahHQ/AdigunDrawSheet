@@ -630,6 +630,72 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const ibmAnalyticsStencils=ibmAnalyticsArtwork.map(([id,name,tags,width,height,points,image])=>{
+ const kind='IBM / Analytics: '+id;
+ libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  label:'',ellipsePerimeter:true,captionStyle:{Size:12,'Font Color':'#4277BB'}});
+ return kind;
+});
+const gcpManagementToolsIconsStencils=gcpManagementToolsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Management Tools"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcpGenericIconsStencils=gcpGenericIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Generic"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcpExpandedCardIconsStencils=gcpExpandedCardIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Expanded Product Card Icons"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcpDeveloperToolsIconsStencils=gcpDeveloperToolsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Developer Tools"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcpDataAnalyticsIconsStencils=gcpDataAnalyticsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Data Analytics"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2OpenSourceIconsStencils=gcp2OpenSourceIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Open Source Icons"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcp2HybridIconsStencils=gcp2HybridIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Hybrid and Multi Cloud (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpMigrationIconsStencils=gcpMigrationIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Migration"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
+const gcp2MigrationIconsStencils=gcp2MigrationIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Migration (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
+const gcpSecurityIconsStencils=gcpSecurityIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Security"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
 const gcp2SecurityIconsStencils=gcp2SecurityIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / Security (GCP2)"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3304,6 +3370,17 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'IBM / Analytics':ibmAnalyticsStencils,
+ 'GCP Icons / Management Tools':gcpManagementToolsIconsStencils,
+ 'GCP Icons / Generic':gcpGenericIconsStencils,
+ 'GCP Icons / Expanded Product Card Icons':gcpExpandedCardIconsStencils,
+ 'GCP Icons / Developer Tools':gcpDeveloperToolsIconsStencils,
+ 'GCP Icons / Data Analytics':gcpDataAnalyticsIconsStencils,
+ 'GCP Icons / Open Source Icons':gcp2OpenSourceIconsStencils,
+ 'GCP Icons / Hybrid and Multi Cloud (GCP2)':gcp2HybridIconsStencils,
+ 'GCP Icons / Migration':gcpMigrationIconsStencils,
+ 'GCP Icons / Migration (GCP2)':gcp2MigrationIconsStencils,
+ 'GCP Icons / Security':gcpSecurityIconsStencils,
  'GCP Icons / Security (GCP2)':gcp2SecurityIconsStencils,
  'GCP Icons / Storage':gcpStorageIconsStencils,
  'GCP Icons / Storage (GCP2)':gcp2StorageIconsStencils,
@@ -7727,6 +7804,13 @@ function editLabel(index){
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
 function closestLibraryAnchor(node,target){
+ if(libraryImageEntries.get(node.kind)?.ellipsePerimeter){
+  const rx=(node.width??160)/2,ry=(node.height??64)/2,cx=node.x+rx,cy=node.y+ry;
+  const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+  const scale=Math.hypot((dx*cos+dy*sin)/rx,(-dx*sin+dy*cos)/ry);
+  return scale?[cx+dx/scale,cy+dy/scale]:null;
+ }
  if(node.kind==='Sort'){
   const width=node.width??80,height=node.height??80;
   const cx=node.x+width/2,cy=node.y+height/2;
