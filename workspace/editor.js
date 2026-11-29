@@ -612,11 +612,15 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
-const alliedTelesisBuildings=alliedTelesisBuildingsArtwork.map(([id,name,tags,width,height,points,image])=>{
- const key='Allied Telesis / Buildings: '+id;
- libraryImageEntries.set(key,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true});
- return key;
-});
+function registerAlliedTelesis(menu,artwork){
+ return artwork.map(([id,name,tags,width,height,points,image])=>{
+  const key='Allied Telesis / '+menu+': '+id;
+  libraryImageEntries.set(key,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true});
+  return key;
+ });
+}
+const alliedTelesisBuildings=registerAlliedTelesis('Buildings',alliedTelesisBuildingsArtwork);
+const alliedTelesisTerminals=registerAlliedTelesis('Computer and Terminals',alliedTelesisTerminalsArtwork);
 // Draw.io v31.4.2 Sidebar-SAP.js User and Client.
 // Draw.io v31.4.2 Sidebar-SAP.js Legend and Diagram Title.
 // Draw.io v31.4.2 Sidebar-SAP.js Legend Short.
@@ -2968,6 +2972,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Allied Telesis / Computer and Terminals':alliedTelesisTerminals,
  'Allied Telesis / Buildings':alliedTelesisBuildings,
  'Alibaba Cloud':[...alibabaCloudStencils.keys()],
  ...salesforceIconLibraries,
