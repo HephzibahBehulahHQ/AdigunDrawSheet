@@ -990,3 +990,27 @@ SysML Interactions local Time Constraint checkpoint, editor 9e1e684b57e7. Restor
 SysML Interactions local Message checkpoint, editor 91e72e3d1ad6. Restored the pinned editable participant headers, dashed lifelines, asynchronous and synchronous calls, and dashed reply. Edge verified source order, geometry, arrow styles, movement, label editing, search and JSON persistence.
 
 SysML Interactions local connector checkpoint, editor c8cb5a66b768. Restored Lost Message, Found Message and General Ordering in pinned order. Edge verified 15 catalog entries, source markers and dash, free insertion, native attachment, editing, search and JSON persistence. Next palette is SysML State Machines.
+
+SysML State Machines local Choice Pseudo State checkpoint, editor f5787d95b062. Restored the pinned rhombus, incoming edge, and two outgoing guards as native edges with editable labels. Edge verified catalog order, preview, direction, movement, editing, search and JSON persistence. Next is Composite State.
+
+SysML State Machines local Composite State checkpoint, editor 6ce16102a15e. Restored both pinned variants with a fixed tab, editable nested states, and attached transitions. Edge verified catalog order, previews, geometry on resize, nesting, connection points, movement, caption edits, search and JSON persistence. Next is Entry Point.
+
+SysML State Machines local Entry Point checkpoint, editor 31275a1b92e2. Restored the pinned 20x20 hollow circle with continuous ellipse perimeter, fixed-size canvas handles and editable lower-left caption. Edge verified order, geometry, anchors, edit, search and JSON persistence. Next is Exit Point.
+
+SysML State Machines local Exit Point checkpoint, editor 986acff60b4b. Restored the pinned 20x20 crossed circle, eight anchors and editable upper-right caption. Edge verified order, preview, fixed-size handles, anchor, edits, search and JSON persistence. Next is Final State.
+
+SysML State Machines local Final State checkpoint, editor 6bfed0cd6376. Restored the 40x40 ring, fixed 5-unit inset, eight anchors and optional editable caption on a white backing. Edge verified catalog order, previews, resize, anchors, caption edits, search and JSON persistence. Next are Deep and Shallow History.
+
+SysML State Machines local History checkpoint, editor 3a5ba8edb6f5. Restored Deep and Shallow History in pinned order with 40x40 outlines, editable H* and H labels at 18 units, and continuous ellipse anchors. Edge verified previews, bounds, anchors, editing, search and JSON persistence. Next is Initial Pseudo State.
+
+SysML State Machines local Initial and Junction Pseudo State checkpoint, editor 0baaacaf2344. Restored both pinned 40x40 solid ellipses in order with stroke-linked fill, continuous perimeter and white text. Edge verified previews, geometry, anchors, editing, search and JSON persistence. Next is Receive Signal Action.
+
+SysML State Machines local Actions checkpoint, editor 459fe480af26. Restored Receive Signal Action, Send Signal Action and Action in pinned order. Edge verified the mirrored notch, send point, rectangle, source defaults, anchors, resize geometry, editing, search and JSON persistence. Next is Region.
+
+SysML State Machines local Region checkpoint, editor 00bce7b2eb3b. Restored the pinned rounded region, fixed double-stroke tab and dashed central divider. Edge verified order, preview, resizing, anchors, caption editing, search and JSON persistence. Next is Simple State.
+
+SysML State Machines local Simple State and State List checkpoint, editor e848f231e4aa. Restored the pinned simple, compartment and comma-separated list variants. Edge verified catalog order, previews, defaults, the resized divider, independent action edits, search and JSON persistence. Next is State Machine.
+
+SysML State Machines local State Machine checkpoint, editor 775f7f79a8ec. Restored the pinned rounded body, fixed exit-ring geometry, source anchors, and independently editable name and exit caption. Edge verified order, preview, resizing, attachment point, edits and JSON persistence. Next is Terminate Node.
+
+SysML State Machines local final checkpoint, editor 76e734639ef0. Restored Terminate Node, Submachine State and Transition in order. Edge verified 21 catalog entries, source previews and anchors, native Transition attachment, multiline edits, search and JSON persistence. Next palette is SysML Use Cases.

@@ -4609,7 +4609,17 @@ const sysmlLifelineStem='SysML: Lifeline Stem';
 const sysmlLifelineBranches=new Map([[sysmlLifelineStem,{
  edge:true,width:0,height:90,x:80,y:150,sx:80,sy:60,routing:'Straight',style:{dashed:'1'},labels:[]
 }]]);
+const sysmlChoice='SysML / State Machines: Choice Pseudo State';
+const sysmlChoiceStencil={...sysmlDecisionStencil,name:'Choice Pseudo State',tags:'sysml state machine choice pseudo state',labelPlacement:'right'};
+const sysmlChoiceBranches=new Map([
+ ['Incoming',20,0,20,20,'',true],['Lower',20,100,20,60,'[Id<=10]',false],
+ ['Right',150,100,40,40,'[Id>10]',false]
+].map(([name,x,y,sx,sy,value,reverse])=>['SysML Choice: '+name,{
+ x,y,sx,sy,reverse,edge:true,routing:'Orthogonal',style:{endArrow:'open',endSize:'12'},
+ labels:value?[{value,x:0,dy:-5,anchor:name==='Lower'?'end':'start'}]:[]
+}]));
 const sysmlActivityBranchTemplates=new Map([
+ [sysmlChoice,{x:0,y:20,viewBox:'-43 -3 196 108',branches:sysmlChoiceBranches}],
  [sysmlLifeline,{x:0,y:0,viewBox:'-2 -2 164 154',branches:sysmlLifelineBranches,caption:'b1:Block1',labelY:34}],
  [sysmlInterruptRegion,{x:0,y:0,viewBox:'-3 -3 256 66',branches:sysmlInterruptBranches,caption:'region name',labelY:14,text:{Vertical:'Top'}}],
  [sysmlProbabilityDecision,{x:155,y:40,viewBox:'-10 -3 370 86',branches:sysmlProbabilityDecisionBranches}],
@@ -4883,7 +4893,81 @@ const sysmlMessageLinks=new Map([
  ['SysML Message: Reply','',{endArrow:'open',dashed:'1'}]
 ].map(([kind,value,style])=>[kind,{edge:true,routing:'Straight',style:{...style,endSize:'12'},
  labels:value?[{value,x:0,dy:-5,anchor:'middle',dx:0}]:[]}]));
-const networkVectorStencils=new Map([[sysmlInteractionMessage,sysmlInteractionMessageStencil],[sysmlTimeConstraint,sysmlTimeConstraintStencil],[sysmlDurationConstraint,sysmlDurationStencil],[sysmlDurationDimension,sysmlDurationDimensionStencil],[sysmlCoregion,sysmlCoregionStencil],[sysmlCoregionDot,sysmlCoregionDotStencil],[sysmlStateInvariant,sysmlStateInvariantStencil],[sysmlContinuation,sysmlContinuationStencil],[sysmlCombinedFragment,sysmlCombinedFrame],[sysmlCombinedOperand,sysmlCombinedOperandStencil],[sysmlInteractionUse,sysmlInteractionUseStencil],[sysmlExecutionBar,sysmlExecutionStencil],[sysmlExecutionBox,sysmlExecutionStencil],[sysmlLifeline,sysmlLifelineStencil],[sysmlSequenceDiagram,sysmlSequenceDiagramStencil],[sysmlStructuredActivity,sysmlStructuredActivityStencil],[sysmlInterruptRegion,sysmlInterruptRegionStencil],...sysmlActivityPartitionStencils,[sysmlActivityAssociation,sysmlActivityAssociationFrame],...sysmlProbabilityBranchStencils,...sysmlObjectFlowStencils,[sysmlObjectPortFlow,sysmlObjectFlowRounded],[sysmlControlFlow,sysmlControlFlowStencil],[sysmlDashedControlFlow,sysmlControlFlowStencil],...sysmlRateCards,[sysmlRateFrame,sysmlRateFrameStencil],[sysmlRateAction,sysmlRateActionStencil],[sysmlProbability,sysmlProbabilityStencil],[sysmlProbabilityFrame,sysmlProbabilityFrameStencil],[sysmlParameterSet,sysmlParameterSetStencil],[sysmlParameterActivitySet,sysmlParameterActivitySetStencil],[sysmlOverwrite,sysmlOverwriteStencil],[sysmlOptional,sysmlOptionalStencil],[sysmlOptionalFrame,sysmlOptionalFrameStencil],[sysmlObjectNode,sysmlObjectNodeStencil],[sysmlObjectPin,sysmlObjectPinStencil],[sysmlNoBuffer,sysmlNoBufferStencil],[sysmlMergeNode,sysmlMergeNodeStencil],...sysmlLocalConditionParts.map(part=>[part.kind,part]),[sysmlIsStreamFrame,sysmlIsStreamFrameStencil],[sysmlIsStream,sysmlIsStreamStencil],[sysmlIsStreamFilled,sysmlIsStreamFilledStencil],[sysmlIsControl,sysmlIsControlStencil],[sysmlJoin,sysmlJoinStencil],[sysmlInitialNode,sysmlInitialNodeStencil],[sysmlFork,sysmlForkStencil],[sysmlFlowFinal,sysmlFlowFinalStencil],[sysmlDecision,sysmlDecisionStencil],[sysmlActivityParameter,sysmlActivityParameterStencil],[sysmlControlOperator,sysmlControlOperatorStencil],
+const sysmlCompositeState='SysML / State Machines: Composite State';
+const sysmlCompositeEmpty='SysML / State Machines: Composite State (Empty)';
+const sysmlCompositeInitial='SysML: Composite Initial State',sysmlCompositeChild='SysML: Composite Child State';
+const sysmlCompositeTransition='SysML: Composite State Transition';
+const sysmlCompositeStencil={...sysmlControlFlowStencil,name:'Composite State',tags:'sysml state machine composite state',
+ width:220,height:190,compositeState:true,label:'CompositeState1',text:{Alignment:'Left',Vertical:'Top',Left:10,Top:-3}};
+const sysmlCompositeParts=[
+ [sysmlCompositeInitial,20,50,''],[sysmlCompositeChild,80,60,'State1'],[sysmlCompositeChild,80,130,'State2']
+];
+const sysmlCompositeStencils=new Map([
+ [sysmlCompositeState,sysmlCompositeStencil],[sysmlCompositeEmpty,{...sysmlCompositeStencil,width:200,height:160}],
+ [sysmlCompositeInitial,{...sysmlCoregionDotStencil,width:20,height:20,viewWidth:20,viewHeight:20,
+  artwork:[['circle',{cx:10,cy:10,r:10,fill:'Line color',stroke:'Line color'}]]}],
+ [sysmlCompositeChild,{...sysmlControlFlowStencil,width:100,viewWidth:100,
+  artwork:[['rect',{width:100,height:40,rx:6,fill:'Fill color',stroke:'Line color'}]]}]
+]);
+const sysmlEntryPoint='SysML / State Machines: Entry Point';
+const sysmlEntryPointStencil={name:'Entry Point',tags:'sysml state machine entry point',width:20,height:20,
+ viewWidth:20,viewHeight:20,aspectLocked:true,fixedSize:true,ellipsePerimeter:true,label:'again',labelPlacement:'lowerLeft',
+ fontSize:12,fields:sysmlPackageFields,
+ artwork:[['circle',{cx:10,cy:10,r:10,fill:'Fill color',stroke:'Line color'}]]};
+const sysmlExitPoint='SysML / State Machines: Exit Point';
+const sysmlExitPointStencil={...sysmlEntryPointStencil,name:'Exit Point',tags:'sysml state machine exit point',
+ ellipsePerimeter:false,points:sysmlFlowFinalStencil.points,label:'aborted',labelPlacement:'upperRight',
+ artwork:[...sysmlEntryPointStencil.artwork,['path',{d:'M2.9 2.9L17.1 17.1M17.1 2.9L2.9 17.1',fill:'none',stroke:'Line color'}]]};
+const sysmlFinalState='SysML / State Machines: Final State';
+const sysmlFinalStateStencil={...sysmlActivityShapes.get('SysML / Activities: Activity Final'),
+ name:'Final State',tags:'sysml state machine final state',finalState:true,text:{'Background Color':'#ffffff'}};
+const sysmlHistoryStencils=new Map([
+ ['Deep','H*'],['Shallow','H']
+].map(([depth,label])=>{
+ const name='History, '+depth+' Pseudo State';
+ return ['SysML / State Machines: '+name,{...sysmlEntryPointStencil,name,label,
+  tags:'sysml state machine history '+depth.toLowerCase()+' pseudo state',width:40,height:40,viewWidth:40,viewHeight:40,
+  fontSize:18,aspectLocked:false,fixedSize:false,labelPlacement:'center',
+  artwork:[['circle',{cx:20,cy:20,r:20,fill:'Fill color',stroke:'Line color'}]]}];
+}));
+const sysmlSolidPseudoStates=new Map(['Initial','Junction'].map(type=>{
+ const name=type+' Pseudo State';
+ return ['SysML / State Machines: '+name,{...sysmlEntryPointStencil,name,
+  tags:'sysml state machine '+name.toLowerCase(),width:40,height:40,viewWidth:40,viewHeight:40,
+  label:'',labelPlacement:'center',fontSize:18,text:{'Font Color':'#ffffff'},aspectLocked:false,fixedSize:false,
+  artwork:[['circle',{cx:20,cy:20,r:20,fill:'Line color',stroke:'Line color'}]]}];
+}));
+const sysmlStateActions=new Map([
+ ['Receive Signal Action','Req(Id)','receive'],['Send Signal Action','TurnOn','send'],['Action','MinorReq := Id;',null]
+].map(([name,label,signal])=>['SysML / State Machines: '+name,{name,label,signal,
+ tags:'sysml state machine '+name.toLowerCase(),width:140,height:40,viewWidth:140,viewHeight:40,fontSize:12,
+ aspectLocked:false,labelPlacement:'center',fields:sysmlPackageFields,points:sysmlActivityPerimeter,
+ artwork:[['rect',{width:140,height:40,fill:'Fill color',stroke:'Line color'}]]}]));
+const sysmlStateRegion='SysML / State Machines: Region';
+const sysmlStateRegionStencil={...sysmlCompositeStencil,name:'Region',tags:'sysml state machine region',
+ width:200,height:160,label:'S',region:true,text:{...sysmlCompositeStencil.text,Left:17}};
+const sysmlSimpleState='SysML / State Machines: Simple State';
+const sysmlDetailedState='SysML / State Machines: Simple State (Actions)';
+const sysmlStateList='SysML / State Machines: State List';
+const sysmlSimpleStateStencil={...sysmlCompositeStencils.get(sysmlCompositeChild),name:'Simple State',
+ tags:'sysml state machine simple state',label:'State1'};
+const sysmlDetailedStateStencil={...sysmlSimpleStateStencil,width:200,height:100,label:'',stateActions:true,
+ fields:[...sysmlPackageFields,['Name','State2'],['Entry','entry / entryActivity'],['Do','do / doActivity'],['Exit','exit / exitActivity']]};
+const sysmlStateListStencil={...sysmlSimpleStateStencil,name:'State List',tags:'sysml state machine state list',
+ width:120,viewWidth:120,label:'State1, State2',artwork:[['rect',{width:120,height:40,rx:6,fill:'Fill color',stroke:'Line color'}]]};
+const sysmlStateMachine='SysML / State Machines: State Machine';
+const sysmlStateMachineStencil={...sysmlSimpleStateStencil,name:'State Machine',tags:'sysml state machine',
+ width:160,height:120,label:'',stateMachine:true,previewBox:'-2 -2 222 124',
+ fields:[...sysmlPackageFields,['Name','ReadAmountSM'],['Exit caption','aborted']]};
+const sysmlTerminateNode='SysML / State Machines: Terminate Node';
+const sysmlTerminateStencil={name:'Terminate Node',tags:'sysml state machine terminate node',
+ width:40,height:40,viewWidth:40,viewHeight:40,aspectLocked:false,fields:sysmlPackageFields,
+ points:[[0,0],[0,1],[1,0],[1,1]],
+ artwork:[['path',{d:'M0 0L40 40M0 40L40 0',fill:'none',stroke:'Line color'}]]};
+const sysmlSubmachine='SysML / State Machines: Submachine State';
+const sysmlSubmachineStencil={...sysmlStateMachineStencil,name:'Submachine State',tags:'sysml state machine submachine state',
+ submachine:true,fields:[...sysmlPackageFields,['Name','ReadAmount :\nReadAmountSM'],['Exit caption','aborted']]};
+const networkVectorStencils=new Map([[sysmlTerminateNode,sysmlTerminateStencil],[sysmlSubmachine,sysmlSubmachineStencil],[sysmlStateMachine,sysmlStateMachineStencil],[sysmlSimpleState,sysmlSimpleStateStencil],[sysmlDetailedState,sysmlDetailedStateStencil],[sysmlStateList,sysmlStateListStencil],[sysmlStateRegion,sysmlStateRegionStencil],...sysmlStateActions,...sysmlSolidPseudoStates,...sysmlHistoryStencils,[sysmlFinalState,sysmlFinalStateStencil],[sysmlExitPoint,sysmlExitPointStencil],[sysmlEntryPoint,sysmlEntryPointStencil],...sysmlCompositeStencils,[sysmlChoice,sysmlChoiceStencil],[sysmlInteractionMessage,sysmlInteractionMessageStencil],[sysmlTimeConstraint,sysmlTimeConstraintStencil],[sysmlDurationConstraint,sysmlDurationStencil],[sysmlDurationDimension,sysmlDurationDimensionStencil],[sysmlCoregion,sysmlCoregionStencil],[sysmlCoregionDot,sysmlCoregionDotStencil],[sysmlStateInvariant,sysmlStateInvariantStencil],[sysmlContinuation,sysmlContinuationStencil],[sysmlCombinedFragment,sysmlCombinedFrame],[sysmlCombinedOperand,sysmlCombinedOperandStencil],[sysmlInteractionUse,sysmlInteractionUseStencil],[sysmlExecutionBar,sysmlExecutionStencil],[sysmlExecutionBox,sysmlExecutionStencil],[sysmlLifeline,sysmlLifelineStencil],[sysmlSequenceDiagram,sysmlSequenceDiagramStencil],[sysmlStructuredActivity,sysmlStructuredActivityStencil],[sysmlInterruptRegion,sysmlInterruptRegionStencil],...sysmlActivityPartitionStencils,[sysmlActivityAssociation,sysmlActivityAssociationFrame],...sysmlProbabilityBranchStencils,...sysmlObjectFlowStencils,[sysmlObjectPortFlow,sysmlObjectFlowRounded],[sysmlControlFlow,sysmlControlFlowStencil],[sysmlDashedControlFlow,sysmlControlFlowStencil],...sysmlRateCards,[sysmlRateFrame,sysmlRateFrameStencil],[sysmlRateAction,sysmlRateActionStencil],[sysmlProbability,sysmlProbabilityStencil],[sysmlProbabilityFrame,sysmlProbabilityFrameStencil],[sysmlParameterSet,sysmlParameterSetStencil],[sysmlParameterActivitySet,sysmlParameterActivitySetStencil],[sysmlOverwrite,sysmlOverwriteStencil],[sysmlOptional,sysmlOptionalStencil],[sysmlOptionalFrame,sysmlOptionalFrameStencil],[sysmlObjectNode,sysmlObjectNodeStencil],[sysmlObjectPin,sysmlObjectPinStencil],[sysmlNoBuffer,sysmlNoBufferStencil],[sysmlMergeNode,sysmlMergeNodeStencil],...sysmlLocalConditionParts.map(part=>[part.kind,part]),[sysmlIsStreamFrame,sysmlIsStreamFrameStencil],[sysmlIsStream,sysmlIsStreamStencil],[sysmlIsStreamFilled,sysmlIsStreamFilledStencil],[sysmlIsControl,sysmlIsControlStencil],[sysmlJoin,sysmlJoinStencil],[sysmlInitialNode,sysmlInitialNodeStencil],[sysmlFork,sysmlForkStencil],[sysmlFlowFinal,sysmlFlowFinalStencil],[sysmlDecision,sysmlDecisionStencil],[sysmlActivityParameter,sysmlActivityParameterStencil],[sysmlControlOperator,sysmlControlOperatorStencil],
  [sysmlControlOperatorFrame,sysmlControlOperatorFrameStencil],...sysmlActivityShapes,...sysmlConstraintPropertyStencils,[sysmlParametricDiagram,sysmlParametricFrame],[sysmlParametricConstraint,sysmlParametricConstraintStencil],[sysmlConstraintBlock,sysmlConstraintBlockStencil],[sysmlPortsComposition,sysmlPortsCompositionStencil],...sysmlPortsChildStencils,...sysmlFlowPorts,...sysmlInterfaceAssemblies,[sysmlPortInterface,sysmlPortInterfaceStencil],...sysmlStandaloneItemFlows,[sysmlStructuredItemFlow,sysmlStructuredItemFlowFrame],...sysmlStructuredFlowParts,...sysmlDirectionalItemFlows,[sysmlItemPropertyFlow,sysmlItemPropertyFlowStencil],[sysmlItemFlow,{...sysmlItemFlowStencils.get(sysmlItemFlowEngine),name:'Item Flow',tags:'sysml port flow item flow'}],...sysmlItemFlowStencils,[sysmlInterfaceBlock,sysmlInterfaceBlockStencil],[sysmlRequiredProvided,sysmlRequiredProvidedStencil],[sysmlFlowProperty,sysmlFlowPropertyStencil],[sysmlNestedPort,sysmlNestedPortStencil],[sysmlCompartmentPort,sysmlCompartmentPortStencil],[sysmlFlowPropertiesPort,sysmlFlowPropertiesPortStencil],...sysmlPortTemplates,...sysmlPortTerminalStencils,...sysmlSpecificProperties,...sysmlNestedPropertyTiles,[sysmlInitialProperty,sysmlInitialPropertyStencil],[sysmlStandaloneProperty,sysmlStandalonePropertyStencil],[sysmlBlocksPackage,sysmlBlocksPackageStencil],...sysmlPropertyTiles,[sysmlInternalBlock,sysmlInternalBlockStencil],[sysmlConnectorCompartment,sysmlConnectorCompartmentStencil],[sysmlConnectorProperty,sysmlConnectorPropertyStencil],[sysmlParticipant,sysmlParticipantStencil],...sysmlAssociationStencils,[sysmlParticipantCompact,sysmlParticipantCompactStencil],[sysmlParticipantStructure,sysmlParticipantStructureStencil],...sysmlParticipantCards.map(({kind,stencil})=>[kind,stencil]),[sysmlParticipantProperty,sysmlParticipantPropertyStencil],[sysmlBlockContainment,sysmlBlockContainmentStencil],[sysmlDisjointSet,sysmlDisjointSetStencil],[sysmlOverlappingSet,sysmlDisjointSetStencil],[sysmlMultibranchGeneralization,sysmlMultibranchGeneralizationStencil],[sysmlMultibranchShared,sysmlMultibranchSharedStencil],[sysmlMultibranchPart,sysmlMultibranchPartStencil],[sysmlInstanceProperties,sysmlInstancePropertiesStencil],...sysmlNestedInstanceStencils,[sysmlInstanceValue,sysmlInstanceValueStencil],[sysmlInstancePair,sysmlInstanceStencil],[sysmlInstance,sysmlInstanceStencil],[sysmlQuantityKind,sysmlQuantityKindStencil],[sysmlUnit,sysmlUnitStencil],[sysmlUnitCompartment,sysmlUnitCompartmentStencil],[sysmlStructure,sysmlStructureStencil],[sysmlNamespaceBlock,sysmlNamespaceBlockStencil],[sysmlNamespace,sysmlNamespaceStencil],[sysmlStereotypeCompartment,sysmlStereotypeCompartmentStencil],...sysmlAbstractDefinitions,[sysmlEnumeration,sysmlEnumerationStencil],[sysmlValueType,sysmlValueTypeStencil],[sysmlActor,sysmlActorStencil],[sysmlActorBlock,sysmlActorBlockStencil],[sysmlBlock,sysmlBlockArtwork],[sysmlBlockDefinition,sysmlBlockDefinitionStencil],...sysmlFlowDirections,[sysmlViewpoint,sysmlViewpointStencil],...sysmlSimpleElements,...sysmlPackageTemplates,[sysmlSubpackage,sysmlSubpackageStencil],[sysmlModel,sysmlModelStencil],...bpmnGateways,...bpmnEvents,...bpmnParticipantNodes,...[...bpmnParticipants].filter(([,entry])=>entry.band).map(([kind,entry])=>[kind,{...entry,...entry.band,labelPlacement:'center',fontSize:12,points:[[.5,0],[.5,1]]}]),[bpmnParticipantMessage,bpmnParticipantMessageStencil],...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
@@ -5188,7 +5272,11 @@ const sysmlInteractionConnectors=new Map([
  name,tags:'sysml interaction '+name.toLowerCase(),edge:true,width:160,height:0,routing:'Straight',style,
  weight:label?1:2,labels:label?[{value:label,x:0,dy:-5,anchor:'middle'}]:[]
 }]));
-const paletteRelationshipStencils=new Map([...sysmlInteractionConnectors,[sysmlRateConnector,sysmlRateConnectorSpec],...[...sysmlLocalConditionLinks].map(kind=>[kind,{edge:true,routing:'Orthogonal',style:{},labels:[]}]),...sysmlIsStreamBranches,...sysmlIsStreamFilledBranches,...sysmlIsControlBranches,...sysmlJoinBranches,...sysmlForkBranches,...sysmlDecisionBranches,...sysmlMergeNodeBranches,...sysmlNoBufferBranches,...sysmlOptionalBranches,...sysmlOverwriteBranches,...sysmlRateBranches,...sysmlControlFlowLinks,...sysmlObjectFlowLinks,...sysmlProbabilityDecisionBranches,...sysmlProbabilityStraightBranches,...sysmlActivityAssociationLinks,...sysmlInterruptBranches,...sysmlLifelineBranches,[sysmlCombinedDivider,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlCombinedMessages,...sysmlCoregionMessages,...sysmlCreationLinks,...sysmlDurationMessages,...sysmlTimeLabels,...sysmlMessageLinks,[sysmlCoregionSegment,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],[sysmlExecutionEntry,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlParametricBindings,...sysmlInterfaceAssemblyEdges,...sysmlStructuredFlowEdges,[sysmlItemPropertyFlowConnector,sysmlItemPropertyFlowConnectorSpec],[sysmlItemFlowConnector,sysmlItemFlowConnectorSpec],...sysmlBlockConnectors,[sysmlSpecificDependency,sysmlSpecificDependencySpec],[sysmlInternalBlockLink,sysmlInternalBlockLinkSpec],...sysmlConnectorPropertyEdges,[sysmlParticipantCompactRelation,sysmlParticipantCompactRelationSpec],[sysmlParticipantRelation,sysmlParticipantRelationSpec],[sysmlParticipantLink,{
+const sysmlStateTransition='SysML / State Machines: Transition';
+const sysmlStateTransitionSpec={name:'Transition',tags:'sysml state machine transition',edge:true,width:160,height:0,
+ routing:'Straight',weight:3,style:{endArrow:'open',endSize:'12'},
+ labels:[{value:'trigger[guard]/activity',x:0,dy:-5,anchor:'middle'}]};
+const paletteRelationshipStencils=new Map([[sysmlStateTransition,sysmlStateTransitionSpec],...sysmlInteractionConnectors,...sysmlChoiceBranches,[sysmlCompositeTransition,{edge:true,routing:'Straight',style:{endArrow:'open',endSize:'12'},labels:[]}],[sysmlRateConnector,sysmlRateConnectorSpec],...[...sysmlLocalConditionLinks].map(kind=>[kind,{edge:true,routing:'Orthogonal',style:{},labels:[]}]),...sysmlIsStreamBranches,...sysmlIsStreamFilledBranches,...sysmlIsControlBranches,...sysmlJoinBranches,...sysmlForkBranches,...sysmlDecisionBranches,...sysmlMergeNodeBranches,...sysmlNoBufferBranches,...sysmlOptionalBranches,...sysmlOverwriteBranches,...sysmlRateBranches,...sysmlControlFlowLinks,...sysmlObjectFlowLinks,...sysmlProbabilityDecisionBranches,...sysmlProbabilityStraightBranches,...sysmlActivityAssociationLinks,...sysmlInterruptBranches,...sysmlLifelineBranches,[sysmlCombinedDivider,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlCombinedMessages,...sysmlCoregionMessages,...sysmlCreationLinks,...sysmlDurationMessages,...sysmlTimeLabels,...sysmlMessageLinks,[sysmlCoregionSegment,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],[sysmlExecutionEntry,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlParametricBindings,...sysmlInterfaceAssemblyEdges,...sysmlStructuredFlowEdges,[sysmlItemPropertyFlowConnector,sysmlItemPropertyFlowConnectorSpec],[sysmlItemFlowConnector,sysmlItemFlowConnectorSpec],...sysmlBlockConnectors,[sysmlSpecificDependency,sysmlSpecificDependencySpec],[sysmlInternalBlockLink,sysmlInternalBlockLinkSpec],...sysmlConnectorPropertyEdges,[sysmlParticipantCompactRelation,sysmlParticipantCompactRelationSpec],[sysmlParticipantRelation,sysmlParticipantRelationSpec],[sysmlParticipantLink,{
  edge:true,width:0,height:50,routing:'Straight',style:{dashed:'1'}
 }],[sysmlSetConstraint,{
  edge:true,width:80,height:0,routing:'Straight',style:{dashed:'1',endArrow:'none'},
@@ -5210,6 +5298,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
+ 'SysML / State Machines':[sysmlChoice,sysmlCompositeState,sysmlCompositeEmpty,sysmlEntryPoint,sysmlExitPoint,sysmlFinalState,...sysmlHistoryStencils.keys(),...sysmlSolidPseudoStates.keys(),...sysmlStateActions.keys(),sysmlStateRegion,sysmlSimpleState,sysmlDetailedState,sysmlStateList,sysmlStateMachine,sysmlTerminateNode,sysmlSubmachine,sysmlStateTransition],
  'SysML / Interactions':[sysmlSequenceDiagram,sysmlLifeline,...sysmlExecutionSpecs.keys(),sysmlInteractionUse,sysmlCombinedFragment,sysmlStateInvariant,sysmlCoregion,sysmlCreationDestruction,sysmlDurationConstraint,sysmlTimeConstraint,sysmlInteractionMessage,...sysmlInteractionConnectors.keys()],
  'SysML / Activities':[...sysmlActivityShapes.keys(),sysmlActivityParameter,sysmlControlOperator,sysmlControlOperatorFrame,sysmlDecision,sysmlFlowFinal,sysmlFork,sysmlInitialNode,sysmlJoin,sysmlIsControl,sysmlIsStream,sysmlIsStreamFilled,sysmlIsStreamFrame,sysmlLocalConditions,sysmlMergeNode,sysmlNoBuffer,sysmlObjectNode,sysmlObjectPin,sysmlOptional,sysmlOptionalFrame,sysmlOverwrite,sysmlParameterSet,sysmlParameterActivitySet,sysmlProbability,sysmlProbabilityFrame,...sysmlRateCards.keys(),sysmlRateFrame,sysmlRateAction,sysmlControlFlow,sysmlDashedControlFlow,sysmlObjectFlow,sysmlObjectPortFlow,sysmlObjectFlowRight,sysmlObjectFlowLeft,sysmlProbabilityDecision,sysmlProbabilityAction,sysmlProbabilityObject,sysmlRateConnector,sysmlActivityAssociation,...sysmlActivityPartitionStencils.keys(),sysmlInterruptRegion,sysmlStructuredActivity],
  'SysML / Constraint Blocks':[sysmlConstraintBlock,sysmlParametricDiagram,...sysmlConstraintPropertyStencils.keys()],
@@ -7173,7 +7262,7 @@ function drawSysmlLabeledPort(icon,data,style={},preview=false){
  const surface=svg('svg',{width:160,height:64,viewBox:preview?icon.previewBox:'0 0 '+icon.width+' '+icon.height,
   preserveAspectRatio:preview?'xMidYMid meet':'none',overflow:'visible',opacity:style.opacity??1});
  for(const [tag,attributes] of icon.artwork){
-  surface.append(svg(tag,{...attributes,fill:attributes.fill==='Fill color'||(tag==='rect'&&attributes.fill!=='none')?paint('Fill color'):'none',stroke:paint('Line color')}));
+  surface.append(svg(tag,{...attributes,fill:attributes.fill==='Line color'?paint('Line color'):attributes.fill==='Fill color'||(tag==='rect'&&attributes.fill!=='none')?paint('Fill color'):'none',stroke:paint('Line color')}));
  }
  for(const [key,x,y,anchor,size,bold] of icon.captions){
   const caption=svg('text',{x,y,'text-anchor':anchor,'font-size':size,'font-weight':bold||(bold===undefined&&key==='Name')?'bold':'normal',fill:'#000000'});
@@ -7203,7 +7292,46 @@ function drawSysmlParameterSet(icon,style,data,dimensions){
  }
  return drawVendorIcon({...icon,parameterSet:null,viewWidth:width,viewHeight:height,artwork},style,data);
 }
+function drawSysmlStateActions(icon,data,style,preview,dimensions){
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ return drawSysmlLabeledPort({...icon,width,height,previewBox:'-2 -2 204 104',
+  artwork:[['rect',{width,height,rx:11}],['path',{d:'M0 24H'+width,fill:'none','stroke-width':.25}]],
+  captions:[['Name',width/2,14,'middle',12,false],['Entry',10,49,'start',12,false],
+   ['Do',10,63,'start',12,false],['Exit',10,77,'start',12,false]]},data,style,preview);
+}
+function drawSysmlStateMachine(icon,data,style,preview,dimensions){
+ const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+ return drawSysmlLabeledPort({...icon,width,height,
+  artwork:[['rect',{width:Math.max(0,width-10),height,rx:10}],
+   ['circle',{cx:width-10,cy:height/2,r:10,fill:'none'}],
+   ['circle',{cx:width-10,cy:height/2,r:7,fill:'Line color'}]],
+  captions:[['Name',width/2,icon.submachine?height/2+4:14,'middle',12,false],
+   ['Exit caption',width+7,height/2+(icon.submachine?-4:10),'start',12]]},data,style,preview);
+}
 function drawVendorIcon(icon,style,data,dimensions){
+ if(icon.stateMachine)return drawSysmlStateMachine(icon,data,style,false,dimensions);
+ if(icon.stateActions)return drawSysmlStateActions(icon,data,style,false,dimensions);
+ if(icon.signal){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height,base=width-height*.3;
+  const d=icon.signal==='receive'?'M0 0H'+width+'L'+base+' '+height/2+'L'+width+' '+height+'H0Z':
+   'M0 0H'+base+'L'+width+' '+height/2+'L'+base+' '+height+'H0Z';
+  return drawVendorIcon({...icon,signal:null,viewWidth:width,viewHeight:height,
+   artwork:[['path',{d,fill:'Fill color',stroke:'Line color'}]]},style,data);
+ }
+ if(icon.finalState){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+  const cx=width/2,cy=height/2;
+  return drawVendorIcon({...icon,finalState:false,viewWidth:width,viewHeight:height,
+   artwork:[['ellipse',{cx,cy,rx:cx,ry:cy,fill:'Fill color',stroke:'Line color'}],
+    ['ellipse',{cx,cy,rx:Math.max(0,cx-5),ry:Math.max(0,cy-5),fill:'Line color',stroke:'Line color'}]]},style,data);
+ }
+ if(icon.compositeState){
+  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
+  return drawVendorIcon({...icon,compositeState:false,viewWidth:width,viewHeight:height,
+   artwork:[['rect',{y:20,width,height:Math.max(0,height-20),rx:10,fill:'Fill color',stroke:'Line color'}],
+    ['rect',{x:15,width:icon.region?50:110,height:20,fill:'Fill color',stroke:'Line color','stroke-width':icon.region?2:1}],
+    ...(icon.region?[['path',{d:'M'+width/2+' 20V'+height,fill:'none',stroke:'Line color','stroke-dasharray':'3 3'}]]:[])]},style,data);
+ }
  if(icon.durationDimension){
   const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
   const surface=svg('svg',{width:160,height:64,viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none'});
@@ -8698,6 +8826,38 @@ function setConnectorCaption(element,value){
  }
 }
 function stencilPreview(shape){
+ if(shape===sysmlStateMachine||shape===sysmlSubmachine)return drawSysmlStateMachine(networkVectorStencils.get(shape),undefined,{},true);
+ if(shape===sysmlDetailedState)return drawSysmlStateActions(sysmlDetailedStateStencil,undefined,{},true);
+ if(shape===sysmlEntryPoint||shape===sysmlExitPoint){
+  const exit=shape===sysmlExitPoint,stencil=networkVectorStencils.get(shape);
+  const preview=svg('svg',{viewBox:exit?'-2 -2 70 26':'-43 -2 65 36','aria-hidden':'true'});
+  const point=drawVendorIcon(stencil,{}).lastChild;
+  point.setAttribute('width',20);point.setAttribute('height',20);
+  const caption=svg('text',{x:exit?24:-4,y:exit?9:30,'text-anchor':exit?'start':'end','font-size':12,fill:'#000000'});
+  caption.textContent=stencil.label;preview.append(point,caption);return preview;
+ }
+ if(shape===sysmlCompositeState||shape===sysmlCompositeEmpty||shape===sysmlStateRegion){
+  const stencil=networkVectorStencils.get(shape),{width,height}=stencil;
+  const preview=svg('svg',{viewBox:'-2 -2 '+(width+4)+' '+(height+4),'aria-hidden':'true'});
+  const outline=drawVendorIcon(stencil,{}).lastChild;
+  outline.setAttribute('width',width);outline.setAttribute('height',height);preview.append(outline);
+  const title=svg('text',{x:stencil.region?25:18,y:13,'font-size':12,fill:'#000000'});
+  title.textContent=stencil.label;preview.append(title);
+  if(shape===sysmlCompositeState){
+   for(const [kind,x,y,value] of sysmlCompositeParts){
+    const part=sysmlCompositeStencils.get(kind),outline=drawVendorIcon(part,{}).lastChild;
+    for(const [key,val] of Object.entries({x,y,width:part.width,height:part.height}))outline.setAttribute(key,val);
+    preview.append(outline);
+    if(value){const label=svg('text',{x:x+part.width/2,y:y+part.height/2+4,'text-anchor':'middle','font-size':12,fill:'#000000'});
+     label.textContent=value;preview.append(label);}
+   }
+   for(const d of ['M39.5 63L80 80','M130 100V130']){
+    const edge={d,fill:'none'};styleIbmCloudConnector(edge,paletteRelationshipEdges.get(sysmlCompositeTransition),preview);
+    preview.append(svg('path',edge));
+   }
+  }
+  return preview;
+ }
  if(shape===sysmlTimeConstraint||shape===sysmlInteractionMessage){
   const message=shape===sysmlInteractionMessage;
   const preview=svg('svg',{viewBox:message?'-3 -3 256 256':'-54 -3 344 206','aria-hidden':'true'});
@@ -8889,8 +9049,8 @@ function stencilPreview(shape){
    const label=svg('text',{x:x+stencil.width/2,y:labelY,'text-anchor':'middle','font-size':12,fill:'#000000'});
    label.textContent=caption;preview.append(label);
   }
-  for(const [kind,{x,y,sx,sy,labels}] of branches){
-   const edge={d:kind===sysmlInterruptEdge?sysmlInterruptPath(sx,sy,x,y):'M'+sx+' '+sy+'L'+x+' '+y,fill:'none'};
+  for(const [kind,{x,y,sx,sy,labels,reverse}] of branches){
+   const edge={d:kind===sysmlInterruptEdge?sysmlInterruptPath(sx,sy,x,y):reverse?'M'+x+' '+y+'L'+sx+' '+sy:kind==='SysML Choice: Right'?'M40 40V100H150':'M'+sx+' '+sy+'L'+x+' '+y,fill:'none'};
    styleIbmCloudConnector(edge,paletteRelationshipEdges.get(kind),preview);preview.append(svg('path',edge));
    if(labels.length){
     const label=svg('text',{x:sx+(x-sx)*(labels[0].x+1)/2,y:sy+(y-sy)*(labels[0].x+1)/2+(labels[0].dy??-5),'text-anchor':'middle','font-size':labels[0].value.includes('\n')?10:12,fill:'#000000'});
@@ -9698,7 +9858,7 @@ function stencilPreview(shape){
     const label=svg('text',{x:80,y:36+14*(i-(lines.length-1)/2),'text-anchor':'middle','font-size':12,fill:'#000000'});
     label.textContent=line;el.append(label);
    }
-  }else if(icon.labelPlacement==='center'&&icon.label){const label=svg('text',{x:80,y:36,'text-anchor':'middle','font-size':12,'font-weight':icon.text?.Bold?'bold':null,fill:'#000000'});label.textContent=icon.label;el.append(label);}
+  }else if(icon.labelPlacement==='center'&&icon.label){const label=svg('text',{x:80,y:36,'text-anchor':'middle','font-size':sysmlHistoryStencils.has(shape)?icon.fontSize:12,'font-weight':icon.text?.Bold?'bold':null,fill:'#000000'});label.textContent=icon.label;el.append(label);}
   el.append(fit);return el;
  }
  const salesforce=salesforceComponents.get(shape);
@@ -10267,6 +10427,26 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ if(kind===sysmlCompositeState){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const add=(kind,left,top,name,containerId)=>{
+   const spec=sysmlCompositeStencils.get(kind);
+   const node={kind,name,x:x+left,y:y+top,width:spec.width,height:spec.height,layerId,fill:'#ffffff',stroke:'#000000',
+    fillEnabled:false,lineEnabled:false,data:spec.fields.map(pair=>[...pair]),text:{Size:12,'Font Color':'#000000',...spec.text},
+    ...(containerId?{containerId}:{})};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  };
+  const frame=add(kind,0,0,sysmlCompositeStencil.label);
+  const parts=sysmlCompositeParts.map(([kind,left,top,name])=>add(kind,left,top,name,frame.nodeId));
+  current.edges??=[];
+  for(const [index,target] of parts.slice(1).entries()){
+   current.edges.push({from:parts[index].nodeId,to:target.nodeId,type:'Line',routing:'Straight',paletteKind:sysmlCompositeTransition});
+  }
+  selectShapes([frame]);return;
+ }
  if(kind===sysmlTimeConstraint||kind===sysmlInteractionMessage){
   const message=kind===sysmlInteractionMessage;
   checkpoint();
@@ -10464,7 +10644,8 @@ async function insertLibraryShape(kind,point){
    const terminal={kind:'Waypoint',name:'',x:x+branch.x-10,y:y+branch.y-10,width:20,height:20,
     layerId,fill:'#ffffff',fillEnabled:false,lineEnabled:false};
    ensureNodeId(terminal,nodes);nodes.push(terminal);
-   current.edges.push({from:branchNode.nodeId,to:terminal.nodeId,type:'Line',routing:branch.routing,paletteKind});
+   current.edges.push({from:branch.reverse?terminal.nodeId:branchNode.nodeId,to:branch.reverse?branchNode.nodeId:terminal.nodeId,
+    type:'Line',routing:branch.routing,paletteKind});
   }
   selectShapes([branchNode]);return;
  }
@@ -11588,10 +11769,10 @@ function shapeLabel(node,sx,sy,preview=false){
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const sapLogoCaption=sapBrandLogos.has(node.kind);
  const vectorLabelPlacement=networkVectorStencils.get(node.kind)?.labelPlacement;
- const outside=vectorLabelPlacement==='right'?1:node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
+ const outside=vectorLabelPlacement==='lowerLeft'?-1:['right','upperRight'].includes(vectorLabelPlacement)?1:node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'||node.kind===atlassianCheckboxOff||sapLogoCaption?1:0;
  const lane=(bpmnGeneralLanes.get(node.kind)??bpmnPoolLaneStencils.get(node.kind))?.lane;
  const x=lane&&!lane.top?80-width/2+Math.min(width,lane.headerSize)/2:outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=vectorLabelPlacement==='top'?32-height/2-4:lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&(vectorLabelPlacement===undefined||vectorLabelPlacement==="bottom")))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const y=vectorLabelPlacement==='upperRight'?32-height/2+9:vectorLabelPlacement==='lowerLeft'?32+height/2+10:vectorLabelPlacement==='top'?32-height/2-4:lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&(vectorLabelPlacement===undefined||vectorLabelPlacement==="bottom")))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
@@ -11909,7 +12090,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
- if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
+ if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlDetailedState||node.kind===sysmlStateMachine||node.kind===sysmlSubmachine||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
  if(bpmnChoreographies.has(node.kind)){editShapeData(node);return;}
  if(salesforceComponents.has(node.kind)){editShapeData(node);return;}
  if(mockupText.get(node.kind)?.type==='bar'){editShapeData(node);return;}
@@ -11957,6 +12138,21 @@ function editLabel(index){
  };
  input.onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();apply();}};
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
+}
+function sysmlStateMachineAnchors(width,height){
+ const x=2.9/width,y=2.9/height,right=1-12.9/width;
+ return [[x,y],[right,y],[x,1-y],[right,1-y],
+  ...[0,1].flatMap(y=>[.25,.5,.75].map(x=>[x,y])),
+  [1,.25,0,-10],[1,.5],[1,.75,0,-10],[0,.25],[0,.5],[0,.75]];
+}
+function sysmlCompositeStatePoints(width,height,tabWidth){
+ const points=[[2.9,22.9],[width-2.9,22.9],[2.9,height-2.9],[width-2.9,height-2.9],[15,0],[15+tabWidth/2,0],[15+tabWidth,0]];
+ for(const fraction of [.25,.5,.75]){
+  const y=20+(height-20)*fraction,x=width*fraction;
+  points.push([0,y],[width,y],[x,height]);
+  if(x>15+tabWidth)points.push([x,20]);
+ }
+ return points.map(([x,y])=>[x/width,y/height]);
 }
 function sysmlContinuationPoints(width,height){
  const inset=Math.min(width,height)*.145,dx=inset/width,dy=inset/height;
@@ -12015,8 +12211,17 @@ function closestLibraryAnchor(node,target){
  const arrow=arrowStencils.get(node.kind);
  const flowchart=flowchartStencils.get(node.kind);
  const continuation=networkVectorStencils.get(node.kind)?.continuation;
+ const composite=networkVectorStencils.get(node.kind);
+ const compositePoints=composite?.compositeState?sysmlCompositeStatePoints(node.width??220,node.height??190,composite.region?50:110):null;
  const continuationPoints=continuation?sysmlContinuationPoints(node.width??120,node.height??50):null;
- const points=continuationPoints??sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
+ const signal=networkVectorStencils.get(node.kind)?.signal,notch=.3*(node.height??40)/(node.width??140);
+ const signalPoints=signal?[
+  ...sysmlActivityPerimeter.filter(([x,y])=>x!==1||(signal==='receive'&&(y===0||y===1))),
+  [signal==='receive'?1-notch:1,.5],
+  ...(signal==='send'?[[1-notch,0],[1-notch,1]]:[])
+ ]:null;
+ const stateMachinePoints=networkVectorStencils.get(node.kind)?.stateMachine?sysmlStateMachineAnchors(node.width??160,node.height??120):null;
+ const points=stateMachinePoints??signalPoints??compositePoints??continuationPoints??sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
@@ -12084,6 +12289,11 @@ function sysmlStructuredFlowPath(x1,y1,x2,y2,routing){
  return routing==='Orthogonal'?from+'H'+((x1+x2)/2)+'V'+y2+'H'+x2:from+'L'+x2+' '+y2;
 }
 function connectorPath(source,target,routing,paletteKind){
+ if(paletteKind==='SysML Choice: Right'){
+  const startX=source.x+source.width,startY=source.y+source.height/2;
+  const endX=target.x+target.width/2,endY=target.y+target.height/2;
+  return 'M'+startX+' '+startY+'V'+endY+'H'+endX;
+ }
  if(paletteKind===sysmlDestroyMessage){
   const y=source.y+source.height/2,endY=Math.max(target.y,Math.min(y,target.y+target.height));
   const fromX=source.x+source.width,midX=(fromX+target.x)/2;
@@ -12380,7 +12590,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
   frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
-  for(const [cx,cy,hx,hy] of ((['Autosize Text','Waypoint'].includes(n.kind)||sapTextElements.get(n.kind)?.autosize)?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
+  for(const [cx,cy,hx,hy] of ((['Autosize Text','Waypoint'].includes(n.kind)||sapTextElements.get(n.kind)?.autosize||networkVectorStencils.get(n.kind)?.fixedSize)?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
    const handle=svg('circle',{cx,cy,r:5,fill:'#22c55e',stroke:'#0b1220',class:'resize-handle','data-edge':hx+','+hy});
    handle.style.cursor=hx&&hy?(hx===hy?'nwse-resize':'nesw-resize'):hx?'ew-resize':'ns-resize';
    handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
@@ -12521,7 +12731,7 @@ function editShapeData(node=pages[page].nodes[selected]){
  function add(key='',value=''){
   if(fields.length>=40)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
-  const k=make('input'),v=make((node.kind===sysmlRateFrame&&key==='Rate'||networkVectorStencils.get(node.kind)?.probability&&['Upper probability','Lower probability'].includes(key)||node.kind===sysmlObjectPin&&key==='Pin'||ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||uml25Entries.get(node.kind)?.height===50&&key==='Text')?'textarea':'input');
+  const k=make('input'),v=make((node.kind===sysmlSubmachine&&key==='Name'||node.kind===sysmlRateFrame&&key==='Rate'||networkVectorStencils.get(node.kind)?.probability&&['Upper probability','Lower probability'].includes(key)||node.kind===sysmlObjectPin&&key==='Pin'||ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||uml25Entries.get(node.kind)?.height===50&&key==='Text')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
    input.value=initial;input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=max;input.style.minWidth=0;
   }
