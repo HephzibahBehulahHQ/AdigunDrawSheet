@@ -323,6 +323,45 @@ const androidNavigationStencils=registerStencils('Android',[
  ["Navigation Bar 5 Vertical",30,280,[[1,{"stroke":"none"},null,null,"rect",0,0,30,280],[0,null,null,null,"path","M15 133 L26 137 L26 144 L4 144 L4 137 Z M6 39 L25 39 L25 47 M7 232 L15 238 L23 232"],[0,null,null,null,"rect",3,42,19,8]]],
  ["Navigation Bar 6",174,30,[[1,{"stroke":"none"},null,null,"rect",0,0,174,30],["#999999",{"stroke":"none"},null,null,"path","M46 0 A25 25 0 0 1 46 30 L16 30 A25 25 0 0 1 16 0 Z"],[0,null,null,null,"path","M85 8 L100 13 L100 22 L70 22 L70 13 Z M132 6 L158 6 L158 16"],[0,null,null,null,"rect",128,10,26,11],[0,{"stroke":"#ffffff"},null,null,"path","M22 13 L31 18 L40 13"]]],
 ]);
+// Connection constraints from the pinned flowchart.xml stencil bundle.
+const flowchartPorts={
+ "Annotation 1":[[0.5,0],[0.5,1],[0,0.5],[0,0],[0,1],[1,0],[1,1]],
+ "Annotation 2":[[0.5,0],[0.5,1],[0,0.5],[1,0],[1,1]],
+ "Card":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.1,0.16],[0.015,0.98],[0.985,0.02],[0.985,0.98]],
+ "Collate":[[0.5,0],[0.5,1],[0,0.02],[0,0.98],[1,0.02],[1,0.98]],
+ "Data":[[0.5,0],[0.5,1],[0.095,0.5],[0.905,0.5],[0.23,0.02],[0.015,0.98],[0.985,0.02],[0.77,0.98]],
+ "Database":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0,0.15],[0,0.85],[1,0.15],[1,0.85]],
+ "Decision":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Delay":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.02,0.015],[0.02,0.985],[0.81,0],[0.81,1]],
+ "Direct Data":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.08,0],[0.08,1],[0.91,0],[0.91,1]],
+ "Display":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.2,0.14],[0.2,0.86],[0.92,0.14],[0.92,0.86]],
+ "Document":[[0.5,0],[0.5,0.9],[0,0.5],[1,0.5],[0.02,0.015],[0,0.9],[0.98,0.015],[1,0.9]],
+ "Extract or Measurement":[[0.5,0],[0.5,1],[0.22,0.5],[0.78,0.5],[0.01,0.97],[0.99,0.97]],
+ "Internal Storage":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.02,0.015],[0.02,0.985],[0.98,0.015],[0.98,0.985]],
+ "Loop Limit":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.1,0.15],[0.02,0.985],[0.9,0.15],[0.98,0.985]],
+ "Manual Input":[[0.5,0.195],[0.5,1],[0,0.5],[1,0.5],[0.02,0.985],[0.98,0.015],[0.98,0.985]],
+ "Manual Operation":[[0.5,0],[0.5,1],[0.1,0.5],[0.9,0.5],[0.02,0.015],[0.22,0.985],[0.98,0.015],[0.78,0.985]],
+ "Merge or Storage":[[0.5,0],[0.5,1],[0.224,0.5],[0.776,0.5],[0.013,0.017],[0.987,0.017]],
+ "Multi-Document":[[0.5,0],[0.5,0.88],[0,0.5],[1,0.5],[0.08,0.1],[0,0.91],[0.98,0.02],[0.885,0.91]],
+ "Off-page Reference":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0,0],[1,0]],
+ "On-page Reference":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Or":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Or 2":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Paper Tape":[[0.5,0.09],[0.5,0.91],[0,0.5],[1,0.5],[0,0.09],[0,0.91],[1,0.09],[1,0.91]],
+ "Parallel Mode":[[0.5,0],[0.5,1],[0,0],[0,1],[1,0],[1,1]],
+ "Predefined Process":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.02,0.015],[0.02,0.985],[0.98,0.015],[0.98,0.985]],
+ "Preparation":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.26,0.02],[0.26,0.98],[0.74,0.02],[0.74,0.98]],
+ "Process":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Sequential Data":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[1,1]],
+ "Sort":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Start 1":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Start 2":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Stored Data":[[0.5,0],[0.5,1],[0,0.5],[0.93,0.5],[0.1,0],[0.1,1],[0.995,0.01],[0.995,0.99]],
+ "Summing Function":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Summing Junction":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Terminator":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.11,0.11],[0.11,0.89],[0.89,0.11],[0.89,0.89]],
+ "Transfer":[[0,0.5],[1,0.5]],
+};
 const libraryStencils=new Map([...basicStencils,...arrowStencils,...flowchartStencils,...androidNavigationStencils]);
 const diagramAssetBase='https://raw.githubusercontent.com/jgraph/drawio/44dc33fb1ec64c9675b4346e667191a4e0de24de/src/main/webapp/img/lib/';
 const clipartFiles = {
@@ -3604,7 +3643,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const vertical=navigation.name.endsWith('Vertical');
   const length=navigation.name.endsWith('Landscape')||vertical?320:185;
   attributes={width:vertical?30:length,height:vertical?length:30,fill:'#1a1a1a',stroke:'#999999',lineWidth:2,name:'',...attributes};
- }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...(basicStencils.has(name)||arrowStencils.has(name)?{fill:'#ffffff',stroke:'#000000'}:{}),...attributes};
+ }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...(basicStencils.has(name)||arrowStencils.has(name)||flowchartStencils.has(name)?{fill:'#ffffff',stroke:'#000000'}:{}),...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
   const {width,height,aspectLocked,doubleOutline}=advancedPrimitives[name];
@@ -3680,7 +3719,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
- else if((basicStencils.has(node.kind)||arrowStencils.has(node.kind))&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
+ else if((basicStencils.has(node.kind)||arrowStencils.has(node.kind)||flowchartStencils.has(node.kind))&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
  const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind==='Horizontal Container'){
@@ -4059,7 +4098,8 @@ function closestLibraryAnchor(node,target){
  const listPorts=node.kind==='Advanced List Item'?[[0,.5],[1,.5]]:null;
  const basic=basicStencils.get(node.kind);
  const arrow=arrowStencils.get(node.kind);
- const points=rowPorts??listPorts??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
+ const flowchart=flowchartStencils.get(node.kind);
+ const points=rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
