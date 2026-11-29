@@ -309,3 +309,5 @@ BPMN General lanes stencil artwork from the pinned draw.io bundle, JGraph Holdin
 BPMN General conversations stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN General annotation stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN General horizontal pools stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
