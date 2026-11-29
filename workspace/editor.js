@@ -588,12 +588,32 @@ const sapFoundationalAssets=[
  ["Identity Authentication","Identity_Authentication"]
 ];
 const sapIconPoints=[[.625,0],[1,.5],[.625,1],[0,.325],[0,.675],[.25,0],[1,0],[1,1],[.25,1]];
-const sapFoundational=sapFoundationalAssets.map(([name,id])=>{
- const key='SAP Foundational: '+name+(sapFoundationalAssets.filter(([label])=>label===name).length>1?' ('+id+')':'');
- const url='https://raw.githubusercontent.com/jgraph/drawio/v31.4.2/src/main/webapp/img/lib/sap/'+encodeURIComponent(id)+'.svg';
- libraryImageEntries.set(key,{name,url,width:50,height:50,points:sapIconPoints,svg:true,captionBelow:true,sourceSize:true,sapIcon:true});
- return key;
-});
+function registerSapIcons(category,assets){
+ return assets.map(([name,id])=>{
+  const key='SAP '+category+': '+name+(assets.filter(([label])=>label===name).length>1?' ('+id+')':'');
+  const url='https://raw.githubusercontent.com/jgraph/drawio/v31.4.2/src/main/webapp/img/lib/sap/'+encodeURIComponent(id)+'.svg';
+  libraryImageEntries.set(key,{name,url,width:50,height:50,points:sapIconPoints,svg:true,captionBelow:true,sourceSize:true,sapIcon:true});
+  return key;
+ });
+}
+const sapFoundational=registerSapIcons('Foundational',sapFoundationalAssets);
+const sapIntegrationSuite=registerSapIcons('Integration Suite',[
+ ["Advanced Event Mesh","SAP_Integration_Suite_-_Advanced_Event_Mesh"],
+ ["API Managment","SAP_Integration_Suite_-_API_Managment"],
+ ["Cloud Integration","SAP_Integration_Suite_-_Cloud_Integration"],
+ ["Data Space Integration","SAP_Integration_Suite_-_Data_Space_Integration"],
+ ["Event Mesh","SAP_Integration_Suite_-_Event_Mesh"],
+ ["Integration Advisor","SAP_Integration_Suite_-_Integration_Advisor"],
+ ["Integration Assessment","SAP_Integration_Suite_-_Integration_Assessment"],
+ ["Migration Assessment","SAP_Integration_Suite_-_Migration_Assessment"],
+ ["Open Connectors","SAP_Integration_Suite_-_Open_Connectors"],
+ ["Edge Integration Cell","Edge_Integration_Cell"],
+ ["SAP Graph","SAP_Integration_Suite_-_SAP_Graph"],
+ ["Trading Partner Management","SAP_Integration_Suite_-_Trading_Partner_Management"],
+ ["SAP Integration Suite","SAP_Integration_Suite"],
+ ["SAP_Business_Accelerator_Hub","SAP_Business_Accelerator_Hub"],
+ ["API Business Hub Enterprise","API_Business_Hub_Enterprise"]
+]);
 
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
@@ -2465,6 +2485,7 @@ const libraryShapes={
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()],
  'SAP / Foundational':sapFoundational,
+ 'SAP / Integration Suite':sapIntegrationSuite,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
