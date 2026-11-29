@@ -1163,7 +1163,7 @@ const androidFinalShapes=new Map([
  ['Textfield Normal',174,30,'field',null,'#999999'],
  ['Textfield Activated',174,30,'field',null,'#33b5e5'],
  ['Text Insertion Point',20,30,'caret',null,null],
- ['Text Selection Handles',169,42,'handles','#33b5e5','#0099cc'],
+ ['Text Selection Handles',168.8,42.2,'handles','#33b5e5','#0099cc'],
  ['Time Picker (Bright)',150,230,'time','#f5f5f5','#222222'],
  ['Time Picker (Dark)',150,230,'time','#242b33','#ffffff'],
  ...['33b5e5','0099cc','aa66cc','9933cc','99cc00','669900','ffbb33','ff8800','ff4444','cc0000'].map(color=>['Color #'+color,50,50,'swatch','#'+color,null]),
@@ -1216,8 +1216,16 @@ function drawAndroidFinalShape(template,style,dimensions){
   caret.append(rect(0,10,20,20,{fill:'#0099cc'}),path('M10 0L20 10H0Z',{fill:'#33b5e5',stroke:'none'}));
   group.append(caret);
  }else if(type==='handles'){
-  group.append(rect(9,12,141,29,{fill:style.fill,opacity:.35}),path('M9 7V51m141-44v44'));
-  group.append(path('M9 47L2 61H17Z M150 47L143 61H158Z',{fill:style.fill}));
+  const w=dimensions?.width??width,h=dimensions?.height??template.height;
+  const handles=svg('g',{class:'android-text-selection',opacity:.5,transform:'scale('+160/w+' '+64/h+')'});
+  const top=h-22.5,bottom=h-15;
+  handles.append(
+   rect(15,0,Math.max(0,w-30),Math.max(0,top),{fill:style.fill}),
+   path('M0 '+bottom+'L7.5 '+top+'L15 '+bottom+'ZM'+(w-15)+' '+bottom+'L'+(w-7.5)+' '+top+'L'+w+' '+bottom+'Z',{fill:style.fill,stroke:'none'}),
+   rect(0,bottom,15,15,{fill:style.stroke}),
+   rect(w-15,bottom,15,15,{fill:style.stroke})
+  );
+  group.append(handles);
  }else{
   group.append(rect(1,1,158,62,{rx:4,fill:style.fill,stroke:style.stroke}));
   group.append(path('M0 13H160 M0 53H160 M80 14V53'));
