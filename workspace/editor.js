@@ -3148,10 +3148,12 @@ function registerGcpCellTemplates(menu,artwork){
 }
 const gcpZones=registerGcpCellTemplates('GCP / Zones',gcpZonesArtwork);
 const gcpServiceCards=registerGcpCellTemplates('GCP / Service Cards',gcpServiceCardsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards]);
+const gcpUserDeviceCards=registerGcpCellTemplates('GCP / User and Device Cards',gcpUserDeviceCardsArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
+ 'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
@@ -4791,7 +4793,8 @@ function drawAws18Arrow(arrow,style,width=100,height=12){
 function geometry(kind,style,chamfer,data,dimensions){
  const zone=gcpZoneCells.get(kind);
  if(zone){
-  const icon=gcpServiceCardIcons[zone.style.shape?.split('.').at(-1)];
+  const iconId=zone.style.shape?.split('.').at(-1);
+  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
@@ -6519,7 +6522,7 @@ function gcpZoneNode(cell,x,y){
   stroke:style.strokeColor==='none'?'#000000':style.strokeColor??'#000000',
   fillEnabled:Boolean(style.fillColor&&style.fillColor!=='none'),lineEnabled:Boolean(style.strokeColor&&style.strokeColor!=='none'),
   lineWidth:Number(style.strokeWidth??1),text:{Font:'Arial',Size:Number(style.fontSize??12),Alignment:style.align==='left'?'Left':'Center',
-   Vertical:style.verticalAlign==='top'?'Top':'Middle',Left:Number(style.spacingLeft??style.spacing??8)-8+(style.labelPosition==='right'?width:0),
+   Vertical:({top:'Top',bottom:'Bottom'})[style.verticalAlign]??'Middle',Bottom:Number(style.spacingBottom??0),Left:Number(style.spacingLeft??style.spacing??8)-8+(style.labelPosition==='right'?width:0),
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
