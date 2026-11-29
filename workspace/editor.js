@@ -3159,7 +3159,8 @@ const gcpInternetOfThings=registerGcpCellTemplates('GCP / Internet of Things',gc
 const gcpDatabases=registerGcpCellTemplates('GCP / Databases',gcpDatabasesArtwork);
 const gcpStorage=registerGcpCellTemplates('GCP / Storage',gcpStorageArtwork);
 const gcpOperations=registerGcpCellTemplates('GCP / Operations',gcpOperationsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations]);
+const gcpNetworking=registerGcpCellTemplates('GCP / Networking',gcpNetworkingArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
@@ -3174,6 +3175,7 @@ const libraryShapes={
  'GCP / Databases':[...gcpDatabases.keys()],
  'GCP / Storage':[...gcpStorage.keys()],
  'GCP / Operations':[...gcpOperations.keys()],
+ 'GCP / Networking':[...gcpNetworking.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
