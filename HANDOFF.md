@@ -810,3 +810,5 @@ SysML Blocks local Structure Compartment checkpoint, editor 7ac3f146f3ba. Restor
 SysML Blocks local orthogonal Relation checkpoint, editor 21e8499b939e. Decoded the pinned 160-unit unmarked connector with c1 centered above and 1 above/e1 below the target. Edge verified catalog order, both Relation previews, free and attached placement, routing mode, label edits, search and JSON persistence. Exact orthogonal elbow geometry remains unverified. Unit follows.
 
 SysML Blocks local Unit checkpoint, editor 3aed6e1b0fb6. Restored both pinned Unit variants at 200x60 and 200x80 with editable name, stereotype and quantity kind, plus the second variant's divider and editable additional text. Edge verified order, previews, placement, edits, search and JSON persistence. HTML paragraph spacing and stack reflow remain open. Quantity Kind follows.
+
+SysML Blocks local Quantity Kind checkpoint, editor a3062f6cb2c4. Restored the 200x60 pinned vertex with independently editable stereotype and bold name. Edge verified palette order, preview, insertion, edits, search and JSON persistence. HTML paragraph spacing remains approximate. Instance Specification follows.
