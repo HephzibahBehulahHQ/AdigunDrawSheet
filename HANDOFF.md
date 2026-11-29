@@ -1030,3 +1030,5 @@ SysML Allocations local Comment checkpoint, editor defeabe76ca8. Restored the pi
 SysML Allocations local Internal Block Diagram checkpoint, editor 37c53e4c4b96. Restored the pinned 250x160 block and independent 210x80 nested part with editable allocation properties. Edge verified order, preview, native nesting and move membership, independent edits, search and JSON persistence. Next is Allocation derived properties (Activity Diagram).
 
 SysML Allocations local Activity Diagram checkpoint, editor 0288b736d480. Restored the pinned rounded activity and its editable name and allocatedTo fields. Edge verified order, geometry, connection points, resizing, edits, search and JSON persistence. Next is Activity Partition.
+
+SysML Allocations local Activity Partition checkpoint, editor e5c798440b81. Restored the pinned allocation frame and bold capsule at x65 y70 as independently editable sibling nodes. Edge verified order, geometry, independence, edits, search and JSON persistence. Next is General Allocation.
