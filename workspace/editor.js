@@ -684,6 +684,25 @@ const atlassianCompositeData=[
  ["Text field",5,290,58,[[0,0,240,20,"Your name","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,290,33,"Sally Lu","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"Arial","radius":2.9699999999999998,"strokeWidth":2}]]],
  ["Text field with required fields",1,290,58,[[0,0,240,20,"Requirements*","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","captionStyles":[["*",{"fill":"#ff0000","baseline-shift":"super","font-size":8}]]}],[0,25,290,33,"Design, eating, drinking","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"Arial","radius":2.9699999999999998,"strokeWidth":2}]]],
  ["Disabled text field",1,290,58,[[0,0,240,20,"Guests","none","none","#B3BAC5",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,290,33,"Kris Wesley","#F7F8F9","#DEE1E6","#B3BAC5",12,true,false,true,null,true,5,{"font":"Arial","radius":2.9699999999999998,"strokeWidth":2}]]],
+ // Draw.io v31.4.2 Sidebar-Atlassian.js disabled field form.
+ ["Disabled text field",2,370,543,[
+  [0,0,240,20,"Create a project","none","none","#172B4C",18,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [0,25,370,45,"Projects are where your repositories live. They are containers you can group similar repositories in for better code organisations.","none","none","#000000",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1,"wrap":true,"vertical":"top","top":2}],
+  [0,70,240,20,"Project name*","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["*",{"fill":"#ff0000","baseline-shift":"super","font-size":8}]]}],
+  [0,95,290,40,"Waremelon","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":3.5999999999999996}],
+  [0,145,240,20,"Key*","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1,"captionStyles":[["*",{"fill":"#ff0000","baseline-shift":"super","font-size":8}]]}],
+  [250,145,40,20,"BETA","#CCE0FF","none","#4C9AFF",11,false,true,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":3}],
+  [0,170,290,40,"Stash","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"radius":3.5999999999999996}],
+  [0,220,240,20,"Description","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [0,245,360,115,"What is important for people to know?","#F7F8F9","#DEE1E6","#596780",12,true,false,true,null,true,5,{"font":"Arial","strokeWidth":2,"vertical":"top","top":2,"radius":4.6000000000000005}],
+  [0,380,240,20,"Project permissions","none","none","#172B4C",14,true,true,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [0,400,240,20,"User access","none","none","#172B4C",12,true,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+  [10,429,12,12,"Read and write","#F0F2F5","#D8DCE3","#000000",12,true,false,false,"radioButton2",true,10,{"font":"Arial","strokeWidth":4,"atlassianRadio":true,"labelOutside":true,"checked":true}],
+  [10,450,12,12,"Read only","#F0F2F5","#D8DCE3","#000000",12,true,false,true,"radioButton2",true,10,{"font":"Arial","strokeWidth":1,"radius":1.7999999999999998,"atlassianRadio":true,"labelOutside":true,"checked":false}],
+  [10,470,12,12,"None","#F0F2F5","#D8DCE3","#000000",12,true,false,true,"radioButton2",true,10,{"font":"Arial","strokeWidth":1,"radius":1.7999999999999998,"atlassianRadio":true,"labelOutside":true,"checked":false}],
+  [0,510,60,33,"Publish","#0057D8","none","#ffffff",14,false,false,true,null,true,2,{"font":"Arial","strokeWidth":1,"radius":4.95}],
+  [70,510,60,33,"Cancel","none","none","#596780",14,false,false,false,null,true,2,{"font":"Arial","strokeWidth":1}],
+ ]],
  ["Error message field",1,300,65,[[0,0,240,20,"Email","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,300,40,"shrugg#atlassian.com","#ffffff","#FFAB00","#000000",12,true,false,true,null,true,5,{"font":"Arial","radius":3.5999999999999996,"strokeWidth":2}],[270,35,20,20,"","#FFAB00","none",null,12,false,false,false,"atlassian-alert",false,4]]],
  ["Error message field",2,510,68,[[0,0,240,20,"Email","none","none","#596780",11,true,true,false,null,true,2,{"font":"Arial"}],[0,25,300,40,"shrugg#atlassian.com","#ffffff","#4C9AFF","#000000",12,true,false,true,null,true,5,{"font":"Arial","radius":3.5999999999999996,"strokeWidth":2}],[270,35,20,20,"","#FFAB00","none",null,12,false,false,false,"atlassian-alert",false,4],[310,22,200,46,"Please enter a valid address.","#ffffff","#DFE1E5","#000000",12,false,false,true,null,true,4,{"font":"Arial","radius":4.14,"strokeWidth":1,"shadow":true}]]],
 ];
@@ -1224,7 +1243,7 @@ const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip'){
   const fields=atlassianCompositeKeys.slice(18),lastTooltip=fields.indexOf('Atlassian: Text field with tooltip variant 2');
-  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),...atlassianDiscussions.keys(),...atlassianDatePickers.keys(),...fields.slice(lastTooltip+1),kind];
+  return [...fields.slice(0,lastTooltip+1),...atlassianToggles.keys(),kind,...atlassianDiscussions.keys(),...atlassianDatePickers.keys(),...fields.slice(lastTooltip+1)];
  }
  return [kind];
 });
@@ -4123,7 +4142,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant 1|Error message field variant [12])$/.test(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
