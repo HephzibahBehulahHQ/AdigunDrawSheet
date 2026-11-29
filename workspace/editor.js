@@ -609,10 +609,11 @@ const atlassianPrimitiveData=[
 const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align])=>[
  'Atlassian: '+name,{name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align},
 ]));
+const isAtlassianAvatar=kind=>kind.startsWith('Atlassian: Avatar (')||kind.startsWith('Atlassian: Container Avatar (');
 const atlassianAvatars=new Map([
  ['Available','#6554c0','#36b37e',''],
- ['Away','#ffab00','#7a869a','M135 48L135 53L143 53'],
- ['Do not disturb','#0065ff','#ff5630','M126 51H145'],
+ ['Away','#ffab00','#7a869a','M25 58V42H75V58Z'],
+ ['Do not disturb','#0065ff','#ff5630','M38 26.7L73.2 62L62 73.2L26.7 38Z'],
 ].map(([state,fill,badge,symbol])=>[
  'Atlassian: Avatar ('+state+')',{name:'Avatar ('+state+')',width:32,height:32,label:'MM',fill,badge,symbol,color:'#ffffff',size:17,bold:true,ellipse:true},
 ]));
@@ -2743,11 +2744,17 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  const atlassian=diagramPrimitive(shape);
  if(atlassian){
-  if(atlassian.badge){
-   const group=svg('g',{});
-   group.append(svg('ellipse',{cx:80,cy:32,rx:78,ry:30,...style}));
-   group.append(svg('ellipse',{cx:135,cy:51,rx:24,ry:10,fill:atlassian.badge,stroke:'#ffffff','stroke-width':2}));
-   if(atlassian.symbol)group.append(svg('path',{d:atlassian.symbol,fill:'none',stroke:'#ffffff','stroke-width':2,'stroke-linecap':'round'}));
+  if(isAtlassianAvatar(shape)){
+   const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
+   const group=svg('g',{class:'atlassian-avatar',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
+   const paint={...style,opacity:1};
+   group.append(atlassian.ellipse
+    ?svg('ellipse',{cx:width/2,cy:height/2,rx:width/2,ry:height/2,...paint})
+    :svg('rect',{width,height,rx:Math.min(width,height)*.05,...paint}));
+   if(atlassian.badge){
+    group.append(svg('circle',{cx:width-5,cy:height-5,r:5,fill:atlassian.badge,stroke:'#ffffff','stroke-width':2}));
+    if(atlassian.symbol)group.append(svg('path',{d:atlassian.symbol,fill:'#ffffff',transform:'translate('+(width-10)+' '+(height-10)+') scale(.1)'}));
+   }
    return group;
   }
   if(atlassian.banner){
@@ -3499,6 +3506,13 @@ function stencilPreview(shape){
   el.append(fit);
   return el;
  }
+ if(atlassian&&isAtlassianAvatar(shape)){
+  const {width,height,label,fill,color,size,bold}=atlassian;
+  const fit=svg('g',{transform:'translate(48 0) scale(.4 1)'});
+  fit.append(geometry(shape,{fill,stroke:'none'}),shapeLabel({kind:shape,width,height,name:label,text:{Size:size,Bold:bold,'Font Color':color,'Word Wrap':false}},width/160,height/64,true));
+  el.append(fit);
+  return el;
+ }
  if(atlassian){
   const style={fill:atlassian?atlassian.fill||'none':'#eeeeee',stroke:atlassian?atlassian.stroke||'none':'#a8adb0','stroke-width':2};
   el.append(geometry(shape,style));
@@ -3938,8 +3952,9 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
-  const scale=Math.max(1,28/Math.min(width,height));
+  const scale=isAtlassianAvatar(name)?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
+  if(isAtlassianAvatar(name))text['Word Wrap']=false;
   if(atlassian.banner)text.Left=52;
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
