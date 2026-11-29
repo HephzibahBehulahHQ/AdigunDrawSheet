@@ -1180,7 +1180,10 @@ function drawAndroidFinalShape(template,style,dimensions){
  };
  const path=(d,attrs={})=>svg('path',{d,fill:'none',stroke:style.stroke,'stroke-width':2,...attrs});
  group.append(rect(0,0,160,64,{fill:'transparent'}));
- if(type==='swatch')group.append(rect(1,1,158,62,{fill:style.fill}));
+ if(type==='swatch'){
+  const w=dimensions?.width??width,h=dimensions?.height??template.height;
+  group.append(rect(0,0,w,h,{class:'android-color-swatch',fill:style.fill,stroke:style.stroke,'stroke-width':style['stroke-width']??1,transform:'scale('+160/w+' '+64/h+')'}));
+ }
  else if(type==='status'){
   const w=dimensions?.width??template.width,h=dimensions?.height??template.height;
   const icons=svg('g',{class:'android-status-bar',transform:'scale('+160/w+' '+64/h+')'});
@@ -3915,7 +3918,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const androidFinal=androidFinalShapes.get(name);
  if(androidFinal){
   const {width,height,fill,stroke}=androidFinal;
-  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:androidFinal.type==='tabs'?{name:androidTabCaptions,text:{Font:'Arial',Size:12,Bold:true}}:androidFinal.type==='field'?{lineWidth:1}:{}),...attributes};
+  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:androidFinal.type==='tabs'?{name:androidTabCaptions,text:{Font:'Arial',Size:12,Bold:true}}:['field','swatch'].includes(androidFinal.type)?{lineWidth:1}:{}),...attributes};
  }
  const widget=androidWidgets.get(name);
  if(widget)attributes={...widget,name:'',stroke:'#33b5e5',lineWidth:1,lineEnabled:name==='Android: Indeterminate Progress Bar',fillEnabled:false,...attributes};
@@ -4017,7 +4020,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
  const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
