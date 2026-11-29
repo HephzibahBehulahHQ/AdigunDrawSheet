@@ -635,6 +635,17 @@ const sapAppDevAutomation=registerSapIcons('App Dev Automation',[
  ["Joule Studio","Joule_Studio"]
 ]);
 
+const sapDataAnalytics=registerSapIcons('Data Analytics',[
+ ["SAP Master Data Governance","SAP_Master_Data_Governance"],
+ ["SAP Analytics Cloud Embedded Edition","SAP_Analytics_Cloud_Embedded_Edition"],
+ ["SAP Analytics Cloud","SAP_Analytics_Cloud"],
+ ["SAP Datasphere","SAP_Datasphere"],
+ ["SAP HANA Spatial Services","SAP_HANA_Spatial_Services"],
+ ["SAP Persistence Service ASE","SAP_Persistence_Service_ASE"],
+ ["SAP HANA Cloud","SAP_HANA_Cloud"],
+ ["SAP Business Data Cloud","SAP_Business_Data_Cloud"]
+]);
+
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
@@ -2507,6 +2518,7 @@ const libraryShapes={
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
+ 'SAP / Data Analytics':sapDataAnalytics,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
