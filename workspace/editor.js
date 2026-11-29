@@ -566,6 +566,22 @@ const sapEssentialsComposites=new Map([
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
 // Draw.io v31.4.2 Sidebar-SAP.js User and Client.
+// Draw.io v31.4.2 Sidebar-SAP.js Legend and Diagram Title.
+const sapLegend='SAP Essentials: Legend';
+const sapDiagramTitle='SAP Essentials: Diagram Title';
+const sapLegendTemplate={name:'Legend',width:340,height:125,parts:[
+ [0,0,340,125,'Legend','#F5F6F7','none','#000000',12,true,true,false,null,true,8,{font:'Helvetica, Arial',vertical:'top',top:5}],
+ [15,45,65,10,'','none','#0070F2',null,10,false,false,false,'line',false,2,{strokeWidth:1.5}],
+ [15,65,65,10,'','none','#475E75',null,10,false,false,false,'line',false,2,{strokeWidth:1.5}],
+ [15,83.25,60,16,'API','#ffffff','#0070f3','#0A74F3',10,false,true,true,null,true,2,{font:'Helvetica, Arial',radius:8,strokeWidth:1.5}],
+ ...[['SAP',90,40],['Non-SAP',90,60],['Interface',90,80],['Trust',240,40],['Authentication',240,60],['Data Flow',240,80]].map(([text,x,y])=>
+  [x,y,90,20,text,'none','none','#556B82',10,true,false,false,null,true,2,{font:'Helvetica, Arial'}]),
+ ...[[50,'#CB00DC'],[70,'#188918'],[90,'#475E75']].map(([y,color])=>
+  [190,y,40,0,'','none',color,null,10,false,false,false,'sap-legend-arrow',false,2]),
+]};
+const sapDiagramTitleTemplate={name:'Diagram Title',width:120,height:30,parts:[
+ [0,0,120,30,'Diagram Title','none','none','#0070F2',16,true,true,false,null,true,2,{font:'Helvetica, Arial'}],
+]};
 const sapUserAndClient='SAP Essentials: User and Client';
 const sapUserClientNodes=[
  ['SAP Essentials: End User','End User',28,28,0,"data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9Ii0wLjUgLTAuNSAyOCAyOCIgaGVpZ2h0PSIyOCIgd2lkdGg9IjI4Ij4mI3hhOwkgIDxzdHlsZSB0eXBlPSJ0ZXh0L2NzcyI+LnN0MCB7IHN0b3AtY29sb3I6IHJnYig5MSwgMTE1LCAxMzkpOyB9IC5zdDEgeyBzdG9wLWNvbG9yOiByZ2IoMzQsIDUzLCA3Mik7IH0gPC9zdHlsZT4mI3hhOwk8ZGVmcz4mI3hhOwkJPGxpbmVhckdyYWRpZW50IGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIiB5Mj0iMjUuMzA5IiB4Mj0iMjMuNDU0IiB5MT0iMy40NzQiIHgxPSIyLjAzOSIgaWQ9IkEiPiYjeGE7CQkJPHN0b3AgY2xhc3M9InN0MCIvPiYjeGE7CQkJPHN0b3AgY2xhc3M9InN0MSIgb2Zmc2V0PSIxIi8+JiN4YTsJCTwvbGluZWFyR3JhZGllbnQ+JiN4YTsJPC9kZWZzPiYjeGE7CTxwYXRoIGZpbGw9InVybCgjQSkiIGQ9Ik0tLjUgMTMuNDcyYzAtMS45My4zNzEtMy43MyAxLjExMy01LjQuNzQyLTEuNzA3IDEuNzQ0LTMuMTkyIDMuMDA2LTQuNDUzUzYuMzY1IDEuMzU2IDguMDczLjYxMyAxMS41OTgtLjUgMTMuNTI4LS41czMuNzMuMzcxIDUuNCAxLjExM2MxLjcwNy43NDIgMy4xOTIgMS43NDQgNC40NTMgMy4wMDZzMi4yNjQgMi43NDYgMy4wMDYgNC40NTNjLjc0MiAxLjY3IDEuMTEzIDMuNDcgMS4xMTMgNS40cy0uMzcxIDMuNzQ4LTEuMTEzIDUuNDU1LTEuNzQ0IDMuMTkyLTMuMDA2IDQuNDUzYTE0LjI4IDE0LjI4IDAgMCAxLTQuNDUzIDMuMDA2Yy0xLjY3Ljc0Mi0zLjQ3IDEuMTEzLTUuNCAxLjExM3MtMy43NDgtLjM3MS01LjQ1NS0xLjExM2ExNC4yOCAxNC4yOCAwIDAgMS00LjQ1My0zLjAwNiAxNC4yOCAxNC4yOCAwIDAgMS0zLjAwNi00LjQ1M0MtLjEyOSAxNy4yMi0uNSAxNS40MDItLjUgMTMuNDcyem0xNi44MTEgNC4yMzFhNi42NSA2LjY1IDAgMCAxIDMuMjg0LjgzNWMxLjAwMi41MiAxLjgxOCAxLjI0MyAyLjQ0OSAyLjE3MWExMC4xNCAxMC4xNCAwIDAgMCAxLjk0OC0zLjI4NGMuNDgyLTEuMjI1LjcyNC0yLjU0Mi43MjQtMy45NTIgMC0xLjU1OS0uMjk3LTMuMDA2LS44OTEtNC4zNDItLjU5NC0xLjM3My0xLjM5Mi0yLjU2MS0yLjM5NC0zLjU2M3MtMi4xOS0xLjgtMy41NjMtMi4zOTRjLTEuMzM2LS41OTQtMi43ODMtLjg5MS00LjM0Mi0uODkxcy0zLjAyNC4yOTctNC4zOTguODkxYy0xLjMzNi41OTQtMi41MjQgMS4zOTItMy41NjMgMi4zOTRBMTEuMzUgMTEuMzUgMCAwIDAgMy4xNzQgOS4xM2MtLjU5NCAxLjMzNi0uODkxIDIuNzgzLS44OTEgNC4zNDIgMCAxLjQxLjIyMyAyLjcyOC42NjggMy45NTIuNDgyIDEuMjI1IDEuMTUgMi4zMTkgMi4wMDQgMy4yODQuNjMxLS45MjggMS40NDctMS42NTEgMi40NDktMi4xNzFhNi42NSA2LjY1IDAgMCAxIDMuMjg0LS44MzV6bTIuNzgzLTcuMDE0YTUuNjggNS42OCAwIDAgMS0uNDQ1IDIuMjI3IDUuODcgNS44NyAwIDAgMS0xLjIyNSAxLjc4MWMtLjQ4Mi40ODItMS4wNTguODcyLTEuNzI2IDEuMTY5cy0xLjM5Mi40NDUtMi4xNzEuNDQ1YTUuNjggNS42OCAwIDAgMS0yLjIyNy0uNDQ1IDYuNDQgNi40NCAwIDAgMS0xLjc4MS0xLjE2OSA2LjQ0IDYuNDQgMCAwIDEtMS4xNjktMS43ODEgNS42OCA1LjY4IDAgMCAxLS40NDUtMi4yMjdjMC0uNzc5LjE0OC0xLjUwMy40NDUtMi4xNzFBNi40NCA2LjQ0IDAgMCAxIDkuNTIgNi43MzdhNS44NyA1Ljg3IDAgMCAxIDEuNzgxLTEuMjI1IDUuNjggNS42OCAwIDAgMSAyLjIyNy0uNDQ1Yy43NzkgMCAxLjUwMy4xNDggMi4xNzEuNDQ1czEuMjQzLjcwNSAxLjcyNiAxLjIyNWE1Ljg3IDUuODcgMCAwIDEgMS4yMjUgMS43ODFjLjI5Ny42NjguNDQ1IDEuMzkyLjQ0NSAyLjE3MXptLTIuNzgzIDBjMC0uNzc5LS4yNzgtMS40MjktLjgzNS0xLjk0OC0uNTU3LS41NTctMS4yMDYtLjgzNS0xLjk0OC0uODM1YTIuNzMgMi43MyAwIDAgMC0yLjAwNC44MzVjLS41NTcuNTItLjgzNSAxLjE2OS0uODM1IDEuOTQ4YTIuNzMgMi43MyAwIDAgMCAuODM1IDIuMDA0Yy41NTcuNTIgMS4yMjUuNzc5IDIuMDA0Ljc3OS43NDIgMCAxLjM5Mi0uMjYgMS45NDgtLjc3OWEyLjczIDIuNzMgMCAwIDAgLjgzNS0yLjAwNHpNNy4wNzEgMjIuNjU3Yy44OTEuNjMxIDEuODc0IDEuMTMyIDIuOTUgMS41MDMgMS4xMTMuMzcxIDIuMjgyLjU1NyAzLjUwNy41NTcgMS4xODggMCAyLjMxOS0uMTg2IDMuMzk2LS41NTcgMS4xMTMtLjM3MSAyLjExNS0uODcyIDMuMDA2LTEuNTAzLS4zNzEtLjY2OC0uODkxLTEuMTg4LTEuNTU5LTEuNTU5LS42MzEtLjQwOC0xLjMxNy0uNjEyLTIuMDYtLjYxMmgtNS42MjJjLS43NDIgMC0xLjQ0Ny4yMDQtMi4xMTUuNjEyLS42MzEuMzcxLTEuMTMyLjg5MS0xLjUwMyAxLjU1OXoiLz4mI3hhOzwvc3ZnPg=="],
@@ -1833,7 +1849,7 @@ const sapAnnotations=new Map([
   [0,0,125,16,'',edge,edge,null,10,false,false,false,'inline-edit-path',false,2,{strokeWidth:1.5,path:'M119 6L124.25 7.95L119 9.9Z'}],
  ]}]),
 ]);
-const diagramComposites=new Map([...sapAnnotations,...sapEssentialsComposites,...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...sapAnnotations,...sapEssentialsComposites,[sapLegend,sapLegendTemplate],[sapDiagramTitle,sapDiagramTitleTemplate],...atlassianComposites,...atlassianAvatarSelects,...atlassianSingleSelects,...atlassianTables,...atlassianToggles,...atlassianDiscussions,...atlassianDatePickers,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,...atlassianInlineDialogs,...atlassianInlineEdits,...atlassianModalDialogs,[atlassianErrorMessage,atlassianErrorMessageTemplate],[atlassianProgressTracker,atlassianProgressTrackerTemplate],[atlassianRadioGroup,atlassianRadioGroupTemplate],[atlassianInlineMessage,atlassianInlineMessageTemplate],[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -2589,7 +2605,7 @@ const libraryShapes={
  'SAP / AI':sapAI,
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
- 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient],
+ 'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -2692,6 +2708,10 @@ function drawDiagramComposite(template,style,data){
   const paint={fill:fill||'none',stroke:stroke||'none','stroke-width':layout?.strokeWidth??1.2,opacity:layout?.opacity??1};
   if(layout?.image){
    group.append(svg('image',{x,y,width:w,height:h,href:layout.image}));
+  }else if(type==='sap-legend-arrow'){
+   const attributes={d:'M'+x+' '+y+'H'+(x+w),fill:'none'};
+   styleSapConnector(attributes,{color:stroke,weight:1.5,to:true},group);
+   group.append(svg('path',attributes));
   }else if(type==='inline-edit-path'){
    group.append(svg('path',{d:layout.path,transform:`translate(${x} ${y})`,...paint}));
   }else if(type==='atlassian-checkbox'||type==='atlassian-close'){
@@ -4513,7 +4533,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(sapEssentialsComposites.has(shape)||sapAnnotations.has(shape)||shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
+  if(shape===sapLegend||shape===sapDiagramTitle||sapEssentialsComposites.has(shape)||sapAnnotations.has(shape)||shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)||/^Atlassian: (?:Text field|Password field|Compact text field) variant [1-4]$/.test(shape)||shape==="Atlassian: Text field with placeholder text variant 1"||shape.startsWith("Atlassian: Text field with tooltip variant ")||atlassianToggles.has(shape)||atlassianDiscussions.has(shape)||atlassianDatePickers.has(shape)||/^Atlassian: (?:Text field variant 5|Text field with required fields variant 1|Disabled text field variant [12]|Error message field variant [12])$/.test(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
