@@ -1019,10 +1019,10 @@ function drawAndroidSelection(node,style){
  return group;
 }
 const basicPartialRectangles={
- 'Basic: Partial Rectangle (Left and Right)':'M2 2V62 M158 2V62',
- 'Basic: Partial Rectangle (Left)':'M2 2V62',
- 'Basic: Partial Rectangle (Top and Left)':'M2 62V2H158',
- 'Basic: Partial Rectangle (Right and Bottom)':'M158 2V62H2',
+ 'Basic: Partial Rectangle (Left and Right)':'M0 0V64M160 0V64',
+ 'Basic: Partial Rectangle (Left)':'M0 0V64',
+ 'Basic: Partial Rectangle (Top and Left)':'M0 64V0H160',
+ 'Basic: Partial Rectangle (Right and Bottom)':'M160 0V64H0',
 };
 const miscOutlines={
  'Partial Rectangle (Top and Bottom)':'M0 0H160M0 64H160',
@@ -3534,7 +3534,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const vertical=navigation.name.endsWith('Vertical');
   const length=navigation.name.endsWith('Landscape')||vertical?320:185;
   attributes={width:vertical?30:length,height:vertical?length:30,fill:'#1a1a1a',stroke:'#999999',lineWidth:2,name:'',...attributes};
- }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...attributes};
+ }else if(stencil)attributes={width:stencil.width,height:stencil.height,lineWidth:2,name:'',...(basicStencils.has(name)?{fill:'#ffffff',stroke:'#000000'}:{}),...attributes};
  if(Object.hasOwn(basicPartialRectangles,name))attributes={width:120,height:60,fillEnabled:false,name:'',...attributes};
  if(Object.hasOwn(advancedPrimitives,name)){
   const {width,height,aspectLocked,doubleOutline}=advancedPrimitives[name];
