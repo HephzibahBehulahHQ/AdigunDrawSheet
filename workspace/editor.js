@@ -2977,7 +2977,8 @@ const aws17ArtificialIntelligenceStencils=registerAws17Stencils('Artificial Inte
 const aws17BusinessProductivityStencils=registerAws17Stencils('Business Productivity',aws17BusinessProductivityArtwork);
 const aws17ComputeStencils=registerAws17Stencils('Compute',aws17ComputeArtwork);
 const aws17ContactCenterStencils=registerAws17Stencils('Contact Center',aws17ContactCenterArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils]);
+const aws17DatabaseStencils=registerAws17Stencils('Database',aws17DatabaseArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils]);
 const aws17SpotFleet='AWS17 / Compute: Spot Fleet';
 const aws17ComputeMenu=[...aws17ComputeStencils.keys()];
 aws17ComputeMenu.splice(22,0,aws17SpotFleet);
@@ -2996,6 +2997,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Database':[...aws17DatabaseStencils.keys()],
  'AWS17 / Contact Center':[...aws17ContactCenterStencils.keys()],
  'AWS17 / Compute':aws17ComputeMenu,
  'AWS17 / Business Productivity':[...aws17BusinessProductivityStencils.keys()],
