@@ -659,6 +659,10 @@ const sapAreaShapes=new Map([
  ['SAP Area: White area with dashed blue outline',{fill:'#ffffff',pattern:'Dashed',dash:'12 12'}],
  ['SAP Area: White area with dotted blue outline',{fill:'#ffffff',pattern:'Dotted',dash:'1.5 3'}],
  ['SAP Area: Stacked white area with blue outline',{member:'SAP Area: White area with blue outline'}],
+ ['SAP Area: Gray area',{fill:'#F5F6F7',stroke:'#475E75',pattern:'Solid'}],
+ ['SAP Area: Gray area dashed',{fill:'#F5F6F7',stroke:'#475E75',pattern:'Dashed',dash:'12 12'}],
+ ['SAP Area: Gray area dotted',{fill:'#F5F6F7',stroke:'#475E75',pattern:'Dotted',dash:'1.5 3'}],
+ ['SAP Area: Stacked gray area',{member:'SAP Area: Gray area'}],
 ]);
 const sapAreaStackOffsets=[8,0];
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
@@ -4578,7 +4582,7 @@ function stencilPreview(shape){
   const stacked=Boolean(sapArea.member),area=stacked?sapAreaShapes.get(sapArea.member):sapArea;
   const preview=svg('svg',{viewBox:stacked?'-2 -2 172 172':'-2 -2 164 164','aria-hidden':'true'});
   for(const offset of stacked?sapAreaStackOffsets:[0]){
-   preview.append(svg('rect',{x:offset,y:offset,width:160,height:160,rx:12,fill:area.fill,stroke:'#0070F2','stroke-width':1.5,'stroke-dasharray':area.dash??'none'}));
+   preview.append(svg('rect',{x:offset,y:offset,width:160,height:160,rx:12,fill:area.fill,stroke:area.stroke??'#0070F2','stroke-width':1.5,'stroke-dasharray':area.dash??'none'}));
   }
   return preview;
  }
@@ -5273,13 +5277,13 @@ async function insertLibraryShape(kind,point){
   const area=sapAreaShapes.get(sapArea.member);
   const members=sapAreaStackOffsets.map(offset=>{
    const node={kind:sapArea.member,name:'',x:x+offset,y:y+offset,width:160,height:160,
-    fill:area.fill,stroke:'#0070F2',lineWidth:1.5,pattern:area.pattern,layerId,groupId};
+    fill:area.fill,stroke:area.stroke??'#0070F2',lineWidth:1.5,pattern:area.pattern,layerId,groupId};
    ensureNodeId(node,nodes);nodes.push(node);return node;
   });
   selectShapes(members);return;
  }
  if(sapArea){
-  insert(kind,point?.x,point?.y,{name:'',width:160,height:160,fill:sapArea.fill,stroke:'#0070F2',lineWidth:1.5,pattern:sapArea.pattern},point);
+  insert(kind,point?.x,point?.y,{name:'',width:160,height:160,fill:sapArea.fill,stroke:sapArea.stroke??'#0070F2',lineWidth:1.5,pattern:sapArea.pattern},point);
   return;
  }
  const defaultConnector=sapDefaultConnectors.get(kind);
