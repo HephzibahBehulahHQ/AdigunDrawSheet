@@ -790,3 +790,5 @@ SysML Blocks local checkpoint 443db6cf, editor 63f2ec5777e3. Restored the first 
 SysML Blocks local checkpoint dbdd27c7, editor 137a83db50dc. Restored Relation from its decoded source, reusing the matching composition marker and part/multiplicity definitions. Edge verified preview, free and attached placement, independent label edits, source search and JSON round trip. Block follows.
 
 SysML Blocks local checkpoint 3c0041a5, editor 1d7c4cf6f737. Restored Block with pinned 220x340 bounds, 17 editable text fields and six divider lines. Edge verified preview and insertion, italic compartment headings, independent Block name/constraint/operation edits, source search and JSON persistence. Rows are fields on one node; source stack reflow remains open. Actor follows.
+
+SysML Blocks local checkpoint after 3c0041a5, editor d114c42c27b2. Restored both Actor entries at pinned 30x60 and 160x80 bounds, using the pinned UML Actor renderer geometry and a rectangular stereotype with an independently editable bold name. Edge verified previews, insertion, the external stick-figure caption, both label editors, source search and JSON round trip. ValueType follows.
