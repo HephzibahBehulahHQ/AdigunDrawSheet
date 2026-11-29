@@ -625,6 +625,11 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const dynamics365SubAppStencils=dynamics365SubAppArtwork.map(([id,name,tags,width,height,points,image])=>{
+ const kind='Dynamics365 / Sub App: '+id;
+ libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true});
+ return kind;
+});
 const dynamics365ProductFamilyStencils=dynamics365ProductFamilyArtwork.map(([id,name,tags,width,height,points,image])=>{
  const kind='Dynamics365 / Product Family: '+id;
  libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true});
@@ -3114,6 +3119,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
  'Dynamics365 / App':dynamics365AppStencils,
