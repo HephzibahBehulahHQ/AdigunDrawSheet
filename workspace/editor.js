@@ -166,6 +166,39 @@ const basicStencilData=[
 ];
 const registerStencils=(library,data)=>new Map(data.map(([name,width,height,parts])=>[library+': '+name,{width,height,parts,name}]));
 const basicStencils=registerStencils('Basic',basicStencilData);
+// Connection constraints from the pinned basic.xml stencil bundle.
+const basicPorts={
+ "4 Point Star":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "6 Point Star":[[0.24,0],[0.24,1],[0.76,0],[0.76,1],[0,0.5],[1,0.5]],
+ "8 Point Star":[[0.29,0],[0.29,1],[0.71,0],[0.71,1],[0,0.29],[0,0.71],[1,0.29],[1,0.71]],
+ "Banner":[[0.5,0],[0.5,0.8],[0.13,0.6],[0.87,0.6]],
+ "Cloud Callout":[[0.5,0],[0.5,0.74],[0.015,0.4],[0.993,0.4],[0.01,0.995]],
+ "Cloud Rect":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.988,0.014],[0.988,0.986],[0.012,0.986],[0.012,0.014]],
+ "Cone":[[0.5,0],[0.5,1]],
+ "Cross":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Document":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Flash":[[0.565,0],[0,0.995]],
+ "Half Circle":[[0.5,0],[0.5,1]],
+ "Heart":[[0.5,0.115],[0.5,1],[0.07,0.5],[0.93,0.5]],
+ "Loud Callout":[[0.49,0],[0.52,0.91],[0,0.51],[0.99,0.503],[0.04,1]],
+ "Moon":[[0.48,0],[1,0.89]],
+ "No Symbol":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Octagon":[[0.5,0],[0.5,1],[0,0.5],[1,0.5]],
+ "Orthogonal Triangle":[[0,0],[0,1],[1,1],[0.5,0.5]],
+ "Oval Callout":[[0.5,0.045],[0.5,0.84],[0.045,0.45],[0.945,0.45],[0.08,1]],
+ "Parallelepiped":[[0.5,0],[0.5,1],[0.12,0.5],[0.88,0.5],[0.24,0],[1,0],[0.76,1],[0,1]],
+ "Pentagon":[[0.5,0],[0,0.365],[1,0.365],[0.81,1],[0.19,1]],
+ "Pointed Oval":[[0.5,0],[0.5,1],[0.125,0.5],[0.875,0.5],[0.791,0.25],[0.791,0.75],[0.209,0.75],[0.209,0.25]],
+ "Rectangular Callout":[[0.5,0],[0.5,0.715],[0,0.355],[1,0.355],[0.04,1]],
+ "Rounded Rectangular Callout":[[0.5,0],[0.5,0.715],[0,0.355],[1,0.355],[0.04,1]],
+ "Smiley":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Star":[[0.5,0],[0.5,0.76],[0,0.367],[1,0.367],[0.185,1],[0.815,1]],
+ "Sun":[[0.5,0],[0.5,1],[0,0.5],[1,0.5],[0.145,0.145],[0.145,0.855],[0.855,0.145],[0.855,0.855]],
+ "Tick":[[0.9,0.01],[0.32,0.992],[0,0.7],[1,0.06]],
+ "Trapezoid":[[0.5,0],[0.5,1],[0.12,0.5],[0.88,0.5],[0.24,0],[0,1],[0.76,0],[1,1]],
+ "Wave":[[0.5,0.295],[0.5,1],[0,0.5],[1,0.5]],
+ "X":[[0.5,0.29],[0.5,0.71],[0.33,0.5],[0.65,0.5],[0,0],[0,1],[1,0],[1,1]],
+};
 const arrowStencilData=[
  ["Arrow Down",70,97.5,[[1,null,null,null,"path","M20 0 L20 59 L0 59 L35 97.5 L70 59 L50 59 L50 0 Z"]]],
  ["Arrow Left",97.5,70,[[1,null,null,null,"path","M97.5 20 L38.5 20 L38.5 0 L0 35 L38.5 70 L38.5 50 L97.5 50 Z"]]],
@@ -3610,6 +3643,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
+ else if(basicStencils.has(node.kind)&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
  const textTransform=Object.hasOwn(miscText,node.kind)?miscText[node.kind].transform:null;
  if(textTransform)label.setAttribute('transform',`translate(${x} ${y}) ${textTransform} translate(${-x} ${-y})`);
  if(node.kind==='Horizontal Container'){
@@ -3986,7 +4020,8 @@ function closestLibraryAnchor(node,target){
   return [[0,y],[1,y]];
  }).flat():null;
  const listPorts=node.kind==='Advanced List Item'?[[0,.5],[1,.5]]:null;
- const points=rowPorts??listPorts??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
+ const basic=basicStencils.get(node.kind);
+ const points=rowPorts??listPorts??(basic?basicPorts[basic.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
