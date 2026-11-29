@@ -140,6 +140,22 @@ for(const [kind,style] of sapComponentsUserClientEdges){
 }
 const sapComponentsLegendConnector='SAP Components: Legend sample';
 sapConnectors.set(sapComponentsLegendConnector,{color:'#354A5F',weight:1.5,from:false,to:true,routing:'Straight',type:'Directional Arrow',ports:[[.5,.5],[.5,.5]]});
+const sapDefaultConnectors=new Map([
+ ['Direct one-directional','Direct, One-directional'],
+ ['Direct bidirectional','Direct, Bi-directional'],
+ ['Indirect one-directional','Indirect, One-directional'],
+ ['Indirect bidirectional','Indirect, Bi-directional'],
+ ['Optional one-directional','Optional, One-directional'],
+ ['Optional bidirectional','Optional, Bi-directional'],
+ ['Direct elbow','Direct, Elbow'],
+ ['Optional elbow','Optional, Elbow'],
+ ['Indirect elbow','Indirect, Elbow'],
+ ['Plain direct','Plain, Direct'],
+ ['Plain indirect','Plain, Indirect'],
+ ['Plain optional','Plain Optional'],
+ ['Default firewall','Default, Firewall'],
+].map(([name,original])=>['SAP Default Connector: '+name,{...sapConnectors.get('SAP Connector: '+original),name,markerSize:4}]));
+for(const [kind,connector] of sapDefaultConnectors)sapConnectors.set(kind,connector);
 const attachablePaletteConnectors={
  ...Object.fromEntries([...sapConnectors].map(([key,connector])=>[key,connector.type])),
  'Manual Line':'Directional Arrow',
@@ -2728,6 +2744,7 @@ const libraryShapes={
  'Atlassian / Logos':[...atlassianLogos.keys()],
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
+ 'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -4520,7 +4537,7 @@ function styleSapConnector(attributes,connector,parent){
  if(connector.from||connector.to){
   const id='sap-arrow-'+(++sapMarkerSequence);
   const defs=svg('defs',{});
-  const marker=svg('marker',{id,viewBox:'0 0 7 6',refX:7,refY:3,markerWidth:7,markerHeight:6,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+  const marker=svg('marker',{id,viewBox:'0 0 7 6',refX:7,refY:3,markerWidth:connector.markerSize??7,markerHeight:connector.markerSize??6,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
   marker.append(svg('path',{d:'M0 1L7 3L0 5Z',fill:connector.color}));
   defs.append(marker);parent.append(defs);
   if(connector.from)attributes['marker-start']='url(#'+id+')';
@@ -4676,7 +4693,7 @@ function stencilPreview(shape){
  const sap=sapConnectors.get(shape);
  if(sap){
   const preview=svg('svg',{viewBox:'0 0 160 64','aria-hidden':'true'});
-  const attributes={d:sap.height?'M20 42H80V22H140':'M20 32H140',fill:'none'};
+  const attributes={d:sap.height?(sapDefaultConnectors.has(shape)?'M20 22H80V42H140':'M20 42H80V22H140'):'M20 32H140',fill:'none'};
   styleSapConnector(attributes,sap,preview);
   preview.append(svg('path',attributes));
   return preview;
@@ -5218,6 +5235,20 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ const defaultConnector=sapDefaultConnectors.get(kind);
+ if(defaultConnector&&(point||!pages[page].nodes[selected])){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const [from,to]=[[x,y],[x+defaultConnector.width,y+defaultConnector.height]].map(([cx,cy])=>{
+   const node={kind:'Waypoint',name:'',x:cx-10,y:cy-10,width:20,height:20,fill:'#163a32',fillEnabled:false,lineEnabled:false,layerId};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  });
+  current.edges??=[];
+  current.edges.push({from:from.nodeId,to:to.nodeId,type:defaultConnector.type,routing:defaultConnector.routing,paletteKind:kind});
+  selectShapes([from,to]);return;
+ }
  if(kind===sapComponentsBiggerBox){
   checkpoint();
   const current=pages[page],{nodes}=current;
