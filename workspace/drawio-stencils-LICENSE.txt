@@ -253,3 +253,5 @@ Veeam Auxiliary stencil artwork from the pinned draw.io bundle, JGraph Holdings 
 Veeam Data Center stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 Veeam Features stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Veeam General stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
