@@ -2787,6 +2787,7 @@ const libraryShapes={
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
  'SAP / Area Shapes':[...sapAreaShapes.keys()],
+ 'SAP / Default Shapes':[...sapAreaShapes.keys()].slice(0,20),
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
