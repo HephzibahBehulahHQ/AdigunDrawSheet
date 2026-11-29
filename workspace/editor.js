@@ -2830,7 +2830,55 @@ const mockupMarkup=new Map([
  'Mockup Markup: '+name,{name,width,height,type,vertical,fill:type==='cross'?'#ff0000':'none',
   stroke:type==='cross'?'none':'#999999','stroke-width':type==='scratch'?4:1},
 ]));
+const mockupMisc=new Map([
+ ['Help Icon',32,32,'Help',null,'none','none'],
+ ['Playback Controls',250,30,'PlaybackControls'],
+ ['Progress Bar',200,20,'Progress',80,'#cccccc','none'],
+ ['Shopping Cart',50,50,'ShoppingCart'],
+ ['Rating',225,30,'Rating',null,'#ffff00'],
+ ['Mail',100,60,'Mail'],
+ ['Volume Slider',250,30,'VolumeSlider',80,'#cccccc'],
+ ['Edit Icon',50,50,'Edit'],
+ ['Print Icon',50,50,'Print'],
+ ['Share Icon',50,50,'Share'],
+ ['Trashcan Icon',50,50,'Trashcan'],
+ ['Copyright',25,25,'Copyright'],
+ ['Registered',25,25,'Registered'],
+ ['Volume',25,25,'Volume'],
+].map(([name,width,height,type,position,fill='#ffffff',stroke='#999999'])=>[
+ 'Mockup Misc: '+name,{name,width,height,type,fill,stroke,lineWidth:['Edit','Print','Share','Trashcan','Copyright','Registered','Volume'].includes(type)?2:1,
+  fields:position!=null?[['Position',String(position)],['Progress color',type==='Progress'?'#99ddff':'#ddeeff']]:
+   type==='Rating'?[['Grade','4'],['Scale','5'],['Symbol','Star'],['Empty symbol color','#ffffff']]:
+   type==='PlaybackControls'?[['Outline color','#99ddff'],['Symbol color','#ffffff'],['Outline stroke','none'],['Symbol stroke','none']]:
+   type==='Help'?[['Face color','#cccccc'],['Outline color','#666666'],['Symbol color','#2c457e']]:[]},
+]));
+for(const vertical of [false,true])for(const facing of ['down','up']){
+ const name=(vertical?'Vertical':'Horizontal')+' Ruler';
+ mockupMisc.set('Mockup Misc: '+name+' ('+facing+')',{name,type:'Ruler',vertical,facing,width:vertical?30:350,height:vertical?350:30,
+  fill:'#ffffff',stroke:'#999999',lineWidth:1,fields:[['Major tick spacing','100'],['Unit value','1']]});
+}
+mockupMisc.set('Mockup Misc: Revision Table',{name:'Revision Table',type:'Revision',width:400,height:75,fill:'#ffffff',stroke:'#666666',lineWidth:1,
+ fields:[['Title','REVISION HISTORY'],['Revision heading','REV'],['Date heading','DATE'],['Description heading','DESCRIPTION'],
+  ['Revision','A'],['Date','10/23/2014'],['Description','Design modified']]});
+mockupMisc.set('Mockup Misc: Status Bar',{name:'Status Bar',type:'Status',width:500,height:30,fill:'#ffffff',stroke:'#999999',lineWidth:1,
+ fields:[['Status','Status text'],['Text 2','Text 2'],['Text 3','Text 3']]});
+for(const [color,fill,shade,stroke] of [
+ ['green','#00dd00','#004400','#006600'],['red','#dd0000','#440000','#660000'],
+ ['blue','#ccccff','#0000ff','#000066'],['yellow','#ffff00','#888800','#999900'],['orange','#ffa500','#885000','#997000'],
+]){
+ mockupMisc.set('Mockup Misc: Pin ('+color+')',{name:'Pin',type:'Pin',width:10,height:25,fill,stroke,lineWidth:2,
+  fields:[['Shade',shade],['Highlight','#ffffff'],['Stem color','#666666']]});
+}
+const mockupMiscCompositeParts={
+ Revision:[
+  [0,0,400,25],[0,25,50,25],[50,25,150,25],[200,25,200,25],
+  [0,50,50,25],[50,50,150,25],[200,50,200,25],
+ ],
+ Status:[[5,5,195,20],[205,5,100,20],[310,5,115,20]],
+};
+const mockupMiscFrames=new Set(['Mockup Misc: Revision Frame','Mockup Misc: Status Frame']);
 const libraryShapes={
+ 'Mockup Misc':[...mockupMisc.keys()],
  'Mockup Markup':[...mockupMarkup.keys()],
  'Mockup Graphics':[...mockupGraphics.keys()],
  'Mockup Forms':[...mockupForms.keys()],
@@ -4047,7 +4095,108 @@ function drawMockupMarkup(template,style,dimensions=template){
  group.append(svg('path',attrs));
  return group;
 }
+function drawMockupMisc(template,style,data,dimensions=template){
+ const {type,fields}=template;
+ const {width,height}=['Progress','VolumeSlider','Ruler','Rating','PlaybackControls'].includes(type)?dimensions:template;
+ const group=svg('g',{transform:`scale(${160/width} ${64/height})`,opacity:style.opacity??1});
+ group.append(svg('rect',{width,height,fill:'transparent'}));
+ const value=key=>data?.find(([name])=>name===key)?.[1]??fields.find(([name])=>name===key)?.[1];
+ const color=key=>{
+  const paint=value(key);
+  return /^(?:#[0-9a-f]{6}|none)$/i.test(paint)?paint:fields.find(([field])=>field===key)[1];
+ };
+ const caption=(parent,text,x,y,anchor='middle',size=15)=>{
+  const label=svg('text',{x,y,fill:'#999999','font-size':size,'text-anchor':anchor,'dominant-baseline':'central'});
+  label.textContent=text;parent.append(label);
+ };
+ if(type==='Ruler'){
+  const w=template.vertical?height:width,h=template.vertical?width:height;
+  const surface=template.vertical?svg('g',{transform:`translate(0 ${height}) rotate(-90)`}):group;
+  if(template.vertical)group.append(surface);
+  const stroke={'stroke-width':style['stroke-width']??1,stroke:style.stroke};
+  surface.append(svg('rect',{width:w,height:h,fill:style.fill,...stroke}));
+  const tickSetting=Number(value('Major tick spacing'));
+  const spacing=Math.max(1,(Number.isFinite(tickSetting)?tickSetting:100)/10),unit=Number(value('Unit value'));
+  const down=template.facing==='down',edge=down?h:0,sign=down?1:-1;
+  let d='';
+  for(let i=1;i<=10000&&i*spacing<w;i++){
+   const x=i*spacing,length=i%10===0?10:i%5===0?6:4;
+   d+=`M${x} ${edge-sign*length}v${sign*length}`;
+   const label=i*Math.round(100*unit)/1000;
+   if(i%10===0&&Number.isFinite(label)&&label!==0)caption(surface,label,x,(h-sign*10)/2,'middle',12);
+  }
+  surface.append(svg('path',{d,fill:'none',...stroke}));
+  return group;
+ }
+ if(type==='Revision'||type==='Status'){
+  group.append(svg('rect',{width,height,fill:style.fill,stroke:style.stroke}));
+  if(type==='Revision'){
+   group.append(svg('path',{d:'M0 25H400M0 50H400M50 25V75M200 25V75',fill:'none',stroke:style.stroke}));
+   caption(group,value('Title'),200,12.5,'middle',17);
+   const columns=[25,125,300];
+   fields.slice(1).forEach(([key],i)=>caption(group,value(key),columns[i%3],i<3?37.5:62.5,'middle',17));
+  }else{
+   for(const [key,x,w] of [['Status',5,195],['Text 2',205,100],['Text 3',310,115]]){
+    group.append(svg('rect',{x,y:5,width:w,height:20,rx:5,fill:'#ddeeff'}));
+    caption(group,value(key),x+5,15,'start');
+   }
+   group.append(svg('circle',{cx:485,cy:15,r:10,fill:'none',stroke:'#008cff'}),
+    svg('path',{d:'M445 25H465',stroke:'#008cff'}));
+  }
+  return group;
+ }
+ if(type==='Pin'){
+  const id='mockup-pin-'+(++keyboardGradientSequence);
+  const defs=svg('defs',{}),gradient=svg('linearGradient',{id,x1:'0%',x2:'0%',y1:'0%',y2:'100%'});
+  gradient.append(svg('stop',{offset:'0%','stop-color':style.fill}),svg('stop',{offset:'100%','stop-color':color('Shade')}));
+  defs.append(gradient);
+  group.append(defs,svg('path',{d:'M5 10V25',stroke:color('Stem color'),'stroke-width':3}),
+   svg('ellipse',{cx:5,cy:5,rx:5,ry:5,fill:`url(#${id})`,stroke:style.stroke,'stroke-width':style['stroke-width']??2,opacity:.9}),
+   svg('ellipse',{cx:3.5,cy:3.5,rx:1.5,ry:1.5,fill:color('Highlight'),opacity:.5}));
+  return group;
+ }
+ if(type==='Progress'||type==='VolumeSlider'){
+  const volume=type==='VolumeSlider';
+  const w=volume?Math.max(87.5,width)-32.5:width;
+  const center=volume?Math.max(25,height)/2:height/2;
+  const h=volume?7.5:10,y=center-h/2;
+  const position=w*progressValue(data,'Position',80)/100;
+  const stroke={'stroke-width':style['stroke-width']??1,stroke:style.stroke};
+  const progress=color('Progress color');
+  group.append(svg('rect',{x:0,y,width:w,height:h,rx:5,fill:style.fill,...(!volume?stroke:{})}));
+  if(position>0)group.append(svg('rect',{x:0,y,width:position,height:h,rx:5,fill:progress,...(!volume?stroke:{})}));
+  if(volume)group.append(svg('circle',{cx:position,cy:center,r:6.25,fill:progress,...stroke}));
+ }
+ if(type==='Rating'){
+  const scale=Math.min(1000,Math.max(0,Math.trunc(Number(value('Scale'))||0)));
+  const grade=Math.min(1000,Math.max(0,Math.trunc(Number(value('Grade'))||0)));
+  const size=height;
+  const heart=value('Symbol').trim().toLowerCase()==='heart';
+  const d=heart?'M.519 .947C.558 .908 .778 .682 .916 .54C1.039 .414 1.036 .229 .924 .115C.812 0 .631 0 .519 .115C.408 0 .227 0 .115 .115C.03 .229 0 .414 .123 .54Z':
+   'M0 .33H.364L.475 0L.586 .33H.95L.66 .551L.775 .9L.475 .684L.175 .9L.29 .551Z';
+  const empty=color('Empty symbol color');
+  for(let i=0;i<Math.max(scale,grade);i++)group.append(svg('path',{d,fill:i<grade?style.fill:empty,stroke:style.stroke,
+   'stroke-width':(style['stroke-width']??1)/size,transform:`translate(${i*size*1.5} 0) scale(${size})`}));
+ }
+ for(const [[tag,attrs],fill,stroke,weight,cap,join,caption] of mockupMiscArtwork[type]??[]){
+  const playbackPaint=type==='PlaybackControls'&&tag!=='rect'?(tag==='ellipse'?'Outline':'Symbol'):null;
+  const playbackOffset=(Math.max(30,height)-30)/2;
+  const element=svg(tag,{...attrs,
+   ...(type==='VolumeSlider'?{transform:`translate(${Math.max(87.5,width)-250} ${Math.max(25,height)/2-15})`}:{}),
+   ...(type==='PlaybackControls'?(tag==='rect'?{width:Math.max(225,width),y:playbackOffset}:{transform:`translate(0 ${playbackOffset})`}):{}),
+   fill:playbackPaint?color(playbackPaint+' color'):type==='Help'?color(tag==='text'?'Symbol color':'Face color'):fill==='#ffffff'&&tag!=='text'?style.fill:fill,
+   stroke:playbackPaint?color(playbackPaint+' stroke'):type==='Help'&&tag!=='text'?color('Outline color'):stroke==='#999999'?style.stroke:stroke,
+   'stroke-width':stroke==='#999999'?(style['stroke-width']??template.lineWidth)*weight:weight,
+   'stroke-linecap':cap,'stroke-linejoin':join});
+  if(caption!==undefined)element.textContent=caption;
+  group.append(element);
+ }
+ return group;
+}
 function geometry(kind,style,chamfer,data,dimensions){
+ if(kind==='Mockup Misc: Status Indicator')return svg('path',{...style,d:'M0 32H160',fill:'none'});
+ if(kind==='Mockup Misc: Status Field')return svg('rect',{...style,width:160,height:64,rx:800/(dimensions?.width??160),ry:320/(dimensions?.height??64)});
+ if(mockupMiscFrames.has(kind))return svg('rect',{...style,width:160,height:64});
  if(sapNumbers.has(kind))return svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style});
  if(sapAreaShapes.has(kind)){
   const {width:sourceWidth=160,height:sourceHeight=160,radius=12}=sapAreaShapes.get(kind);
@@ -4078,6 +4227,8 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
 
  const shape=aliases[kind]||kind;
+ const misc=mockupMisc.get(shape);
+ if(misc)return drawMockupMisc(misc,style,data,dimensions);
  const markup=mockupMarkup.get(shape);
  if(markup)return drawMockupMarkup(markup,style,dimensions);
  const graphic=mockupGraphics.get(shape);
@@ -5106,6 +5257,13 @@ function stencilPreview(shape){
   }
   el.append(fit);return el;
  }
+ const misc=mockupMisc.get(shape);
+ if(misc){
+  const width=Math.min(160,64*misc.width/misc.height),height=width*misc.height/misc.width;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(drawMockupMisc(misc,misc));el.append(fit);
+  return el;
+ }
  const markup=mockupMarkup.get(shape);
  if(markup){
   const width=Math.min(160,64*markup.width/markup.height),height=width*markup.height/markup.width;
@@ -5403,6 +5561,7 @@ function movingShapes(node){
  return [...members];
 }
 function setShapeContainer(node,point){
+ if(node.containerId&&pages[page].nodes.some(parent=>parent.nodeId===node.containerId&&mockupMiscFrames.has(parent.kind)))return;
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
  const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||sapComponentsSolutionBoxes.has(candidate.kind)||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
@@ -5438,7 +5597,7 @@ function ungroupSelection(){
  selectShapes(chosen);
 }
 function deleteShape(){
- const current=pages[page],removed=new Set(selectedShapes().flatMap(node=>node.kind==='Shape Group'?movingShapes(node):[node]));if(!removed.size)return;
+ const current=pages[page],removed=new Set(selectedShapes().flatMap(node=>node.kind==='Shape Group'||mockupMiscFrames.has(node.kind)?movingShapes(node):[node]));if(!removed.size)return;
  checkpoint();
  const ids=new Set([...removed].map(node=>node.nodeId).filter(Boolean));
  current.nodes=current.nodes.filter(node=>!removed.has(node));
@@ -5777,10 +5936,16 @@ async function insertLibraryShape(kind,point){
  }
 }
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
+ const misc=mockupMisc.get(name);
+ if(misc){
+  const {width,height,fill,stroke,lineWidth,fields}=misc;
+  attributes={width,height,name:'',fill:fill==='none'?'#ffffff':fill,stroke:stroke==='none'?'#999999':stroke,lineWidth,
+   fillEnabled:fill!=='none',lineEnabled:stroke!=='none',data:fields.map(pair=>[...pair]),...attributes};
+ }
  const markup=mockupMarkup.get(name);
  if(markup){
   const {width,height,fill,stroke}=markup;
-  attributes={width,height,name:'',fill,stroke,lineWidth:markup['stroke-width'],
+  attributes={width,height,name:'',fill:fill==='none'?'#ffffff':fill,stroke:stroke==='none'?'#999999':stroke,lineWidth:markup['stroke-width'],
    fillEnabled:fill!=='none',lineEnabled:stroke!=='none',...attributes};
  }
  const graphic=mockupGraphics.get(name);
@@ -5994,6 +6159,27 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
  nodes.push(node);
+ const parts=misc&&mockupMiscCompositeParts[misc.type];
+ if(parts){
+  const status=misc.type==='Status',containerId=ensureNodeId(node,nodes);
+  node.kind=status?'Mockup Misc: Status Frame':'Mockup Misc: Revision Frame';
+  const captions=node.data;
+  delete node.data;
+  const add=(kind,name,dx,dy,width,height,appearance)=>{
+   const child={kind,name,x:x+dx,y:y+dy,width,height,layerId,containerId,fill:node.fill,stroke:node.stroke,lineWidth:1,...appearance};
+   ensureNodeId(child,nodes);nodes.push(child);
+  };
+  parts.forEach(([dx,dy,width,height],index)=>add(status?'Mockup Misc: Status Field':'Rectangle',captions[index]?.[1]??'',dx,dy,width,height,{
+   ...(status?{fill:'#ddeeff',lineEnabled:false}:{}),
+   text:{Font:'Arial',Size:status?15:17,'Font Color':'#999999',...(status?{Alignment:'Left',Left:-3}:{})},
+  }));
+  if(status){
+   add('Ellipse','',475,5,20,20,{fillEnabled:false,stroke:'#008cff'});
+   add('Mockup Misc: Status Indicator','',445,20,20,10,{fillEnabled:false,stroke:'#008cff'});
+  }
+  if(dropPoint)setShapeContainer(node,dropPoint);
+  selectShapes([node]);return;
+ }
  if(newProcessBar){
   const containerId=ensureNodeId(node,nodes);
   for(let index=0;index<3;index++){
@@ -6376,6 +6562,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(mockupMisc.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupGraphics.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupForms.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupContainers.get(node.kind)?.fields.length){editShapeData(node);return;}
@@ -6778,7 +6965,15 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   const members=groupMembers(n).filter(node=>node!==n).concat(n);
   if(!extend){selectShapes(members);return;}
   const group=selectedShapes();selectShapes(group.includes(n)?group.filter(node=>!members.includes(node)):[...new Set([...group,...members])]);
- };g.onclick=e=>{e.stopPropagation();if((e.ctrlKey||e.metaKey)&&n.link&&!freehand&&!connectionSource){openShapeLink(n);return;}if(!freehand&&(connectionSource||selected!==i||e.shiftKey||additionalSelection.size))choose(e.shiftKey);};g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
+ };g.onclick=e=>{
+  e.stopPropagation();
+  if(e.altKey&&n.containerId&&!freehand&&!connectionSource){
+   const parent=nodes.find(node=>node.nodeId===n.containerId&&mockupMiscFrames.has(node.kind));
+   if(parent){selectShapes([parent]);return;}
+  }
+  if((e.ctrlKey||e.metaKey)&&n.link&&!freehand&&!connectionSource){openShapeLink(n);return;}
+  if(!freehand&&(connectionSource||selected!==i||e.shiftKey||additionalSelection.size))choose(e.shiftKey);
+ };g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!n.locked){
    e.preventDefault();checkpoint();const step=e.shiftKey?10:1;
@@ -6990,7 +7185,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
@@ -7642,7 +7837,7 @@ function validateDiagram(file){
        !Number.isInteger(node.table.rows)||node.table.rows<1||node.table.rows>8||!Array.isArray(node.table.cells)||
        node.table.cells.length!==node.table.columns*node.table.rows||node.table.cells.some(cell=>typeof cell!=='string'||cell.length>200)))||
       (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>160))||
-      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<12))||
+      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:12)))||
       (node.gradientDirection!==undefined&&!['South','North','East','West'].includes(node.gradientDirection))||
       ['stroke','gradientColor'].some(key=>node[key]!==undefined&&!color.test(node[key]))||
       (node.text!==undefined&&(!node.text||Array.isArray(node.text)||typeof node.text!=='object'||
