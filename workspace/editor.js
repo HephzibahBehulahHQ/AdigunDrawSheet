@@ -3623,6 +3623,7 @@ const libraryShapes={
  'Atlassian / Apps':[...atlassianApps.keys()],
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
  'Atlassian / Logos':[...atlassianLogos.keys()],
+ 'SAP / Annotations and Interf...':[...sapAnnotations.keys()],
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
