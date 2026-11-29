@@ -307,3 +307,5 @@ BPMN 2.0 data-object stencil artwork from the pinned draw.io bundle, JGraph Hold
 BPMN General lanes stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN General conversations stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN General annotation stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
