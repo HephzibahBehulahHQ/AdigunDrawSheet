@@ -19,93 +19,93 @@ const generalConnectors={
 };
 // Draw.io v31.4.2 Sidebar-SAP.js connector styles.
 const sapConnectors=new Map([
- ["SAP Connector: Direct, One-directional",{"name":"Direct, One-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Direct, Bi-directional",{"name":"Direct, Bi-directional","width":120,"height":0,"color":"#475E75","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Indirect, One-directional",{"name":"Indirect, One-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Indirect, Bi-directional",{"name":"Indirect, Bi-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Optional, One-directional",{"name":"Optional, One-directional","width":120,"height":0,"color":"#475E75","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Optional, Bi-directional",{"name":"Optional, Bi-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Direct, Elbow",{"name":"Direct, Elbow","width":120,"height":20,"color":"#475E75","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Optional, Elbow",{"name":"Optional, Elbow","width":120,"height":20,"color":"#475E75","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Indirect, Elbow",{"name":"Indirect, Elbow","width":120,"height":20,"color":"#475E75","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Plain, Direct",{"name":"Plain, Direct","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Plain, Indirect",{"name":"Plain, Indirect","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Plain Optional",{"name":"Plain Optional","width":120,"height":0,"color":"#475E75","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Default, Firewall",{"name":"Default, Firewall","width":120,"height":0,"color":"#475E75","weight":3,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Error variant 1",{"name":"Error","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Error variant 2",{"name":"Error","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Error variant 3",{"name":"Error","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Error variant 4",{"name":"Error","width":120,"height":20,"color":"#d20a0a","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Error, Dashed variant 1",{"name":"Error, Dashed","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Error, Dashed variant 2",{"name":"Error, Dashed","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Error, Dashed variant 3",{"name":"Error, Dashed","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Error, Dashed variant 4",{"name":"Error, Dashed","width":120,"height":20,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Error, Dotted variant 1",{"name":"Error, Dotted","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Error, Dotted variant 2",{"name":"Error, Dotted","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Error, Dotted variant 3",{"name":"Error, Dotted","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Error, Dotted variant 4",{"name":"Error, Dotted","width":120,"height":20,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Warning variant 1",{"name":"Warning","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Warning variant 2",{"name":"Warning","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Warning variant 3",{"name":"Warning","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Warning variant 4",{"name":"Warning","width":120,"height":20,"color":"#c35500","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Warning, Dashed variant 1",{"name":"Warning, Dashed","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Warning, Dashed variant 2",{"name":"Warning, Dashed","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Warning, Dashed variant 3",{"name":"Warning, Dashed","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Warning, Dashed variant 4",{"name":"Warning, Dashed","width":120,"height":20,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Warning, Dotted variant 1",{"name":"Warning, Dotted","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Warning, Dotted variant 2",{"name":"Warning, Dotted","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Warning, Dotted variant 3",{"name":"Warning, Dotted","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Warning, Dotted variant 4",{"name":"Warning, Dotted","width":120,"height":20,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Success variant 1",{"name":"Success","width":120,"height":0,"color":"#188918","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Success variant 2",{"name":"Success","width":120,"height":0,"color":"#188918","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Success variant 3",{"name":"Success","width":120,"height":0,"color":"#188918","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Success variant 4",{"name":"Success","width":120,"height":20,"color":"#188918","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Success, Dashed variant 1",{"name":"Success, Dashed","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Success, Dashed variant 2",{"name":"Success, Dashed","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Success, Dashed variant 3",{"name":"Success, Dashed","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Success, Dashed variant 4",{"name":"Success, Dashed","width":120,"height":20,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Success, Dotted variant 1",{"name":"Success, Dotted","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Success, Dotted variant 2",{"name":"Success, Dotted","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Success, Dotted variant 3",{"name":"Success, Dotted","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Success, Dotted variant 4",{"name":"Success, Dotted","width":120,"height":20,"color":"#188918","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 3 variant 1",{"name":"Accent 3","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Accent 3 variant 2",{"name":"Accent 3","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 3 variant 3",{"name":"Accent 3","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Accent 3 variant 4",{"name":"Accent 3","width":120,"height":20,"color":"#CB00DC","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 3, Dashed variant 1",{"name":"Accent 3, Dashed","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Accent 3, Dashed variant 2",{"name":"Accent 3, Dashed","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 3, Dashed variant 3",{"name":"Accent 3, Dashed","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Accent 3, Dashed variant 4",{"name":"Accent 3, Dashed","width":120,"height":20,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 3, Dotted variant 1",{"name":"Accent 3, Dotted","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Accent 3, Dotted variant 2",{"name":"Accent 3, Dotted","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 3, Dotted variant 3",{"name":"Accent 3, Dotted","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Accent 3, Dotted variant 4",{"name":"Accent 3, Dotted","width":120,"height":20,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 2 variant 1",{"name":"Accent 2","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Accent 2 variant 2",{"name":"Accent 2","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 2 variant 3",{"name":"Accent 2","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Accent 2 variant 4",{"name":"Accent 2","width":120,"height":20,"color":"#5D36FF","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 2, Dashed variant 1",{"name":"Accent 2, Dashed","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Accent 2, Dashed variant 2",{"name":"Accent 2, Dashed","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 2, Dashed variant 3",{"name":"Accent 2, Dashed","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Accent 2, Dashed variant 4",{"name":"Accent 2, Dashed","width":120,"height":20,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 2, Dotted variant 1",{"name":"Accent 2, Dotted","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Accent 2, Dotted variant 2",{"name":"Accent 2, Dotted","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 2, Dotted variant 3",{"name":"Accent 2, Dotted","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Accent 2, Dotted variant 4",{"name":"Accent 2, Dotted","width":120,"height":20,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 1 variant 1",{"name":"Accent 1","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow"}],
- ["SAP Connector: Accent 1 variant 2",{"name":"Accent 1","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 1 variant 3",{"name":"Accent 1","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Accent 1 variant 4",{"name":"Accent 1","width":120,"height":20,"color":"#07838F","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 1, Dashed variant 1",{"name":"Accent 1, Dashed","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Accent 1, Dashed variant 2",{"name":"Accent 1, Dashed","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 1, Dashed variant 3",{"name":"Accent 1, Dashed","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Accent 1, Dashed variant 4",{"name":"Accent 1, Dashed","width":120,"height":20,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Accent 1, Dotted variant 1",{"name":"Accent 1, Dotted","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow"}],
- ["SAP Connector: Accent 1, Dotted variant 2",{"name":"Accent 1, Dotted","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow"}],
- ["SAP Connector: Accent 1, Dotted variant 3",{"name":"Accent 1, Dotted","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line"}],
- ["SAP Connector: Accent 1, Dotted variant 4",{"name":"Accent 1, Dotted","width":120,"height":20,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow"}],
- ["SAP Connector: Firewall 2",{"name":"Firewall 2","width":120,"height":0,"color":"#D20A0A","weight":3,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
- ["SAP Connector: Firewall 3",{"name":"Firewall 3","width":120,"height":0,"color":"#c35500","weight":3,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line"}],
+ ["SAP Connector: Direct, One-directional",{"name":"Direct, One-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Direct, Bi-directional",{"name":"Direct, Bi-directional","width":120,"height":0,"color":"#475E75","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Indirect, One-directional",{"name":"Indirect, One-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Indirect, Bi-directional",{"name":"Indirect, Bi-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Optional, One-directional",{"name":"Optional, One-directional","width":120,"height":0,"color":"#475E75","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Optional, Bi-directional",{"name":"Optional, Bi-directional","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Direct, Elbow",{"name":"Direct, Elbow","width":120,"height":20,"color":"#475E75","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Optional, Elbow",{"name":"Optional, Elbow","width":120,"height":20,"color":"#475E75","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Indirect, Elbow",{"name":"Indirect, Elbow","width":120,"height":20,"color":"#475E75","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Plain, Direct",{"name":"Plain, Direct","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Plain, Indirect",{"name":"Plain, Indirect","width":120,"height":0,"color":"#475e75","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Plain Optional",{"name":"Plain Optional","width":120,"height":0,"color":"#475E75","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Default, Firewall",{"name":"Default, Firewall","width":120,"height":0,"color":"#475E75","weight":3,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Error variant 1",{"name":"Error","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Error variant 2",{"name":"Error","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error variant 3",{"name":"Error","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Error variant 4",{"name":"Error","width":120,"height":20,"color":"#d20a0a","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error, Dashed variant 1",{"name":"Error, Dashed","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error, Dashed variant 2",{"name":"Error, Dashed","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error, Dashed variant 3",{"name":"Error, Dashed","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Error, Dashed variant 4",{"name":"Error, Dashed","width":120,"height":20,"color":"#d20a0a","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error, Dotted variant 1",{"name":"Error, Dotted","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error, Dotted variant 2",{"name":"Error, Dotted","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Error, Dotted variant 3",{"name":"Error, Dotted","width":120,"height":0,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Error, Dotted variant 4",{"name":"Error, Dotted","width":120,"height":20,"color":"#d20a0a","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning variant 1",{"name":"Warning","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Warning variant 2",{"name":"Warning","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning variant 3",{"name":"Warning","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Warning variant 4",{"name":"Warning","width":120,"height":20,"color":"#c35500","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dashed variant 1",{"name":"Warning, Dashed","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dashed variant 2",{"name":"Warning, Dashed","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dashed variant 3",{"name":"Warning, Dashed","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dashed variant 4",{"name":"Warning, Dashed","width":120,"height":20,"color":"#c35500","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dotted variant 1",{"name":"Warning, Dotted","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dotted variant 2",{"name":"Warning, Dotted","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dotted variant 3",{"name":"Warning, Dotted","width":120,"height":0,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Warning, Dotted variant 4",{"name":"Warning, Dotted","width":120,"height":20,"color":"#c35500","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success variant 1",{"name":"Success","width":120,"height":0,"color":"#188918","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Success variant 2",{"name":"Success","width":120,"height":0,"color":"#188918","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success variant 3",{"name":"Success","width":120,"height":0,"color":"#188918","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Success variant 4",{"name":"Success","width":120,"height":20,"color":"#188918","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success, Dashed variant 1",{"name":"Success, Dashed","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success, Dashed variant 2",{"name":"Success, Dashed","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Success, Dashed variant 3",{"name":"Success, Dashed","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success, Dashed variant 4",{"name":"Success, Dashed","width":120,"height":20,"color":"#188918","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success, Dotted variant 1",{"name":"Success, Dotted","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success, Dotted variant 2",{"name":"Success, Dotted","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Success, Dotted variant 3",{"name":"Success, Dotted","width":120,"height":0,"color":"#188918","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Success, Dotted variant 4",{"name":"Success, Dotted","width":120,"height":20,"color":"#188918","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3 variant 1",{"name":"Accent 3","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Accent 3 variant 2",{"name":"Accent 3","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3 variant 3",{"name":"Accent 3","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Accent 3 variant 4",{"name":"Accent 3","width":120,"height":20,"color":"#CB00DC","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dashed variant 1",{"name":"Accent 3, Dashed","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dashed variant 2",{"name":"Accent 3, Dashed","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dashed variant 3",{"name":"Accent 3, Dashed","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dashed variant 4",{"name":"Accent 3, Dashed","width":120,"height":20,"color":"#CB00DC","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dotted variant 1",{"name":"Accent 3, Dotted","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dotted variant 2",{"name":"Accent 3, Dotted","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dotted variant 3",{"name":"Accent 3, Dotted","width":120,"height":0,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Accent 3, Dotted variant 4",{"name":"Accent 3, Dotted","width":120,"height":20,"color":"#CB00DC","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2 variant 1",{"name":"Accent 2","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Accent 2 variant 2",{"name":"Accent 2","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2 variant 3",{"name":"Accent 2","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Accent 2 variant 4",{"name":"Accent 2","width":120,"height":20,"color":"#5D36FF","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dashed variant 1",{"name":"Accent 2, Dashed","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dashed variant 2",{"name":"Accent 2, Dashed","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dashed variant 3",{"name":"Accent 2, Dashed","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dashed variant 4",{"name":"Accent 2, Dashed","width":120,"height":20,"color":"#5D36FF","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dotted variant 1",{"name":"Accent 2, Dotted","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dotted variant 2",{"name":"Accent 2, Dotted","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dotted variant 3",{"name":"Accent 2, Dotted","width":120,"height":0,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Accent 2, Dotted variant 4",{"name":"Accent 2, Dotted","width":120,"height":20,"color":"#5D36FF","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1 variant 1",{"name":"Accent 1","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Straight","type":"Directional Arrow","blockThin":true,"endSize":4}],
+ ["SAP Connector: Accent 1 variant 2",{"name":"Accent 1","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":null,"from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1 variant 3",{"name":"Accent 1","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Accent 1 variant 4",{"name":"Accent 1","width":120,"height":20,"color":"#07838F","weight":1.5,"dash":null,"from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dashed variant 1",{"name":"Accent 1, Dashed","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dashed variant 2",{"name":"Accent 1, Dashed","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dashed variant 3",{"name":"Accent 1, Dashed","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dashed variant 4",{"name":"Accent 1, Dashed","width":120,"height":20,"color":"#07838F","weight":1.5,"dash":"4.5 4.5","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dotted variant 1",{"name":"Accent 1, Dotted","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Entity-Relation","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dotted variant 2",{"name":"Accent 1, Dotted","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":true,"to":true,"routing":"Entity-Relation","type":"Bidirectional Arrow","blockThin":true,"startSize":4,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dotted variant 3",{"name":"Accent 1, Dotted","width":120,"height":0,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":false,"to":false,"routing":"Entity-Relation","type":"Line","blockThin":true,"targetSpacing":15}],
+ ["SAP Connector: Accent 1, Dotted variant 4",{"name":"Accent 1, Dotted","width":120,"height":20,"color":"#07838F","weight":1.5,"dash":"1.5 6","from":false,"to":true,"routing":"Orthogonal","type":"Directional Arrow","blockThin":true,"endSize":4,"targetSpacing":15}],
+ ["SAP Connector: Firewall 2",{"name":"Firewall 2","width":120,"height":0,"color":"#D20A0A","weight":3,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
+ ["SAP Connector: Firewall 3",{"name":"Firewall 3","width":120,"height":0,"color":"#c35500","weight":3,"dash":null,"from":false,"to":false,"routing":"Straight","type":"Line","blockThin":true}],
 ]);
 const sapUserClientConnector='SAP Essentials: User and Client arrow';
 sapConnectors.set(sapUserClientConnector,{color:'#475E75',weight:1,from:false,to:true,routing:'Straight',type:'Directional Arrow'});
@@ -6290,10 +6290,47 @@ function drawRelationBadge(group,path,relation,label){
  text.textContent=label??(relation.badge||relation.caption);badge.append(text);group.append(badge);
 }
 let sapMarkerSequence=0;
-function styleSapConnector(attributes,connector,parent){
+function sapConnectorPolyline(path){
+ const points=[];
+ let x=0,y=0;
+ for(const [,command,coordinates] of path.matchAll(/([MLHV])([^MLHV]+)/g)){
+  const values=coordinates.trim().split(/\s+/).map(Number);
+  if(command==='H')x=values[0];
+  else if(command==='V')y=values[0];
+  else [x,y]=values;
+  if(points.at(-1)?.[0]!==x||points.at(-1)?.[1]!==y)points.push([x,y]);
+ }
+ return points;
+}
+function styleSapBlockThin(attributes,connector,parent,attached){
+ const points=sapConnectorPolyline(attributes.d);
+ if(points.length<2)return;
+ const weight=connector.weight;
+ for(const [side,size,i,neighbor,spacing] of [
+  ['start',connector.startSize,0,1,0],
+  ['end',connector.endSize,points.length-1,points.length-2,attached?connector.targetSpacing??0:0],
+ ]){
+  if(!size&&!spacing)continue;
+  const [x,y]=points[i],[bx,by]=points[neighbor];
+  const length=Math.hypot(x-bx,y-by);
+  const head=size?size+weight:0,offset=size?weight*1.118:0;
+  const trim=Math.min(length*.95,spacing+head+offset);
+  points[i]=[x+(bx-x)*trim/length,y+(by-y)*trim/length];
+  if(!size)continue;
+  const id='sap-block-thin-'+(++sapMarkerSequence),halfWidth=head/3;
+  const marker=svg('marker',{id,refX:0,refY:0,markerWidth:head+weight*4,markerHeight:halfWidth*2+weight*4,
+   markerUnits:'userSpaceOnUse',orient:'auto-start-reverse',overflow:'visible'});
+  marker.append(svg('path',{d:'M'+head+' 0L0 '+halfWidth+'L0 '+(-halfWidth)+'Z',fill:connector.color,stroke:connector.color,'stroke-width':weight}));
+  const defs=svg('defs',{});defs.append(marker);parent.append(defs);
+  attributes['marker-'+side]='url(#'+id+')';
+ }
+ attributes.d='M'+points.map(point=>point.join(' ')).join('L');
+}
+function styleSapConnector(attributes,connector,parent,attached=false){
  attributes.stroke=connector.color;
  attributes['stroke-width']=connector.weight;
  if(connector.dash)attributes['stroke-dasharray']=connector.dash;
+ if(connector.blockThin){styleSapBlockThin(attributes,connector,parent,attached);return;}
  if(connector.from||connector.to){
   const id='sap-arrow-'+(++sapMarkerSequence);
   const defs=svg('defs',{});
@@ -6623,7 +6660,7 @@ function stencilPreview(shape){
  const sap=sapConnectors.get(shape);
  if(sap){
   const preview=svg('svg',{viewBox:'0 0 160 64','aria-hidden':'true'});
-  const attributes={d:sap.height?(sapDefaultConnectors.has(shape)?'M20 22H80V42H140':'M20 42H80V22H140'):'M20 32H140',fill:'none'};
+  const attributes={d:sap.height&&sap.blockThin?'M20 22H80V42H140':sap.height?(sapDefaultConnectors.has(shape)?'M20 22H80V42H140':'M20 42H80V22H140'):'M20 32H140',fill:'none'};
   styleSapConnector(attributes,sap,preview);
   preview.append(svg('path',attributes));
   return preview;
@@ -8578,7 +8615,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
   const sap=sapConnectors.get(edge.paletteKind)??cumulusConnectors.get(edge.paletteKind)??gcpPaths.get(edge.paletteKind)??ibmConnectors.get(edge.paletteKind);
-  if(sap)styleSapConnector(attributes,sap,drawing);
+  if(sap)styleSapConnector(attributes,sap,drawing,true);
   const cloudConnector=ibmCloudConnectors.get(edge.paletteKind);
   if(cloudConnector)styleIbmCloudConnector(attributes,cloudConnector,drawing);
   const aws18Arrow=aws18Arrows.get(edge.paletteKind);
