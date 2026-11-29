@@ -936,3 +936,5 @@ SysML Activities local Is Stream frame checkpoint, editor 184490b1d40c. Edge ver
 SysML Activities local Local Pre- and Postconditions checkpoint, editor c64201c3ddc0. Restored the decoded folded notes and rounded action as three editable nodes with two attached arrowless elbows. Edge verified catalog order, preview geometry, insertion bounds, attached movement, caption editing, search and JSON persistence. Next is Merge Node.
 
 SysML Activities local Merge Node checkpoint, editor 258d693d415c. Restored the pinned 40x40 diamond, two incoming side branches and one outgoing lower branch with open arrowheads. Edge verified order, preview, attached movement, editable upper caption, search and JSON persistence. Next is No Buffer.
+
+SysML Activities local No Buffer checkpoint, editor 9de0f451e567. Restored the pinned 120x60 action with two unfilled side ports and separately editable noBuffer connector labels. Edge verified catalog order, previews, directional arrows, attachment points, independent edits, search and JSON persistence. Next is Object Node.
