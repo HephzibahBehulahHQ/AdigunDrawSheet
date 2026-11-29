@@ -1016,3 +1016,5 @@ SysML State Machines local State Machine checkpoint, editor 775f7f79a8ec. Restor
 SysML State Machines local final checkpoint, editor 76e734639ef0. Restored Terminate Node, Submachine State and Transition in order. Edge verified 21 catalog entries, source previews and anchors, native Transition attachment, multiline edits, search and JSON persistence. Next palette is SysML Use Cases.
 
 SysML UseCases local Use Case checkpoint, editor e80c354fea60. Restored both pinned ellipses in order with bold names and editable extension point fields. Edge verified geometry, attachment, edits, search and JSON persistence. Next is Actor.
+
+SysML UseCases local Actor checkpoint, editor e86db236bb51. Restored the pinned 30x60 UML actor and 80x40 stereotype card. Edge verified order, previews, geometry, attachment, independent caption edits, search and JSON persistence. Next is Subject.
