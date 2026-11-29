@@ -3424,13 +3424,15 @@ const gcpExpandedProductCards=registerGcpCellTemplates('GCP / Expanded Product C
 const gcpProductCards=registerGcpCellTemplates('GCP / Product Cards',gcpProductCardsArtwork);
 const ibmGroups=registerGcpCellTemplates('IBM / Groups',ibmGroupsArtwork);
 const ibmActors=registerGcpCellTemplates('IBM / Actors',ibmActorsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups,...ibmActors]);
+const ibmAi=registerGcpCellTemplates('IBM / AI',ibmAiArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups,...ibmActors,...ibmAi]);
 const ibmBoxes=new Map(ibmBoxesArtwork.map(entry=>['IBM / Boxes: '+entry.name,entry]));
 const libraryShapes={
  'IBM / Boxes':[...ibmBoxes.keys()],
  'IBM / Connectors':[...ibmConnectors.keys()],
  'IBM / Groups':[...ibmGroups.keys()],
  'IBM / Actors':[...ibmActors.keys()],
+ 'IBM / AI':[...ibmAi.keys()],
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
@@ -5152,7 +5154,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   const iconId=zone.style.shape?.split('.').at(-1);
-  const icon=zone.style.shape?.startsWith("mxgraph.ibm_cloud.")?(ibmGroupIcons[iconId]??ibmActorIcons[iconId]):gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
+  const icon=zone.style.shape?.startsWith("mxgraph.ibm_cloud.")?(ibmGroupIcons[iconId]??ibmActorIcons[iconId]??ibmAiIcons[iconId]):gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
@@ -6044,7 +6046,7 @@ function stencilPreview(shape){
  }
  const zones=gcpCellTemplates.get(shape);
  if(zones){
-  const preview=svg('svg',{viewBox:'-4 -4 '+(zones.width+8)+' '+(zones.height+(ibmActors.has(shape)?28:8)),'aria-hidden':'true'});
+  const preview=svg('svg',{viewBox:'-4 -4 '+(zones.width+8)+' '+(zones.height+((ibmActors.has(shape)||ibmAi.has(shape))?28:8)),'aria-hidden':'true'});
   function append(cells,parent){
    for(const cell of cells){
     const node=gcpZoneNode(cell,cell.x,cell.y);
