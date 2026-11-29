@@ -1072,3 +1072,5 @@ Value Stream Mapping local opening checkpoint, editor b82602df6c23. Restored the
 Value Stream Mapping local Customer/Supplier checkpoint, editor 14ece0c6a72a. Restored the pinned sawtooth outline, source connection points and editable company caption. Edge verified order, geometry, attachment, editing, search and JSON persistence. Next is Dedicated Process.
 
 Value Stream Mapping local Process checkpoint, editor 57cd16f3adde. Restored Dedicated and Shared Process with editable source captions, a fixed header divider and pinned shared hatching. Edge verified order, previews, resizing, edits, search and JSON persistence. Next is Workcell.
+
+Value Stream Mapping local Workcell and Inventory Box checkpoint, editor 17f7b62cf976. Restored the pinned notched Workcell and triangular Inventory Box with its vector I mark. Edge verified order, geometry, anchors, caption edits, search and JSON persistence. Next is Push Arrow.
