@@ -1068,3 +1068,5 @@ SysML Stereotypes local Node and Compartment checkpoint, editor 8b6150e736aa. Re
 SysML Stereotypes local closing checkpoint, editor ee07540dae6a. Restored the pinned Edge and compact Compartment entries. Edge verified six entries, previews, native direction, multiline label edits, compartment edits and JSON persistence.
 
 Value Stream Mapping local opening checkpoint, editor b82602df6c23. Restored the pinned Boat Shipment vector and decoded five-row Data Box with editable fields. Edge verified catalog order, previews, geometry, boat anchor, data edits, search and JSON persistence. Next is Customer/Supplier.
+
+Value Stream Mapping local Customer/Supplier checkpoint, editor 14ece0c6a72a. Restored the pinned sawtooth outline, source connection points and editable company caption. Edge verified order, geometry, attachment, editing, search and JSON persistence. Next is Dedicated Process.
