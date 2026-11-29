@@ -3422,11 +3422,13 @@ const gcpNetworking=registerGcpCellTemplates('GCP / Networking',gcpNetworkingArt
 const gcpCiCd=registerGcpCellTemplates('GCP / CI - CD',gcpCiCdArtwork);
 const gcpExpandedProductCards=registerGcpCellTemplates('GCP / Expanded Product Cards',gcpExpandedProductCardsArtwork);
 const gcpProductCards=registerGcpCellTemplates('GCP / Product Cards',gcpProductCardsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards]);
+const ibmGroups=registerGcpCellTemplates('IBM / Groups',ibmGroupsArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups]);
 const ibmBoxes=new Map(ibmBoxesArtwork.map(entry=>['IBM / Boxes: '+entry.name,entry]));
 const libraryShapes={
  'IBM / Boxes':[...ibmBoxes.keys()],
  'IBM / Connectors':[...ibmConnectors.keys()],
+ 'IBM / Groups':[...ibmGroups.keys()],
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
  'GCP / User and Device Cards':[...gcpUserDeviceCards.keys()],
@@ -5148,7 +5150,7 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   const iconId=zone.style.shape?.split('.').at(-1);
-  const icon=gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
+  const icon=zone.style.shape?.startsWith("mxgraph.ibm_cloud.")?ibmGroupIcons[iconId]:gcpServiceCardIcons[iconId]??gcpUserDeviceCardIcons[iconId]??gcpExpandedProductCardIcons[iconId]??gcpProductCardIcons[iconId];
   if(icon){
    const width=dimensions?.width??zone.width,height=dimensions?.height??zone.height;
    const fit=Math.min(width/icon.width,height/icon.height);
@@ -5166,7 +5168,7 @@ function geometry(kind,style,chamfer,data,dimensions){
   if(zone.style.shape==='ellipse')return svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style});
   const radius=zone.style.absoluteArcSize==='1'?Number(zone.style.arcSize??0)/2:Math.min(dimensions?.width??zone.width,dimensions?.height??zone.height)*Number(zone.style.arcSize??0)/100;
   return svg('rect',{width:160,height:64,rx:160*radius/(dimensions?.width??zone.width),ry:64*radius/(dimensions?.height??zone.height),
-   ...style,...(zone.style.shadow==='1'?{style:'filter:drop-shadow(2px 3px 1px #0003)'}:{})});
+   ...style,...(zone.style.dashed==='1'&&(!style['stroke-dasharray']||style['stroke-dasharray']==='8 5')?{'stroke-dasharray':zone.style.dashPattern.split(' ').map(value=>+value*(style['stroke-width']??1)).join(' '),'vector-effect':'non-scaling-stroke'}:{}),...(zone.style.shadow==='1'?{style:'filter:drop-shadow(2px 3px 1px #0003)'}:{})});
  }
  const aws18Arrow=aws18Arrows.get(kind);
  if(aws18Arrow)return drawAws18Arrow(aws18Arrow,style,dimensions?.width,dimensions?.height);
@@ -6681,7 +6683,7 @@ function groupMembers(node){
 const containerKinds=new Set(['Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
 for(const kind of [...aws17GroupFrames.keys(),...ibmBoxes.keys()])containerKinds.add(kind);
 for(const [kind,cell] of gcpZoneCells){
- if(cell.children.length||cell.points?.length)containerKinds.add(kind);
+ if(cell.children.length||cell.points?.length||cell.style.container==='1')containerKinds.add(kind);
 }
 function ensureNodeId(node,nodes){
  if(node.nodeId)return node.nodeId;
@@ -6891,7 +6893,7 @@ function gcpZoneNode(cell,x,y){
  return {kind:cell.kind,x,y,width,height,name:cell.text,fill:style.fillColor==='none'?'#ffffff':style.fillColor??'#ffffff',
   stroke:style.strokeColor==='none'?'#000000':style.strokeColor??'#000000',
   fillEnabled:Boolean((style.fillColor||style.shadow==='1')&&style.fillColor!=='none'),lineEnabled:Boolean(style.strokeColor&&style.strokeColor!=='none'),
-  lineWidth:Number(style.strokeWidth??1),text:{Font:'Arial',Size:Number(style.fontSize??12),Alignment:style.align==='left'?'Left':'Center',
+  lineWidth:Number(style.strokeWidth??1),...(style.dashed==='1'?{pattern:'Dashed'}:{}),text:{Font:'Arial',Size:Number(style.fontSize??12),Alignment:style.align==='left'?'Left':'Center',
    Vertical:({top:'Top',bottom:'Bottom'})[style.verticalAlign]??'Middle',Bottom:Number(style.spacingBottom??0),Left:Number(style.spacingLeft??style.spacing??8)-8+(style.labelPosition==='right'?width:0),
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
@@ -9218,7 +9220,7 @@ function validateDiagram(file){
        !Number.isInteger(node.table.rows)||node.table.rows<1||node.table.rows>8||!Array.isArray(node.table.cells)||
        node.table.cells.length!==node.table.columns*node.table.rows||node.table.cells.some(cell=>typeof cell!=='string'||cell.length>200)))||
       (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>160))||
-      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??12))))||
+      ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??gcpZoneCells.get(node.kind)?.[key]??12))))||
       (node.gradientDirection!==undefined&&!['South','North','East','West'].includes(node.gradientDirection))||
       ['stroke','gradientColor'].some(key=>node[key]!==undefined&&!color.test(node[key]))||
       (node.text!==undefined&&(!node.text||Array.isArray(node.text)||typeof node.text!=='object'||
