@@ -902,3 +902,5 @@ SysML Ports and Flows local standalone Item Flow checkpoint, editor e5876b80ae4a
 SysML Ports and Flows local Interface checkpoint, editor ff2bbf02ffbe. Restored the pinned 200x80 Interface cell with its distinct editable stereotype, name, operation and additional text. Edge verified order, default labels, divider, placement, edits, search and JSON persistence. Automatic row reflow remains open. Required Interface follows.
 
 SysML Ports and Flows local Required and Provided Interface checkpoint, editor 2645004749b1. Restored both pinned 250x60 assemblies with native transmission blocks, contained ports, editable command/data labels, circle and socket markers. Edge verified order, previews, marker shapes, inserted endpoints, edits, search and JSON persistence. Precise source marker shaft shortening and inherited paint remain open. Port, Flow North follows.
+
+SysML Ports and Flows local standalone direction ports checkpoint, editor d4179b10e907. Restored the two pinned 20x20 vertices with renderer-derived arrows and four midpoint anchors. Edge verified order, both glyphs, source sizes, north attachment, stroke edits, search and JSON persistence. Ports follows.
