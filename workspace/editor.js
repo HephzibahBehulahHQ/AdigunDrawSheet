@@ -3791,8 +3791,36 @@ const sapComponentsPalette=[sapEssentialsImage,sapComponentsUserClients,sapCompo
 const sapComponentsTags=["3rd third party provider identity management","sap components","sap components","sap components","sap components","sap components","sap components","sap components","sap components","sap components"];
 const sapComponentsSearchTags=new Map(sapComponentsPalette.map((kind,index)=>[kind,sapComponentsTags[index]]));
 const sapBrandSearchTags=new Map([["SAP Ariba (text only)","sap product ariba"],["SAP Concur (text only)","sap product concur"],["SAP Fieldglass (text only)","sap product fieldglass"],["SAP Signavio (text only)","sap product signavio"],["SAP SuccessFactors (text only)","sap product success factors"],["SAP S/4HANA (text only)","sap product s4 hana"],["SAP S/4HANA Cloud (text only)","sap product s4 hana cloud"],["SAP Customer Experience (text only)","sap product customer experience"],["SAP Business Network (text only)","sap product business network"],["SAP BTP (text only)","sap product btp"],["SAP","sap product"],["SAP Concur","sap product"],["SAP Signavio","sap product"],["SAP SuccessFactors","sap product"],["SAP Business Network","sap product"],["SAP Customer Experience","sap product"],["SAP S/4HANA","sap product"],["SAP s/4HANA Cloud","sap product"],["SAP Ariba","sap product"],["SAP LeanIX","sap product"]]);
+const sapWorkzoneTemplates=new Map(sapWorkzoneArtwork.map(template=>[
+ 'SAP Build Workzone: '+template.name,template,
+]));
+for(const [kind,template] of sapWorkzoneTemplates){
+ for(const cell of template.vertices){
+  cell.kind=kind+' / '+cell.id;
+  cell.text=cell.label;
+  cell.children=template.vertices.filter(child=>child.parent===cell.id);
+  cell.style.dashPattern??='3 3';
+  if(cell.style.image==='img/lib/sap/SAP_Logo.svg')cell.style.image=sapComponentsBtpImage;
+  if(cell.style.SAPIcon)cell.style.sapIconUrl='https://raw.githubusercontent.com/jgraph/drawio/v31.4.2/src/main/webapp/img/lib/sap/'+encodeURIComponent(cell.style.SAPIcon)+'.svg';
+  gcpZoneCells.set(cell.kind,cell);
+ }
+ for(const edge of template.edges){
+  const {style}=edge;
+  edge.kind=kind+' / Edge '+edge.id;
+  const from=Boolean(style.startArrow&&style.startArrow!=='none'),to=style.endArrow!=='none';
+  const type=from&&to?'Bidirectional Arrow':to?'Directional Arrow':'Line';
+  const weight=Number(style.strokeWidth??1);
+  const color=/^#[0-9a-f]{6}$/i.test(style.strokeColor)?style.strokeColor:'#000000';
+  const connector={type,routing:'Straight',from,to,color,weight,blockThin:true,
+   startSize:from?Number(style.startSize??6):undefined,endSize:to?Number(style.endSize??6):undefined,
+   dash:style.dashed==='1'?(style.dashPattern??'3 3').split(' ').map(n=>Number(n)*weight).join(' '):undefined,
+   workzoneStyle:style};
+  sapConnectors.set(edge.kind,connector);
+  attachablePaletteConnectors[edge.kind]=type;
+ }
+}
 const libraryShapes={
- 'SAP / Build Workzone':[sapWorkzoneFrame],
+ 'SAP / Build Workzone':[sapWorkzoneFrame,...sapWorkzoneTemplates.keys()],
  'IBM / Boxes':[...ibmBoxes.keys()],
  'IBM / Connectors':[...ibmConnectors.keys()],
  'IBM / Groups':[...ibmGroups.keys()],
@@ -5784,6 +5812,7 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  const zone=gcpZoneCells.get(kind);
  if(zone){
+  if(zone.style.sapIconUrl)return drawSapIcon(zone.style.sapIconUrl,160,64,style);
   if(zone.style.image)return svg('image',{width:160,height:64,href:zone.style.image,preserveAspectRatio:'none'});
   if(zone.style.shape==='mxgraph.gcp2.doubleRect'){
    const dx=8*160/(dimensions?.width??zone.width),dy=8*64/(dimensions?.height??zone.height);
@@ -6741,7 +6770,76 @@ function network2018BusEndpoint(sx,sy,x,y,width,height,ring){
  const scale=Math.hypot(dx/(width/2),dy/(height/2));
  return scale?[cx+dx/scale,cy+dy/scale]:[cx,cy];
 }
+function workzoneLayout(template,x=0,y=0){
+ const originals=new Map(template.vertices.map(cell=>[cell.id,cell]));
+ const positions=new Map();
+ function position(cell){
+  if(positions.has(cell.id))return positions.get(cell.id);
+  const parent=originals.get(cell.parent);
+  const base=parent?position(parent):{x,y};
+  const pos={x:base.x+cell.x,y:base.y+cell.y};
+  positions.set(cell.id,pos);
+  return pos;
+ }
+ for(const cell of template.vertices)position(cell);
+ return positions;
+}
+function workzoneNode(cell,position){
+ const style=cell.style;
+ const node=gcpZoneNode(cell,position.x,position.y);
+ if(!style.text&&!style.image&&!style.sapIconUrl&&style.fillColor!=='none'){
+  node.fill=/^#[0-9a-f]{6}$/i.test(style.fillColor)?style.fillColor:'#ffffff';
+  node.fillEnabled=true;
+ }
+ if(style.sapIconUrl)node.gradientColor='#FCFCFC';
+ if(style.fontFamily)node.text.Font=style.fontFamily;
+ return node;
+}
+function workzonePath(source,target,style,bends=[]){
+ const point=(node,prefix,other)=>{
+  if(node.kind==='Waypoint')return [node.x+10,node.y+10];
+  if(style[prefix+'X']===undefined||style[prefix+'Y']===undefined){
+   const dx=other.x+(other.width??20)/2-node.x-node.width/2;
+   const dy=other.y+(other.height??20)/2-node.y-node.height/2;
+   if(Math.abs(dx)>=Math.abs(dy))return [node.x+(dx>=0?node.width:0),node.y+node.height/2];
+   return [node.x+node.width/2,node.y+(dy>=0?node.height:0)];
+  }
+  return [node.x+node.width*Number(style[prefix+'X'])+Number(style[prefix+'Dx']??0),
+   node.y+node.height*Number(style[prefix+'Y'])+Number(style[prefix+'Dy']??0)];
+ };
+ const start=point(source,'exit',target),end=point(target,'entry',source);
+ const turns=bends.map(([x,y])=>[source.x+x,source.y+y]);
+ if(!turns.length&&style.edgeStyle&&start[0]!==end[0]&&start[1]!==end[1]){
+  if(style.elbow==='vertical')turns.push([start[0],(start[1]+end[1])/2],[end[0],(start[1]+end[1])/2]);
+  else turns.push([(start[0]+end[0])/2,start[1]],[(start[0]+end[0])/2,end[1]]);
+ }
+ return 'M'+[start,...turns,end].map(pt=>pt.join(' ')).join('L');
+}
+function workzonePreview(template){
+ const preview=svg('svg',{viewBox:'-4 -4 '+(template.width+8)+' '+(template.height+8),'aria-hidden':'true'});
+ const layout=workzoneLayout(template),nodes=new Map();
+ for(const cell of template.vertices){
+  const node=workzoneNode(cell,layout.get(cell.id)),sx=node.width/160,sy=node.height/64;
+  nodes.set(cell.id,node);
+  const surface=svg('g',{transform:'translate('+node.x+' '+node.y+') scale('+sx+' '+sy+')'});
+  const style={fill:node.fillEnabled?node.fill:'none',stroke:node.lineEnabled?node.stroke:'none','stroke-width':node.lineWidth};
+  surface.append(geometry(node.kind,style,null,null,node),shapeLabel(node,sx,sy,true));
+  preview.append(surface);
+ }
+ for(const edge of template.edges){
+  const parent=layout.get(edge.parent)??{x:0,y:0};
+  const terminal=point=>typeof point==='string'?nodes.get(point):{kind:'Waypoint',x:point.x+parent.x-10,y:point.y+parent.y-10,width:20,height:20};
+  const source=terminal(edge.from),target=terminal(edge.to);
+  const bends=edge.bends.map(point=>[point.x+parent.x-source.x,point.y+parent.y-source.y]);
+  const attributes={d:workzonePath(source,target,edge.style,bends),fill:'none'};
+  styleSapConnector(attributes,sapConnectors.get(edge.kind),preview);
+  preview.append(svg('path',attributes));
+ }
+ return preview;
+}
 function stencilPreview(shape){
+ const workzone=sapWorkzoneTemplates.get(shape);
+ if(workzone)return workzonePreview(workzone);
  const busIndex=network2018Rings.indexOf(shape);
  if(busIndex>=0){
   const ring=busIndex===0,diagram=network2018Diagrams[busIndex];
@@ -7667,6 +7765,38 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ const workzone=sapWorkzoneTemplates.get(kind);
+ if(workzone){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const roots=[],layout=workzoneLayout(workzone,x,y),inserted=new Map();
+  const add=node=>{
+   node.layerId=layerId;ensureNodeId(node,nodes);nodes.push(node);return node;
+  };
+  for(const cell of workzone.vertices)inserted.set(cell.id,add(workzoneNode(cell,layout.get(cell.id))));
+  for(const cell of workzone.vertices){
+   const node=inserted.get(cell.id),parent=inserted.get(cell.parent);
+   if(parent)node.containerId=parent.nodeId;else roots.push(node);
+  }
+  current.edges??=[];
+  for(const edge of workzone.edges){
+   const parent=layout.get(edge.parent)??{x,y};
+   const terminal=point=>{
+    if(typeof point==='string')return inserted.get(point);
+    const node=add({kind:'Waypoint',name:'',x:point.x+parent.x-10,y:point.y+parent.y-10,
+     width:20,height:20,fill:'#163a32',fillEnabled:false,lineEnabled:false});
+    const owner=inserted.get(edge.parent);
+    if(owner)node.containerId=owner.nodeId;else roots.push(node);
+    return node;
+   };
+   const from=terminal(edge.from),to=terminal(edge.to),spec=sapConnectors.get(edge.kind);
+   current.edges.push({from:from.nodeId,to:to.nodeId,type:spec.type,routing:spec.routing,paletteKind:edge.kind,
+    workzoneBends:edge.bends.map(point=>[point.x+parent.x-from.x,point.y+parent.y-from.y])});
+  }
+  selectShapes(roots);return;
+ }
  if(kind===sapWorkzoneFrame){
   checkpoint();
   const current=pages[page],{nodes}=current;
@@ -9011,6 +9141,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
   const sap=sapConnectors.get(edge.paletteKind)??cumulusConnectors.get(edge.paletteKind)??gcpPaths.get(edge.paletteKind)??ibmConnectors.get(edge.paletteKind);
+  if(sap?.workzoneStyle)attributes.d=workzonePath(source,target,sap.workzoneStyle,edge.workzoneBends);
   if(sap)styleSapConnector(attributes,sap,drawing,target.kind!=='Waypoint');
   const cloudConnector=ibmCloudConnectors.get(edge.paletteKind);
   if(cloudConnector)styleIbmCloudConnector(attributes,cloudConnector,drawing);
@@ -9061,7 +9192,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    path.onclick=edit;
    path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
   }
-  if(edge.paletteKind===sapComponentsLegendConnector)legendSamples.push(path);else drawing.append(path);
+  if(edge.paletteKind===sapComponentsLegendConnector||sap?.workzoneStyle)legendSamples.push(path);else drawing.append(path);
   if(edge.paletteKind==='Filled Edge')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'#ffffff','stroke-width':8,'pointer-events':'none'}));
   if(cloudConnector?.style.shape==='link')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'var(--surface, #fff)','stroke-width':2,'pointer-events':'none'}));
   drawGeneralConnectorDetails(path,edge);
@@ -10045,6 +10176,7 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
+     page.edges.some(edge=>edge?.workzoneBends!==undefined&&(!Array.isArray(edge.workzoneBends)||edge.workzoneBends.length>32||edge.workzoneBends.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
