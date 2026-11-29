@@ -313,3 +313,5 @@ BPMN General annotation stencil artwork from the pinned draw.io bundle, JGraph H
 BPMN General horizontal pools stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN General swimlanes and vertical pools stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN General Group stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.

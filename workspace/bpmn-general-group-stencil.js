@@ -1,0 +1,2 @@
+// BPMN Group style and anchors from the pinned draw.io palette.
+const bpmnGeneralGroupArtwork={"name":"Group","width":200,"height":200,"tags":"bpmn business process model group","aspectLocked":false,"labelPlacement":"center","fontSize":12,"points":[[0.25,0],[0.5,0],[0.75,0],[1,0.25],[1,0.5],[1,0.75],[0.75,1],[0.5,1],[0.25,1],[0,0.75],[0,0.5],[0,0.25]],"outline":{"dash":[8,3,1,3],"rounding":0.1,"weight":2},"fields":[["Line color","#000000"]]};
