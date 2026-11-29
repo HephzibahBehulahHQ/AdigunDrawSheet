@@ -625,6 +625,7 @@ const alliedTelesisMedia=registerAlliedTelesis('Media Converters',alliedTelesisM
 const alliedTelesisSecurity=registerAlliedTelesis('Security',alliedTelesisSecurityArtwork);
 const alliedTelesisStorage=registerAlliedTelesis('Storage',alliedTelesisStorageArtwork);
 const alliedTelesisSwitch=registerAlliedTelesis('Switch',alliedTelesisSwitchArtwork);
+const alliedTelesisWireless=registerAlliedTelesis('Wireless',alliedTelesisWirelessArtwork);
 // Draw.io v31.4.2 Sidebar-SAP.js User and Client.
 // Draw.io v31.4.2 Sidebar-SAP.js Legend and Diagram Title.
 // Draw.io v31.4.2 Sidebar-SAP.js Legend Short.
@@ -2976,6 +2977,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Allied Telesis / Wireless':alliedTelesisWireless,
  'Allied Telesis / Switch':alliedTelesisSwitch,
  'Allied Telesis / Storage':alliedTelesisStorage,
  'Allied Telesis / Security':alliedTelesisSecurity,
