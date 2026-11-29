@@ -794,3 +794,5 @@ SysML Blocks local checkpoint 3c0041a5, editor 1d7c4cf6f737. Restored Block with
 SysML Blocks local checkpoint after 3c0041a5, editor d114c42c27b2. Restored both Actor entries at pinned 30x60 and 160x80 bounds, using the pinned UML Actor renderer geometry and a rectangular stereotype with an independently editable bold name. Edge verified previews, insertion, the external stick-figure caption, both label editors, source search and JSON round trip. ValueType follows.
 
 SysML Blocks local ValueType checkpoint, editor 833be2fbfdbb. Restored pinned 200x180 geometry, three 0.25-unit dividers and nine editable fields. Edge verified preview, insertion, default styles, edits to name, operation, unit and additional text, source search and JSON persistence. Rows are fields on one node and source stack reflow remains open. Enumeration follows.
+
+SysML Blocks local Enumeration checkpoint, editor ba5495ca5c50. Restored pinned 200x80 geometry, bold name, 0.25-unit divider and two editable literals. Edge verified preview, catalog order, insertion, name and literal edits, source search and JSON persistence. Row stack reflow remains open. Abstract Definition follows.
