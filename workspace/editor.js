@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcpApiManagementIconsStencils=gcpApiManagementIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / API Management"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
 const gcp2ApiManagementIconsStencils=gcp2ApiManagementIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / API Management (GCP2)"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3256,6 +3262,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / API Management':gcpApiManagementIconsStencils,
  'GCP Icons / API Management (GCP2)':gcp2ApiManagementIconsStencils,
  'GCP Icons / Integration Services':gcp2IntegrationServicesIconsStencils,
  'GCP Icons / CI/CD':gcp2CiCdIconsStencils,
