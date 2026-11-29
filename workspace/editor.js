@@ -694,13 +694,19 @@ const atlassianDropdownButtons=new Map([
  ["Button (dropdown, open)",110,200,[[0,0,100,20,"Status","none","none","#596780",11,true,false,true,null,true,12,{"radius":3}],[0,20,100,33,"Workflow","#253858","none","#ffffff",12,true,false,true,null,true,12,{"radius":4.95}],[80,33.5,12,6,"","#ffffff","none","#596780",20,false,false,false,"triangle",false,2,{}],[0,56,110,144,"","#ffffff","#DFE1E5","#596780",20,false,false,true,null,false,2,{"radius":4.4,"shadow":true}],[0,62,110,33,"Closed","#F4F5F7","none","#253858",12,true,false,false,null,true,12,{}],[0,95,110,33,"Reviewed","none","none","#253858",12,true,false,false,null,true,12,{}],[0,128,110,33,"Abandoned","none","none","#253858",12,true,false,false,null,true,12,{}],[0,161,110,33,"Workflow","none","none","#253858",12,true,false,false,null,true,12,{}]]],
  ["Button (avatar)",160,167,[[0,0,120,20,"Choose a designer","none","none","#596780",11,true,false,true,null,true,12,{"radius":3}],[0,20,150,33,"","#253858","none","#596780",12,false,false,true,null,false,2,{"radius":4.95}],[130,33.5,12,6,"","#ffffff","none","#596780",12,false,false,false,"triangle",false,2,{}],[10,24.5,24,24,"Paige Turner","#ffffff","#253858","#ffffff",12,true,false,false,"user",true,12,{"iosIcon":"User","labelOutside":true}],[0,56,160,111,"","#ffffff","#DFE1E5","#596780",12,false,false,true,null,false,2,{"radius":4.44,"shadow":true}],[0,62,160,33,"","#F4F5F7","none","#253858",12,true,false,false,null,false,12,{}],[10,66.5,24,24,"Paige Turner","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"iosIcon":"User","labelOutside":true}],[0,95,160,33,"","none","none","#253858",12,true,false,false,null,false,12,{}],[10,99.5,24,24,"Sam Samuels","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"iosIcon":"User","labelOutside":true}],[0,128,160,33,"","none","none","#253858",12,true,false,false,null,false,12,{}],[10,132.5,24,24,"Casey Chambers","#ffffff","#253858","#253858",12,true,false,false,"user",true,12,{"iosIcon":"User","labelOutside":true}]]],
 ].map(([name,width,height,parts])=>[name==='Button (dropdown)'?'Atlassian: Button (dropdown, labeled)':'Atlassian: '+name,{name,width,height,parts}]));
+// Flag message composites from the pinned Atlassian sidebar.
+const atlassianFlags=new Map([
+ ["Flag message",333,90,[[0,0,333,90,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":3.6,"shadow":true}],[25,25,14,14,"START-85 has been created","#36B37E","none","#000000",14,true,false,false,"atlassian-checkbox",true,22,{"labelOutside":true}],[60,50,260,20,"View issue  •  Add to next sprint","none","none","#0049B0",14,true,false,false,null,true,2,{}],[294,25,14,14,"","none","#B3B3B3","#000000",20,false,false,false,"x",false,2,{"strokeWidth":2}]]],
+ ["Multiple flag message",333,150,[[0,0,333,150,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":6,"shadow":true}],[25,25,14,14,"Nifty concise title","#FF5630","none","#000000",14,true,false,false,"atlassian-alert",true,22,{"labelOutside":true}],[60,50,230,60,"It's best if the title is in sentence case and this description text is super informative and awesome.","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true}],[294,25,14,14,"","none","#B3B3B3","#000000",20,false,false,false,"x",false,2,{"strokeWidth":2}],[60,112,230,20,"Link to more info  •  Link to action","none","none","#0049B0",14,true,false,false,null,true,2,{}]]],
+ ["Flag message",333,120,[[0,0,333,120,"","#ffffff","#DFE1E5","#000000",20,false,false,true,null,false,2,{"radius":4.8,"shadow":true}],[25,25,14,14,"You are now connected","#36B37E","none","#000000",14,true,false,false,"atlassian-checkbox",true,22,{"labelOutside":true}],[60,50,230,60,"You have been added to the group \"Find the Haiku on this site.\"","none","none","#000000",14,true,false,false,null,true,2,{"wrap":true}],[294,25,14,14,"","none","#B3B3B3","#000000",20,false,false,false,"x",false,2,{"strokeWidth":2}]]],
+].map(([name,width,height,parts])=>['Atlassian: '+name+(name==='Flag message'?' ('+(height===90?'Issue created':'Connected')+')':''),{name,width,height,parts}]));
 const atlassianCompositeKeys=[...atlassianComposites.keys()];
 const atlassianAnnotations=[...atlassianPrimitives.keys()].flatMap(kind=>{
  if(kind==='Atlassian: Avatar (Tiny)')return [kind,...atlassianAvatars.keys()];
  if(kind==='Atlassian: Subtle Badge')return [kind,...atlassianBanners.keys()];
  if(kind==='Atlassian: Button (Primary)')return [...atlassianCompositeKeys.slice(0,6),kind];
  if(kind==='Atlassian: Button (Link)')return [kind,...atlassianCompositeKeys.slice(6,12),...[...atlassianGroupedButtons.keys()].slice(0,2),atlassianCompositeKeys[12],...[...atlassianGroupedButtons.keys()].slice(2)];
- if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),atlassianCompositeKeys[13]];
+ if(kind===atlassianCheckboxOff)return [kind,atlassianCheckboxGroup,...atlassianDropdownButtons.keys(),...atlassianFlags.keys(),atlassianCompositeKeys[13]];
  if(kind==='Atlassian: Lozenge (moved, bold)')return [kind,...atlassianCompositeKeys.slice(14,16),...atlassianAvatarSelects.keys()];
  if(kind==='Atlassian: Tag link')return [kind,...atlassianCompositeKeys.slice(16,18)];
  if(kind==='Atlassian: Tooltip')return [...atlassianCompositeKeys.slice(18),kind];
@@ -1008,7 +1014,7 @@ const bootstrapPalette=(()=>{
  const indexes={P:0,C:0,E:0};
  return [...bootstrapSourceOrder].map(category=>categories[category][indexes[category]++]);
 })();
-const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
+const diagramComposites=new Map([...atlassianComposites,...atlassianAvatarSelects,...atlassianGroupedButtons,...atlassianDropdownButtons,...atlassianFlags,[atlassianCheckboxGroup,atlassianCheckboxGroupTemplate],...bootstrapComposites]);
 const diagramPrimitive=kind=>atlassianTemplate(kind)||bootstrapPrimitives.get(kind);
 // Phone2 and Tab2 paths decoded from the pinned Android XML.
 const androidDeviceGeometry={
@@ -1837,6 +1843,8 @@ function drawDiagramComposite(template,style,data){
     :'M21.4 71.5L43 50L21.4 28.5L28.5 21.4L50 43L71.5 21.4L78.6 28.5L57 50L78.5 71.5L71.5 78.5L50 57L28.5 78.5Z';
    group.append(svg('ellipse',{cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...paint}),
     svg('path',{class:'atlassian-button-mark',d:mark,fill:'#ffffff',transform:'translate('+x+' '+y+') scale('+w/100+' '+h/100+')'}));
+  }else if(type==='atlassian-alert'){
+   group.append(svg('path',{class:'atlassian-flag-alert',d:atlassianAlertPath,'fill-rule':'evenodd',...paint,transform:'translate('+x+' '+y+') scale('+w/100.19+' '+h/85.37+')'}));
   }else if(type==='mxgraph.mscae.intune.subscription_portal'){
    group.append(svg('path',{class:'atlassian-subscription-portal',d:'M1.8 89.95A1.4 1.4 0 0 1 0.2 88.05L2.4 79.85A1.3 1.3 0 0 1 3.9 79.45L10.6 86.05A1.3 1.3 0 0 1 9.8 87.95ZM8 70.25A3 3 0 0 1 8 66.95L62.5 12.55A3 3 0 0 1 65.4 12.55L77.8 24.95A3 3 0 0 1 77.8 27.55L23.3 82.35A3 3 0 0 1 20.3 82.35ZM69 8.85A3 3 0 0 1 69 5.85L73.2 2.05A10 10 0 0 1 82 1.05A15 15 0 0 1 89.1 7.85A10 10 0 0 1 88.6 15.95L84.1 20.95A3 3 0 0 1 81.2 20.95Z',...paint,transform:'translate('+x+' '+y+') scale('+w/90.08+' '+h/90.07+')'}));
   }else if(layout?.iosIcon){
@@ -3548,7 +3556,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
