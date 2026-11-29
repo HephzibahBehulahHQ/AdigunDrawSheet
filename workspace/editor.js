@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcp2AiIconsStencils=gcp2AiIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / AI and Machine Learning (GCP2)"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{Size:11,Bold:true,'Font Color':'#999999'}});
+ return kind;
+});
 const dynamics365SubAppStencils=dynamics365SubAppArtwork.map(([id,name,tags,width,height,points,image])=>{
  const kind='Dynamics365 / Sub App: '+id;
  libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true});
@@ -3184,6 +3190,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / AI and Machine Learning (GCP2)':gcp2AiIconsStencils,
  'GCP / General Icons':[...gcpGeneralIconsStencils.keys()],
  'GCP / Product Cards':[...gcpProductCards.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
@@ -6771,7 +6778,7 @@ async function insertLibraryShape(kind,point){
  const clipart=libraryImageEntries.get(kind);
  if(!clipart){insert(kind,point?.x,point?.y,{},point);return;}
  if(clipart.image){
-  insert(kind,point?.x,point?.y,{name:cumulus?.label??'',image:clipart.image,width:clipart.width,height:clipart.height,aspectLocked:true,...(cumulus?{text:{Size:Number(cumulus.style.fontSize),'Font Color':cumulus.style.fontColor,Alignment:'Center',Vertical:'Middle'}}:{})},point);
+  insert(kind,point?.x,point?.y,{name:clipart.captionStyle?clipart.label:(cumulus?.label??''),image:clipart.image,width:clipart.width,height:clipart.height,aspectLocked:true,...(clipart.captionStyle?{text:{...clipart.captionStyle}}:cumulus?{text:{Size:Number(cumulus.style.fontSize),'Font Color':cumulus.style.fontColor,Alignment:'Center',Vertical:'Middle'}}:{})},point);
   return;
  }
  const destination=pages[page];
