@@ -790,3 +790,51 @@ SysML Blocks local checkpoint 443db6cf, editor 63f2ec5777e3. Restored the first 
 SysML Blocks local checkpoint dbdd27c7, editor 137a83db50dc. Restored Relation from its decoded source, reusing the matching composition marker and part/multiplicity definitions. Edge verified preview, free and attached placement, independent label edits, source search and JSON round trip. Block follows.
 
 SysML Blocks local checkpoint 3c0041a5, editor 1d7c4cf6f737. Restored Block with pinned 220x340 bounds, 17 editable text fields and six divider lines. Edge verified preview and insertion, italic compartment headings, independent Block name/constraint/operation edits, source search and JSON persistence. Rows are fields on one node; source stack reflow remains open. Actor follows.
+
+SysML Blocks local checkpoint after 3c0041a5, editor d114c42c27b2. Restored both Actor entries at pinned 30x60 and 160x80 bounds, using the pinned UML Actor renderer geometry and a rectangular stereotype with an independently editable bold name. Edge verified previews, insertion, the external stick-figure caption, both label editors, source search and JSON round trip. ValueType follows.
+
+SysML Blocks local ValueType checkpoint, editor 833be2fbfdbb. Restored pinned 200x180 geometry, three 0.25-unit dividers and nine editable fields. Edge verified preview, insertion, default styles, edits to name, operation, unit and additional text, source search and JSON persistence. Rows are fields on one node and source stack reflow remains open. Enumeration follows.
+
+SysML Blocks local Enumeration checkpoint, editor ba5495ca5c50. Restored pinned 200x80 geometry, bold name, 0.25-unit divider and two editable literals. Edge verified preview, catalog order, insertion, name and literal edits, source search and JSON persistence. Row stack reflow remains open. Abstract Definition follows.
+
+SysML Blocks local Abstract Definition checkpoint, editor ff69ae83cf37. Restored all three pinned 80x40 variants in order, with a bold italic Name and editable marker above or below where applicable. Edge verified previews, placement, editing, tag search and JSON round trip. The source HTML paragraph wrapping remains open. Stereotype Property Compartment follows.
+
+SysML Blocks local Stereotype Property Compartment checkpoint, editor 083208671a21. Restored the pinned 200x80 entry with four editable text fields, the bold name and the compartment separator. Edge verified source order, preview, insertion, independent edits, search and JSON persistence. SVG rows approximate the source HTML paragraph and rule spacing. Namespace Compartment follows.
+
+SysML Blocks local Namespace Compartment checkpoint, editor a80d602dfd82. Restored the pinned 300x120 parent, two editable native child blocks at the source offsets and a native composition with editable part and multiplicities. Edge verified catalog order, preview, child containment, heading and child edits, multiplicity edits, search, JSON persistence and the Block Definition Diagram regression. SVG heading spacing approximates source HTML. The next pinned Block variant follows.
+
+SysML Blocks local namespace Block checkpoint, editor 5c22bb614b78. Restored the second pinned Block entry at 250x80 with its bold name, italic namespace heading, divider and editable namespace text. Edge verified order, preview, insertion, all three edits, distinct search results and JSON persistence. The source's child stack reflow remains open. Structure Compartment follows.
+
+SysML Blocks local Structure Compartment checkpoint, editor 7ac3f146f3ba. Restored the pinned 300x120 parent, two editable child blocks and a plain connector with editable c1:, e1 and 1 labels. Edge verified order, preview, insertion, containment, edits, search, JSON persistence and Block Definition Diagram compatibility. Heading spacing approximates the source HTML. The second Relation follows.
+
+SysML Blocks local orthogonal Relation checkpoint, editor 21e8499b939e. Decoded the pinned 160-unit unmarked connector with c1 centered above and 1 above/e1 below the target. Edge verified catalog order, both Relation previews, free and attached placement, routing mode, label edits, search and JSON persistence. Exact orthogonal elbow geometry remains unverified. Unit follows.
+
+SysML Blocks local Unit checkpoint, editor 3aed6e1b0fb6. Restored both pinned Unit variants at 200x60 and 200x80 with editable name, stereotype and quantity kind, plus the second variant's divider and editable additional text. Edge verified order, previews, placement, edits, search and JSON persistence. HTML paragraph spacing and stack reflow remain open. Quantity Kind follows.
+
+SysML Blocks local Quantity Kind checkpoint, editor a3062f6cb2c4. Restored the 200x60 pinned vertex with independently editable stereotype and bold name. Edge verified palette order, preview, insertion, edits, search and JSON persistence. HTML paragraph spacing remains approximate. Instance Specification follows.
+
+SysML Blocks local Instance Specification checkpoint, editor 252f024ff1ed. Restored the first two pinned entries: the 70x30 instance and 280x30 pair of editable instances with a native orthogonal association and editable A1 and p3 labels. Edge verified source order, formatting, insertion, edits, search and JSON persistence. Exact source HTML wrapping and elbow geometry remain unverified. The next Relation follows.
+
+SysML Blocks local instance Relation checkpoint, editor 94fb89b9fb27. Restored the decoded standalone 160-unit orthogonal Relation with an open target arrow and independently editable A1 and p3 labels. Edge verified order, preview, free and attached placement, label edits, all three Relation search results and JSON persistence. Exact elbow geometry remains unverified. The next Instance Specification follows.
+
+SysML Blocks local value-bearing Instance Specification checkpoint, editor 7100d8af24a2. Restored the pinned 120x60 vertex with an underlined instance label and a separate editable value. Edge verified catalog position, preview, placement, both edits, search and JSON persistence. Source HTML paragraph spacing remains approximate. The nested Instance Specification follows.
+
+SysML Blocks local nested Instance Specification checkpoint, editor 732a4735db52. Restored the pinned 200x180 composition with three native nodes and two levels of containment. Edge verified order, underlined captions, divider, source bounds, edits, search and JSON persistence. HTML wrapping and automatic stack reflow remain open. The next Instance Specification follows.
+
+SysML Blocks local property-bearing Instance Specification checkpoint, editor e692cdc7c1d0. Used the pinned 200x160 cell bounds, underlined instance, divider and initially blank editable properties field. Edge verified order, preview, bounds, both edits, search and JSON persistence. Automatic stack reflow remains open. Dependency follows.
+
+SysML Blocks local Dependency checkpoint, editor 1b72b3f97d20. Restored the pinned 160-unit straight dashed connector, open target arrow and multiline caption. Edge verified catalog order, preview, free and attached insertion, label edits, search and JSON persistence. Reference Association follows.
+
+SysML Blocks local Reference Association checkpoint, editor 1c110295a436. Restored both pinned 250-unit orthogonal variants, one with an open target arrow and one unmarked. Edge verified order, preview, target label offset, native free insertion, label editing, search and JSON persistence. Attached routing geometry remains unverified. Part Association follows.
+
+SysML Blocks local Part and Shared Association checkpoint, editor 69641349625d. Restored all four pinned 250-unit variants in catalog order with filled or hollow source diamonds, optional open target arrow and editable labels at the source offsets. Edge verified previews, free placement, edits, Part Association search and JSON persistence. Attached elbow geometry was outside this check. Multibranch Part Association follows.
+
+SysML Blocks local Multibranch Part Association checkpoint, editor c685e7bb3de6. Restored the 4-unit junction, three native branches, left filled diamond, pinned lower elbow and editable branch labels. Edge verified position, preview, insertion, elbow geometry, label edits, search and JSON persistence. Moving endpoints scales the elbow proportionally. Multibranch Shared Association follows if present in the pinned order.
+
+SysML Blocks local Multibranch Shared Association checkpoint, editor 182a646ea9cc. Restored the pinned hollow left diamond, three editable branches and shared 4-unit junction. Edge verified palette order, both diamond fills, preview, bend, insertion, branch label edits, search and JSON persistence. Moving endpoints scales the elbow proportionally. Generalization follows.
+
+SysML Blocks local Generalization checkpoint, editor 7ad6f03e2f01. Restored the pinned 160-unit straight connector with a hollow triangular target marker. Edge verified order, preview, free and attached insertion, search and JSON persistence. Multibranch Generalization follows.
+
+SysML Blocks local Multibranch Generalization checkpoint, editor 1c63e356a3c2. Restored the pinned 4-unit junction, hollow triangle above and two lower elbow branches. Edge verified order, preview, native insertion, elbow geometry, endpoint editor, search and JSON persistence. Elbow guides scale proportionally when endpoints move. Generalization Set follows.
+
+SysML Blocks local Generalization Set checkpoint, editor 9a2737e2fe88. Restored the two pinned variants in order, with native edges and editable disjoint and overlapping constraints. Edge verified previews, topology, edits, search and JSON persistence. Crossing constraint and vertical edges use independent endpoints.
