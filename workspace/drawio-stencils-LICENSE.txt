@@ -343,3 +343,5 @@ BPMN alternate choreographies stencil artwork from the pinned draw.io bundle, JG
 BPMN participants stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN Events stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN Gateways stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
