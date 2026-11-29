@@ -1215,6 +1215,8 @@ const sapAI=registerSapIcons('AI',[
  ["SAP HANA Cloud","SAP_HANA_Cloud"],
  ["Business Entity Recognition","Business_Entity_Recognition"]
 ]);
+const sapAITags=["sap btp service icons ai artificial intelligence data attribute recommendation","sap btp service icons ai artificial intelligence document information extraction","sap btp service icons ai artificial intelligence personalized recommendation","sap btp service icons ai artificial intelligence translation hub","sap btp service icons ai artificial intelligence sap digital assistant","sap btp service icons ai artificial intelligence ai core artificial intelligence","sap btp service icons ai artificial intelligence invoice object recommendation","sap btp service icons ai artificial intelligence ai launchpad artificial intelligence","sap btp service icons ai artificial intelligence document grounding","sap btp service icons ai artificial intelligence service ticket intelligence","sap btp service icons ai artificial intelligence hana cloud","sap btp service icons ai artificial intelligence business entity recognition"];
+sapAI.forEach((kind,index)=>{libraryImageEntries.get(kind).tags=sapAITags[index];});
 
 const sapBtpSaas=registerSapIcons('BTP SaaS',[
  ["Intelligent Situation Automation","Intelligent_Situation_Automation"],
