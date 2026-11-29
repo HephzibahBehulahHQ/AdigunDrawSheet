@@ -447,7 +447,7 @@ const libraryImageEntries=new Map();
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
-  libraryImageEntries.set(key,{name,url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
+  libraryImageEntries.set(key,{name,computer:category==='Computer',url:diagramAssetBase+'clip_art/'+folder+'/'+encodeURIComponent(file)+'_128x128.png'});
   return key;
  });
  return ['Clipart / '+category,keys];
@@ -3463,12 +3463,12 @@ async function insertLibraryShape(kind,point){
   const response=await fetch(clipart.url,{signal:AbortSignal.timeout(10000)});
   if(!response.ok)throw new Error('The image could not be loaded.');
   const blob=await response.blob();
-  const image=await makeDiagramImage(blob,clipart.svg===true);
+  const image=await makeDiagramImage(blob,clipart.svg===true,clipart.computer===true);
   if(pages[page]!==destination)return;
   const width=clipart.width??image.width,height=clipart.height??image.height;
   const ratio=Math.max(120/Math.max(width,height),44/Math.min(width,height));
   insert(kind,point?.x,point?.y,{
-   name:clipart.name,image:image.data,width:width*ratio,height:height*ratio,aspectLocked:true,
+   name:clipart.computer?'':clipart.name,image:image.data,width:width*ratio,height:height*ratio,aspectLocked:true,
   },point);
  }catch{
   if(pages[page]===destination&&!$('dialog').open)dialog('Shape Library',[make('p','The image could not be loaded. Try again.')]);
@@ -3714,7 +3714,7 @@ function shapeLabel(node,sx,sy,preview=false){
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
  const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+8+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
- const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||miscImages[node.kind]?.outside)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
+ const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.computer)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
@@ -4364,7 +4364,11 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64});
- if(n.image)g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
+ if(n.image){
+  g.append(svg('image',{width:160,height:64,href:n.image,preserveAspectRatio:'none',opacity:(n.opacity??100)/100}));
+  const asset=libraryImageEntries.get(n.kind);
+  if(asset?.computer&&n.name&&n.name!==asset.name)g.append(shapeLabel(n,sx,sy));
+ }else if(n.table)g.append(androidSelection.has(n.kind)?drawAndroidSelection(n,style):drawTable(n,style));else g.append(outline,shapeLabel(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
@@ -5152,13 +5156,22 @@ const imageTypes=['image/png','image/jpeg','image/webp'];
 function diagramImage(value){
  return typeof value==='string'&&value.length<=850000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
-async function makeDiagramImage(file,allowLibrarySvg=false){
+async function makeDiagramImage(file,allowLibrarySvg=false,preservePng=false){
  if((!imageTypes.includes(file.type)&&!(allowLibrarySvg&&file.type==='image/svg+xml'))||file.size>5_000_000)throw new Error('Choose a PNG, JPEG, or WebP image under 5 MB.');
  const source=URL.createObjectURL(file);
  try{
   const image=new Image();image.src=source;await image.decode();
   const width=image.naturalWidth,height=image.naturalHeight;
   if(!width||!height||width*height>36_000_000)throw new Error('The image dimensions are too large.');
+  if(preservePng&&file.type==='image/png'&&file.size<600000){
+   const data=await new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=()=>resolve(reader.result);
+    reader.onerror=()=>reject(reader.error);
+    reader.readAsDataURL(file);
+   });
+   if(diagramImage(data))return {data,width,height};
+  }
   const scaled=make('canvas'),context=scaled.getContext('2d');
   if(!context)throw new Error('Image drawing is unavailable.');
   let limit=1400;
