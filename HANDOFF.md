@@ -928,3 +928,5 @@ SysML Activities local Initial Node checkpoint, editor bc7a72b8c608. Restored th
 SysML Activities local Join Node checkpoint, editor 5892bdd8bb67. Restored the decoded 4x80 bar, four incoming open arrows and one outgoing open arrow with pinned 3-unit strokes. Edge verified order, previews, insertion, anchor positions, join constraint editing, search and JSON persistence. Exact elbow routing after moving endpoints remains open. Is Control follows.
 
 SysML Activities local Is Control checkpoint, editor e70f775d1700. Restored the decoded rounded action, two tabs, native incoming and outgoing connectors, and editable control captions. Edge verified order, preview, attachment points, editing, search and JSON persistence. Shared branch insertion now uses explicit template geometry.
+
+SysML Activities local Is Stream checkpoint, editor f293e9d4c6ff. Restored both decoded action variants in source order, with unfilled tabs and editable stream captions on the first, and filled tabs and unlabeled connectors on the second. Edge verified previews, port fill, native branches, caption edits, search and JSON persistence. The Is Stream activity frame follows.
