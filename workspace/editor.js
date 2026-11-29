@@ -3848,6 +3848,17 @@ for(const [kind,template] of sapWorkzoneTemplates){
   attachablePaletteConnectors[edge.kind]=type;
  }
 }
+const sapTextElements=new Map([
+ ["SAP Text: Big Title (L0)",{"label":"Big Title (L0)","width":120,"height":30,"autosize":true,"points":[],"text":{"Font":"Arial","Size":16,"Bold":true,"Alignment":"Left","Vertical":"Middle","Font Color":"#1d2d3e","Word Wrap":false}}],
+ ["SAP Text: Big Name",{"label":"Big Name","width":100,"height":30,"autosize":true,"points":[[0,0.5],[0.5,0],[0.5,1],[1,0.5]],"text":{"Font":"Arial","Size":16,"Bold":true,"Alignment":"Center","Vertical":"Middle","Font Color":"#1D2D3E","Word Wrap":false}}],
+ ["SAP Text: Medium Title",{"label":"Medium Title","width":110,"height":30,"autosize":true,"points":[],"text":{"Font":"Arial","Size":14,"Bold":true,"Alignment":"Left","Vertical":"Middle","Font Color":"#1d2d3e","Word Wrap":false}}],
+ ["SAP Text: Service Name",{"label":"Service Name","width":130,"height":30,"autosize":false,"points":[[0,0],[0,0.25],[0,0.5],[0,0.75],[0,1],[0.25,0],[0.25,1],[0.5,0],[0.5,1],[0.75,0],[0.75,1],[1,0],[1,0.25],[1,0.5],[1,0.75],[1,1]],"text":{"Font":"Arial","Size":14,"Bold":true,"Alignment":"Center","Vertical":"Top","Font Color":"#1d2d3e","Word Wrap":true}}],
+ ["SAP Text: Long text",{"label":"Long text","width":70,"height":30,"autosize":true,"points":[],"text":{"Font":"Arial","Size":12,"Bold":false,"Alignment":"Left","Vertical":"Middle","Font Color":"#1D2D3E","Word Wrap":false}}],
+ ["SAP Text: Name",{"label":"Name","width":60,"height":30,"autosize":true,"points":[[0,0.5],[0.5,0],[0.5,1],[1,0.5]],"text":{"Font":"Arial","Size":12,"Bold":false,"Alignment":"Center","Vertical":"Middle","Font Color":"#1D2D3E","Word Wrap":false}}],
+ ["SAP Text: Small descriptive Text",{"label":"Small descriptive Text","width":120,"height":30,"autosize":true,"points":[],"text":{"Font":"Arial","Size":10,"Bold":false,"Alignment":"Left","Vertical":"Middle","Font Color":"#556B82","Word Wrap":false}}],
+ ["SAP Text: Label",{"label":"Label","width":50,"height":30,"autosize":true,"points":[[0,0.5],[0.5,0],[0.5,1],[1,0.5]],"text":{"Font":"Arial","Size":10,"Bold":false,"Alignment":"Center","Vertical":"Middle","Font Color":"#556B82","Word Wrap":false}}],
+ ["SAP Text: Diagram Title",{"label":"Diagram Title","width":120,"height":30,"autosize":true,"points":[],"text":{"Font":"Arial","Size":16,"Bold":true,"Alignment":"Left","Vertical":"Middle","Font Color":"#0070f2","Word Wrap":false}}]
+]);
 const libraryShapes={
  'SAP / Build Workzone':[sapWorkzoneFrame,...sapWorkzoneTemplates.keys()],
  'IBM / Boxes':[...ibmBoxes.keys()],
@@ -4021,6 +4032,7 @@ const libraryShapes={
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
  'SAP / Area Shapes':sapAreaPalette,
  'SAP / Semantic Accent':sapSemanticAccentPalette,
+ 'SAP / Text Elements':[...sapTextElements.keys()],
  'SAP / Default Shapes':sapAreaPalette.slice(0,20),
  'SAP / Numbers':[...sapNumbers.keys()],
  'SAP / Brand Names':[...sapBrandText.keys(),...sapBrandLogos.keys()],
@@ -5826,6 +5838,7 @@ function drawAws18Arrow(arrow,style,width=100,height=12){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ if(sapTextElements.has(kind))return svg('rect',{width:160,height:64,fill:'transparent'});
  const box=ibmBoxes.get(kind);
  if(box){
   const group=svg('g',{});
@@ -6868,6 +6881,14 @@ function workzonePreview(template){
  return preview;
 }
 function stencilPreview(shape){
+ const sapText=sapTextElements.get(shape);
+ if(sapText){
+  const {label,width,height,text}=sapText;
+  const preview=svg('svg',{viewBox:'0 0 '+width+' '+height,'aria-hidden':'true'});
+  const scaled=svg('g',{transform:'scale('+width/160+' '+height/64+')'});
+  scaled.append(shapeLabel({kind:shape,name:label,width,height,text},width/160,height/64,true));
+  preview.append(scaled);return preview;
+ }
  const workzone=sapWorkzoneTemplates.get(shape);
  if(workzone)return workzonePreview(workzone);
  const busIndex=network2018Rings.indexOf(shape);
@@ -7795,6 +7816,12 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ const sapText=sapTextElements.get(kind);
+ if(sapText){
+  const {label,width,height,text}=sapText;
+  insert(kind,point?.x,point?.y,{name:label,width,height,fillEnabled:false,lineEnabled:false,text:{...text}},point);
+  return;
+ }
  const workzone=sapWorkzoneTemplates.get(kind);
  if(workzone){
   checkpoint();
@@ -8909,7 +8936,7 @@ function editLabel(index){
  const apply=()=>{
   if(input.value!==node.name){
    checkpoint();node.name=input.value;
-   if(node.kind==='Autosize Text'||node.kind==='Text'){
+   if(node.kind==='Autosize Text'||node.kind==='Text'||sapTextElements.get(node.kind)?.autosize){
     const lines=node.name.split('\n'),size=node.text?.Size??12;
     const context=make('canvas').getContext('2d');
     context.font=(node.text?.Bold?'bold ':'')+size+'px '+(node.text?.Font==='System'||!node.text?.Font?'system-ui':node.text.Font);
@@ -8973,7 +9000,7 @@ function closestLibraryAnchor(node,target){
  const basic=basicStencils.get(node.kind);
  const arrow=arrowStencils.get(node.kind);
  const flowchart=flowchartStencils.get(node.kind);
- const points=gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
+ const points=sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
@@ -9282,7 +9309,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(i===selected){
   const frame=svg('g',{class:'selection-handles'});
   frame.append(svg('rect',{x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
-  for(const [cx,cy,hx,hy] of (['Autosize Text','Waypoint'].includes(n.kind)?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
+  for(const [cx,cy,hx,hy] of ((['Autosize Text','Waypoint'].includes(n.kind)||sapTextElements.get(n.kind)?.autosize)?[]:[[-5,-5,-1,-1],[80,-5,0,-1],[165,-5,1,-1],[-5,32,-1,0],[165,32,1,0],[-5,69,-1,1],[80,69,0,1],[165,69,1,1]])){
    const handle=svg('circle',{cx,cy,r:5,fill:'#22c55e',stroke:'#0b1220',class:'resize-handle','data-edge':hx+','+hy});
    handle.style.cursor=hx&&hy?(hx===hy?'nwse-resize':'nesw-resize'):hx?'ew-resize':'ns-resize';
    handle.onpointerdown=e=>beginTransform(e,n,'resize',hx*(n.flipX?-1:1),hy*(n.flipY?-1:1));
