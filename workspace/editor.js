@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const ibmAnalyticsStencils=ibmAnalyticsArtwork.map(([id,name,tags,width,height,points,image])=>{
+ const kind='IBM / Analytics: '+id;
+ libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  label:'',ellipsePerimeter:true,captionStyle:{Size:12,'Font Color':'#4277BB'}});
+ return kind;
+});
 const gcpManagementToolsIconsStencils=gcpManagementToolsIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / Management Tools"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3364,6 +3370,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'IBM / Analytics':ibmAnalyticsStencils,
  'GCP Icons / Management Tools':gcpManagementToolsIconsStencils,
  'GCP Icons / Generic':gcpGenericIconsStencils,
  'GCP Icons / Expanded Product Card Icons':gcpExpandedCardIconsStencils,
@@ -7797,6 +7804,13 @@ function editLabel(index){
  dialog('Edit Text',[input,button('Apply',apply)]);input.focus();input.select();
 }
 function closestLibraryAnchor(node,target){
+ if(libraryImageEntries.get(node.kind)?.ellipsePerimeter){
+  const rx=(node.width??160)/2,ry=(node.height??64)/2,cx=node.x+rx,cy=node.y+ry;
+  const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+  const scale=Math.hypot((dx*cos+dy*sin)/rx,(-dx*sin+dy*cos)/ry);
+  return scale?[cx+dx/scale,cy+dy/scale]:null;
+ }
  if(node.kind==='Sort'){
   const width=node.width??80,height=node.height??80;
   const cx=node.x+width/2,cy=node.y+height/2;
