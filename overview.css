@@ -1,0 +1,42 @@
+:root{color-scheme:dark;font:16px system-ui,sans-serif;background:#070912;color:#eef4ff}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+a{color:#8ff8ec;text-decoration:none}
+a:focus-visible{outline:2px solid #9cfdf5;outline-offset:5px}
+#starfield{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+#overview{position:relative;isolation:isolate;background:radial-gradient(ellipse at 78% 27%,#211441 0,transparent 47%),radial-gradient(ellipse at 4% 0,#092935,transparent 42%)}
+.nav,main,footer{width:min(1200px,calc(100% - 48px));margin:auto}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:24px 0;border-bottom:1px solid #a0b4e126}
+.brand{color:#fff;font-size:1.15rem;font-weight:750}.brand span{color:#91efe8}.brand small{display:block;color:#a9b6ce;font-size:.7rem;font-weight:500}
+.pill{display:inline-flex;gap:.7rem;align-items:center;border:1px solid #6eeed760;border-radius:999px;padding:.7rem 1rem;background:#10333290;font-weight:700;white-space:nowrap}
+.pill:hover{background:#1c4f50}.primary{background:#8ff8ec;color:#081c25;padding:1rem 1.4rem}.primary:hover{background:#b4fff6}
+.hero{display:grid;grid-template-columns:1fr 1fr;gap:clamp(24px,5vw,80px);align-items:center;padding:clamp(55px,9vw,130px) 0}
+.eyebrow,.trace-node small{font:700 .69rem ui-monospace,monospace;letter-spacing:.14em;color:#8ff8ec}
+h1{font-size:clamp(3rem,7vw,6.6rem);letter-spacing:-.075em;line-height:.94;margin:.6rem 0 1.4rem}
+h1 em{color:#bba2ff;font-style:normal}
+p{color:#bbc8de;line-height:1.65}.intro{max-width:43ch;margin-bottom:2rem}
+.preview,.cards article{margin:0;border:1px solid #839acb40;border-radius:20px;background:#131a2cd9;box-shadow:0 15px 65px #080a1b81}
+.preview{overflow:hidden}.preview figcaption,.preview>a{display:flex;justify-content:space-between;gap:12px;padding:16px 20px;font-size:.85rem}.signal{color:#a7eedf}.preview>a{border-top:1px solid #839acb40}
+.trace{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;padding:28px 24px;background-image:linear-gradient(#647bb51a 1px,transparent 1px),linear-gradient(90deg,#647bb51a 1px,transparent 1px);background-size:20px 20px}
+.trace-node{position:relative;padding:15px;border:1px solid #79adba77;border-radius:12px;background:#101d31;box-shadow:0 0 24px #72f8e521;font-weight:750;animation:pulse 6s infinite}
+.trace-node small{display:block;margin-bottom:8px}.trace-node:nth-child(3){animation-delay:1.5s}.trace-node:nth-child(4){animation-delay:3s}.trace-node:nth-child(5){animation-delay:4.5s}
+.trace-track{position:absolute;inset:25% 25%;border:1px dashed #86e6ef70}
+@keyframes pulse{0%,30%,100%{border-color:#79adba77}10%{border-color:#9bfff4;box-shadow:0 0 24px #72f8e577}}
+.guide{padding-bottom:64px}.guide h2{font-size:clamp(1.8rem,4vw,3rem);letter-spacing:-.05em}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards article{padding:24px;display:flex;flex-direction:column}.cards h3{margin:0}.cards a{font-weight:650;margin-top:auto}
+footer{padding:20px 0;border-top:1px solid #a0b4e126;color:#a9b6ce;font-size:.85rem}
+body.studio-open{overflow:hidden}
+#studio{display:grid;grid-template-rows:38px minmax(0,1fr);width:100vw;height:100vh;height:100dvh;overflow:hidden}
+.studio-bar{display:flex;justify-content:space-between;align-items:center;padding:0 14px;background:#101625;border-bottom:1px solid #83a1ce3d;font-size:.8rem}
+#frames,iframe{width:100%;height:100%;min-height:0}iframe{display:block;border:0}
+@media(max-width:750px){.hero,.cards{grid-template-columns:1fr}.hero{padding:55px 0}.nav,main,footer{width:calc(100% - 32px)}}
+@media(max-width:420px){.preview figcaption{flex-direction:column}.trace{padding:20px 14px;gap:12px}.trace-node{padding:12px 9px}.nav .pill{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+@media(prefers-reduced-motion:no-preference){.cards article{transition:transform .2s,border-color .2s}.cards article:hover{transform:translateY(-4px);border-color:#8ff8ec80}}
+@media(prefers-reduced-motion:no-preference){
+  .guide article.reveal-pending{opacity:0;transform:translateY(16px)}
+  .guide article{transition:opacity .45s,transform .45s,border-color .2s}
+  #studio:not([hidden]) #frames{animation:arrive .22s ease-out}
+}
+@keyframes arrive{from{opacity:.6}to{opacity:1}}
