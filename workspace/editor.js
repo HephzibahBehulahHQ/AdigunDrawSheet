@@ -2973,7 +2973,8 @@ function registerAws17Stencils(menu,rows){
 }
 const aws17AnalyticsStencils=registerAws17Stencils('Analytics',aws17AnalyticsArtwork);
 const aws17ApplicationServicesStencils=registerAws17Stencils('Application Services',aws17ApplicationServicesArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils]);
+const aws17ArtificialIntelligenceStencils=registerAws17Stencils('Artificial Intelligence',aws17ArtificialIntelligenceArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -2988,6 +2989,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Artificial Intelligence':[...aws17ArtificialIntelligenceStencils.keys()],
  'AWS17 / Application Services':[...aws17ApplicationServicesStencils.keys()],
  'AWS17 / Analytics':[...aws17AnalyticsStencils.keys()],
  'Allied Telesis / Wireless':alliedTelesisWireless,
