@@ -3750,7 +3750,7 @@ const bpmnGeneralGroup='BPMN 2.0 General: Group';
 const bpmnTasks=new Map([...bpmnTaskArtwork,...bpmnTypedTaskArtwork,...bpmnSubprocessTaskArtwork,...bpmnEventSubprocessArtwork,...bpmnCallActivityArtwork].map((entry,index,rows)=>[
  'BPMN 2.0 Tasks: '+entry.name+(rows.some(row=>row!==entry&&row.name===entry.name)?(entry.task.markers.includes('subprocess')?' (with subprocess)':' (task)'):''),entry,
 ]));
-const bpmnChoreographies=new Map([...bpmnChoreographyTaskArtwork,...bpmnSubChoreographyArtwork].map(entry=>['BPMN 2.0 Choreographies: '+entry.name,entry]));
+const bpmnChoreographies=new Map([...bpmnChoreographyTaskArtwork,...bpmnSubChoreographyArtwork,...bpmnCallChoreographyArtwork].map(entry=>['BPMN 2.0 Choreographies: '+entry.name,entry]));
 const networkVectorStencils=new Map([...bpmnChoreographies,...bpmnTasks,[bpmnGeneralGroup,bpmnGeneralGroupArtwork],...bpmnPoolLaneStencils,[bpmnGeneralAnnotation,bpmnGeneralAnnotationArtwork],...bpmnConversations,...bpmnGeneralLanes,...bpmnGeneralBasic,...bpmnGeneralData,...([...archimate2Palette].filter(([,entry])=>!entry.edge)),...archimate3Implementation,...archimate3Technology,...archimate3Application,...archimate3Business,...archimate3Strategy,...archimate3Motivation,...archimate3Generic,...archimate4Implementation,...archimate4Technology,...archimate4Application,...archimate4Business,...archimate4Strategy,...archimate4Motivation,...archimate4Common,...veeam3d,...veeamStorage,...veeamStates,...veeamSoftware,...veeamProducts,...veeamGeneral,...veeamFeatures,...veeamDataCenter,...rackOracle,...rackIbm,...rackArubaSwitches,...rackArubaSecurity,...rackArubaGateways,...rackHp,...rackF5,...rackDell,...rackCisco,...rackApc,...rackGeneral,...openStackRed,...openStackGreen,...openStackGrey,...openStackBlue,...officeUsers,...officeSites,...officeServices,...officeServers,...officeSecurity,...officeDevices,...officeDatabases,...officeConcepts,...officeCommunications,...officeClouds,...network2018Stencils,...network2025Stencils,...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils,...gcpCoreProductsStencils,...gcpGeneralIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
@@ -5840,17 +5840,23 @@ function drawBpmnTask(icon,style,data,dimensions){
 }
 function drawBpmnChoreography(icon,style,data,dimensions){
  const width=dimensions?.width??icon.width,height=dimensions?.height??icon.height;
- const {top,bottom,radius,markers,expanded}=icon.choreography,lower=height-bottom,arc=Math.min(radius,top,bottom,width/2);
+ const {top,bottom,radius,markers,expanded,borderWeight=1}=icon.choreography,lower=height-bottom,arc=Math.min(radius,top,bottom,width/2);
  const defaults=new Map(icon.fields),values=new Map(data);
  const value=key=>values.get(key)??defaults.get(key);
  const paint=key=>/^(?:#[0-9a-f]{6}|none)$/i.test(value(key))?value(key):defaults.get(key);
  const line=paint('Line color'),body=paint('Activity fill');
  const surface=svg('svg',{width:160,height:64,viewBox:'0 0 '+width+' '+height,preserveAspectRatio:'none',opacity:style.opacity??1});
+ if(!top&&!bottom){
+  surface.append(svg('rect',{width,height,rx:Math.min(radius,width/2,height/2),fill:body,stroke:line}));
+  const label=svg('text',{x:width/2,y:height/2,'font-size':12,'text-anchor':'middle','dominant-baseline':'central',fill:'#000000'});
+  label.textContent=value('Activity');surface.append(label);return surface;
+ }
  const upperPath='M0 '+top+'V'+arc+'Q0 0 '+arc+' 0H'+(width-arc)+'Q'+width+' 0 '+width+' '+arc+'V'+top+'Z';
  const lowerPath='M0 '+lower+'H'+width+'V'+(height-arc)+'Q'+width+' '+height+' '+(width-arc)+' '+height+'H'+arc+'Q0 '+height+' 0 '+(height-arc)+'Z';
  surface.append(svg('path',{d:upperPath,fill:paint('Top fill'),stroke:line}),
   svg('rect',{y:top,width,height:Math.max(0,lower-top),fill:body,stroke:line}),
   svg('path',{d:lowerPath,fill:paint('Bottom fill'),stroke:line}));
+ if(borderWeight>1)surface.append(svg('rect',{width,height,rx:arc,ry:arc,fill:'none',stroke:line,'stroke-width':borderWeight}));
  for(const [key,center] of [['Top participant',top/2],['Activity',(top+lower)/2],['Bottom participant',lower+bottom/2]]){
   const label=svg('text',{x:width/2,y:center,'font-size':12,'text-anchor':'middle','dominant-baseline':'central',fill:'#000000'});
   if(expanded&&key==='Activity'){label.setAttribute('x',5);label.setAttribute('y',top+8);label.setAttribute('text-anchor','start');}

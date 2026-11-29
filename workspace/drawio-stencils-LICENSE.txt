@@ -335,3 +335,5 @@ BPMN call activities stencil artwork from the pinned draw.io bundle, JGraph Hold
 BPMN choreography tasks stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN sub-choreographies stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN call choreographies stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
