@@ -2991,7 +2991,8 @@ const aws17InternetOfThingsStencils=registerAws17Stencils('Internet of Things',a
 const aws17ManagementToolsStencils=registerAws17Stencils('Management Tools',aws17ManagementToolsArtwork);
 const aws17MessagingStencils=registerAws17Stencils('Messaging',aws17MessagingArtwork);
 const aws17MigrationStencils=registerAws17Stencils('Migration',aws17MigrationArtwork);
-const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils,...aws17MigrationStencils]);
+const aws17MobileServicesStencils=registerAws17Stencils('Mobile Services',aws17MobileServicesArtwork);
+const aws17Stencils=new Map([...aws17AnalyticsStencils,...aws17ApplicationServicesStencils,...aws17ArtificialIntelligenceStencils,...aws17BusinessProductivityStencils,...aws17ComputeStencils,...aws17ContactCenterStencils,...aws17DatabaseStencils,...aws17DesktopAndAppStreamingStencils,...aws17DeveloperToolsStencils,...aws17GameDevelopmentStencils,...aws17GeneralStencils,...aws17GroupBadges,...aws17InternetOfThingsStencils,...aws17ManagementToolsStencils,...aws17MessagingStencils,...aws17MigrationStencils,...aws17MobileServicesStencils]);
 const aws17GroupFrames=new Map(aws17GroupsFrames.map(([id,name,width,height,top,fill,stroke,lineWidth,dash,badge])=>[
  'AWS17 / Groups: '+id,{name,width,height,top,fill,stroke,lineWidth,dash,badge},
 ]));
@@ -3014,6 +3015,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'AWS17 / Mobile Services':[...aws17MobileServicesStencils.keys()],
  'AWS17 / Migration':[...aws17MigrationStencils.keys()],
  'AWS17 / Messaging':[...aws17MessagingStencils.keys()],
  'AWS17 / Management Tools':[...aws17ManagementToolsStencils.keys()],
