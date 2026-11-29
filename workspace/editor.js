@@ -606,6 +606,7 @@ const atlassianPrimitiveData=[
  ["Tag link",60,20,"Tag link","#F0F2F5","none","#3384FF",11,false,true,true,"center"],
  ["Tooltip",65,20,"Tooltip","#172B4D","none","#ffffff",11,false,true,false,"center"],
 ];
+const atlassianBreadcrumb='Atlassian: Breadcrumb';
 const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align])=>[
  'Atlassian: '+name,{name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align},
 ]));
@@ -3521,10 +3522,10 @@ function stencilPreview(shape){
   el.append(fit);
   return el;
  }
- if(atlassian?.banner){
+ if(atlassian&&(atlassian.banner||shape===atlassianBreadcrumb)){
   const height=160*atlassian.height/atlassian.width;
   const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
-  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:12,Font:'Arial','Font Color':atlassian.color}};
+  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:12,Font:'Arial',Alignment:'Left','Font Color':atlassian.color}};
   fit.append(geometry(shape,{fill:atlassian.fill,stroke:'none'}),shapeLabel(node,node.width/160,node.height/64,true));
   el.append(fit);
   return el;
@@ -3976,10 +3977,11 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
-  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)?1:Math.max(1,28/Math.min(width,height));
+  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
   if(isAtlassianAvatar(name)||isAtlassianBadge(name))text['Word Wrap']=false;
   if(atlassian.banner){text.Left=19;text.Font='Arial';}
+  if(name===atlassianBreadcrumb)text.Font='Arial';
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
  }
@@ -4123,7 +4125,7 @@ function shapeLabel(node,sx,sy,preview=false){
  }
  const align=fmt.Alignment||'Center',vertical=fmt.Vertical||'Middle';
  const outside=node.kind==='Left Curly Brace'?-1:node.kind==='Right Curly Brace'?1:0;
- const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
+ const x=outside?80+outside*(width/2+4):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
  const y=['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow)?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
  const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
@@ -4140,7 +4142,15 @@ function shapeLabel(node,sx,sy,preview=false){
  }
  if(diagramComposites.has(node.kind)||node.kind.endsWith(' Gateway')||node.kind.endsWith(' Event')||['Initial State','Final State','Activation','Provided Interface','Required Interface'].includes(node.kind))label.style.display='none';
  const max=outside?Infinity:Math.max(5,Math.floor((width-16-(fmt.Left??0)-(fmt.Right??0))/(size*.58)));
- const lines=miscLabelLines(node).flatMap(line=>fmt['Word Wrap']===false?[line]:wrapLabel(line,max));
+ const lines=miscLabelLines(node).flatMap(line=>{
+  if(fmt['Word Wrap']===false)return [line];
+  if(node.kind===atlassianBreadcrumb&&line.length>max){
+   const context=make('canvas').getContext('2d');
+   context.font=(fmt.Bold?'bold ':'')+(fmt.Italic?'italic ':'')+size+'px '+label.getAttribute('font-family');
+   if(context.measureText(line).width<=width-4-(fmt.Left??0)-(fmt.Right??0))return [line];
+  }
+  return wrapLabel(line,max);
+ });
  if(node.kind==='Textbox'&&node.name.includes('\n')){
   const [heading,...paragraphs]=node.name.split('\n');
   const headingSize=size*2;
