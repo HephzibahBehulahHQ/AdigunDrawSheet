@@ -984,9 +984,93 @@ const androidSelection=new Map([
  ['Android: Checkboxes',{title:'Checkboxes',prefix:'Setting',radio:false}],
  ['Android: Radiobuttons',{title:'Radiobuttons',prefix:'Option',radio:true}],
 ]);
+// Android Keyboard artwork from the pinned android/android.xml stencil.
+const androidKeyboardArtwork=[
+ ["rect",0,0,174,100,0,"#000000","none"],
+ ["rect",29,78,13.5,19,2.5002,"#333333","none"],
+ ["path","M33.17 83.5A2.25 2.25 0 0 1 37.67 83.5L37.67 88A2.25 2.25 0 0 1 33.17 88Z","#ffffff","#ffffff"],
+ ["path","M31.67 87.28L31.67 87.78A3.75 3.75 0 0 0 39.17 87.78L39.17 87.28M35.42 91.53L35.42 94.78M33.17 94.78L37.67 94.78","none","#ffffff"],
+ ["rect",2,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",20,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",38,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",56,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",2,78,22,19,2.5004,"#333333","none"],
+ ["rect",150,78,22,19,2.5004,"#333333","none"],
+ ["rect",46.44,78,82.56,19,2.5004,"#999999","none"],
+ ["rect",73,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",90,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",107,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",124,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",141,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",158,3,13.5,19,2.5002,"#999999","none"],
+ ["rect",11,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",29,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",47,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",65,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",82,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",99,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",116,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",133,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",150,29,13.5,19,2.5002,"#999999","none"],
+ ["rect",150,53.5,22,19,2.5004,"#333333","none"],
+ ["rect",133,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",116,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",99,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",82,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",65,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",47,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",29,53.5,13.5,19,2.5002,"#999999","none"],
+ ["rect",2,53.5,22,19,2.5004,"#333333","none"],
+ ["path","M11 63L9 63L13 58L17 63L15 63L15 67L11 67ZM159 59L167 59L167 67L159 67L155 63Z","#ffffff","#ffffff"],
+ ["path","M161 61L165 65M165 61L161 65","none","#333333"],
+ ["rect",null,null,null,null,null,"none","#000000"],
+ ["text",8,13,10,"#ffffff","Q"],
+ ["text",27,13,10,"#ffffff","W"],
+ ["text",44,13,10,"#ffffff","E"],
+ ["text",62,13,10,"#ffffff","R"],
+ ["text",80,13,10,"#ffffff","T"],
+ ["text",97,13,10,"#ffffff","Y"],
+ ["text",114,13,10,"#ffffff","U"],
+ ["text",131,13,10,"#ffffff","I"],
+ ["text",147,13,10,"#ffffff","O"],
+ ["text",164,13,10,"#ffffff","P"],
+ ["text",17,38,10,"#ffffff","A"],
+ ["text",35,38,10,"#ffffff","S"],
+ ["text",53,38,10,"#ffffff","D"],
+ ["text",72,38,10,"#ffffff","F"],
+ ["text",88,38,10,"#ffffff","G"],
+ ["text",106,38,10,"#ffffff","H"],
+ ["text",122,38,10,"#ffffff","J"],
+ ["text",139,38,10,"#ffffff","K"],
+ ["text",156,38,10,"#ffffff","L"],
+ ["text",35,63,10,"#ffffff","Z"],
+ ["text",53,63,10,"#ffffff","X"],
+ ["text",72,63,10,"#ffffff","C"],
+ ["text",88,63,10,"#ffffff","V"],
+ ["text",106,63,10,"#ffffff","B"],
+ ["text",122,63,10,"#ffffff","N"],
+ ["text",139,63,10,"#ffffff","M"],
+ ["text",12,88,10,"#ffffff","123"],
+ ["rect",133,78,13.5,19,2.5002,"#333333","none"],
+ ["path","M156 85L156 90L153 87.5Z","#ffffff","#ffffff"],
+ ["path","M156 87.5L165 87.5L165 84","none","#ffffff"],
+ ["text",139,88,10,"#ffffff","."],
+ ["rect",null,null,null,null,null,"none","#000000"],
+ ["text",169,5,5,"#333333","0"],
+ ["text",151,5,5,"#333333","9"],
+ ["text",134,5,5,"#333333","8"],
+ ["text",117,5,5,"#333333","7"],
+ ["text",100,5,5,"#333333","6"],
+ ["text",83,5,5,"#333333","5"],
+ ["text",66,5,5,"#333333","4"],
+ ["text",48,5,5,"#333333","3"],
+ ["text",30,5,5,"#333333","2"],
+ ["text",12,5,5,"#333333","1"],
+ ["rect",9,69.5,8,1,0,"#000000","#000000"],
+];
 const androidWidgets=new Map([
- ['Android: Indeterminate Progress Bar',{width:149,height:18}],
- ['Android: Indeterminate Spinner',{width:60,height:60,aspectLocked:true}],
+ ['Android: Indeterminate Progress Bar',{width:149,height:5}],
+ ['Android: Indeterminate Spinner',{width:50,height:50}],
  ['Android: Keyboard',{width:185,height:100}],
 ]);
 const androidProgress=new Map([
@@ -2631,26 +2715,36 @@ function geometry(kind,style,chamfer,data,dimensions){
   return group;
  }
  if(androidWidgets.has(shape)){
-  const group=svg('g',{opacity:style.opacity??1});
+  const widget=androidWidgets.get(shape);
+  const width=dimensions?.width??widget.width,height=dimensions?.height??widget.height;
+  const group=svg('g',{class:'android-widget',opacity:style.opacity??1});
   group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
   if(shape==='Android: Indeterminate Progress Bar'){
-   group.append(svg('path',{d:'M3 32H157',stroke:'#586676','stroke-width':7}));
-   group.append(svg('path',{d:'M43 32H113',stroke:style.stroke,'stroke-width':10,'stroke-linecap':'round'}));
+   group.append(svg('path',{d:'M0 '+height/2+'H'+width*25/149+'M'+width*30/149+' '+height/2+'H'+width*95/149+'M'+width*100/149+' '+height/2+'H'+width,fill:'none',stroke:style.stroke??'#33b5e5','stroke-width':style['stroke-width']??1,transform:'scale('+160/width+' '+64/height+')'}));
   }else if(shape==='Android: Indeterminate Spinner'){
-   group.append(svg('ellipse',{cx:80,cy:32,rx:62,ry:25,fill:'none',stroke:'#586676','stroke-width':3}));
-   group.append(svg('path',{d:'M18 32A62 25 0 0 1 80 7',fill:'none',stroke:style.stroke,'stroke-width':4,'stroke-linecap':'round'}));
-  }else{
-   group.append(svg('rect',{x:1,y:1,width:158,height:62,rx:3,...style}));
-   for(const [row,keys] of ['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'].entries()){
-    const start=(160-keys.length*14)/2;
-    [...keys].forEach((key,index)=>{
-     const x=start+index*14,y=4+row*14;
-     group.append(svg('rect',{x,y,width:12,height:12,rx:2,fill:'#536478'}));
-     const letter=svg('text',{x:x+6,y:y+8.5,fill:'#ffffff','font-size':7,'text-anchor':'middle'});
-     letter.textContent=key;group.append(letter);
-    });
+   const defs=svg('defs',{});group.append(defs);
+   const layer=svg('g',{transform:'scale(1.6 .64)'});group.append(layer);
+   for(const [color,d] of [['#aaaaaa','M50 10A40 40 0 0 0 50 90V100A50 50 0 0 1 50 0Z'],['#ffffff','M50 10A40 40 0 0 1 50 90V100A50 50 0 0 0 50 0Z']]){
+    const id='android-spinner-'+(++keyboardGradientSequence);
+    const gradient=svg('linearGradient',{id,gradientUnits:'userSpaceOnUse',x1:0,y1:0,x2:0,y2:50});
+    gradient.append(svg('stop',{offset:0,'stop-color':color}),svg('stop',{offset:1,'stop-color':'#dddddd'}));
+    defs.append(gradient);layer.append(svg('path',{d,fill:'url(#'+id+')'}));
    }
-   group.append(svg('rect',{x:36,y:47,width:88,height:12,rx:2,fill:'#536478'}));
+  }else{
+   const layer=svg('g',{transform:'scale('+160/174+' .64)'});group.append(layer);
+   for(const [tag,...values] of androidKeyboardArtwork){
+    if(tag==='rect'){
+     const [x,y,width,height,rx,fill,stroke]=values;
+     layer.append(svg('rect',{x,y,width,height,rx,fill,stroke}));
+    }else if(tag==='path'){
+     const [d,fill,stroke]=values;
+     layer.append(svg('path',{d,fill,stroke}));
+    }else{
+     const [x,y,size,fill,value]=values;
+     const key=svg('text',{x,y,fill,'font-size':size,'font-family':'Arial','text-anchor':'middle','dominant-baseline':'central'});
+     key.textContent=value;layer.append(key);
+    }
+   }
   }
   return group;
  }
@@ -3121,6 +3215,15 @@ function decorateRelationEdge(group,path,relation){
  }
 }
 function stencilPreview(shape){
+ const widget=androidWidgets.get(shape);
+ if(widget){
+  const preview=svg('svg',{viewBox:'-4 -4 168 72','aria-hidden':'true'});
+  const ratio=Math.min(160/widget.width,64/widget.height);
+  const width=widget.width*ratio,height=widget.height*ratio;
+  const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
+  fit.append(geometry(shape,{}));preview.append(fit);
+  return preview;
+ }
  if(androidBadges.has(shape)){
   const preview=svg('svg',{viewBox:'-4 -4 72 72','aria-hidden':'true'});
   const fit=svg('g',{transform:'scale(.4 1)'});
@@ -3713,7 +3816,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...attributes};
  }
  const widget=androidWidgets.get(name);
- if(widget)attributes={...widget,name:'',stroke:'#33b5e5',fill:'#283647',...attributes};
+ if(widget)attributes={...widget,name:'',stroke:'#33b5e5',lineWidth:1,lineEnabled:name==='Android: Indeterminate Progress Bar',fillEnabled:false,...attributes};
  if(androidProgress.has(name))attributes={width:185,height:28,name:'',fill:'#33b5e5',stroke:'#33b5e5',...attributes};
  const quickscroll=androidQuickscroll.get(name);
  if(quickscroll)attributes={...quickscroll,name:'',fill:'#33b5e5',stroke:'#66d5f5',...attributes};
