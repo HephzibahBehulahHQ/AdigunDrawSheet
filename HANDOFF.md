@@ -1032,3 +1032,5 @@ SysML Allocations local Internal Block Diagram checkpoint, editor 37c53e4c4b96. 
 SysML Allocations local Activity Diagram checkpoint, editor 0288b736d480. Restored the pinned rounded activity and its editable name and allocatedTo fields. Edge verified order, geometry, connection points, resizing, edits, search and JSON persistence. Next is Activity Partition.
 
 SysML Allocations local Activity Partition checkpoint, editor e5c798440b81. Restored the pinned allocation frame and bold capsule at x65 y70 as independently editable sibling nodes. Edge verified order, geometry, independence, edits, search and JSON persistence. Next is General Allocation.
+
+SysML Allocations local closing checkpoint, editor 317ab3c97c77. Restored Allocation (General) with editable Client and Supplier and a native dashed allocation connector. Edge verified all seven entries in order, preview, attachment, movement, edits, search and JSON persistence. Next is SysML Requirements.
