@@ -646,6 +646,21 @@ const sapDataAnalytics=registerSapIcons('Data Analytics',[
  ["SAP Business Data Cloud","SAP_Business_Data_Cloud"]
 ]);
 
+const sapAI=registerSapIcons('AI',[
+ ["Data Attribute Recommendation","Data_Attribute_Recommendation"],
+ ["Document Information Extraction","Document_Information_Extraction"],
+ ["Personalized Recommendation","Personalized_Recommendation"],
+ ["SAP Translation Hub","SAP_Translation_Hub"],
+ ["SAP Digital Assistant","SAP_Digital_Assistant"],
+ ["SAP_AI_Core","SAP_AI_Core"],
+ ["Invoice Object Recommendation","Invoice_Object_Recommendation2"],
+ ["SAP AI Launchpad","SAP_AI_Launchpad"],
+ ["SAP Document Grounding","SAP_Document_Grounding"],
+ ["Service Ticket Intelligence","Service_Ticket_Intelligence2"],
+ ["SAP HANA Cloud","SAP_HANA_Cloud"],
+ ["Business Entity Recognition","Business_Entity_Recognition"]
+]);
+
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
@@ -2519,6 +2534,7 @@ const libraryShapes={
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
  'SAP / Data Analytics':sapDataAnalytics,
+ 'SAP / AI':sapAI,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
