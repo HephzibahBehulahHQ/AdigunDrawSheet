@@ -5180,7 +5180,15 @@ const sysmlRateConnector='SysML / Activities: Rate (Connector)';
 const sysmlRateConnectorSpec={name:'Rate',tags:'sysml activity rate',edge:true,width:160,height:0,routing:'Straight',
  previewBox:'-6 -4 172 59',style:{endArrow:'open',endSize:'12'},
  labels:[{value:'{ rate = constant }\n{rate = distribution}\n<<continuous>>\n<<discrete>>',x:0,dy:50,anchor:'middle'}]};
-const paletteRelationshipStencils=new Map([[sysmlRateConnector,sysmlRateConnectorSpec],...[...sysmlLocalConditionLinks].map(kind=>[kind,{edge:true,routing:'Orthogonal',style:{},labels:[]}]),...sysmlIsStreamBranches,...sysmlIsStreamFilledBranches,...sysmlIsControlBranches,...sysmlJoinBranches,...sysmlForkBranches,...sysmlDecisionBranches,...sysmlMergeNodeBranches,...sysmlNoBufferBranches,...sysmlOptionalBranches,...sysmlOverwriteBranches,...sysmlRateBranches,...sysmlControlFlowLinks,...sysmlObjectFlowLinks,...sysmlProbabilityDecisionBranches,...sysmlProbabilityStraightBranches,...sysmlActivityAssociationLinks,...sysmlInterruptBranches,...sysmlLifelineBranches,[sysmlCombinedDivider,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlCombinedMessages,...sysmlCoregionMessages,...sysmlCreationLinks,...sysmlDurationMessages,...sysmlTimeLabels,...sysmlMessageLinks,[sysmlCoregionSegment,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],[sysmlExecutionEntry,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlParametricBindings,...sysmlInterfaceAssemblyEdges,...sysmlStructuredFlowEdges,[sysmlItemPropertyFlowConnector,sysmlItemPropertyFlowConnectorSpec],[sysmlItemFlowConnector,sysmlItemFlowConnectorSpec],...sysmlBlockConnectors,[sysmlSpecificDependency,sysmlSpecificDependencySpec],[sysmlInternalBlockLink,sysmlInternalBlockLinkSpec],...sysmlConnectorPropertyEdges,[sysmlParticipantCompactRelation,sysmlParticipantCompactRelationSpec],[sysmlParticipantRelation,sysmlParticipantRelationSpec],[sysmlParticipantLink,{
+const sysmlInteractionConnectors=new Map([
+ ['Lost Message','lost',{endArrow:'sysMLLost',endSize:'12'}],
+ ['Found Message','found',{startArrow:'sysMLFound',startSize:'12',endArrow:'open',endSize:'12'}],
+ ['General Ordering','',{dashed:'1',dashPattern:'6 6'}]
+].map(([name,label,style])=>['SysML / Interactions: '+name,{
+ name,tags:'sysml interaction '+name.toLowerCase(),edge:true,width:160,height:0,routing:'Straight',style,
+ weight:label?1:2,labels:label?[{value:label,x:0,dy:-5,anchor:'middle'}]:[]
+}]));
+const paletteRelationshipStencils=new Map([...sysmlInteractionConnectors,[sysmlRateConnector,sysmlRateConnectorSpec],...[...sysmlLocalConditionLinks].map(kind=>[kind,{edge:true,routing:'Orthogonal',style:{},labels:[]}]),...sysmlIsStreamBranches,...sysmlIsStreamFilledBranches,...sysmlIsControlBranches,...sysmlJoinBranches,...sysmlForkBranches,...sysmlDecisionBranches,...sysmlMergeNodeBranches,...sysmlNoBufferBranches,...sysmlOptionalBranches,...sysmlOverwriteBranches,...sysmlRateBranches,...sysmlControlFlowLinks,...sysmlObjectFlowLinks,...sysmlProbabilityDecisionBranches,...sysmlProbabilityStraightBranches,...sysmlActivityAssociationLinks,...sysmlInterruptBranches,...sysmlLifelineBranches,[sysmlCombinedDivider,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlCombinedMessages,...sysmlCoregionMessages,...sysmlCreationLinks,...sysmlDurationMessages,...sysmlTimeLabels,...sysmlMessageLinks,[sysmlCoregionSegment,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],[sysmlExecutionEntry,{edge:true,routing:'Straight',style:{dashed:'1'},labels:[]}],...sysmlParametricBindings,...sysmlInterfaceAssemblyEdges,...sysmlStructuredFlowEdges,[sysmlItemPropertyFlowConnector,sysmlItemPropertyFlowConnectorSpec],[sysmlItemFlowConnector,sysmlItemFlowConnectorSpec],...sysmlBlockConnectors,[sysmlSpecificDependency,sysmlSpecificDependencySpec],[sysmlInternalBlockLink,sysmlInternalBlockLinkSpec],...sysmlConnectorPropertyEdges,[sysmlParticipantCompactRelation,sysmlParticipantCompactRelationSpec],[sysmlParticipantRelation,sysmlParticipantRelationSpec],[sysmlParticipantLink,{
  edge:true,width:0,height:50,routing:'Straight',style:{dashed:'1'}
 }],[sysmlSetConstraint,{
  edge:true,width:80,height:0,routing:'Straight',style:{dashed:'1',endArrow:'none'},
@@ -5202,7 +5210,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
- 'SysML / Interactions':[sysmlSequenceDiagram,sysmlLifeline,...sysmlExecutionSpecs.keys(),sysmlInteractionUse,sysmlCombinedFragment,sysmlStateInvariant,sysmlCoregion,sysmlCreationDestruction,sysmlDurationConstraint,sysmlTimeConstraint,sysmlInteractionMessage],
+ 'SysML / Interactions':[sysmlSequenceDiagram,sysmlLifeline,...sysmlExecutionSpecs.keys(),sysmlInteractionUse,sysmlCombinedFragment,sysmlStateInvariant,sysmlCoregion,sysmlCreationDestruction,sysmlDurationConstraint,sysmlTimeConstraint,sysmlInteractionMessage,...sysmlInteractionConnectors.keys()],
  'SysML / Activities':[...sysmlActivityShapes.keys(),sysmlActivityParameter,sysmlControlOperator,sysmlControlOperatorFrame,sysmlDecision,sysmlFlowFinal,sysmlFork,sysmlInitialNode,sysmlJoin,sysmlIsControl,sysmlIsStream,sysmlIsStreamFilled,sysmlIsStreamFrame,sysmlLocalConditions,sysmlMergeNode,sysmlNoBuffer,sysmlObjectNode,sysmlObjectPin,sysmlOptional,sysmlOptionalFrame,sysmlOverwrite,sysmlParameterSet,sysmlParameterActivitySet,sysmlProbability,sysmlProbabilityFrame,...sysmlRateCards.keys(),sysmlRateFrame,sysmlRateAction,sysmlControlFlow,sysmlDashedControlFlow,sysmlObjectFlow,sysmlObjectPortFlow,sysmlObjectFlowRight,sysmlObjectFlowLeft,sysmlProbabilityDecision,sysmlProbabilityAction,sysmlProbabilityObject,sysmlRateConnector,sysmlActivityAssociation,...sysmlActivityPartitionStencils.keys(),sysmlInterruptRegion,sysmlStructuredActivity],
  'SysML / Constraint Blocks':[sysmlConstraintBlock,sysmlParametricDiagram,...sysmlConstraintPropertyStencils.keys()],
  'SysML / Ports and Flows':[sysmlPort,sysmlConjugatedPort,sysmlFlowPropertiesPort,sysmlCompartmentPort,sysmlNestedPort,sysmlProxyPort,sysmlFullPort,sysmlFlowProperty,sysmlRequiredProvided,sysmlInterfaceBlock,sysmlItemFlow,sysmlItemPropertyFlow,...sysmlDirectionalItemFlows.keys(),sysmlStructuredItemFlow,...sysmlStandaloneItemFlows.keys(),sysmlPortInterface,...sysmlInterfaceAssemblies.keys(),...sysmlFlowPorts.keys(),sysmlPortsComposition],
@@ -8526,8 +8534,19 @@ function styleIbmCloudConnector(attributes,connector,parent){
   const customMarker=type==='openThin'||(type==='open'&&style[side+'Size']==='12')||(type==='block'&&style[side+'Size']==='12')||type==='blockThin'||type==='dash'||(type==='diamondThin'&&(style.endArrow==='blockThin'||['12','14'].includes(style[side+'Size'])));
   const messageOval=type==='oval'&&style.endArrow==='blockThin';
   const interfaceMarker=type==='halfCircle'||(type==='oval'&&style[side+'Size']==='8');
-  if(type!=='sysMLPackCont'&&type!=='sysMLx'&&!interfaceMarker&&!customMarker&&!Object.hasOwn(outlines,type))continue;
+  const boundaryMessage=type==='sysMLLost'||type==='sysMLFound';
+  if(type!=='sysMLPackCont'&&type!=='sysMLx'&&!boundaryMessage&&!interfaceMarker&&!customMarker&&!Object.hasOwn(outlines,type))continue;
   const id='ibm-cloud-marker-'+(++sapMarkerSequence);
+  if(boundaryMessage){
+   const size=Number(style[side+'Size']),half=(size+weight+1)/2,extent=3*half+weight;
+   const marker=svg('marker',{id,viewBox:[-extent,-half-weight,extent+weight,2*(half+weight)].join(' '),
+    refX:0,refY:0,markerWidth:extent+weight,markerHeight:2*(half+weight),markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
+   if(type==='sysMLLost')marker.append(svg('path',{d:'M'+(-3*half)+' '+(-half)+'L'+(-half)+' 0L'+(-3*half)+' '+half,
+    fill:'none',stroke:color,'stroke-width':weight}));
+   marker.append(svg('circle',{cx:-half,cy:0,r:size/2,fill:color,stroke:color,'stroke-width':weight}));
+   const defs=svg('defs',{});defs.append(marker);parent.append(defs);
+   attributes['marker-'+end]='url(#'+id+')';continue;
+  }
   if(type==='sysMLx'){
    const extent=Number(style[side+'Size'])+weight+1,half=extent/2,viewport=extent+2*weight;
    const marker=svg('marker',{id,viewBox:[-viewport/2,-viewport/2,viewport,viewport].join(' '),
