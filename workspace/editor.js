@@ -617,6 +617,8 @@ const atlassianCheckboxGroupTemplate={name:'Checkbox group',width:150,height:173
  [70,140,60,33,'Cancel','none','none','#596780',14,false,false,false,null,true,2],
 ]};
 const atlassianStandaloneButtons=new Set(['Primary','Standard','Link'].map(name=>'Atlassian: Button ('+name+')'));
+const isAtlassianTag=kind=>kind==='Atlassian: Tag'||kind==='Atlassian: Tag link';
+const isAtlassianRemovableTag=kind=>kind==='Atlassian: Removable tag variant 1'||kind==='Atlassian: Removable tag link variant 1';
 const isAtlassianLozenge=kind=>kind.startsWith('Atlassian: Lozenge (')&&!kind.startsWith('Atlassian: Lozenge (tooltip');
 const atlassianBreadcrumb='Atlassian: Breadcrumb';
 const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align])=>[
@@ -656,8 +658,8 @@ const atlassianCompositeData=[
  ["Inline message with subtitle",1,230,63,[[0,0,20,20,"i","#403294","none","#ffffff",14,false,true,false,"ellipse",true,4],[0,30,230,33,"Log in to learn about Confluence","#ffffff","#DFE1E5","#000000",12,true,false,true,null,true,20,{radius:.99,strokeWidth:1,shadow:true,wrap:true,captionStyles:[["Log in",{fill:"#0057d8"}]]}],[30,0,200,20,"Want more information?","none","none","#596780",11,true,false,false,null,true,2,{wrap:true}]]],
  ["Lozenge (tooltip)",1,120,50,[[0,0,120,20,"Yeah, progress!","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}],[10,30,100,20,"IN PROGRESS",null,"#0057D8","#0057D8",12,false,true,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}]]],
  ["Lozenge (tooltip)",2,120,50,[[25,0,70,20,"SUCCESS",null,"#008364","#008364",12,false,true,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}],[0,30,120,20,"Don't stop believin'","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}]]],
- ["Removable tag",1,100,20,[[0,0,100,20,"Removable tag","#F0F2F5","none","#596780",11,true,true,true,null,true,3],[89,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4]]],
- ["Removable tag link",1,130,20,[[0,0,130,20,"Removable tag link","#F0F2F5","none","#3384FF",11,true,true,true,null,true,3],[119,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4]]],
+ ["Removable tag",1,100,20,[[0,0,100,20,"Removable tag","#F0F2F5","none","#596780",11,true,true,true,null,true,3,{radius:2,font:"Arial",wrap:true}],[89,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4,{strokeWidth:2}]]],
+ ["Removable tag link",1,130,20,[[0,0,130,20,"Removable tag link","#F0F2F5","none","#3384FF",11,true,true,true,null,true,3,{radius:2,font:"Arial",wrap:true}],[119,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4,{strokeWidth:2}]]],
  ["Text field",1,290,58,[[0,0,240,20,"Name*","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"Messina Cake",null,"#4C9AFF",null,12,true,false,true,null,true,5]]],
  ["Password field",1,290,58,[[0,0,240,20,"Password*","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"••••••••",null,"#4C9AFF",null,12,true,false,true,null,true,5]]],
  ["Compact text field",1,290,58,[[0,0,240,20,"Project name","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"Watermelon Squad","#F7F8F9","#DEE1E6",null,12,true,false,true,null,true,5]]],
@@ -3221,9 +3223,9 @@ function geometry(kind,style,chamfer,data,dimensions){
    const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
    return svg('rect',{class:shape===atlassianCheckboxOff?'atlassian-checkbox-off':'atlassian-standalone-button',width,height,rx:atlassian.rounded?Math.min(width,height)*.15:0,...style,'pointer-events':'all',transform:'scale('+160/width+' '+64/height+')'});
   }
-  if(isAtlassianLozenge(shape)){
+  if(isAtlassianLozenge(shape)||isAtlassianTag(shape)){
    const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
-   return svg('rect',{width,height,rx:Math.min(width,height)*.15,...style,transform:'scale('+160/width+' '+64/height+')'});
+   return svg('rect',{width,height,rx:Math.min(width,height)*(isAtlassianTag(shape)?.1:.15),...style,transform:'scale('+160/width+' '+64/height+')'});
   }
   const rx=atlassian.radius?Math.min(79,160*atlassian.radius/atlassian.width):atlassian.rounded?5:0;
   const ry=atlassian.radius?Math.min(31,64*atlassian.radius/atlassian.height):rx;
@@ -3953,7 +3955,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]||atlassianModalDialogs.has(shape)||atlassianAvatarSelects.has(shape)||shape===atlassianErrorMessage||shape===atlassianProgressTracker||shape===atlassianRadioGroup||atlassianSingleSelects.has(shape)||atlassianTables.has(shape)||isAtlassianRemovableTag(shape)){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
@@ -3982,10 +3984,10 @@ function stencilPreview(shape){
   el.append(fit);
   return el;
  }
- if(atlassian&&(atlassian.banner||shape===atlassianBreadcrumb||atlassianStandaloneButtons.has(shape)||isAtlassianLozenge(shape))){
+ if(atlassian&&(atlassian.banner||shape===atlassianBreadcrumb||atlassianStandaloneButtons.has(shape)||isAtlassianLozenge(shape)||isAtlassianTag(shape))){
   const height=160*atlassian.height/atlassian.width;
   const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
-  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:12,Bold:isAtlassianLozenge(shape),Font:'Arial',Alignment:atlassian.align==='left'?'Left':'Center','Font Color':atlassian.color}};
+  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:atlassian.size,Bold:atlassian.bold,Font:'Arial',Alignment:atlassian.align==='left'?'Left':'Center','Font Color':atlassian.color}};
   fit.append(geometry(shape,{fill:atlassian.fill||'none',stroke:isAtlassianLozenge(shape)?atlassian.stroke:'none','stroke-width':2}),shapeLabel(node,node.width/160,node.height/64,true));
   el.append(fit);
   return el;
@@ -4425,7 +4427,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(name===issueShape)attributes={width:200,height:50,lineWidth:1,name:'Task description',fill:'#eeeeee',stroke:'#a8adb0',text:{Size:12,Alignment:'Left',Vertical:'Top',Top:18,Left:-6,Font:'Arial','Font Color':'#172b4d'},data:structuredClone(defaultIssueData),...attributes};
  const composite=diagramComposites.get(name);
- if(composite)attributes={width:composite.width,height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
+ if(composite)attributes={width:composite.width,height:isAtlassianRemovableTag(name)?composite.height:Math.max(28,composite.height),name:composite.name,fillEnabled:false,lineEnabled:false,...attributes};
  const extra=bootstrapExtras.get(name);
  if(extra){
   const {width,height,label,fill,stroke,color,size,align,layout}=extra;
@@ -4437,11 +4439,11 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
-  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb||name===atlassianCheckboxOff||isAtlassianLozenge(name)?1:Math.max(1,28/Math.min(width,height));
+  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb||name===atlassianCheckboxOff||isAtlassianLozenge(name)||isAtlassianTag(name)?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
   if(isAtlassianAvatar(name)||isAtlassianBadge(name))text['Word Wrap']=false;
   if(atlassian.banner){text.Left=19;text.Font='Arial';}
-  if(name===atlassianBreadcrumb||atlassianStandaloneButtons.has(name)||name===atlassianCheckboxOff||isAtlassianLozenge(name))text.Font='Arial';
+  if(name===atlassianBreadcrumb||atlassianStandaloneButtons.has(name)||name===atlassianCheckboxOff||isAtlassianLozenge(name)||isAtlassianTag(name))text.Font='Arial';
   if(name===atlassianCheckboxOff)text['Font Color']='#000000';
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...(isAtlassianLozenge(name)?{lineWidth:2}:{}),...attributes};
