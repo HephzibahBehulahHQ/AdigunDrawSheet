@@ -630,6 +630,12 @@ const sapEssentialsComposites=new Map([
  ]}],
 ]);
 const libraryImageEntries=new Map([[sapEssentialsImage,sapEssentialsArtwork]]);
+const gcpDeveloperToolsIconsStencils=gcpDeveloperToolsIconsArtwork.map((entry,index)=>{
+ const kind="GCP Icons / Developer Tools"+': '+(index+1)+' '+entry.name;
+ libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
+  captionStyle:{'Background Color':'#ffffff'}});
+ return kind;
+});
 const gcpDataAnalyticsIconsStencils=gcpDataAnalyticsIconsArtwork.map((entry,index)=>{
  const kind="GCP Icons / Data Analytics"+': '+(index+1)+' '+entry.name;
  libraryImageEntries.set(kind,{...entry,url:entry.image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -3340,6 +3346,7 @@ const libraryShapes={
  'GCP / Networking':[...gcpNetworking.keys()],
  'GCP / CI - CD':[...gcpCiCd.keys()],
  'GCP / Expanded Product Cards':[...gcpExpandedProductCards.keys()],
+ 'GCP Icons / Developer Tools':gcpDeveloperToolsIconsStencils,
  'GCP Icons / Data Analytics':gcpDataAnalyticsIconsStencils,
  'GCP Icons / Open Source Icons':gcp2OpenSourceIconsStencils,
  'GCP Icons / Hybrid and Multi Cloud (GCP2)':gcp2HybridIconsStencils,
