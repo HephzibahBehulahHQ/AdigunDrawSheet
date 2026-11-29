@@ -880,3 +880,5 @@ SysML Ports and Flows local Ports with Flow Properties checkpoint, editor e16c0e
 SysML Ports and Flows local Port (Compartment Notation) checkpoint, editor b52c16ba13e8. Restored the pinned 160x70 card with a bold Transmission heading, thin divider, italic ports heading and editable port row. Edge verified order, preview, insertion, edits, source search and JSON persistence. Automatic row reflow remains open. Nested Port follows.
 
 SysML Ports and Flows local Nested Port checkpoint, editor fdac35759d36. Restored the 160x60 pinned body, outer port, three terminal rectangles and four separately editable port captions. Edge verified order, preview, geometry, lower terminal anchor, edits, search and JSON persistence. The terminals are vector geometry with anchor points on one node. Proxy Port follows.
+
+SysML Ports and Flows local Proxy and Full Port checkpoint, editor 4f071a06ec90. Restored both pinned Port1 bodies with a native contained left terminal, multiline stereotype and p1 caption. Edge verified order, previews, dimensions, containment, left anchors, edits, search and JSON persistence. Inherited paint remains open. Flow Property follows.

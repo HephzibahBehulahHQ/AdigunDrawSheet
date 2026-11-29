@@ -4185,13 +4185,21 @@ const sysmlSpecificProperties=new Map([
 }]));
 const sysmlPort='SysML / Ports and Flows: Port';
 const sysmlConjugatedPort='SysML / Ports and Flows: Port (Conjugated Ports)';
+const sysmlProxyPort='SysML / Ports and Flows: Proxy Port';
+const sysmlFullPort='SysML / Ports and Flows: Full Port';
+const sysmlSinglePortTemplates=[[sysmlProxyPort,'Proxy Port','proxy'],[sysmlFullPort,'Full Port','full']];
 const sysmlPortTemplates=new Map([
  [sysmlPort,{name:'Port',tags:'sysml port flow port',width:160,leftInset:8,bodyWidth:144,
   ports:[[0,20,'p1'],[140,20,'p2']],points:[[0,.5],[1,.5]]}],
  [sysmlConjugatedPort,{name:'Port (Conjugated Ports)',tags:'sysml port flow port conjugated',width:200,leftInset:10,bodyWidth:160,
   ports:[[0,20,'p1 : ~T1'],[140,60,'p2 : ~T2']],
   points:[[.05,0],[.25,0],[.5,0],[.75,0],[.95,0],[.95,.25],[.95,.75],[.95,1],
-   [.75,1],[.5,1],[.25,1],[.05,1],[.05,.75],[.05,.25]]}]
+   [.75,1],[.5,1],[.25,1],[.05,1],[.05,.75],[.05,.25]]}],
+ ...sysmlSinglePortTemplates.map(([kind,name,tag])=>[kind,{name,tags:'sysml port flow '+tag+' port',
+  width:160,leftInset:8,bodyWidth:144,externalCaption:true,
+  ports:[[0,20,'<<'+tag+'>>\np1']],
+  points:[[.05,0],[.25,0],[.5,0],[.75,0],[.95,0],[.95,.25],[.95,.75],[.95,1],
+   [.75,1],[.5,1],[.25,1],[.05,1],[.05,.75],[.05,.25]]}])
 ].map(([kind,template])=>[kind,{...template,height:60,viewWidth:template.width,viewHeight:60,
  aspectLocked:false,labelPlacement:'center',fields:sysmlPackageFields,
  artwork:[['rect',{x:template.leftInset,width:template.bodyWidth,height:60,fill:'Fill color',stroke:'Line color'}]]
@@ -4550,7 +4558,7 @@ for(const [kind,entry] of paletteRelationshipStencils){
  }
 }
 const libraryShapes={
- 'SysML / Ports and Flows':[...sysmlPortTemplates.keys(),sysmlFlowPropertiesPort,sysmlCompartmentPort,sysmlNestedPort],
+ 'SysML / Ports and Flows':[sysmlPort,sysmlConjugatedPort,sysmlFlowPropertiesPort,sysmlCompartmentPort,sysmlNestedPort,sysmlProxyPort,sysmlFullPort],
  'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys(),...sysmlMultibranchAssociations.keys(),sysmlGeneralization,sysmlMultibranchGeneralization,sysmlDisjointSet,sysmlOverlappingSet,sysmlBlockContainment,sysmlParticipantProperty,sysmlParticipantStructure,sysmlParticipantCompact,...sysmlAssociationStencils.keys(),sysmlParticipant,sysmlConnectorProperty,sysmlConnectorCompartment,sysmlInternalBlock,sysmlProperty,sysmlBlocksPackage,sysmlStandaloneProperty,sysmlNestedProperty,sysmlInitialProperty,...sysmlSpecificProperties.keys(),sysmlSpecificDependency,...sysmlBlockConnectors.keys()],
  'SysML / Model Elements':[...sysmlModelNotes.keys(),sysmlTextualBox,sysmlTextualPath,sysmlModel,...sysmlPackageTemplates.keys(),...sysmlSimpleElements.keys(),sysmlViewpoint,...sysmlModelRelationships.keys(),...sysmlFlowDirections.keys()],
  'ArchiMate 2.1':[...archimate2Palette.keys()],
@@ -7939,16 +7947,19 @@ function stencilPreview(shape){
  const portTemplate=sysmlPortTemplates.get(shape);
  if(portTemplate){
   const {width,ports}=portTemplate;
-  const preview=svg('svg',{viewBox:'-18 -2 '+(width+20)+' 64','aria-hidden':'true'});
+  const preview=svg('svg',{viewBox:portTemplate.externalCaption?'-65 -12 '+(width+67)+' 74':'-18 -2 '+(width+20)+' 64','aria-hidden':'true'});
   const body=drawVendorIcon(portTemplate,{}).lastChild;
   body.setAttribute('width',width);body.setAttribute('height',60);preview.append(body);
   const label=svg('text',{x:width/2-(shape===sysmlConjugatedPort?10:0),y:34,'text-anchor':'middle','font-size':12,'font-weight':'bold',fill:'#000000'});
   label.textContent='Transmission';preview.append(label);
   for(const [index,[x,w,name]] of ports.entries()){
    preview.append(svg('rect',{x,y:20,width:w,height:20,fill:'#ffffff',stroke:'#000000'}));
-   const caption=svg('text',{x:index?x+w/2:shape===sysmlPort?-2:x+18,y:index?34:17,
-    'text-anchor':index?'middle':'end','font-size':10,fill:'#000000'});
-   caption.textContent=name;preview.append(caption);
+   const external=shape===sysmlPort||portTemplate.externalCaption;
+   for(const [lineIndex,line] of name.split('\n').entries()){
+    const caption=svg('text',{x:index?x+w/2:external?-2:x+18,y:index?34:17-(portTemplate.externalCaption?12*(1-lineIndex):0),
+     'text-anchor':index?'middle':'end','font-size':10,fill:'#000000'});
+    caption.textContent=line;preview.append(caption);
+   }
   }
   return preview;
  }
@@ -9211,7 +9222,7 @@ async function insertLibraryShape(kind,point){
   const root=add(kind,'Transmission',0,0,portTemplate.width,60,{Size:12,Bold:true,Right:kind===sysmlConjugatedPort?20:0});
   for(const [index,[left,width,name]] of portTemplate.ports.entries()){
    add(index?sysmlPortRight:sysmlPortLeft,name,left,20,width,20,
-    index?{Size:10}:{Size:10,Alignment:'Right',Vertical:'Top',Right:kind===sysmlPort?14:-6,Top:-13},root.nodeId);
+    index?{Size:10}:{Size:10,Alignment:'Right',Vertical:'Top',Right:kind===sysmlPort||portTemplate.externalCaption?14:-6,Top:portTemplate.externalCaption?-25:-13},root.nodeId);
   }
   selectShapes([root]);return;
  }
