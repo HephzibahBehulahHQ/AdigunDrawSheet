@@ -420,7 +420,7 @@ const catalog = {
     "IBM / AI",
     "IBM / Compute",
     "IBM / Containers",
-    "IBM / Data",
+    "IBM / Data (Cloud)",
     "IBM / DevOps",
     "IBM / Network",
     "IBM / Observability",
