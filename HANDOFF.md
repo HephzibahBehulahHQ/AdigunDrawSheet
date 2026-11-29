@@ -1034,3 +1034,25 @@ SysML Allocations local Activity Diagram checkpoint, editor 0288b736d480. Restor
 SysML Allocations local Activity Partition checkpoint, editor e5c798440b81. Restored the pinned allocation frame and bold capsule at x65 y70 as independently editable sibling nodes. Edge verified order, geometry, independence, edits, search and JSON persistence. Next is General Allocation.
 
 SysML Allocations local closing checkpoint, editor 317ab3c97c77. Restored Allocation (General) with editable Client and Supplier and a native dashed allocation connector. Edge verified all seven entries in order, preview, attachment, movement, edits, search and JSON persistence. Next is SysML Requirements.
+
+SysML Requirements local opening checkpoint, editor e92e5cda61e0. Restored Requirement Diagram, Requirement and Test Case in pinned order. Edge verified previews, native bounds, independent field edits, search and JSON persistence. Next is Requirement Containment Relationship.
+
+SysML Requirements local Containment Relationship checkpoint, editor ba2afc56eb18. Restored the pinned Parent and two Child rectangles and native orthogonal containment connectors. Edge verified order, previews, nesting topology, attached movement, editing, search and JSON persistence. Next is Copy Dependency.
+
+SysML Requirements local Copy Dependency checkpoint, editor c428893197cc. Restored the pinned Slave and Master requirements and native dashed copy edge. Edge verified order, preview, attachment, movement, label editing, search and JSON persistence. Next is Master Callout.
+
+SysML Requirements local Master Callout checkpoint, editor 97e2f069edb4. Restored the pinned folded Master note and editable Slave requirement with a native dashed link. Edge verified order, previews, native attachment, link movement, multiline edits, search and JSON persistence. Next is Derive Dependency.
+
+SysML Requirements local Derive Dependency checkpoint, editor 66c9e6638f6e. Restored the pinned Client and Supplier nodes with a native dashed deriveReq edge. Edge verified order, previews, attachment, movement, editing, search and JSON persistence. Next is Derive Callout.
+
+SysML Requirements local Derive Callout checkpoint, editor fa0bdee16294. Restored both pinned folded-note layouts and native dashed links in order. Edge verified previews, geometry, connector movement, multiline edits, search and JSON persistence. Next is Satisfy Dependency.
+
+SysML Requirements local Satisfy Dependency checkpoint, editor da171713075f. Restored the pinned NamedElement and Supplier requirement with an editable dashed satisfy edge. Edge verified catalog order, preview, connector direction, movement, edits, search and JSON persistence. Next is Satisfy Callout.
+
+SysML Requirements local Satisfy Callout checkpoint, editor 3e430c71c956. Restored both pinned Satisfies and SatisfiedBy layouts with editable notes and native dashed links. Edge verified catalog order, previews, movement, editing, search and JSON persistence. Next is Verify Dependency.
+
+SysML Requirements local Verify checkpoint, editor 85dd518a7b4c. Restored Verify Dependency and both Verify Callout variants from their pinned templates. Edge verified order, previews, native attachment, movement, multiline edits, search and JSON persistence. Next is Refine Dependency.
+
+SysML Requirements local Refine checkpoint, editor e3c47514595d. Restored Refine Dependency and both pinned Refine Callout layouts. Edge verified source order, previews, native attachment, movement, multiline editing, name search and JSON persistence. Next is Trace Dependency.
+
+SysML Requirements local Trace checkpoint, editor 0e600344099e. Restored Trace Dependency and both adjacent callouts, retaining the pinned Refine Callout title for the TracedFrom variant. Edge verified source order, previews, native attachment, movement, edits, search and JSON persistence.
