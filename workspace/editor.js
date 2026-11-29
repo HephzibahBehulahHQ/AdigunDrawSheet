@@ -3156,7 +3156,8 @@ const gcpDataAnalytics=registerGcpCellTemplates('GCP / Data Analytics',gcpDataAn
 const gcpDataTransfer=registerGcpCellTemplates('GCP / Data Transfer',gcpDataTransferArtwork);
 const gcpAiAndMachineLearning=registerGcpCellTemplates('GCP / AI and Machine Learning',gcpAiAndMachineLearningArtwork);
 const gcpInternetOfThings=registerGcpCellTemplates('GCP / Internet of Things',gcpInternetOfThingsArtwork);
-const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings]);
+const gcpDatabases=registerGcpCellTemplates('GCP / Databases',gcpDatabasesArtwork);
+const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases]);
 const libraryShapes={
  'GCP / Zones':[...gcpZones.keys()],
  'GCP / Service Cards':[...gcpServiceCards.keys()],
@@ -3168,6 +3169,7 @@ const libraryShapes={
  'GCP / Data Transfer':[...gcpDataTransfer.keys()],
  'GCP / AI and Machine Learning':[...gcpAiAndMachineLearning.keys()],
  'GCP / Internet of Things':[...gcpInternetOfThings.keys()],
+ 'GCP / Databases':[...gcpDatabases.keys()],
  'Dynamics365 / Sub App':dynamics365SubAppStencils,
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
