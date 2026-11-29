@@ -225,3 +225,5 @@ Office Sites stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd
 Office Users stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 OpenStack Blue stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+Rack General stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
