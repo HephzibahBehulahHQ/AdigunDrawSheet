@@ -946,3 +946,5 @@ SysML Activities local Optional checkpoint, editor 601b1cf1d761. Restored the pi
 SysML Activities local Overwrite checkpoint, editor b55c6476e736. Restored the pinned action with two editable overwrite stereotype connectors. Edge verified order, preview, ports, arrow direction, attachment, independent label edits, search and JSON persistence. Next is Parameter Set.
 
 SysML Activities local Parameter Set checkpoint, editor d0698866e290. Restored the pinned rounded action and activity frame, including fixed port dimensions and anchor offsets and the frame height threshold. Edge verified source order, previews, insertion, resize behavior, caption editing, search and JSON persistence. Next is Probability.
+
+SysML Activities local Probability checkpoint, editor f2f11e4c8dd3. Restored both decoded variants, fixed port details and anchor offsets, and two independently editable multiline annotations on each variant. Edge verified catalog order, previews, resize geometry, anchors, independent edits, search and JSON persistence. Next is Rate.
