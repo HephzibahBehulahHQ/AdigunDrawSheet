@@ -327,3 +327,5 @@ BPMN task markers stencil artwork from the pinned draw.io bundle, JGraph Holding
 BPMN typed tasks stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN subprocess and transaction tasks stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN event subprocesses stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
