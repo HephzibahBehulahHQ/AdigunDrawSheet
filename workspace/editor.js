@@ -3039,7 +3039,8 @@ const ciscoSafeDesignStencils=new Map(ciscoSafeDesignArtwork.map(([id,name,tags,
 const ciscoSafeIoTThingsIconsStencils=registerCiscoStencils('IoT Things Icons',ciscoSafeIoTThingsIconsArtwork,'Cisco Safe');
 const ciscoSafePeoplePlacesThingsIconsStencils=registerCiscoStencils('People, Places, Things Icons',ciscoSafePeoplePlacesThingsIconsArtwork,'Cisco Safe');
 const ciscoSafeSecurityIconsStencils=registerCiscoStencils('Security Icons',ciscoSafeSecurityIconsArtwork,'Cisco Safe');
-const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils]);
+const ciscoSafeTechnologyIconsStencils=registerCiscoStencils('Technology Icons',ciscoSafeTechnologyIconsArtwork,'Cisco Safe');
+const ciscoStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3054,6 +3055,7 @@ const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([cat
  return [library,keys];
 }));
 const libraryShapes={
+ 'Cisco Safe / Technology Icons':[...ciscoSafeTechnologyIconsStencils.keys()],
  'Cisco Safe / Security Icons':[...ciscoSafeSecurityIconsStencils.keys()],
  'Cisco Safe / People, Places, Things Icons':[...ciscoSafePeoplePlacesThingsIconsStencils.keys()],
  'Cisco Safe / IoT Things Icons':[...ciscoSafeIoTThingsIconsStencils.keys()],
