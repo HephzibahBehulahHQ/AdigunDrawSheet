@@ -138,6 +138,8 @@ const sapComponentsUserClientEdges=[
 for(const [kind,style] of sapComponentsUserClientEdges){
  sapConnectors.set(kind,{...sapConnectors.get(sapUserClientConnector),...style});
 }
+const sapComponentsLegendConnector='SAP Components: Legend sample';
+sapConnectors.set(sapComponentsLegendConnector,{color:'#354A5F',weight:1.5,from:false,to:true,routing:'Straight',type:'Directional Arrow',ports:[[.5,.5],[.5,.5]]});
 const attachablePaletteConnectors={
  ...Object.fromEntries([...sapConnectors].map(([key,connector])=>[key,connector.type])),
  'Manual Line':'Directional Arrow',
@@ -630,6 +632,8 @@ for(const [kind,name,width,height,,image] of sapUserClientNodes){
  libraryImageEntries.set(kind,{name:name.replaceAll('\n',' '),width,height,image,url:image,captionBelow:true,sourceSize:true});
 }
 const sapComponentsUserClients='SAP Components: User and Application Clients';
+const sapComponentsLegend='SAP Components: Legend';
+const sapComponentsLegendRows=[50,70,90,110];
 const sapComponentsClientFrame='SAP Components: Client frame';
 const sapComponentsClientNodes=[
  {kind:sapUserClientNodes[0][0],name:'User',x:65,y:0,width:48,height:48,image:sapUserClientNodes[0][5],aspectLocked:true,text:{Size:12}},
@@ -2700,7 +2704,7 @@ const libraryShapes={
  'SAP / BTP SaaS':sapBtpSaas,
  'SAP / Generic Icons':sapGenericIcons,
  'SAP / Essentials':[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols,sapHttpsProtocol,sapUserStore],
- 'SAP / Components':[sapEssentialsImage,sapComponentsUserClients],
+ 'SAP / Components':[sapEssentialsImage,sapComponentsUserClients,sapComponentsLegend],
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
@@ -3713,6 +3717,7 @@ function drawMockupForm(template,style,data){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ if(kind===sapComponentsLegend)return svg('rect',{width:160,height:64,...style});
  if(kind===sapComponentsClientFrame){
   const {width,height}=dimensions??{width:170,height:140},radius=Math.min(width,height)*.025;
   return svg('rect',{width:160,height:64,rx:160*radius/width,ry:64*radius/height,...style});
@@ -4486,6 +4491,21 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ if(shape===sapComponentsLegend){
+  const preview=svg('svg',{viewBox:'0 0 210 130','aria-hidden':'true'});
+  const label=(value,x,y,size,fill,bold=false)=>{
+   const text=svg('text',{x,y,fill,'font-family':'Arial','font-size':size,'font-weight':bold?'bold':'normal'});
+   text.textContent=value;preview.append(text);
+  };
+  preview.append(svg('rect',{width:210,height:130,fill:'#F5F6F7'}));
+  label('Legend',8,17,12,'#000000',true);
+  for(const y of sapComponentsLegendRows){
+   const style={d:'M15 '+y+'H80',fill:'none'};
+   styleSapConnector(style,sapConnectors.get(sapComponentsLegendConnector),preview);
+   preview.append(svg('path',style));label('Description #1',92,y+3,10,'#556B82');
+  }
+  return preview;
+ }
  if(shape===sapComponentsUserClients){
   const preview=svg('svg',{viewBox:'-3 -3 236 256','aria-hidden':'true'});
   const [user,frame,client,device,title,endpoint]=sapComponentsClientNodes;
@@ -4927,7 +4947,7 @@ function movingShapes(node){
 function setShapeContainer(node,point){
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
- const candidates=nodes.filter(candidate=>containerKinds.has(candidate.kind)&&!excluded.has(candidate)&&
+ const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
   (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
@@ -5105,6 +5125,25 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ if(kind===sapComponentsLegend){
+  checkpoint();
+  const current=pages[page],{nodes}=current;
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,layerId=current.activeLayer||'background';
+  const add=(kind,name,dx,dy,width,height,attributes={})=>{
+   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#F5F6F7',fillEnabled:false,lineEnabled:false,...attributes};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  };
+  const frame=add(kind,'Legend',0,0,210,130,{fillEnabled:true,text:{Alignment:'Left',Vertical:'Top',Top:5,Font:'Arial',Bold:true,'Font Color':'#000000'}});
+  current.edges??=[];
+  for(const row of sapComponentsLegendRows){
+   const child={containerId:frame.nodeId};
+   const from=add('Waypoint','',5,row-10,20,20,child),to=add('Waypoint','',70,row-10,20,20,child);
+   add('Text','Description #1',84,row-10,90,20,{...child,text:{Alignment:'Left',Font:'Arial',Size:10,'Font Color':'#556B82'}});
+   current.edges.push({from:from.nodeId,to:to.nodeId,type:'Directional Arrow',routing:'Straight',paletteKind:sapComponentsLegendConnector});
+  }
+  selectShapes([frame]);return;
+ }
  if(kind===sapComponentsUserClients){
   checkpoint();
   const current=pages[page],{nodes}=current;
@@ -6017,6 +6056,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',...pageBox(),rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
  const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
  const links=edges.map(edge=>[byId.get(edge.from),byId.get(edge.to),edge]);
+ const legendSamples=[];
  if(seed){
   const bySeed=new Map(nodes.filter(node=>node.seedKey).map(node=>[node.seedKey,node]));
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
@@ -6065,7 +6105,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    path.onclick=edit;
    path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
   }
-  drawing.append(path);
+  if(edge.paletteKind===sapComponentsLegendConnector)legendSamples.push(path);else drawing.append(path);
   if(edge.paletteKind==='Filled Edge')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'#ffffff','stroke-width':8,'pointer-events':'none'}));
   drawGeneralConnectorDetails(path,edge);
  }
@@ -6155,7 +6195,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    selectShapes(members.filter(member=>member!==n).concat(n));drawing.querySelectorAll('.node')[i]?.focus();return;
   }
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.shiftKey);drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
- drawing.append(...eraseTargets);drawAlignmentGuides();
+ drawing.append(...legendSamples,...eraseTargets);drawAlignmentGuides();
  renderInspector();
 }
 let styleClipboard=null,defaultStyle={};
