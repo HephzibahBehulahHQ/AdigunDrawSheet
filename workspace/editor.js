@@ -618,11 +618,12 @@ const atlassianAvatars=new Map([
 ].map(([state,fill,badge,symbol])=>[
  'Atlassian: Avatar ('+state+')',{name:'Avatar ('+state+')',width:32,height:32,label:'MM',fill,badge,symbol,color:'#ffffff',size:17,bold:true,ellipse:true},
 ]));
+const atlassianAlertPath='M43.37 3.83A7.6 7.6 0 0 1 56.57 3.83L99.17 75.83A6.5 6.5 0 0 1 92.67 85.13H6.17A7 7 0 0 1 1.17 74.83ZM44.17 24.33L45.97 54.53H54.17L55.67 24.33ZM43.67 66.33A6.5 6.5 0 0 0 56.67 66.33A6.5 6.5 0 0 0 43.67 66.33Z';
 const atlassianBanners=new Map([
  ['Warning','#ffab00','#172b4c','More information? See the recovery process documentation.'],
  ['Error','#de350a','#ffffff','A database error has occurred. Please reload the page.'],
 ].map(([type,fill,color,label])=>[
- 'Atlassian: Banner ('+type+')',{name:'Banner',width:625,height:50,label,fill,color,size:14,align:'left',banner:true},
+ 'Atlassian: Banner ('+type+')',{name:'Banner',width:625,height:50,label,fill,color,size:12,align:'left',banner:true},
 ]));
 const atlassianTemplate=kind=>atlassianPrimitives.get(kind)||atlassianAvatars.get(kind)||atlassianBanners.get(kind);
 const atlassianCompositeData=[
@@ -2771,9 +2772,10 @@ function geometry(kind,style,chamfer,data,dimensions){
    return group;
   }
   if(atlassian.banner){
-   const group=svg('g',{});
-   group.append(svg('rect',{width:160,height:64,...style}));
-   group.append(svg('path',{d:'M7 43L10 21L13 43Z',fill:atlassian.color}));
+   const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
+   const group=svg('g',{class:'atlassian-banner',opacity:style.opacity??1,transform:'scale('+160/width+' '+64/height+')'});
+   group.append(svg('rect',{width,height,...style,opacity:1}));
+   group.append(svg('path',{d:atlassianAlertPath,fill:atlassian.color,'fill-rule':'evenodd',transform:'translate('+width*.15+' '+(height/2-10)+') scale('+20/100.19+' '+20/85.37+')'}));
    return group;
   }
   if(atlassian.ellipse)return svg('ellipse',{cx:80,cy:32,rx:78,ry:30,...style});
@@ -3519,6 +3521,14 @@ function stencilPreview(shape){
   el.append(fit);
   return el;
  }
+ if(atlassian?.banner){
+  const height=160*atlassian.height/atlassian.width;
+  const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
+  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:12,Font:'Arial','Font Color':atlassian.color}};
+  fit.append(geometry(shape,{fill:atlassian.fill,stroke:'none'}),shapeLabel(node,node.width/160,node.height/64,true));
+  el.append(fit);
+  return el;
+ }
  if(atlassian&&(isAtlassianAvatar(shape)||isAtlassianBadge(shape))){
   const {width,height,label,fill,color,size,bold}=atlassian;
   const fitWidth=64*width/height;
@@ -3969,7 +3979,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
   if(isAtlassianAvatar(name)||isAtlassianBadge(name))text['Word Wrap']=false;
-  if(atlassian.banner)text.Left=52;
+  if(atlassian.banner){text.Left=19;text.Font='Arial';}
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
   attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
  }
@@ -4070,6 +4080,18 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy,preview=false){
+ const banner=atlassianBanners.get(node.kind);
+ if(banner){
+  const left=node.text?.Left??19;
+  const label=svg('text',{class:'shape-label',transform:'translate('+(24+(8+left)/sx)+' 32) scale('+1/sx+' '+1/sy+')',fill:node.text?.['Font Color']??banner.color,'font-family':node.text?.Font==='System'?'system-ui':node.text?.Font??'Arial','font-size':node.text?.Size??12,'font-weight':node.text?.Bold?'700':'400','dominant-baseline':'central'});
+  if(node.kind==='Atlassian: Banner (Warning)'&&node.name===banner.label){
+   const lead=svg('tspan',{'font-weight':'700'}),link=svg('tspan',{'text-decoration':'underline'});
+   lead.textContent='More information?';link.textContent='recovery process documentation';
+   label.append(lead,' See the ',link,'.');
+  }else label.textContent=node.name;
+  return label;
+ }
+
  const tab=androidFinalShapes.get(node.kind);
  if(tab?.type==='tabs'){
   const group=svg('g',{class:'shape-label'});
