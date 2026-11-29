@@ -1155,6 +1155,10 @@ const androidFinalShapes=new Map([
  ['Switch Off (Bright)',80,20,'off','#e6e6e6',null],
  ['Switch On (Dark)',80,20,'on','#666666',null],
  ['Switch On (Bright)',80,20,'on','#e6e6e6',null],
+ ['Tab Bar Dark (Filled)',185,30,'tabs','#444444',null,'#ffffff','#0099cc'],
+ ['Tab Bar Dark (Underlined)',185,30,'tabs','#444444',null,'#ffffff'],
+ ['Tab Bar Bright (Filled)',185,30,'tabs','#eeeeee',null,'#666666','#44c5f5'],
+ ['Tab Bar Bright (Underlined)',185,30,'tabs','#eeeeee',null,'#666666'],
  ['Textfield Disabled',174,30,'field',null,'#4d4d4d'],
  ['Textfield Normal',174,30,'field',null,'#999999'],
  ['Textfield Activated',174,30,'field',null,'#33b5e5'],
@@ -1163,7 +1167,8 @@ const androidFinalShapes=new Map([
  ['Time Picker (Bright)',150,230,'time','#f5f5f5','#222222'],
  ['Time Picker (Dark)',150,230,'time','#242b33','#ffffff'],
  ...['33b5e5','0099cc','aa66cc','9933cc','99cc00','669900','ffbb33','ff8800','ff4444','cc0000'].map(color=>['Color #'+color,50,50,'swatch','#'+color,null]),
-].map(([name,width,height,type,fill,stroke])=>['Android: '+name,{width,height,type,fill,stroke}]));
+].map(([name,width,height,type,fill,stroke,labelColor,activeFill])=>['Android: '+name,{width,height,type,fill,stroke,labelColor,activeFill}]));
+const androidTabCaptions='Tab 1\nTab 2\nTab 3\nTab 4';
 const androidStatusText={Size:10,Font:'Arial','Font Color':'#ffffff','Word Wrap':false};
 function drawAndroidFinalShape(template,style,dimensions){
  const {type,width}=template;
@@ -1196,6 +1201,13 @@ function drawAndroidFinalShape(template,style,dimensions){
    rect(on?41:1.5,1.5,37,17,{rx:17*.1176,fill:on?'#33b5e5':'#999999',stroke:'#cccccc','stroke-width':1}),
    text(on?58:18,10,on?'ON':'OFF',{fill:'#ffffff','font-family':'Arial','font-size':10,'dominant-baseline':'central'}));
   group.append(layer);
+ }else if(type==='tabs'){
+  const tab=svg('g',{class:'android-tab-bar',transform:'scale('+160/185+' '+64/30+')'});
+  tab.append(rect(0,0,185,30,{fill:style.fill}));
+  if(template.activeFill)tab.append(rect(46.25,0,46.25,30,{fill:template.activeFill}));
+  tab.append(rect(46.25,27,46.25,3,{fill:'#33b5e5'}),
+   path('M136.5 5V25',{stroke:template.labelColor,'stroke-width':1}));
+  group.append(tab);
  }else if(type==='field'){
   group.append(rect(0,0,160,64,{fill:style.fill}),path('M3 45V56H157V45'));
  }else if(type==='caret'){
@@ -3453,10 +3465,10 @@ function stencilPreview(shape){
  const ios6DialogPreview=ios6Dialogs.get(shape);
  const navigationPreview=androidNavigationStencils.get(shape);
  const previewSize=(navigationPreview&&androidNavigationSize(navigationPreview))||androidQuickscroll.get(shape)||androidProgress.get(shape)||androidMenus.get(shape)||ios6Progress.get(shape)||ios6Media.get(shape)||pinPreview||ios6CaptionedArtwork.get(shape)||ios6Locations.get(shape)||ios6Keyboards.get(shape)||ios6LegacyIcons.get(shape)||ios6DialogPreview||ios6Forms.get(shape)||ios6ChoicePreview||ios6Navigation.get(shape)||ios6TopBars.get(shape)||ios6AppBars.get(shape)||ios6BarPreview||backgroundPreview||ios6Devices.get(shape)||utilityPreview||iosMiscPreview||iosKeyboards.get(shape)||(messagePanel?{width:messagePanel.width??164,height:messagePanel.height}:searchPanel)||iosSegmentedBars.get(shape)||iosAppBars.get(shape)||iosIcons.get(shape)||iosDevices.get(shape)||iosControls.get(shape)||libraryStencils.get(shape)||dataFlowShapes.get(shape)||entityRelationShapes.get(shape)||androidFinal||(Object.hasOwn(androidDevices,shape)?androidDevices[shape]:null);
- if(androidFinal?.type==='status'){
+ if(androidFinal?.type==='status'||androidFinal?.type==='tabs'){
   const ratio=160/androidFinal.width,height=androidFinal.height*ratio;
   const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
-  const node={kind:shape,name:'12:00',width:androidFinal.width,height:androidFinal.height,text:androidStatusText};
+  const node={kind:shape,name:androidFinal.type==='tabs'?androidTabCaptions:'12:00',width:androidFinal.width,height:androidFinal.height,text:androidFinal.type==='tabs'?undefined:androidStatusText};
   fit.append(outline,shapeLabel(node,node.width/160,node.height/64,true));
   el.append(fit);
   return el;
@@ -3875,7 +3887,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const androidFinal=androidFinalShapes.get(name);
  if(androidFinal){
   const {width,height,fill,stroke}=androidFinal;
-  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:{}),...attributes};
+  attributes={width,height,name:'',fill:fill||'#1a1a1a',fillEnabled:Boolean(fill),stroke:stroke||'#7890a8',lineEnabled:Boolean(stroke),...(androidFinal.type==='status'?{name:'12:00',lineWidth:1,text:{...androidStatusText}}:androidFinal.type==='tabs'?{name:androidTabCaptions,text:{Font:'Arial',Size:12,Bold:true}}:{}),...attributes};
  }
  const widget=androidWidgets.get(name);
  if(widget)attributes={...widget,name:'',stroke:'#33b5e5',lineWidth:1,lineEnabled:name==='Android: Indeterminate Progress Bar',fillEnabled:false,...attributes};
@@ -3945,6 +3957,18 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  selected=nodes.length-1;tab='Style';render();
 }
 function shapeLabel(node,sx,sy,preview=false){
+ const tab=androidFinalShapes.get(node.kind);
+ if(tab?.type==='tabs'){
+  const group=svg('g',{class:'shape-label'});
+  const captions=node.name.split('\n');
+  for(let i=0;i<4;i++){
+   const label=svg('text',{transform:'translate('+(20+40*i)+' 32) scale('+1/sx+' '+1/sy+')',fill:node.text?.['Font Color']??(i===1&&tab.activeFill?'#ffffff':tab.labelColor),'font-size':node.text?.Size??12,'font-family':node.text?.Font??'Arial','font-weight':node.text?.Bold===false?'400':'700','text-anchor':'middle','dominant-baseline':'central'});
+   label.textContent=captions[i]??'';
+   group.append(label);
+  }
+  return group;
+ }
+
  if(androidFinalShapes.get(node.kind)?.type==='status'){
   const text=svg('text',{class:'shape-label',x:0,y:0,transform:'translate('+(160-30/sx)+' 32) scale('+1/sx+' '+1/sy+') translate(0 1)',fill:node.text?.['Font Color']??'#ffffff','font-size':node.text?.Size??10,'font-family':node.text?.Font??'Arial','dominant-baseline':'central'});
   text.textContent=node.name||'12:00';
