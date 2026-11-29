@@ -796,3 +796,5 @@ SysML Blocks local checkpoint after 3c0041a5, editor d114c42c27b2. Restored both
 SysML Blocks local ValueType checkpoint, editor 833be2fbfdbb. Restored pinned 200x180 geometry, three 0.25-unit dividers and nine editable fields. Edge verified preview, insertion, default styles, edits to name, operation, unit and additional text, source search and JSON persistence. Rows are fields on one node and source stack reflow remains open. Enumeration follows.
 
 SysML Blocks local Enumeration checkpoint, editor ba5495ca5c50. Restored pinned 200x80 geometry, bold name, 0.25-unit divider and two editable literals. Edge verified preview, catalog order, insertion, name and literal edits, source search and JSON persistence. Row stack reflow remains open. Abstract Definition follows.
+
+SysML Blocks local Abstract Definition checkpoint, editor ff69ae83cf37. Restored all three pinned 80x40 variants in order, with a bold italic Name and editable marker above or below where applicable. Edge verified previews, placement, editing, tag search and JSON round trip. The source HTML paragraph wrapping remains open. Stereotype Property Compartment follows.
