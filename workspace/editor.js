@@ -2673,6 +2673,18 @@ function geometry(kind,style,chamfer,data,dimensions){
  const contextBar=androidBarTemplate(shape);
  if(contextBar){
   const group=svg('g',{opacity:style.opacity??1});
+  if(contextBar.split&&!contextBar.firstLabel){
+   const landscape=contextBar.width===320;
+   const width=landscape?280:174;
+   const color=landscape&&contextBar.fill==='#e6e6e6'?'#999999':'#ffffff';
+   const layer=svg('g',{class:'android-contextual-split-bar',transform:'scale('+160/width+' '+64/70+')'});
+   layer.append(svg('rect',{width,height:70,fill:'transparent'}));
+   for(const y of [0,40])layer.append(svg('rect',{y,width,height:30,fill:style.fill}));
+   for(const y of [46,52.5,59])layer.append(svg('rect',{x:landscape?260:155,y,width:5,height:5,fill:color}));
+   layer.append(svg('path',{d:'M35 6V24M6 13L12 20L24 6',fill:'none',stroke:color,'stroke-width':1}));
+   group.append(layer);
+   return group;
+  }
   if(contextBar.split){
    group.append(svg('rect',{width:160,height:64,fill:'transparent'}));
    group.append(svg('rect',{width:160,height:27.4,...style}),svg('rect',{y:36.6,width:160,height:27.4,...style}));
@@ -3303,6 +3315,18 @@ function stencilPreview(shape){
   el.replaceChildren(fit);
   return el;
  }
+ if(contextBar?.split&&!contextBar.firstLabel){
+  const ratio=160/contextBar.width;
+  const fit=svg('g',{transform:'translate(0 '+(64-70*ratio)/2+') scale('+ratio+' '+ratio+')'});
+  const outlineFit=svg('g',{transform:'scale('+contextBar.width/160+' '+70/64+')'});
+  outlineFit.append(outline);fit.append(outlineFit);
+  for(const [y,value] of [[19,'Contextual'],[59,'Action']]){
+   const label=svg('text',{x:contextBar.width/2,y,fill:androidContextualText(contextBar)['Font Color'],'font-size':12,'font-family':'Arial','font-weight':'700','text-anchor':'middle'});
+   label.textContent=value;fit.append(label);
+  }
+  el.replaceChildren(fit);
+  return el;
+ }
  if(contextBar?.split){
   const height=160*contextBar.height/contextBar.width;
   const transform='translate(0 '+(64-height)/2+') scale(1 '+height/64+')';
@@ -3678,7 +3702,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const contextBar=androidBarTemplate(name);
  if(contextBar){
   const {width,height,fill,textColor,split}=contextBar;
-  const text=split?{Alignment:'Center',Left:0,Size:13,Bold:true,'Font Color':textColor}:androidContextualText(contextBar);
+  const text=!split?androidContextualText(contextBar):contextBar.firstLabel?{Alignment:'Center',Left:0,Size:13,Bold:true,'Font Color':textColor}:{...androidContextualText(contextBar),Alignment:'Center',Left:0};
   attributes={width,height,name:split?(contextBar.firstLabel||'Contextual')+'\nAction':'Action',fill,lineEnabled:false,text,...attributes};
  }
  const spinner=androidSpinners.get(name);
