@@ -617,6 +617,7 @@ const atlassianCheckboxGroupTemplate={name:'Checkbox group',width:150,height:173
  [70,140,60,33,'Cancel','none','none','#596780',14,false,false,false,null,true,2],
 ]};
 const atlassianStandaloneButtons=new Set(['Primary','Standard','Link'].map(name=>'Atlassian: Button ('+name+')'));
+const isAtlassianLozenge=kind=>kind.startsWith('Atlassian: Lozenge (')&&!kind.startsWith('Atlassian: Lozenge (tooltip');
 const atlassianBreadcrumb='Atlassian: Breadcrumb';
 const atlassianPrimitives=new Map(atlassianPrimitiveData.map(([name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align])=>[
  'Atlassian: '+name,{name,width,height,label,fill,stroke,color,size,ellipse,rounded,bold,align},
@@ -653,8 +654,8 @@ const atlassianCompositeData=[
  ["Button (disabled)",1,110,33,[[0,0,110,33,"Disabled button","#F1F2F4","none","#A5ADBA",12,false,false,true,null,true,4]]],
  ["Button (compact)",1,133,33,[[0,0,86,33,"Compact","#F1F2F4","none","#596780",12,false,false,true,null,true,4],[107,13,6,6,"","#596780","none",null,12,false,false,false,"ellipse",false,4],[117,13,6,6,"","#596780","none",null,12,false,false,false,"ellipse",false,4],[127,13,6,6,"","#596780","none",null,12,false,false,false,"ellipse",false,4]]],
  ["Inline message with subtitle",1,230,63,[[0,0,20,20,"i","#403294","none","#ffffff",14,false,true,false,"ellipse",true,4],[0,30,230,33,"Log in to learn about Confluence","#ffffff","#DFE1E5","#000000",12,true,false,true,null,true,20,{radius:.99,strokeWidth:1,shadow:true,wrap:true,captionStyles:[["Log in",{fill:"#0057d8"}]]}],[30,0,200,20,"Want more information?","none","none","#596780",11,true,false,false,null,true,2,{wrap:true}]]],
- ["Lozenge (tooltip)",1,120,50,[[0,0,120,20,"Yeah, progress!","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4],[10,30,100,20,"IN PROGRESS",null,"#0057D8","#0057D8",12,false,true,true,null,true,4]]],
- ["Lozenge (tooltip)",2,120,50,[[25,0,70,20,"SUCCESS",null,"#008364","#008364",12,false,true,true,null,true,4],[0,30,120,20,"Don't stop believin'","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4]]],
+ ["Lozenge (tooltip)",1,120,50,[[0,0,120,20,"Yeah, progress!","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}],[10,30,100,20,"IN PROGRESS",null,"#0057D8","#0057D8",12,false,true,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}]]],
+ ["Lozenge (tooltip)",2,120,50,[[25,0,70,20,"SUCCESS",null,"#008364","#008364",12,false,true,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}],[0,30,120,20,"Don't stop believin'","#172B4D","#172B4D","#ffffff",12,false,false,true,null,true,4,{radius:3,strokeWidth:2,font:"Arial"}]]],
  ["Removable tag",1,100,20,[[0,0,100,20,"Removable tag","#F0F2F5","none","#596780",11,true,true,true,null,true,3],[89,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4]]],
  ["Removable tag link",1,130,20,[[0,0,130,20,"Removable tag link","#F0F2F5","none","#3384FF",11,true,true,true,null,true,3],[119,7,6,6,"",null,"#596780",null,12,false,false,false,"x",false,4]]],
  ["Text field",1,290,58,[[0,0,240,20,"Name*","none","none","#596780",11,true,true,false,null,true,4],[0,25,290,33,"Messina Cake",null,"#4C9AFF",null,12,true,false,true,null,true,5]]],
@@ -1989,7 +1990,7 @@ function drawDiagramComposite(template,style,data){
   const lineHeight=fontSize*1.15,spacing=(lines.length-1)*lineHeight;
   const labelY=layout?.vertical==='top'?y+(layout.top||0)+fontSize:
    layout?.vertical==='bottom'?y+h-(layout.bottom||0)-spacing:y+h/2+fontSize*.33-spacing/2;
-  const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
+  const label=svg('text',{x:labelX,y:labelY,'text-anchor':left?'start':'middle','font-size':fontSize,'font-family':layout?.font??'system-ui','font-weight':bold?'700':'400',fill:color||'#172b4d'});
   if(layout?.captionStyles&&value===initial){
    const ranges=layout.captionStyles.map(([phrase,attributes])=>{
     const start=value.indexOf(phrase);
@@ -2902,6 +2903,10 @@ function geometry(kind,style,chamfer,data,dimensions){
    const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
    return svg('rect',{class:shape===atlassianCheckboxOff?'atlassian-checkbox-off':'atlassian-standalone-button',width,height,rx:atlassian.rounded?Math.min(width,height)*.15:0,...style,'pointer-events':'all',transform:'scale('+160/width+' '+64/height+')'});
   }
+  if(isAtlassianLozenge(shape)){
+   const width=dimensions?.width??atlassian.width,height=dimensions?.height??atlassian.height;
+   return svg('rect',{width,height,rx:Math.min(width,height)*.15,...style,transform:'scale('+160/width+' '+64/height+')'});
+  }
   const rx=atlassian.radius?Math.min(79,160*atlassian.radius/atlassian.width):atlassian.rounded?5:0;
   const ry=atlassian.radius?Math.min(31,64*atlassian.radius/atlassian.height):rx;
   return svg('rect',{x:1,y:1,width:158,height:62,rx,ry,...style});
@@ -3630,7 +3635,7 @@ function stencilPreview(shape){
  const composite=diagramComposites.get(shape);
  if(composite){
   const art=drawDiagramComposite(composite,{});
-  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]){
+  if(shape.startsWith('Atlassian: Button (')||shape===atlassianCheckboxGroup||atlassianFlags.has(shape)||atlassianInlineDialogs.has(shape)||atlassianInlineEdits.has(shape)||shape===atlassianInlineMessage||shape===atlassianCompositeKeys[13]||shape===atlassianCompositeKeys[14]||shape===atlassianCompositeKeys[15]){
    const width=Math.min(160,64*composite.width/composite.height),height=width*composite.height/composite.width;
    const fit=svg('g',{transform:'translate('+(160-width)/2+' '+(64-height)/2+') scale('+width/160+' '+height/64+')'});
    fit.append(art);el.append(fit);
@@ -3659,11 +3664,11 @@ function stencilPreview(shape){
   el.append(fit);
   return el;
  }
- if(atlassian&&(atlassian.banner||shape===atlassianBreadcrumb||atlassianStandaloneButtons.has(shape))){
+ if(atlassian&&(atlassian.banner||shape===atlassianBreadcrumb||atlassianStandaloneButtons.has(shape)||isAtlassianLozenge(shape))){
   const height=160*atlassian.height/atlassian.width;
   const fit=svg('g',{transform:'translate(0 '+(64-height)/2+') scale(1 '+height/64+')'});
-  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:12,Font:'Arial',Alignment:atlassian.align==='left'?'Left':'Center','Font Color':atlassian.color}};
-  fit.append(geometry(shape,{fill:atlassian.fill,stroke:'none'}),shapeLabel(node,node.width/160,node.height/64,true));
+  const node={kind:shape,name:atlassian.label,width:atlassian.width,height:atlassian.height,text:{Size:12,Bold:isAtlassianLozenge(shape),Font:'Arial',Alignment:atlassian.align==='left'?'Left':'Center','Font Color':atlassian.color}};
+  fit.append(geometry(shape,{fill:atlassian.fill||'none',stroke:isAtlassianLozenge(shape)?atlassian.stroke:'none','stroke-width':2}),shapeLabel(node,node.width/160,node.height/64,true));
   el.append(fit);
   return el;
  }
@@ -4114,14 +4119,14 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const atlassian=diagramPrimitive(name);
  if(atlassian){
   const {width,height,label,fill,stroke,color,size,ellipse,bold,align}=atlassian;
-  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb||name===atlassianCheckboxOff?1:Math.max(1,28/Math.min(width,height));
+  const scale=isAtlassianAvatar(name)||isAtlassianBadge(name)||name===atlassianBreadcrumb||name===atlassianCheckboxOff||isAtlassianLozenge(name)?1:Math.max(1,28/Math.min(width,height));
   const text={Size:Math.max(10,size),Bold:bold,Alignment:align==='left'?'Left':'Center','Font Color':color||'#172b4d'};
   if(isAtlassianAvatar(name)||isAtlassianBadge(name))text['Word Wrap']=false;
   if(atlassian.banner){text.Left=19;text.Font='Arial';}
-  if(name===atlassianBreadcrumb||atlassianStandaloneButtons.has(name)||name===atlassianCheckboxOff)text.Font='Arial';
+  if(name===atlassianBreadcrumb||atlassianStandaloneButtons.has(name)||name===atlassianCheckboxOff||isAtlassianLozenge(name))text.Font='Arial';
   if(name===atlassianCheckboxOff)text['Font Color']='#000000';
   if(atlassian.spacing)text.Left=Math.max(0,atlassian.spacing-8);
-  attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...attributes};
+  attributes={width:width*scale,height:height*scale,name:label,fill:fill&&fill!=='none'?fill:'#163a32',fillEnabled:Boolean(fill&&fill!=='none'),stroke:stroke&&stroke!=='none'?stroke:'#7890a8',lineEnabled:Boolean(stroke&&stroke!=='none'),aspectLocked:ellipse,text,...(isAtlassianLozenge(name)?{lineWidth:2}:{}),...attributes};
  }
  if(Object.hasOwn(androidDevices,name)){
   const {width,height}=androidDevices[name];
