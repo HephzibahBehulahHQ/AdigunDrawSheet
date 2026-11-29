@@ -922,3 +922,5 @@ SysML Activities local Decision Node checkpoint, editor 67e55353756a. Restored t
 SysML Activities local Flow Final checkpoint, editor b6b5744f4814. Restored the pinned 40x40 circle-and-cross with 2-unit strokes, eight anchors, and editable external caption. Edge verified order, preview, geometry, north anchor, editing, search and JSON persistence. Fork Node follows.
 
 SysML Activities local Fork Node checkpoint, editor c83286987b07. Restored the pinned 4x80 bar and five native 3-unit connectors with open arrows. Edge verified order, preview, insertion, five attachment points, caption editing, search and JSON persistence. Exact elbow routing after moving endpoints remains open. Initial Node follows.
+
+SysML Activities local Initial Node checkpoint, editor bc7a72b8c608. Restored the pinned 40x40 solid ellipse, stroke-linked fill, 2-unit stroke, editable external caption and continuous ellipse perimeter. Edge verified order, preview, geometry, axial and off-axis attachment, edit, search and JSON persistence. Join Node follows.
