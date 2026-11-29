@@ -650,6 +650,11 @@ for(const [kind,name,width,height,,image] of sapUserClientNodes){
 const sapComponentsUserClients='SAP Components: User and Application Clients';
 const sapComponentsLegend='SAP Components: Legend';
 const sapComponentsLegendRows=[50,70,90,110];
+const sapAreaShapes=new Map([
+ ['SAP Area: Blue area',{pattern:'Solid'}],
+ ['SAP Area: Blue area dashed',{pattern:'Dashed',dash:'12 12'}],
+ ['SAP Area: Blue area dotted',{pattern:'Dotted',dash:'1.5 3'}],
+]);
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
 const sapComponentsNonSapPanel='SAP Components: Non-SAP Content panel';
 const sapComponentsFrames=new Map([
@@ -2745,6 +2750,7 @@ const libraryShapes={
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
+ 'SAP / Area Shapes':[...sapAreaShapes.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -3766,6 +3772,10 @@ function drawMockupForm(template,style,data){
  return group;
 }
 function geometry(kind,style,chamfer,data,dimensions){
+ if(sapAreaShapes.has(kind)){
+  const {width,height}=dimensions??{width:160,height:160};
+  return svg('rect',{width:160,height:64,rx:1920/width,ry:768/height,...style});
+ }
  const biggerRadius=sapComponentsBiggerRadius.get(kind);
  if(biggerRadius){
   const {width,height}=dimensions??{width:630,height:440};
@@ -4557,6 +4567,12 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ const sapArea=sapAreaShapes.get(shape);
+ if(sapArea){
+  const preview=svg('svg',{viewBox:'-2 -2 164 164','aria-hidden':'true'});
+  preview.append(svg('rect',{width:160,height:160,rx:12,fill:'#EBF8FF',stroke:'#0070F2','stroke-width':1.5,'stroke-dasharray':sapArea.dash??'none'}));
+  return preview;
+ }
  if(shape===sapComponentsBiggerBox){
   const preview=svg('svg',{viewBox:'-2 -2 634 444','aria-hidden':'true'});
   for(const [kind,,x,y,width,height,fill,stroke] of sapComponentsBiggerRects){
@@ -5235,6 +5251,11 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ const sapArea=sapAreaShapes.get(kind);
+ if(sapArea){
+  insert(kind,point?.x,point?.y,{name:'',width:160,height:160,fill:'#EBF8FF',stroke:'#0070F2',lineWidth:1.5,pattern:sapArea.pattern},point);
+  return;
+ }
  const defaultConnector=sapDefaultConnectors.get(kind);
  if(defaultConnector&&(point||!pages[page].nodes[selected])){
   checkpoint();
@@ -6327,7 +6348,9 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   const defs=svg('defs',{});defs.append(gradient);g.append(defs);fill='url(#'+id+')';
  }
  const dash={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
- const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':dash[n.pattern]||'none',opacity:(n.opacity??100)/100};
+ const sapArea=sapAreaShapes.get(n.kind);
+ const strokeDash=n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash:dash[n.pattern]||'none';
+ const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64});
  if(n.image){
