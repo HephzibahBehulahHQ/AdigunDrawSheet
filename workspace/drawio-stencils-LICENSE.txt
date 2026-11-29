@@ -323,3 +323,5 @@ BPMN General sequence flows stencil artwork from the pinned draw.io bundle, JGra
 BPMN General Message Flows stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 BPMN task markers stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+BPMN typed tasks stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
