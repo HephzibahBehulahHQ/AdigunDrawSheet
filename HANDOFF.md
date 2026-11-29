@@ -998,3 +998,5 @@ SysML State Machines local Composite State checkpoint, editor 6ce16102a15e. Rest
 SysML State Machines local Entry Point checkpoint, editor 31275a1b92e2. Restored the pinned 20x20 hollow circle with continuous ellipse perimeter, fixed-size canvas handles and editable lower-left caption. Edge verified order, geometry, anchors, edit, search and JSON persistence. Next is Exit Point.
 
 SysML State Machines local Exit Point checkpoint, editor 986acff60b4b. Restored the pinned 20x20 crossed circle, eight anchors and editable upper-right caption. Edge verified order, preview, fixed-size handles, anchor, edits, search and JSON persistence. Next is Final State.
+
+SysML State Machines local Final State checkpoint, editor 6bfed0cd6376. Restored the 40x40 ring, fixed 5-unit inset, eight anchors and optional editable caption on a white backing. Edge verified catalog order, previews, resize, anchors, caption edits, search and JSON persistence. Next are Deep and Shallow History.
