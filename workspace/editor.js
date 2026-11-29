@@ -3104,7 +3104,10 @@ const citrixAuthenticationStencils=new Map([...registerCiscoStencils('Authentica
 const citrixLegacyStencils=new Map(citrixLegacyArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient])=>[
  'Citrix (legacy): '+id,{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,aspectLocked:true},
 ]));
-const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils]);
+const gcpCategoriesStencils=new Map(gcpCategoriesArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,gradient,label])=>[
+ 'GCP Categories: '+id,{name,tags,width,height,viewWidth,viewHeight,points,fields,artwork,label,aspectLocked:true},
+]));
+const networkVectorStencils=new Map([...ciscoServersStencils,...ciscoStorageStencils,...ciscoSwitchesStencils,...ciscoWirelessStencils,...ciscoSafeArchitectureStencils,...ciscoSafeBusinessIconsStencils,...ciscoSafeCapabilityStencils,...ciscoSafeDesignStencils,...ciscoSafeIoTThingsIconsStencils,...ciscoSafePeoplePlacesThingsIconsStencils,...ciscoSafeSecurityIconsStencils,...ciscoSafeTechnologyIconsStencils,...ciscoSafeThreatStencils,...citrixLocationsStencils,...citrixUsersAndDevicesStencils,...citrixCloudServicesStencils,...citrixComponentsStencils,...citrixResourcesStencils,...citrixNetScalerStencils,...citrixNetworkingStencils,...citrixAuthenticationStencils,...citrixLegacyStencils,...gcpCategoriesStencils]);
 const salesforceIcons=new Map();
 const salesforcePaintByCategory={Product:salesforceProductPaint,Platform:salesforcePlatformPaint,Industry:salesforceIndustryPaint};
 const salesforceIconLibraries=Object.fromEntries(salesforceIconArtwork.map(([category,rows])=>{
@@ -3123,6 +3126,7 @@ const libraryShapes={
  'Dynamics365 / Product Family':dynamics365ProductFamilyStencils,
  'Dynamics365 / Mixed Reality':dynamics365MixedRealityStencils,
  'Dynamics365 / App':dynamics365AppStencils,
+ 'GCP Categories':[...gcpCategoriesStencils.keys()],
  'Citrix (legacy)':[...citrixLegacyStencils.keys()],
  'Citrix / Authentication':[...citrixAuthenticationStencils.keys()],
  'Citrix / Networking':[...citrixNetworkingStencils.keys()],
@@ -6649,7 +6653,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  }
  if(name===aws17SpotFleet)attributes={width:200,height:230,name:'',fill:'#ffffff',stroke:'#000000',fillEnabled:false,pattern:'Dashed',lineWidth:1,...attributes};
  const vendorIcon=salesforceIcons.get(name)??aws17Stencils.get(name)??networkVectorStencils.get(name);
- if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:'',aspectLocked:vendorIcon.aspectLocked??true,
+ if(vendorIcon)attributes={width:vendorIcon.width,height:vendorIcon.height,name:vendorIcon.label??'',...(vendorIcon.label?{text:{Size:11,Alignment:'Center','Font Color':'#000000'}}:{}),aspectLocked:vendorIcon.aspectLocked??true,
   fillEnabled:false,lineEnabled:false,data:vendorIcon.fields.map(pair=>[...pair]),...attributes};
  const salesforce=salesforceComponents.get(name);
  if(salesforce){
