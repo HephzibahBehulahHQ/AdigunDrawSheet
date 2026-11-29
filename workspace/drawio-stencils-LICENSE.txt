@@ -285,3 +285,5 @@ ArchiMate 4 Implementation stencil artwork from the pinned draw.io bundle, JGrap
 ArchiMate 3.2 Generic stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
 
 ArchiMate 3.2 Relationships stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
+
+ArchiMate 3.2 Motivation stencil artwork from the pinned draw.io bundle, JGraph Holdings Ltd and draw.io AG.
