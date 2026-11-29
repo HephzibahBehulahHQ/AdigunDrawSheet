@@ -840,3 +840,5 @@ SysML Blocks local Multibranch Generalization checkpoint, editor 1c63e356a3c2. R
 SysML Blocks local Generalization Set checkpoint, editor 9a2737e2fe88. Restored the two pinned variants in order, with native edges and editable disjoint and overlapping constraints. Edge verified previews, topology, edits, search and JSON persistence. Crossing constraint and vertical edges use independent endpoints.
 
 SysML Blocks local Block Namespace Containment checkpoint, editor 264a5783acbd. Restored the pinned 4-unit junction, upper containment-ring connector and two lower elbow branches. Edge verified order, preview, insertion, default elbows, endpoint editor, search and JSON persistence. Participant Property follows.
+
+SysML Blocks local Participant Property checkpoint, editor cad88cd8c827. Restored the first pinned 400x140 composition with separate blocks, association, editable card and dashed midpoint link. Edge verified order, preview, source bounds, two native edges, label and card edits, search and JSON persistence. The midpoint is an independent waypoint and does not follow the association automatically. The second Participant Property follows.
