@@ -2877,7 +2877,31 @@ const mockupMiscCompositeParts={
  Status:[[5,5,195,20],[205,5,100,20],[310,5,115,20]],
 };
 const mockupMiscFrames=new Set(['Mockup Misc: Revision Frame','Mockup Misc: Status Frame']);
+const mockupNavLayers=numberedFormFields('Layer',4);
+const mockupBreadcrumbFrame='Mockup Navigation: Breadcrumb Frame';
+const mockupBreadcrumbLabel='Mockup Navigation: Breadcrumb Label';
+mockupMiscFrames.add(mockupBreadcrumbFrame);
+const mockupNavStepFields=[...mockupNavLayers,['Current step','3'],['Text size','17'],['Text color','#666666'],['Active color','#008cff'],['Halo color','#ffffff']];
+const mockupNavScrollFields=[['Position','20'],['Control fill','#99ddff'],['Control stroke','none']];
+const mockupNavigation=new Map([
+ ['Breadcrumb',300,30,'crumb',mockupNavLayers],
+ ['Step Bar',300,50,'tableSteps',mockupNavStepFields,' (table labels)'],
+ ['Step Bar',300,50,'steps',mockupNavStepFields],
+ ['Cover Flow',400,200,'cover',[]],
+ ['Horizontal Scroll Bar',200,20,'scroll',mockupNavScrollFields],
+ ['Vertical Scroll Bar',20,200,'scroll',mockupNavScrollFields],
+ ['Pagination',350,30,'pagination',[['Text','<< Prev 1 2 3 4 5 6 7 8 9 10 Next >>'],['Text size','17'],['Text color','#0000ff']]],
+ ['Page Control',100,30,'pages',[['Current page','1']]],
+ ['Map Navigator',60,100,'map',[['Control fill','#99ddff'],['Control stroke','none'],['Symbol stroke','#ffffff']]],
+ ['Wheel Throbber 1',90,90,'wheel1',[]],
+ ['Wheel Throbber 2',90,90,'wheel2',[]],
+].map(([name,width,height,type,fields,suffix=''])=>[
+ 'Mockup Navigation: '+name+suffix,{name,width,height,type,fields,
+  fill:type==='pages'?'#999999':type.endsWith('teps')?'#666666':'#ffffff',
+  stroke:type==='pages'?'#ddeeff':type.endsWith('teps')?'#c4c4c4':'#999999'},
+]));
 const libraryShapes={
+ 'Mockup Navigation':[...mockupNavigation.keys()],
  'Mockup Misc':[...mockupMisc.keys()],
  'Mockup Markup':[...mockupMarkup.keys()],
  'Mockup Graphics':[...mockupGraphics.keys()],
@@ -4193,7 +4217,97 @@ function drawMockupMisc(template,style,data,dimensions=template){
  }
  return group;
 }
+function drawMockupNavigation(template,style,data,dimensions=template){
+ const {type,fields}=template;
+ const {width,height}=['scroll','pages','pagination','steps','tableSteps'].includes(type)?dimensions:template;
+ const group=svg('g',{transform:`scale(${160/width} ${64/height})`,opacity:style.opacity??1});
+ const value=key=>data?.find(([name])=>name===key)?.[1]??fields.find(([name])=>name===key)?.[1];
+ const color=key=>{
+  const paint=value(key);
+  return /^(?:#[0-9a-f]{6}|none)$/i.test(paint)?paint:fields.find(([name])=>name===key)[1];
+ };
+ const strokeWidth=style['stroke-width']??1;
+ const blue='#008cff',gray='#666666';
+ const caption=(label,x,y,attrs={})=>{
+  const text=svg('text',{x,y,fill:gray,'font-size':17,'text-anchor':'middle','dominant-baseline':'central',...attrs});
+  text.textContent=label;group.append(text);
+ };
+ group.append(svg('rect',{width,height,fill:'transparent'}));
+ if(type==='crumb'){
+  for(let i=0;i<4;i++){
+   caption(value('Layer '+(i+1)),30+i*80,15,{'font-weight':700,fill:i===3?blue:gray});
+   if(i<3)caption('>',70+i*80,15,{fill:'#aaaaaa','font-size':24,'font-weight':700});
+  }
+ }else if(type==='steps'||type==='tableSteps'){
+  const active=Math.min(4,Math.max(1,Math.trunc(Number(value('Current step'))||3)));
+  const fontSize=Math.max(1,Math.min(120,Number(value('Text size'))||17));
+  const labels=mockupNavLayers.map(([key])=>value(key));
+  const measure=make('canvas').getContext('2d');
+  measure.font=fontSize+'px Arial';
+  const sizes=labels.map(label=>20+(type==='tableSteps'?0:Math.ceil(measure.measureText(label).width)));
+  const total=sizes.reduce((sum,n)=>sum+n,0);
+  const w=Math.max(width,total),mid=fontSize*2,bg=style.stroke,done=style.fill;
+  const activeColor=color('Active color'),halo=color('Halo color'),textColor=color('Text color');
+  let start=0;
+  const points=sizes.map(size=>{
+   const x=(start+size/2)*w/total;start+=size;return x;
+  });
+  const dot=(cx,r,fill,stroke,line=strokeWidth)=>group.append(svg('circle',{cx,cy:mid,r,fill,stroke,'stroke-width':line}));
+  points.forEach(cx=>dot(cx,10,bg,bg));
+  group.append(svg('rect',{x:points[0],y:mid-2,width:points[3]-points[0],height:4,fill:bg,stroke:bg,'stroke-width':strokeWidth}));
+  if(active>1)group.append(svg('rect',{x:points[0],y:mid-1.125,width:points[active-1]-points[0],height:2.25,fill:done}));
+  points.forEach((cx,i)=>{
+   if(i+1<active){dot(cx,7.5,bg,done);dot(cx,4.5,bg,done,strokeWidth/2);}
+   if(i+1===active){dot(cx,10,bg,bg);dot(cx,7.5,halo,halo);dot(cx,5.25,activeColor,activeColor,strokeWidth/2);}
+   const highlighted=type==='tableSteps'?i+1===active:i+1>=active;
+   caption(labels[i],cx,fontSize/2,{fill:highlighted?activeColor:textColor,'font-size':fontSize});
+  });
+ }else if(type==='cover'){
+  const panels='M36.96 14L2 2V198L36.96 186M70.96 18L36.96 2V198L70.96 182M134.92 44L70.96 2V198L134.92 156M364.8 14L399.2 2V198L364.8 186M330.84 18L364.8 2V198L330.84 182M266.88 44L330.84 2V198L266.88 156M134.92 1V199H266.88V1Z';
+  group.append(svg('path',{d:panels,fill:style.fill,stroke:style.stroke,'stroke-width':strokeWidth}));
+ }else if(type==='scroll'){
+  const vertical=template.height>template.width;
+  const w=Math.max(40,vertical?height:width);
+  const surface=vertical?svg('g',{transform:`translate(0 ${height}) rotate(-90)`}):group;
+  if(vertical)group.append(surface);
+  const handleWidth=Math.min(60,w-40),x=20+(w-40-handleWidth)*progressValue(data,'Position',20)/100;
+  const outline={stroke:style.stroke,'stroke-width':strokeWidth};
+  const controls={fill:color('Control fill'),stroke:color('Control stroke'),'stroke-width':strokeWidth};
+  surface.append(svg('rect',{width:w,height:20,fill:style.fill,...outline}),
+   svg('path',{d:`M20 0V20M${w-20} 0V20`,...outline}),
+   svg('path',{d:`M4 10L16 4V16ZM${w-4} 10L${w-16} 4V16Z`,...controls}),
+   svg('rect',{x,y:3,width:handleWidth,height:14,rx:5,'data-scroll-travel':w-40-handleWidth,...controls}));
+ }else if(type==='pagination'){
+  const text=value('Text'),fill=color('Text color');
+  const size=Math.max(1,Math.min(120,Number(value('Text size'))||17));
+  const measure=make('canvas').getContext('2d');
+  measure.font=size+'px Arial';
+  const extent=Math.ceil(measure.measureText(text).width),y=(height+Math.trunc(size))/2;
+  caption(text,width/2,height/2,{fill,'font-size':size});
+  if(extent)group.append(svg('path',{d:`M${(width-extent)/2} ${y}h${extent}`,stroke:fill,'stroke-width':strokeWidth}));
+ }else if(type==='pages'){
+  const active=Math.min(4,Math.max(1,Math.trunc(Number(value('Current page'))||1)));
+  const r=Math.min(height/2,width*.05);
+  [r,width*.35,width*.65,width-r].forEach((cx,i)=>group.append(svg('circle',{cx,cy:height/2,r,fill:i+1===active?style.stroke:style.fill})));
+ }else if(type==='map'){
+  const outline={fill:style.fill,stroke:style.stroke,'stroke-width':strokeWidth};
+  group.append(svg('ellipse',{cx:30,cy:30,rx:30,ry:30,...outline}),
+   svg('path',{d:'M21 58.4V95A4.98 5 0 0 0 25.8 100H33.6A4.98 5 0 0 0 39 95V58.4',...outline}));
+  const controls={fill:color('Control fill'),stroke:color('Control stroke'),'stroke-width':strokeWidth};
+  for(const cy of [71,91])group.append(svg('ellipse',{cx:30,cy,rx:6,ry:6,...controls}));
+  const arrows='M10.836 34L8.142 36.6L1.368 30L8.142 23.4L10.836 26L6.852 30Z M25.98 10.8L23.286 8L29.964 1.2L36.738 8L33.948 10.8L29.964 6.8Z M49.188 26.2L52.08 23.3L58.656 30L52.08 36.7L49.188 34.1L53.178 30Z M33.846 49.3L36.738 52.2L29.964 58.8L23.286 52.1L26.178 49.3L29.964 53.3Z M19.998 32V28L24.978 30Z M27.972 20H31.956L29.964 25Z M39.924 28V32L34.944 30Z M31.956 40H27.972L29.964 35Z';
+  group.append(svg('path',{d:arrows,...controls}),
+   svg('path',{d:'M30 67V75M25.8 71H34.2M25.8 91H34.2',stroke:color('Symbol stroke'),'stroke-width':2}));
+ }else if(type.startsWith('wheel')){
+  const [w,h,items]=mockupNavigationWheels[Number(type.at(-1))-1];
+  const surface=svg('svg',{width,height,viewBox:`0 0 ${w} ${h}`});
+  for(const [tag,attrs] of items)surface.append(svg(tag,attrs));
+  group.append(surface);
+ }
+ return group;
+}
 function geometry(kind,style,chamfer,data,dimensions){
+ if(kind===mockupBreadcrumbFrame||kind===mockupBreadcrumbLabel)return svg('rect',{width:160,height:64,fill:'transparent'});
  if(kind==='Mockup Misc: Status Indicator')return svg('path',{...style,d:'M0 32H160',fill:'none'});
  if(kind==='Mockup Misc: Status Field')return svg('rect',{...style,width:160,height:64,rx:800/(dimensions?.width??160),ry:320/(dimensions?.height??64)});
  if(mockupMiscFrames.has(kind))return svg('rect',{...style,width:160,height:64});
@@ -4227,6 +4341,8 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
 
  const shape=aliases[kind]||kind;
+ const navigation=mockupNavigation.get(shape);
+ if(navigation)return drawMockupNavigation(navigation,style,data,dimensions);
  const misc=mockupMisc.get(shape);
  if(misc)return drawMockupMisc(misc,style,data,dimensions);
  const markup=mockupMarkup.get(shape);
@@ -5257,6 +5373,13 @@ function stencilPreview(shape){
   }
   el.append(fit);return el;
  }
+ const navigation=mockupNavigation.get(shape);
+ if(navigation){
+  const width=Math.min(160,64*navigation.width/navigation.height),height=width*navigation.height/navigation.width;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  fit.append(drawMockupNavigation(navigation,navigation));el.append(fit);
+  return el;
+ }
  const misc=mockupMisc.get(shape);
  if(misc){
   const width=Math.min(160,64*misc.width/misc.height),height=width*misc.height/misc.width;
@@ -5564,7 +5687,7 @@ function setShapeContainer(node,point){
  if(node.containerId&&pages[page].nodes.some(parent=>parent.nodeId===node.containerId&&mockupMiscFrames.has(parent.kind)))return;
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
- const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||sapComponentsSolutionBoxes.has(candidate.kind)||uml25Entries.get(candidate.kind)?.container)&&!excluded.has(candidate)&&
+ const candidates=nodes.filter(candidate=>(containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||sapComponentsSolutionBoxes.has(candidate.kind))&&!excluded.has(candidate)&&
   (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
@@ -5936,6 +6059,11 @@ async function insertLibraryShape(kind,point){
  }
 }
 function insert(name,x=350,y=180,attributes={},dropPoint=null){
+ const mockupNav=mockupNavigation.get(name);
+ if(mockupNav){
+  const {width,height,fill,stroke,fields}=mockupNav;
+  attributes={width,height,name:'',fill,stroke,lineWidth:1,data:fields.map(pair=>[...pair]),...attributes};
+ }
  const misc=mockupMisc.get(name);
  if(misc){
   const {width,height,fill,stroke,lineWidth,fields}=misc;
@@ -6159,6 +6287,20 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
  nodes.push(node);
+ if(mockupNav?.type==='crumb'){
+  const containerId=ensureNodeId(node,nodes),labels=node.data;
+  node.kind=mockupBreadcrumbFrame;
+  delete node.data;
+  for(let i=0;i<7;i++){
+   const separator=i%2===1,name=separator?'>':labels[i/2]?.[1]??'';
+   const child={kind:mockupBreadcrumbLabel,name,x:x+Math.floor(i/2)*80+(separator?60:0),y,width:separator?20:60,height:30,
+    fill:'#ffffff',fillEnabled:false,lineEnabled:false,layerId,containerId,
+    text:{Font:'Arial',Size:separator?24:17,Bold:true,'Font Color':separator?'#aaaaaa':i===6?'#008cff':'#666666','Word Wrap':false}};
+   ensureNodeId(child,nodes);nodes.push(child);
+  }
+  if(dropPoint)setShapeContainer(node,dropPoint);
+  selectShapes([node]);return;
+ }
  const parts=misc&&mockupMiscCompositeParts[misc.type];
  if(parts){
   const status=misc.type==='Status',containerId=ensureNodeId(node,nodes);
@@ -6562,6 +6704,7 @@ function editIos6Selection(node,template){
 }
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
+ if(mockupNavigation.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupMisc.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupGraphics.get(node.kind)?.fields.length){editShapeData(node);return;}
  if(mockupForms.get(node.kind)?.fields.length){editShapeData(node);return;}
@@ -6920,6 +7063,11 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64});
+ const scrollThumb=outline?.querySelector('[data-scroll-travel]');
+ if(scrollThumb&&!n.locked&&Number(scrollThumb.dataset.scrollTravel)>0){
+  scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
+  scrollThumb.onpointerdown=e=>beginMockupScroll(e,n,scrollThumb);
+ }
  if(n.image){
   const asset=libraryImageEntries.get(n.kind);
   if(asset?.sapIcon){
@@ -7185,7 +7333,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
- const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
+ const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||entityRelationEdges.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
@@ -7405,6 +7553,17 @@ function canvasPoint(event){
  const matrix=canvas.getScreenCTM();
  return matrix?new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse()):null;
 }
+function beginMockupScroll(event,node,thumb){
+ if(event.button!==0||event.altKey||event.ctrlKey||event.metaKey||spacePan||freehand||connectionSource)return;
+ const matrix=thumb.getScreenCTM()?.inverse();
+ if(!matrix)return;
+ event.stopPropagation();event.preventDefault();
+ const origin=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix).x;
+ drag={mode:'mockupScroll',id:event.pointerId,shape:node,origin,matrix,travel:Number(thumb.dataset.scrollTravel),
+  position:progressValue(node.data,'Position',20),data:node.data,before:snapshot()};
+ canvas.setPointerCapture(event.pointerId);
+ selectShapes([node]);
+}
 canvas.onclick=()=>{if(drag?.moved||freehand)return;connectionSource=null;selectShapes([]);};
 canvas.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();changeZoom(zoom*Math.exp(-e.deltaY*.002),canvasPoint(e));};
 canvas.onpointerdown=e=>{
@@ -7427,6 +7586,14 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return;
+ if(drag.mode==='mockupScroll'){
+  const x=new DOMPoint(e.clientX,e.clientY).matrixTransform(drag.matrix).x;
+  const next=Math.round(1000*Math.max(0,Math.min(100,drag.position+(x-drag.origin)*100/drag.travel)))/1000;
+  if(next===progressValue(drag.shape.data,'Position',20))return;
+  drag.moved=true;
+  drag.shape.data=[['Position',String(next)],...(drag.data??[]).filter(([key])=>key!=='Position')];
+  render();return;
+ }
  if(drag.mode==='marquee'){
   if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
   const target=canvasPoint(e);if(!target)return;
@@ -7487,7 +7654,8 @@ canvas.onpointerup=e=>{
 };
 canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
- if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
+ if(drag.mode==='mockupScroll'){drag.shape.data=drag.data;render();}
+ else if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
  else if(drag.mode==='shape'&&drag.moved){for(const member of drag.members){member.node.x=member.x;member.node.y=member.y;}render();}
  else if(drag.mode==='marquee')drawing.querySelector('.selection-marquee')?.remove();
  else if(drag.moved&&drag.mode!=='pan'){Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});render();}
