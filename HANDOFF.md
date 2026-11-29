@@ -906,3 +906,5 @@ SysML Ports and Flows local Required and Provided Interface checkpoint, editor 2
 SysML Ports and Flows local standalone direction ports checkpoint, editor d4179b10e907. Restored the two pinned 20x20 vertices with renderer-derived arrows and four midpoint anchors. Edge verified order, both glyphs, source sizes, north attachment, stroke edits, search and JSON persistence. Ports follows.
 
 SysML Ports and Flows local Ports composition checkpoint, editor 4730c9e56698. Restored the final pinned palette entry with its 200x140 frame and eight native child ports at source offsets. Edge verified catalog count and last position, preview, arrow types, placement, containment, anchor, editing, search and JSON persistence. Child offsets are fixed when resizing the frame. SysML Constraint Blocks follows.
+
+SysML Constraint Blocks local first stencil checkpoint, editor c1d136fdaa20. Restored the pinned 200x180 Constraint Block with two dividers, italic compartment headings, editable equation and parameters. Edge verified order, preview, size, field edits, source search and JSON persistence. Automatic row reflow remains open. Parametric Diagram follows.
