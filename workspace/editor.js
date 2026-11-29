@@ -705,6 +705,11 @@ const sapNumbers=new Map([
  return ['SAP Number: '+color+' '+name,{name,fill,gradientColor}];
 })));
 let sapNumberGradientSequence=0;
+const sapBrandText=new Map([
+ 'SAP Ariba','SAP Concur','SAP Fieldglass','SAP Signavio','SAP SuccessFactors',
+ 'SAP S/4HANA','SAP S/4HANA Cloud','SAP Customer Experience','SAP Business Network','SAP BTP',
+].map(name=>[name+' (text only)',name]));
+const sapBrandTextStyle={Font:'Helvetica',Size:16,Bold:true,Alignment:'Left','Font Color':'#1A2733','Word Wrap':false};
 const sapComponentsNonSap='SAP Components: Non-SAP Content';
 const sapComponentsNonSapPanel='SAP Components: Non-SAP Content panel';
 const sapComponentsFrames=new Map([
@@ -2803,6 +2808,7 @@ const libraryShapes={
  'SAP / Area Shapes':[...sapAreaShapes.keys()],
  'SAP / Default Shapes':[...sapAreaShapes.keys()].slice(0,20),
  'SAP / Numbers':[...sapNumbers.keys()],
+ 'SAP / Brand Names':[...sapBrandText.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
  'SAP / App Dev Automation':sapAppDevAutomation,
@@ -4621,6 +4627,14 @@ function drawSapIcon(href,width,height,style={}){
  return group;
 }
 function stencilPreview(shape){
+ const sapBrand=sapBrandText.get(shape);
+ if(sapBrand){
+  const preview=svg('svg',{viewBox:`0 0 ${Math.max(120,sapBrand.length*10)} 30`,'aria-hidden':'true'});
+  const label=svg('text',{x:4,y:15,'dominant-baseline':'central',fill:'var(--text)',
+   'font-family':'Helvetica, Arial','font-size':16,'font-weight':'bold'});
+  label.textContent=sapBrand;preview.append(label);
+  return preview;
+ }
  const sapNumber=sapNumbers.get(shape);
  if(sapNumber){
   const preview=svg('svg',{viewBox:'-1 -1 32 32','aria-hidden':'true'});
@@ -5326,6 +5340,12 @@ function sapProtocolPath(source,target,connector){
  return 'M'+x1+' '+y1+(connector.routing==='Orthogonal'?'V'+y2+'H'+x2:'L'+x2+' '+y2);
 }
 async function insertLibraryShape(kind,point){
+ const sapBrand=sapBrandText.get(kind);
+ if(sapBrand){
+  insert(kind,point?.x,point?.y,{kind:'Autosize Text',name:sapBrand,width:120,height:30,
+   fillEnabled:false,lineEnabled:false,text:{...sapBrandTextStyle}},point);
+  return;
+ }
  const sapNumber=sapNumbers.get(kind);
  if(sapNumber){
   insert(kind,point?.x,point?.y,{...sapNumber,width:30,height:30,aspectLocked:true,gradient:true,gradientDirection:'East',
