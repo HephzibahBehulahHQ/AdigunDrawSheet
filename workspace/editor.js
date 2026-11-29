@@ -615,6 +615,26 @@ const sapIntegrationSuite=registerSapIcons('Integration Suite',[
  ["API Business Hub Enterprise","API_Business_Hub_Enterprise"]
 ]);
 
+const sapAppDevAutomation=registerSapIcons('App Dev Automation',[
+ ["Business Application Studio","Business_Application_Studio"],
+ ["SAP Build Work Zone - Standard Edition","SAP_Build_Work_Zone_-_Standard_Edition"],
+ ["SAP Build Work Zone - Advanced Edition","SAP_Build_Work_Zone_-_Advanced_Edition"],
+ ["UI Theme Designer","UI_Theme_Designer"],
+ ["SAP Build Apps","SAP_Build_Apps"],
+ ["SAP Build Code","SAP_Build_Code"],
+ ["SAP Build Process Automation","SAP_Build_Process_Automation"],
+ ["SAP Task Center","SAP_Task_Center"],
+ ["SAP BTP, ABAP environment","SAP_BTP,_ABAP_environment"],
+ ["Extensibility Services for SAP BTP","Extensibility_Service"],
+ ["SAP Cloud Application Programming Model","SAP_Cloud_Application_Programming_Model"],
+ ["SAP Build","SAP_Build"],
+ ["Application Frontend Service","Application_Frontend_Service"],
+ ["HTML5_App_Repository","HTML5_App_Repository"],
+ ["UI5 flexibility for key users","UI5_flexibility_for_key_users"],
+ ["SAP Mobile Services","SAP_Mobile_Services"],
+ ["Joule Studio","Joule_Studio"]
+]);
+
 const clipartLibraries=Object.fromEntries(Object.entries(clipartFiles).map(([category,[folder,files]])=>{
  const keys=files.map(file=>{
   const name=file.replaceAll('_',' '),key='Clipart '+category+': '+name;
@@ -2486,6 +2506,7 @@ const libraryShapes={
  'SAP / Connectors':[...sapConnectors.keys()],
  'SAP / Foundational':sapFoundational,
  'SAP / Integration Suite':sapIntegrationSuite,
+ 'SAP / App Dev Automation':sapAppDevAutomation,
  Bootstrap:bootstrapPalette,
  Android:[...Object.keys(androidDevices),...androidControls.keys(),...androidSelection.keys(),...androidBadges.keys(),...androidContextBars.keys(),...androidWidgets.keys(),...androidMenus.keys(),...androidNavigationStencils.keys(),...androidProgress.keys(),...androidQuickscroll.keys(),...androidDetailShapes.keys(),...androidSectionHeaders.keys(),...androidSpinners.keys(),...androidSplitBars.keys(),...androidFinalShapes.keys()],
  'Data Flow Diagram':[...dataFlowShapes.keys()],
