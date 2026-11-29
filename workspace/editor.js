@@ -1163,6 +1163,8 @@ const sapIntegrationSuite=registerSapIcons('Integration Suite',[
  ["SAP_Business_Accelerator_Hub","SAP_Business_Accelerator_Hub"],
  ["API Business Hub Enterprise","API_Business_Hub_Enterprise"]
 ]);
+const sapIntegrationSuiteTags=["sap btp service icons integration suite advanced event mesh","sap btp service icons integration suite api application programming interface managment","sap btp service icons integration suite cloud integration","sap btp service icons integration suite data space integration","sap btp service icons integration suite event mesh","sap btp service icons integration suite integration advisor","sap btp service icons integration suite integration assessment","sap btp service icons integration suite migration assessment","sap btp service icons integration suite open connectors","sap btp service icons integration suite edge integration cell","sap btp service icons integration suite graph","sap btp service icons integration suite trading partner management","sap btp service icons integration suite integration suite","sap btp service icons integration suite business accelerator hub","sap btp service icons integration suite api application programming interface business hub enterprise"];
+sapIntegrationSuite.forEach((kind,index)=>{libraryImageEntries.get(kind).tags=sapIntegrationSuiteTags[index];});
 
 const sapAppDevAutomation=registerSapIcons('App Dev Automation',[
  ["Business Application Studio","Business_Application_Studio"],
