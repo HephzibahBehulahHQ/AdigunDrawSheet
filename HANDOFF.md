@@ -956,3 +956,5 @@ SysML Activities local Control Flow checkpoint, editor f9ebda8dce53. Restored th
 SysML Activities local Object Flow checkpoint, editor 7cc37ea49169. Restored the pinned three-node flow, paired port flow and both standalone port variants in order. Edge verified geometry, fixed port size on resize, source anchor offsets, attached arrow movement, editing, search and JSON persistence. The connector-based Probability entry follows.
 
 SysML Activities local Probability branches checkpoint, editor 49445e0ec590. Restored the decoded decision, action and object variants with native edges and editable probability labels. Edge verified catalog order, previews, exact branch exits, movement and resizing, label edits, search and JSON persistence. Next is the standalone Rate connector.
+
+SysML Activities local standalone Rate connector checkpoint, editor aa2699e02918. Restored the pinned straight open-arrow edge and four-line default label. Edge verified source order, free insertion, native attachment, multiline edits, search and JSON persistence. Next is In Block Definition Diagrams, Activity, Association.
