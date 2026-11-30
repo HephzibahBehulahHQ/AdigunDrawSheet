@@ -12084,7 +12084,8 @@ const routingTypes=['Straight','Orthogonal','Curved','Entity-Relation'];
 const nextConnection={type:'Directional Arrow',routing:'Orthogonal'};
 function selectionPayload(){
  const nodes=[...new Set(selectedShapes().flatMap(movingShapes))],ids=new Set(nodes.map(node=>node.nodeId).filter(Boolean));
- const edges=(pages[page].edges||[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to));
+ const edges=(pages[page].edges||[]).filter(edge=>(ids.has(edge.from)||edge.sequenceFree?.[0])&&
+  (ids.has(edge.to)||edge.sequenceFree?.[1])&&(ids.has(edge.from)||ids.has(edge.to)));
  return {nodes,edges};
 }
 function copyShape(){const payload=selectionPayload();if(payload.nodes.length)shapeClipboard=structuredClone(payload);}
@@ -12123,7 +12124,8 @@ function placeShapeCopies(payload){
  current.nodes.push(...copies);
  if(payload.edges.length){
   current.edges??=[];
-  current.edges.push(...payload.edges.map(edge=>({...edge,from:newIds.get(edge.from),to:newIds.get(edge.to),
+  current.edges.push(...payload.edges.map(edge=>({...edge,from:edge.from===null?null:newIds.get(edge.from),to:edge.to===null?null:newIds.get(edge.to),
+   ...(edge.sequenceFree?{sequenceFree:edge.sequenceFree.map(point=>point&&point.map(value=>value+24))}:{}),
    ...(edge.sequenceY===undefined?{}:{sequenceY:edge.sequenceY+24}),
    ...(edge.sequencePoints?{sequencePoints:edge.sequencePoints.map(([x,y])=>[x+24,y+24])}:{})})));
  }
@@ -14713,31 +14715,53 @@ function umlSequenceTerminal(node,nodes){
  const owner=nodes.find(candidate=>candidate.nodeId===node.containerId&&umlLifelineTemplates.has(candidate.kind));
  return owner?{owner,center:x+width/2,top:y,bottom:y+height,mid:y+height/2,half:width/2}:null;
 }
-function umlSequencePath(a,b,sequenceY,points=[]){
+function umlSequencePin(terminal,pin){
+ if(terminal.free)return terminal.top;
+ return pin==null?null:terminal.top+(terminal.bottom-terminal.top)*pin;
+}
+function umlSequenceFree(point){
+ return {owner:point,center:point[0],top:point[1],bottom:point[1],mid:point[1],half:0,free:true};
+}
+function canDetachSequence(edge){
+ return !edge.relation&&(edge.paletteKind===undefined||umlSequenceEdges.has(edge.paletteKind)||
+  [umlSelfCall,umlCallbackEdge,umlFoundEdge,umlSyncDispatch,umlSyncReturn].includes(edge.paletteKind));
+}
+function umlSequenceLoop(a,b,sequenceY,points,pins=[]){
  const clamp=(y,t)=>Math.max(t.top,Math.min(t.bottom,y));
- const anchor=(terminal,[x,y])=>[terminal.center+(x>=terminal.center?1:-1)*terminal.half,clamp(y,terminal)];
- if(points.length>1&&(a.owner!==b.owner||points.length>2)){
-  return 'M'+[anchor(a,points[0]),...points,anchor(b,points.at(-1))].map(point=>point.join(' ')).join('L');
+ const pinnedStart=umlSequencePin(a,pins[0]),pinnedEnd=umlSequencePin(b,pins[1]);
+ let startY=pinnedStart??clamp(points[0]?.[1]??sequenceY??a.mid,a);
+ if(pinnedStart==null&&startY===b.bottom&&a.top<startY)startY=Math.max(a.top,startY-30);
+ const endY=pinnedEnd??clamp(points[1]?.[1]??startY+30,b);
+ const bend=points[0]?.[0]??Math.max(a.center+a.half,b.center+b.half)+30;
+ return [[bend,startY],[bend,endY]];
+}
+function umlSequencePath(a,b,sequenceY,points=[],pins=[],sides=[]){
+ const clamp=(y,t)=>Math.max(t.top,Math.min(t.bottom,y));
+ const pinnedStart=umlSequencePin(a,pins[0]),pinnedEnd=umlSequencePin(b,pins[1]);
+ const anchor=(terminal,[x,y],pinned,side)=>[terminal.center+(side??(x>=terminal.center?1:-1))*terminal.half,pinned??clamp(y,terminal)];
+ if(points.length&&(a.free||b.free||points.length>1&&(a.owner!==b.owner||points.length>2))){
+  return 'M'+[anchor(a,points[0],pinnedStart,sides[0]),...points,anchor(b,points.at(-1),pinnedEnd,sides[1])].map(point=>point.join(' ')).join('L');
  }
  if(a.owner===b.owner){
-  let startY=clamp(points[0]?.[1]??sequenceY??a.mid,a);
-  if(startY===b.bottom&&a.top<startY)startY=Math.max(a.top,startY-30);
-  const endY=clamp(points[1]?.[1]??startY+30,b);
-  const bend=points[0]?.[0]??Math.max(a.center+a.half,b.center+b.half)+30;
-  const [x1]=anchor(a,[bend,startY]),[x2]=anchor(b,[bend,endY]);
+  const [[bend,startY],[,endY]]=umlSequenceLoop(a,b,sequenceY,points,pins);
+  const [x1]=anchor(a,[bend,startY],pinnedStart,sides[0]),[x2]=anchor(b,[bend,endY],pinnedEnd,sides[1]);
   return `M${x1} ${startY}H${bend}V${endY}H${x2}`;
  }
  const dir=a.center<=b.center?1:-1;
- const x1=a.center+dir*a.half,x2=b.center-dir*b.half;
+ const x1=a.center+(sides[0]??dir)*a.half,x2=b.center+(sides[1]??-dir)*b.half;
+ if(pinnedStart!=null||pinnedEnd!=null){
+  const y1=pinnedStart??clamp(pinnedEnd,a),y2=pinnedEnd??clamp(pinnedStart,b);
+  return y1===y2?`M${x1} ${y1}H${x2}`:`M${x1} ${y1}L${x2} ${y2}`;
+ }
  const top=Math.max(a.top,b.top),bottom=Math.min(a.bottom,b.bottom);
  if(top<=bottom){
   const y=Math.max(top,Math.min(bottom,points[0]?.[1]??sequenceY??(a.mid+b.mid)/2));
   return `M${x1} ${y}H${x2}`;
  }
- const y=sequenceY??(a.mid+b.mid)/2;
+ const y=points[0]?.[1]??sequenceY??(a.mid+b.mid)/2;
  return `M${x1} ${clamp(y,a)}L${x2} ${clamp(y,b)}`;
 }
-function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoints){
+function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoints,sequencePins,sequenceSides){
  if(paletteKind===umlSelfCall&&target.kind===umlSelfCall){
   const x=source.x+(source.width??20)/2,y=source.y+(source.height??20)/2;
   const right=target.x+target.width,bend=Math.max(x+30,right+10);
@@ -14745,7 +14769,7 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
  }
  const nodes=pages[page].nodes;
  const sequenceSource=umlSequenceTerminal(source,nodes),sequenceTarget=umlSequenceTerminal(target,nodes);
- if(sequenceSource&&sequenceTarget)return umlSequencePath(sequenceSource,sequenceTarget,sequenceY,sequencePoints);
+ if(sequenceSource&&sequenceTarget)return umlSequencePath(sequenceSource,sequenceTarget,sequenceY,sequencePoints,sequencePins,sequenceSides);
  if(paletteKind==='SysML Choice: Right'){
   const startX=source.x+source.width,startY=source.y+source.height/2;
   const endX=target.x+target.width/2,endY=target.y+target.height/2;
@@ -14918,21 +14942,120 @@ function shapeVisible(node,documentPage=pages[page]){
  if(node.containerId&&documentPage.nodes.some(parent=>parent.nodeId===node.containerId&&umlClassTemplates.has(parent.kind)&&parent.umlExpandedHeight!==undefined))return false;
  return layerVisible(node,documentPage)&&(!tagFilter||node.tags?.includes(tagFilter));
 }
+function sequenceHandleGroup(path,edge,source,target){
+ const nodes=pages[page].nodes;
+ const a=source?umlSequenceTerminal(source,nodes):edge.sequenceFree?.[0]&&umlSequenceFree(edge.sequenceFree[0]);
+ const b=target?umlSequenceTerminal(target,nodes):edge.sequenceFree?.[1]&&umlSequenceFree(edge.sequenceFree[1]);
+ if(!a||!b||freehand||connectionSource)return;
+ const points=edge.sequencePoints??[],loop=a.owner===b.owner&&points.length<=2;
+ const moveHeight=!a.free&&!b.free&&!loop&&points.length<=1;
+ const length=path.getTotalLength();
+ let handles=loop?umlSequenceLoop(a,b,edge.sequenceY,points,edge.sequencePins):points;
+ if(moveHeight){
+  const midpoint=path.getPointAtLength(length/2);
+  handles=a.free||b.free||edge.sequencePins?.some(pin=>pin!=null)?[]:[[midpoint.x,midpoint.y]];
+ }
+ const group=svg('g',{class:'sequence-edge'});
+ path.onpointerenter=()=>group.classList.add('active');
+ path.onpointerleave=event=>{if(!group.contains(event.relatedTarget))group.classList.remove('active');};
+ group.onpointerleave=event=>{if(event.relatedTarget!==path)group.classList.remove('active');};
+ if(drag?.edge===edge)group.classList.add('dragging');
+ const addHandle=(x,y,label,assign,vertical,endpoint=false)=>{
+  const handle=svg('circle',{class:endpoint?'sequence-handle sequence-endpoint':'sequence-handle',cx:x,cy:y,r:5/zoom,tabindex:0,role:'button','aria-label':label,'vector-effect':'non-scaling-stroke'});
+  handle.onpointerdown=event=>{
+   if(event.button!==0||event.altKey||spacePan||drag)return;
+   const origin=canvasPoint(event);if(!origin)return;
+   event.preventDefault();event.stopPropagation();
+   drag={mode:'sequenceHandle',id:event.pointerId,origin,before:snapshot(),edge,assign,
+    from:edge.from,to:edge.to,sequenceFree:edge.sequenceFree,sequencePins:edge.sequencePins,sequenceSides:edge.sequenceSides,sequenceY:edge.sequenceY,sequencePoints:edge.sequencePoints};
+   canvas.setPointerCapture(event.pointerId);
+  };
+  handle.onkeydown=event=>{
+   if(endpoint&&(event.key==='Enter'||event.key===' ')){
+    event.preventDefault();event.stopPropagation();editConnectorEndpoints(edge);return;
+   }
+   const delta={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[event.key];
+   if(!delta||(vertical&&!delta[1]))return;
+   event.preventDefault();event.stopPropagation();checkpoint();
+   const groupIndex=[...drawing.querySelectorAll('.sequence-edge')].indexOf(group);
+   const step=event.shiftKey?10:1;assign(delta[0]*step,delta[1]*step,true);render();
+   drawing.querySelectorAll('.sequence-edge')[groupIndex]?.querySelector(`[aria-label="${label}"]`)?.focus();
+  };
+  handle.onclick=event=>event.stopPropagation();group.append(handle);
+ };
+ handles.forEach(([x,y],index)=>{
+  const label=moveHeight?'Move sequence message height':'Move sequence waypoint '+(index+1);
+  addHandle(x,y,label,(dx,dy)=>{
+   if(moveHeight&&!points.length){edge.sequenceY=y+dy;return;}
+   const next=(loop?handles:points).map(point=>[...point]);
+   if(loop)next.forEach(point=>{point[0]=x+dx;});
+   next[index]=[moveHeight?points[index][0]:x+dx,y+dy];
+   edge.sequencePoints=next;
+  },moveHeight);
+ });
+ for(const [index,key] of ['from','to'].entries()){
+  const original=index?target:source,terminal=index?b:a;
+  const originalPins=edge.sequencePins??[null,null];
+  const originalSides=edge.sequenceSides??[null,null];
+  const originalFree=edge.sequenceFree??[null,null];
+  const {x,y}=path.getPointAtLength(index?length:0);
+  addHandle(x,y,index?'Move sequence target':'Move sequence source',(dx,dy,keyboard)=>{
+   const px=x+dx,py=y+dy,tolerance=10/zoom;
+   let candidate=original,anchor=terminal;
+   if(!keyboard){
+    let best=Infinity;
+    for(const node of nodes){
+     if(!shapeVisible(node))continue;
+     const hit=umlSequenceTerminal(node,nodes);if(!hit)continue;
+     const horizontal=Math.max(0,Math.abs(px-hit.center)-hit.half);
+     const vertical=Math.max(0,hit.top-py,py-hit.bottom);
+     const distance=Math.hypot(horizontal,vertical);
+     if(distance>tolerance||distance>best||distance===best&&hit.half<=anchor.half)continue;
+     candidate=node;anchor=hit;best=distance;
+    }
+    if(best===Infinity)candidate=null;
+   }
+   const pins=[...originalPins];
+   const sides=[...originalSides];
+   const free=[...originalFree];
+   if(!candidate&&!canDetachSequence(edge)){
+    edge[key]=original.nodeId;
+    if(originalPins.some(pin=>pin!=null))edge.sequencePins=originalPins;else delete edge.sequencePins;
+    if(originalSides.some(side=>side!=null))edge.sequenceSides=originalSides;else delete edge.sequenceSides;
+    return false;
+   }
+   pins[index]=candidate?Math.max(0,Math.min(1,(py-anchor.top)/(anchor.bottom-anchor.top||1))):null;
+   sides[index]=candidate&&anchor.half&&px!==anchor.center?Math.sign(px-anchor.center):null;
+   free[index]=candidate?null:[px,py];
+   if(free.some(Boolean))edge.sequenceFree=free;else delete edge.sequenceFree;
+   if(sides.some(side=>side!=null))edge.sequenceSides=sides;else delete edge.sequenceSides;
+   if(pins.some(pin=>pin!=null))edge.sequencePins=pins;else delete edge.sequencePins;
+   edge[key]=candidate?ensureNodeId(candidate,nodes):null;
+   return true;
+  },!terminal.free,true);
+ }
+ return group;
+}
 function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
  if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',...pageBox(),rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
  const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
  const links=edges.map(edge=>[byId.get(edge.from),byId.get(edge.to),edge]);
- const legendSamples=[];
+ const legendSamples=[],sequenceHandles=[];
  if(seed){
   const bySeed=new Map(nodes.filter(node=>node.seedKey).map(node=>[node.seedKey,node]));
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
  }
  for(const [source,target,edge={}] of links){
-  if(!source||!target||!shapeVisible(source)||!shapeVisible(target))continue;
+  const [freeSource,freeTarget]=edge.sequenceFree??[];
+  if(source?!shapeVisible(source):!freeSource)continue;
+  if(target?!shapeVisible(target):!freeTarget)continue;
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
-  const attributes={class:'diagram-connector',d:connectorPath(source,target,routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints),fill:'none',stroke:'#8da4b9','stroke-width':2};
+  const d=freeSource||freeTarget?umlSequencePath(freeSource?umlSequenceFree(freeSource):umlSequenceTerminal(source,nodes),
+   freeTarget?umlSequenceFree(freeTarget):umlSequenceTerminal(target,nodes),edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides):
+   connectorPath(source,target,routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
+  const attributes={class:'diagram-connector',d,fill:'none',stroke:'#8da4b9','stroke-width':2};
   if(type==='Directional Arrow'||type==='Bidirectional Arrow')attributes['marker-end']='url(#arrow)';
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
@@ -14988,7 +15111,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   const path=svg('path',attributes);
   const relation=relationStencil(edge.relation);
   if(relation)decorateRelationEdge(drawing,path,relation);
-  if(edge.from&&edge.to){
+  if(edge.from&&edge.to||edge.sequenceFree){
    path.setAttribute('role','button');
    path.setAttribute('tabindex','0');
    path.setAttribute('aria-label','Edit connector endpoints');
@@ -14997,7 +15120,12 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    path.onclick=edit;
    path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
   }
-  if(edge.paletteKind===sapComponentsLegendConnector||sap?.workzoneStyle)legendSamples.push(path);else drawing.append(path);
+  if(edge.paletteKind===sapComponentsLegendConnector||sap?.workzoneStyle)legendSamples.push(path);
+ else {
+  drawing.append(path);
+  const handles=sequenceHandleGroup(path,edge,source,target);
+  if(handles)sequenceHandles.push(handles);
+ }
   if(edge.paletteKind==='Filled Edge')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'#ffffff','stroke-width':8,'pointer-events':'none'}));
   if(cloudConnector?.style.shape==='link')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'var(--surface, #fff)','stroke-width':2,'pointer-events':'none'}));
   if(informationPath?.head)drawing.append(svg('path',{d:informationPath.head,fill:attributes.stroke,stroke:attributes.stroke,'pointer-events':'none'}));
@@ -15164,7 +15292,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    selectShapes(members.filter(member=>member!==n).concat(n));drawing.querySelectorAll('.node')[i]?.focus();return;
   }
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.shiftKey);drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
- drawing.append(...legendSamples,...eraseTargets);drawAlignmentGuides();
+ drawing.append(...legendSamples,...sequenceHandles,...eraseTargets);drawAlignmentGuides();
  renderInspector();
 }
 let styleClipboard=null,defaultStyle={};
@@ -15399,7 +15527,7 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
  const fields=catalog.fields.map(k=>property(k,flags.has(k)?checked.has(k):samples[k]||''));fields[0].lastChild.oninput=e=>fields.slice(1).forEach(row=>row.hidden=!row.textContent.toLowerCase().includes(e.target.value.toLowerCase()));details.append(...fields);panel.append(details);}
 }
-function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||umlItemEntries.get(x)?.tags?.includes(query)||kubernetesStencils.get(x)?.tags.includes(query)||sitemapStencils.get(x)?.tags.includes(query)||salesforceIcons.get(x)?.tags.includes(query)||alibabaCloudStencils.get(x)?.tags.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags.includes(query)||paletteRelationshipStencils.get(x)?.tags.includes(query)||x===sysmlCreationDestruction&&sysmlCreationDestructionStencil.tags.includes(query)||sapDefaultConnectors.get(x)?.tags.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags.includes(query)||networkVectorStencils.get(x)?.tags.includes(query)||miscTables[x]?.tags?.includes(query)||bpmnPools.get(x)?.tags.includes(query)||sysmlModelNotes.get(x)?.tags.includes(query)||(x===sysmlTextualBox&&sysmlTextualNoteTags.includes(query))||cumulusStencils.get(x)?.tags.includes(query)||gcpPaths.get(x)?.tags.includes(query)||ibmBoxes.get(x)?.tags.includes(query)||ibmConnectors.get(x)?.tags.includes(query)||ibmCloudConnectors.get(x)?.tags.includes(query)||gcpCellTemplates.get(x)?.tags.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
+function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach((name,index)=>{if(hiddenLibraries.has(index))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||umlItemEntries.get(x)?.tags?.includes(query)||kubernetesStencils.get(x)?.tags?.includes(query)||sitemapStencils.get(x)?.tags?.includes(query)||salesforceIcons.get(x)?.tags?.includes(query)||alibabaCloudStencils.get(x)?.tags?.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags?.includes(query)||paletteRelationshipStencils.get(x)?.tags?.includes(query)||x===sysmlCreationDestruction&&sysmlCreationDestructionStencil.tags.includes(query)||sapDefaultConnectors.get(x)?.tags?.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags?.includes(query)||networkVectorStencils.get(x)?.tags?.includes(query)||miscTables[x]?.tags?.includes(query)||bpmnPools.get(x)?.tags?.includes(query)||sysmlModelNotes.get(x)?.tags?.includes(query)||(x===sysmlTextualBox&&sysmlTextualNoteTags.includes(query))||cumulusStencils.get(x)?.tags?.includes(query)||gcpPaths.get(x)?.tags?.includes(query)||ibmBoxes.get(x)?.tags?.includes(query)||ibmConnectors.get(x)?.tags?.includes(query)||ibmCloudConnectors.get(x)?.tags?.includes(query)||gcpCellTemplates.get(x)?.tags?.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
  const section=make('details');section.open=name==='General'||Boolean(query);section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||ibmBoxes.get(shape)?.name||ibmConnectors.get(shape)?.name||ibmCloudConnectors.get(shape)?.name||veeamProducts.get(shape)?.name||veeamGeneral.get(shape)?.name||veeamFeatures.get(shape)?.name||veeamDataCenter.get(shape)?.name||archimate4Motivation.get(shape)?.name||bpmnGeneralData.get(shape)?.name||archimate3Implementation.get(shape)?.name||archimate3Technology.get(shape)?.name||archimate3Application.get(shape)?.name||archimate3Business.get(shape)?.name||archimate3Strategy.get(shape)?.name||archimate3Motivation.get(shape)?.name||archimate3Generic.get(shape)?.name||archimate4Implementation.get(shape)?.name||archimate4Technology.get(shape)?.name||archimate4Application.get(shape)?.name||archimate4Business.get(shape)?.name||archimate4Strategy.get(shape)?.name||(shape===sysmlCreationDestruction?sysmlCreationDestructionStencil.name:null)||paletteRelationshipStencils.get(shape)?.name||archimate4Common.get(shape)?.name||veeamAuxiliary.get(shape)?.name||rackOracle.get(shape)?.name||rackIbm.get(shape)?.name||rackArubaSwitches.get(shape)?.name||rackArubaSecurity.get(shape)?.name||rackArubaGateways.get(shape)?.name||rackHp.get(shape)?.name||rackF5.get(shape)?.name||rackDell.get(shape)?.name||rackCisco.get(shape)?.name||rackApc.get(shape)?.name||rackGeneral.get(shape)?.name||openStackRed.get(shape)?.name||openStackGreen.get(shape)?.name||openStackGrey.get(shape)?.name||openStackBlue.get(shape)?.name||officeUsers.get(shape)?.name||officeSites.get(shape)?.name||officeServices.get(shape)?.name||officeServers.get(shape)?.name||officeSecurity.get(shape)?.name||officeDevices.get(shape)?.name||officeDatabases.get(shape)?.name||officeConcepts.get(shape)?.name||officeCommunications.get(shape)?.name||officeClouds.get(shape)?.name||network2018Stencils.get(shape)?.name||(shape===network2018CommLink?'Comm Link':shape===network2018Rings[0]?'Ring Bus':shape===network2018Rings[1]?'Bus':null)||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||sysmlModelNotes.get(shape)?.name||bpmnPools.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);}
 const libraryStorage='adigundrawsheet.libraries.v1';
 const openLibraries=new Map();
@@ -15556,22 +15684,31 @@ function drawGeneralConnectorDetails(path,edge){
 }
 function editConnectorEndpoints(edge){
  const documentPage=pages[page];
- const candidates=documentPage.nodes.filter(node=>shapeVisible(node,documentPage));
- const endpoint=(label,id)=>{
+ const candidates=documentPage.nodes.filter(node=>shapeVisible(node,documentPage)&&(!edge.sequenceFree||umlSequenceTerminal(node,documentPage.nodes)));
+ const endpoint=(label,id,point)=>{
   const field=make('label',label), select=make('select');
+  if(point){const option=make('option','Unattached');option.value='-1';select.append(option);}
   for(const [index,node] of candidates.entries()){
    const option=make('option',`${node.name||node.kind} (${index+1})`);
    option.value=String(index);option.selected=node.nodeId===id;select.append(option);
   }
   field.append(select);return {field,select};
  };
- const from=endpoint('Source',edge.from),to=endpoint('Target',edge.to);
+ const from=endpoint('Source',edge.from,edge.sequenceFree?.[0]),to=endpoint('Target',edge.to,edge.sequenceFree?.[1]);
  const message=bpmnMessageFlows.get(edge.paletteKind)?.decorator;
  const defaultLabels=connectorLabels(edge.paletteKind??edge.relation);
  const labels=defaultLabels.map((name,index)=>{const field=property(message?'Message':name,'');if(name.includes('\n'))field.lastChild.replaceWith(make('textarea'));field.lastChild.value=edge.labels?.[index]??name;return field;});
  for(const field of labels)field.lastChild.maxLength=200;
  const heightField=property('Message height',''),height=heightField.lastChild;
  height.type='number';height.step='any';height.placeholder='Automatic';height.value=edge.sequenceY??'';
+ const pinFields=['Source pin (%)','Target pin (%)'].map((label,index)=>{
+  const field=property(label,''),input=field.lastChild,pin=edge.sequencePins?.[index];
+  input.type='number';input.min=0;input.max=100;input.step='any';input.placeholder='Automatic';
+  input.value=pin==null?'':Number((pin*100).toPrecision(12));
+  return field;
+ });
+ const pinInputs=pinFields.map(field=>field.lastChild);
+ const validPins=()=>pinInputs.every(input=>input.validity.valid);
  const pointField=property('Waypoints (x, y per line)',''),pointInput=make('textarea');
  pointInput.placeholder='120, 80';pointInput.maxLength=1600;
  pointInput.value=(edge.sequencePoints??[]).map(point=>point.join(', ')).join('\n');
@@ -15579,23 +15716,35 @@ function editConnectorEndpoints(edge){
  const parsePoints=()=>pointInput.value.trim().split(/\n/).filter(line=>line.trim()).map(line=>
   line.split(',').map(value=>value.trim()?Number(value):NaN));
  const validPoints=points=>points.length<=32&&points.every(point=>point.length===2&&point.every(Number.isFinite));
- const selectedEndpoints=()=>[candidates[Number(from.select.value)],candidates[Number(to.select.value)]];
- const isSequence=(source,target)=>source&&target&&umlSequenceTerminal(source,documentPage.nodes)&&umlSequenceTerminal(target,documentPage.nodes);
+ const selectedEndpoints=()=>[from.select,to.select].map(select=>candidates[Number(select.value)]??null);
+ const isSequence=(source,target)=>[source,target].every((node,index)=>node?umlSequenceTerminal(node,documentPage.nodes):edge.sequenceFree?.[index]);
  const save=button('Apply',()=>{
   const [source,target]=selectedEndpoints(),sequence=isSequence(source,target);
   const points=sequence?parsePoints():[];
-  if(!source||!target||source===target&&!sequence||sequence&&(!height.validity.valid||!validPoints(points)))return;
+  if((!source||!target||source===target)&&!sequence||sequence&&(!height.validity.valid||!validPoints(points)||!validPins()))return;
   const sequenceY=sequence&&height.value!==''?height.valueAsNumber:undefined;
+  const pins=pinInputs.map((input,index)=>sequence&&input.value!==''?
+   Number(input.value)===Number(input.defaultValue)&&input.defaultValue!==''?edge.sequencePins[index]:input.valueAsNumber/100:null);
   const values=labels.map(field=>field.lastChild.value);
   const changed=values.some((value,index)=>value!==(edge.labels??defaultLabels)[index]);
-  if(source.nodeId!==edge.from||target.nodeId!==edge.to||changed||sequenceY!==edge.sequenceY||
-   JSON.stringify(points)!==JSON.stringify(edge.sequencePoints??[])){
-   checkpoint();edge.from=ensureNodeId(source,documentPage.nodes);edge.to=ensureNodeId(target,documentPage.nodes);
+  if((source?.nodeId??null)!==edge.from||(target?.nodeId??null)!==edge.to||changed||sequenceY!==edge.sequenceY||
+   JSON.stringify(points)!==JSON.stringify(edge.sequencePoints??[])||JSON.stringify(pins)!==JSON.stringify(edge.sequencePins??[null,null])){
+   checkpoint();edge.from=source?ensureNodeId(source,documentPage.nodes):null;edge.to=target?ensureNodeId(target,documentPage.nodes):null;
+   if(edge.sequenceFree){
+    if(source&&target)delete edge.sequenceFree;
+    else edge.sequenceFree=edge.sequenceFree.map((point,index)=>[source,target][index]?null:point);
+   }
    if(changed)edge.labels=values;
    if(sequenceY===undefined)delete edge.sequenceY;
    else edge.sequenceY=sequenceY;
    if(points.length)edge.sequencePoints=points;
    else delete edge.sequencePoints;
+   if(pins.some(pin=>pin!=null))edge.sequencePins=pins;
+   else delete edge.sequencePins;
+   if(edge.sequenceSides){
+    const sides=edge.sequenceSides.map((side,index)=>pins[index]==null||!umlSequenceTerminal([source,target][index],documentPage.nodes)?.half?null:side);
+    if(sides.some(side=>side!=null))edge.sequenceSides=sides;else delete edge.sequenceSides;
+   }
   }
   $('dialog').close();render();
  });
@@ -15603,12 +15752,18 @@ function editConnectorEndpoints(edge){
   const [source,target]=selectedEndpoints(),sequence=isSequence(source,target);
   heightField.hidden=!sequence;height.disabled=!sequence;
   pointField.hidden=!sequence;pointInput.disabled=!sequence;
+  pinFields.forEach((field,index)=>{field.hidden=!sequence||![source,target][index];field.lastChild.disabled=field.hidden;});
   const valid=validPoints(parsePoints());
   pointInput.setCustomValidity(valid?'':'Enter up to 32 pairs of finite coordinates, one pair per line.');
-  save.disabled=!source||!target||source===target&&!sequence||sequence&&(!height.validity.valid||!valid);
+  save.disabled=(!source||!target||source===target)&&!sequence||sequence&&(!height.validity.valid||!valid||!validPins());
  };
  from.select.onchange=to.select.onchange=height.oninput=pointInput.oninput=update;update();
- dialog('Connector endpoints',[from.field,to.field,...labels,heightField,pointField,save,button('Cancel',()=>$('dialog').close())]);
+ pinInputs.forEach(input=>{input.defaultValue=input.value;input.oninput=update;});
+ const remove=edge.sequenceFree?[button('Delete connector',()=>{
+  checkpoint();documentPage.edges=documentPage.edges.filter(candidate=>candidate!==edge);
+  $('dialog').close();render();
+ })]:[];
+ dialog('Connector endpoints',[from.field,to.field,...labels,heightField,...pinFields,pointField,save,...remove,button('Cancel',()=>$('dialog').close())]);
 }
 function connectTo(target,point){
  const pending=connectionSource;
@@ -15727,6 +15882,12 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return;
+ if(drag.mode==='sequenceHandle'){
+  const point=canvasPoint(e);if(!point)return;
+  const dx=point.x-drag.origin.x,dy=point.y-drag.origin.y;
+  if(!drag.moved&&Math.hypot(dx,dy)<1)return;
+  drag.valid=drag.assign(Math.round(dx*100)/100,Math.round(dy*100)/100)!==false;drag.moved=true;render();return;
+ }
  if(drag.mode==='timelineStep'){
   const {shape,matrix,index,points}=drag;
   const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix);
@@ -15805,17 +15966,27 @@ canvas.onpointerup=e=>{
   selectShapes(extend?[...new Set([...selectedShapes(),...inside])]:inside);
  }
  else if(drag.mode==='freehand')checkpoint(drag.before);
- else if(drag.moved&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
+ else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
   if(drag.mode==='shape')setShapeContainer(drag.shape);
   checkpoint(drag.before);
  }
  drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());
  const finished=drag;
  if(finished.mode==='pan')canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
- setTimeout(()=>{if(drag===finished)drag=null;},0);
+ setTimeout(()=>{if(drag===finished){drag=null;if(finished.mode==='sequenceHandle')render();}},0);
 };
 canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
+ if(drag.mode==='sequenceHandle'){
+  const {edge,from,to,sequenceFree,sequencePins,sequenceSides,sequenceY,sequencePoints}=drag;drag=null;
+  Object.assign(edge,{from,to});
+  if(sequenceFree===undefined)delete edge.sequenceFree;else edge.sequenceFree=sequenceFree;
+  if(sequencePins===undefined)delete edge.sequencePins;else edge.sequencePins=sequencePins;
+  if(sequenceSides===undefined)delete edge.sequenceSides;else edge.sequenceSides=sequenceSides;
+  if(sequenceY===undefined)delete edge.sequenceY;else edge.sequenceY=sequenceY;
+  if(sequencePoints===undefined)delete edge.sequencePoints;else edge.sequencePoints=sequencePoints;
+  render();return;
+ }
  if(drag.mode==='mockupScroll'||drag.mode==='timelineStep'){drag.shape.data=drag.data;render();}
  else if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
  else if(drag.mode==='shape'&&drag.moved){for(const member of drag.members){member.node.x=member.x;member.node.y=member.y;}render();}
@@ -15836,7 +16007,7 @@ function pageBox(){
  return {x:48,y:56,width:(orientation==='Landscape'?h:w)*factor,height:(orientation==='Landscape'?w:h)*factor};
 }
 function diagramBounds(){
- const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide,.selection-marquee')];
+ const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide,.selection-marquee,.sequence-handle')];
  const saved=helpers.map(node=>node.style.display);
  try{helpers.forEach(node=>node.style.display='none');return drawing.getBBox();}
  finally{helpers.forEach((node,index)=>node.style.display=saved[index]);}
@@ -15904,7 +16075,7 @@ function downloadDiagram(){
 function buildStandaloneSvg(){
  const artwork=drawing.cloneNode(true);
  artwork.removeAttribute('id');
- artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target,.alignment-guide,.selection-marquee').forEach(node=>node.remove());
+ artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target,.alignment-guide,.selection-marquee,.sequence-handle').forEach(node=>node.remove());
  for(const node of artwork.querySelectorAll('[tabindex],[role],[aria-label]'))for(const attr of ['tabindex','role','aria-label'])node.removeAttribute(attr);
  const labelColor=getComputedStyle(document.documentElement).getPropertyValue('--text').trim()||'#0b1220';
  for(const label of artwork.querySelectorAll('.shape-label text,.table-cell-label')){
@@ -16136,8 +16307,16 @@ function validateDiagram(file){
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
      page.edges.some(edge=>edge?.sequencePoints!==undefined&&(!Array.isArray(edge.sequencePoints)||edge.sequencePoints.length>32||edge.sequencePoints.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
+     page.edges.some(edge=>edge?.sequencePins!==undefined&&(!Array.isArray(edge.sequencePins)||edge.sequencePins.length!==2||edge.sequencePins.some(pin=>pin!==null&&(!Number.isFinite(pin)||pin<0||pin>1))))||
+     page.edges.some(edge=>edge?.sequenceSides!==undefined&&(!Array.isArray(edge.sequenceSides)||edge.sequenceSides.length!==2||edge.sequenceSides.some((side,index)=>side!==null&&((side!==-1&&side!==1)||edge.sequencePins?.[index]==null))))||
      page.edges.some(edge=>edge?.workzoneBends!==undefined&&(!Array.isArray(edge.workzoneBends)||edge.workzoneBends.length>32||edge.workzoneBends.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
-     page.edges.some(edge=>!edge||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>edge?.sequenceFree!==undefined&&(!canDetachSequence(edge)||!Array.isArray(edge.sequenceFree)||edge.sequenceFree.length!==2||!edge.sequenceFree.some(Boolean)||
+      edge.sequenceFree.some((point,index)=>{
+       const id=index?edge.to:edge.from;
+       return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
+        id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
+      })))||
+     page.edges.some(edge=>!edge||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
