@@ -712,6 +712,34 @@ const ibmApplicationsStencils=ibmApplicationsArtwork.map(([id,name,tags,width,he
   label:'',ellipsePerimeter:true,captionStyle:{Size:12,'Font Color':'#4277BB'}});
  return kind;
 });
+function registerAzureIcons(section,artwork){
+ const occurrences=new Map();
+ return artwork.map(([id,name,tags,width,height,image])=>{
+  const occurrence=(occurrences.get(id)??0)+1;
+  occurrences.set(id,occurrence);
+  const kind='Azure / '+section+': '+id+(occurrence>1?' ('+occurrence+')':'');
+  libraryImageEntries.set(kind,{name,tags,width,height,image,url:image,captionBelow:true,alwaysCaption:true,
+   sourceSize:true,label:'',captionStyle:{Size:12}});
+  return kind;
+ });
+}
+const azureIdentityStencils=registerAzureIcons('Identity',azureIdentityArtwork);
+const azureIntegrationStencils=registerAzureIcons('Integration',azureIntegrationArtwork);
+const azureIntuneStencils=registerAzureIcons('Intune',azureIntuneArtwork);
+const azureIoTStencils=registerAzureIcons('IoT',azureIoTArtwork);
+const azureManagementGovernanceStencils=registerAzureIcons('Management and Governance',azureManagementGovernanceArtwork);
+const azureMenuStencils=registerAzureIcons('Menu',azureMenuArtwork);
+const azureMigrateStencils=registerAzureIcons('Migrate',azureMigrateArtwork);
+const azureMixedRealityStencils=registerAzureIcons('Mixed Reality',azureMixedRealityArtwork);
+const azureMobileStencils=registerAzureIcons('Mobile',azureMobileArtwork);
+const azureMonitorStencils=registerAzureIcons('Monitor',azureMonitorArtwork);
+const azureNetworkingStencils=registerAzureIcons('Networking',azureNetworkingArtwork);
+const azureOtherStencils=registerAzureIcons('Other',azureOtherArtwork);
+const azurePowerPlatformStencils=registerAzureIcons('Power Platform',azurePowerPlatformArtwork);
+const azurePreviewStencils=registerAzureIcons('Preview',azurePreviewArtwork);
+const azureSecurityStencils=registerAzureIcons('Security',azureSecurityArtwork);
+const azureStorageStencils=registerAzureIcons('Storage',azureStorageArtwork);
+const azureWebStencils=registerAzureIcons('Web',azureWebArtwork);
 const ibmAnalyticsStencils=ibmAnalyticsArtwork.map(([id,name,tags,width,height,points,image])=>{
  const kind='IBM / Analytics: '+id;
  libraryImageEntries.set(kind,{name,tags,width,height,points,image,url:image,captionBelow:true,alwaysCaption:true,sourceSize:true,
@@ -6136,7 +6164,6 @@ const libraryShapes={
  'SysML / Blocks':[sysmlBlockDefinition,sysmlBlockRelation,sysmlBlock,sysmlActor,sysmlActorBlock,sysmlValueType,sysmlEnumeration,...sysmlAbstractDefinitions.keys(),sysmlStereotypeCompartment,sysmlNamespace,sysmlNamespaceBlock,sysmlStructure,sysmlOrthogonalRelation,sysmlUnit,sysmlUnitCompartment,sysmlQuantityKind,sysmlInstance,sysmlInstancePair,sysmlInstanceRelation,sysmlInstanceValue,sysmlNestedInstance,sysmlInstanceProperties,sysmlBlocksDependency,...sysmlReferenceAssociations.keys(),...sysmlDiamondAssociations.keys(),...sysmlMultibranchAssociations.keys(),sysmlGeneralization,sysmlMultibranchGeneralization,sysmlDisjointSet,sysmlOverlappingSet,sysmlBlockContainment,sysmlParticipantProperty,sysmlParticipantStructure,sysmlParticipantCompact,...sysmlAssociationStencils.keys(),sysmlParticipant,sysmlConnectorProperty,sysmlConnectorCompartment,sysmlInternalBlock,sysmlProperty,sysmlBlocksPackage,sysmlStandaloneProperty,sysmlNestedProperty,sysmlInitialProperty,...sysmlSpecificProperties.keys(),sysmlSpecificDependency,...sysmlBlockConnectors.keys()],
  'SysML / Model Elements':[...sysmlModelNotes.keys(),sysmlTextualBox,sysmlTextualPath,sysmlModel,...sysmlPackageTemplates.keys(),...sysmlSimpleElements.keys(),sysmlViewpoint,...sysmlModelRelationships.keys(),...sysmlFlowDirections.keys()],
  'ArchiMate 2.1':[...archimate2Palette.keys()],
- 'Archimate 3.2 / Implementat...':[...archimate3Implementation.keys()],
  'Archimate 3.2 / Implementation and Migration':[...archimate3Implementation.keys()],
  'Archimate 3.2 / Technology':[...archimate3Technology.keys()],
  'Archimate 3.2 / Application':[...archimate3Application.keys()],
@@ -6145,19 +6172,18 @@ const libraryShapes={
  'Archimate 3.2 / Motivation':[...archimate3Motivation.keys()],
  'Archimate 3.2 / Relationships':[...archimate3Relationships.keys()],
  'Archimate 3.2 / Generic':[...archimate3Generic.keys()],
- 'ArchiMate 4 / Implementatio...':[...archimate4Implementation.keys()],
+ 'ArchiMate 4 / Implementation and Migration':[...archimate4Implementation.keys()],
  'ArchiMate 4 / Technology':[...archimate4Technology.keys()],
  'ArchiMate 4 / Application':[...archimate4Application.keys()],
  'ArchiMate 4 / Business':[...archimate4Business.keys()],
  'ArchiMate 4 / Strategy':[...archimate4Strategy.keys()],
  'ArchiMate 4 / Motivation':[...archimate4Motivation.keys()],
  'ArchiMate 4 / Common':[...archimate4Common.keys()],
- 'ArchiMate 4 / Relationships ...':[...archimate4Relationships.keys()],
+ 'ArchiMate 4 / Relationships and Junctions':[...archimate4Relationships.keys()],
  'Veeam / 3D':[...veeam3d.keys()],
  'Veeam / Storage':[...veeamStorage.keys()],
  'Veeam / States':[...veeamStates.keys()],
  'Veeam / Software':[...veeamSoftware.keys()],
- 'Veeam / Products and Comp...':[...veeamProducts.keys()],
  'Veeam / Products and Components':[...veeamProducts.keys()],
  'Veeam / General':[...veeamGeneral.keys()],
  'Veeam / Features':[...veeamFeatures.keys()],
@@ -6239,7 +6265,7 @@ const libraryShapes={
  'GCP Icons / Developer Tools':gcpDeveloperToolsIconsStencils,
  'GCP Icons / Data Analytics':gcpDataAnalyticsIconsStencils,
  'GCP Icons / Open Source Icons':gcp2OpenSourceIconsStencils,
- 'GCP Icons / Hybrid and Multi Cloud (GCP2)':gcp2HybridIconsStencils,
+ 'GCP Icons / Hybrid and Multi Cloud':gcp2HybridIconsStencils,
  'GCP Icons / Migration':gcpMigrationIconsStencils,
  'GCP Icons / Migration (GCP2)':gcp2MigrationIconsStencils,
  'GCP Icons / Security':gcpSecurityIconsStencils,
@@ -6296,6 +6322,23 @@ const libraryShapes={
  'Cisco / Storage':[...ciscoStorageStencils.keys()],
  'Cisco / Servers':[...ciscoServersStencils.keys()],
  'AWS18 / Arrows':[...aws18Arrows.keys()],
+ 'Azure / Identity':azureIdentityStencils,
+ 'Azure / Integration':azureIntegrationStencils,
+ 'Azure / Intune':azureIntuneStencils,
+ 'Azure / IoT':azureIoTStencils,
+ 'Azure / Management and Governance':azureManagementGovernanceStencils,
+ 'Azure / Menu':azureMenuStencils,
+ 'Azure / Migrate':azureMigrateStencils,
+ 'Azure / Mixed Reality':azureMixedRealityStencils,
+ 'Azure / Mobile':azureMobileStencils,
+ 'Azure / Monitor':azureMonitorStencils,
+ 'Azure / Networking':azureNetworkingStencils,
+ 'Azure / Other':azureOtherStencils,
+ 'Azure / Power Platform':azurePowerPlatformStencils,
+ 'Azure / Preview':azurePreviewStencils,
+ 'Azure / Security':azureSecurityStencils,
+ 'Azure / Storage':azureStorageStencils,
+ 'Azure / Web':azureWebStencils,
  'AWS17 / Storage':[...aws17StorageStencils.keys()],
  'AWS17 / Security Identity and Compliance':[...aws17SecurityIdentityAndComplianceStencils.keys()],
  'AWS17 / SDK':[...aws17SDKStencils.keys()],
@@ -6354,7 +6397,6 @@ const libraryShapes={
  'Atlassian / Apps':[...atlassianApps.keys()],
  'Atlassian / Work Types':[...atlassianWorkTypes.keys()],
  'Atlassian / Logos':[...atlassianLogos.keys()],
- 'SAP / Annotations and Interf...':[...sapAnnotations.keys()],
  'SAP / Annotations and Interfaces':[...sapAnnotations.keys()],
  'SAP / Connectors':[...sapConnectors.keys()].filter(kind=>kind.startsWith('SAP Connector: ')),
  'SAP / Default Connectors':[...sapDefaultConnectors.keys()],
