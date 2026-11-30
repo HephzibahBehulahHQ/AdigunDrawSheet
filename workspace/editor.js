@@ -3534,14 +3534,55 @@ const salesforceConnectors=new Map([
 ].map(([key,name,end,badge,dashed])=>['Salesforce / Components: '+key,{
  name,notation:'crow',start:badge?end:'',end,dashed,badge:badge?'Relationship':'',open:dashed&&end==='ERzeroToMany',
 }]));
+const uml25AssociationName='Association / Connector / Instance Specification / Property / Connector End';
+const uml25AssociationVariants=[
+ [uml25AssociationName,'','',3],
+ [uml25AssociationName+' / Navigability notation','','umlOpen',1,{end:8}],
+ [uml25AssociationName+' (with dot)','umlFilledDot',''],
+ [uml25AssociationName+' / Non-Navigability notation','umlNonNavigable',''],
+ [uml25AssociationName+' / Shared Association','umlSharedDiamond',''],
+ [uml25AssociationName+' / Composite Association','umlFilledDiamond',''],
+];
 const uml25Connectors=new Map([
- ['Interface Generalization','interfaceOval','','Interface1, Interface2...'],
- ['Required Interface','interfaceSocket','','Interface1'],
+ ['Interface Generalization','interfaceOval','','Interface1, Interface2...','Straight',undefined,undefined,1,'start'],
+ ['Required Interface','interfaceSocket','','Interface1','Straight',undefined,undefined,1,'start'],
  ['Port with provided interface','umlPort','interfaceOval',''],
  ['Port with required interface','umlPort','interfaceSocket',''],
  ['Object Flow','','umlOpen',''],
-].map(([name,start,end,caption])=>['UML 2.5: '+name,{name,start,end,caption,notation:'straight',uml:true}]));
+ ['Observation','','','observation','Orthogonal',undefined,undefined,1],
+ ['Time constraint','','','{Time constraint 1}','Orthogonal',undefined,undefined,1],
+ ['Duration constraint','umlOpen','umlOpen','{Duration constraint 1}','Orthogonal',undefined,undefined,1,undefined,{start:14,end:12}],
+ ['Template Binding','','umlOpen','<<bind>>','Straight','3 3','Binding1 information'],
+ ['Inner class','','umlCirclePlus','','Straight'],
+ ['Element / Package Merge / Package Import, Substitution','','umlOpen','<<keyword>>','Straight','3 3',undefined,1,undefined,{end:8}],
+ ['Constraint (connector)','','','{constraint spec.}','Straight','10 10'],
+ ['Dependency','','umlOpen','<<keyword>>','Straight','3 3','Dependency1'],
+ ['Dependency branch','','umlOpen','<<keyword>>','Straight','3 3',undefined,1,undefined,undefined,-35],
+ ['Dependency branch (lower)','','umlOpen','<<keyword>>','Straight','3 3',undefined,1,undefined,undefined,35],
+ ['Dependency branch (unlabeled)','','umlOpen','','Straight','3 3'],
+ ['Realization','','umlHollowTriangle','','Straight','3 3'],
+ ['Generalization Set','','umlHollowTriangle','GeneralizationSet1','Straight',undefined,':powertype {constraint1}'],
+ ...uml25AssociationVariants.map(([name,start,end,weight=1,markerSize])=>[name,start,end,'','Straight',undefined,undefined,weight,undefined,markerSize]),
+].map(([name,start,end,caption,routing,dash,secondaryCaption,weight=1,captionAnchor,markerSize,captionOffset])=>[
+ 'UML 2.5: '+name,{name,start,end,caption,routing,dash,secondaryCaption,weight,captionAnchor,markerSize,captionOffset,notation:'straight',uml:true}
+]));
 const relationStencil=kind=>entityRelationEdges.get(kind)||salesforceConnectors.get(kind)||uml25Connectors.get(kind);
+const uml25BranchedDependency='UML 2.5: Dependency (branched)';
+const uml25AssociationDiamond='UML 2.5: Association / Instance Specification (diamond)';
+const uml25AssociationTriangle='UML 2.5: Association / Instance Specification (triangle)';
+const uml25Usage='UML 2.5: Usage';
+const uml25CollaborationLink='UML 2.5: Collaboration (with classifier)';
+const uml25CollaborationEllipse='UML 2.5: Collaboration ellipse';
+const uml25ElectronicActivity='UML 2.5: Activity (electronic flow)';
+const uml25PairedActivity='UML 2.5: Activity (paired flows)';
+const uml25MessageDot='UML 2.5: Message endpoint';
+const uml25PortBall='UML 2.5: Port ball';
+const uml25PortSocket='UML 2.5: Port socket';
+const uml25ObjectFlow='UML 2.5: Object Flow';
+const uml25ActivityRectangle='UML 2.5: Activity rectangle';
+const uml25DependencyTerminals=[[0,0],[0,80],[140,0],[140,80]];
+const uml25DependencyBranches=['UML 2.5: Dependency branch','UML 2.5: Dependency branch (lower)',
+ 'UML 2.5: Dependency branch (unlabeled)','UML 2.5: Dependency branch (unlabeled)'];
 const alibabaCloudStencils=new Map(alibabaCloudArtwork.map(([id,name,tags,width,height,viewWidth,viewHeight,points,path])=>[
  'Alibaba Cloud: '+id,{name,tags,width,height,viewWidth,viewHeight,points,path},
 ]));
@@ -5592,44 +5633,48 @@ const ibmCloudStorage=registerGcpCellTemplates('IBM / Storage',ibmCloudStorageAr
 const gcpCellTemplates=new Map([...gcpZones,...gcpServiceCards,...gcpUserDeviceCards,...gcpCompute,...gcpApiManagement,...gcpSecurity,...gcpDataAnalytics,...gcpDataTransfer,...gcpAiAndMachineLearning,...gcpInternetOfThings,...gcpDatabases,...gcpStorage,...gcpOperations,...gcpNetworking,...gcpCiCd,...gcpExpandedProductCards,...gcpProductCards,...ibmGroups,...ibmActors,...ibmAi,...ibmCompute,...ibmContainers,...ibmCloudData,...ibmCloudDevOps,...ibmCloudNetwork,...ibmCloudObservability,...ibmCloudSecurity,...ibmCloudStorage]);
 const ibmBoxes=new Map(ibmBoxesArtwork.map(entry=>['IBM / Boxes: '+entry.name,entry]));
 const uml25Entries=new Map([
- ['Diagram',340,180,'frame',[['Heading','Diagram Heading']]],
+ ['Diagram',340,180,'frame',[['Heading','Diagram Heading']],true],
  ['Comment',120,60,'note',[['Text','Comment1 body']]],
  ['Template signature',200,20,'signature',[['Text','Template1 signature']]],
  ['Template signature (parameters)',200,50,'signature',[['Text','Template parameter 1\nTemplate parameter 2']]],
- ['Constraint',160,60,'note',[['Keyword','«keyword»'],['Text','Constraint1 specification']]],
+ ['Constraint',160,60,'note',[['Keyword','<<keyword>>'],['Text','Constraint1 specification']]],
  ['Classifier (attributes and operations)',140,183,'classifier',[
   ['Keyword','«keyword»'],['Name','Classifier1'],['Modifier','{abstract}'],['Attribute 1','attribute1'],
   ['Attribute 2','inherited attribute2'],['Operation','operation1'],
+  ['Attribute heading','attributes'],['Attribute continuation','...'],['Operation heading','operations'],
  ]],
  ['Classifier (compact)',140,40,'compact',[['Name','Classifier1']]],
  ['Classifier (internal structure)',140,183,'structure',[
   ['Name','Classifier1'],['Property 1','property1'],['Property 2','property2'],['Connector','connector1'],
+  ['Structure heading','internal structure'],
  ]],
  ['Association',140,30,'association',[['Name','Association1']]],
  ['Classifier (instance structure)',140,138,'instanceStructure',[
   ['Name','Instance1'],['Slot','slot1'],['Nested instance','instance2'],
+  ['Structure heading','internal structure'],
  ]],
  ['Instance',120,40,'instance',[['Name','Instance1 value']]],
- ['Classifier (enumeration)',140,70,'enumeration',[['Keyword','«enumeration»'],['Name','Enum1'],['Literal','literal1']]],
+ ['Classifier (enumeration)',140,70,'enumeration',[['Keyword','<<enumeration>>'],['Name','Enum1'],['Literal','literal1']]],
  ['Property (multiplicity)',120,50,'propertyMultiplicity',[['Name','Property1'],['Multiplicity','0..1']]],
  ['Property',140,30,'property',[['Name','Property1']]],
  ['Port',70,30,'port',[['Name','port1']]],
- ['Component',140,161,'component',[['Name','Component'],['Provided interface','Interface1'],['Required interface','Interface2']]],
+ ['Component',140,161,'component',[['Name','Component'],['Provided interface','Interface1'],['Required interface','Interface2'],
+  ['Provided heading','provided interfaces'],['Required heading','required interfaces']]],
  ['Classifier (collaboration)',270,230,'collaboration',[
   ['Name','Collaboration1'],['Classifier 1','Classifier1'],['Collaboration use','Collaboration use 1'],
   ['Classifier 2','Classifier2'],['Upper connector','property1'],['Lower connector','property1'],
- ]],
+ ],true],
  ['Package',150,80,'package',[['Name','Package1']]],
  ['Package (packaged element)',150,100,'packageElement',[['Name','Package1'],['Element','Packaged element1']],true],
  ['Package (text)',150,100,'packageText',[['Name','Package'],['Text','Text']],true],
  ['Model',150,80,'model',[['Name','Model1']]],
- ['Stereotype',160,75,'stereotype',[['Name','«stereotype1»'],['Property 1','stereotype property 1'],['Property 2','stereotype property 2']]],
- ['Class (stereotype)',140,79,'stereotypedClass',[['Name','Class1'],['Stereotype','«stereotype1»'],['Property','stereotype property 1']]],
- ['Stereotype Label',200,25,'stereotypeLabel',[['Text','«stereotype1, stereotype2...»']]],
+ ['Stereotype',160,75,'stereotype',[['Name','<<stereotype1>>'],['Property 1','stereotype property 1'],['Property 2','stereotype property 2']],true],
+ ['Class (stereotype)',140,79,'stereotypedClass',[['Name','Class1'],['Stereotype','<<stereotype1>>'],['Property','stereotype property 1']]],
+ ['Stereotype Label',200,25,'stereotypeLabel',[['Text','<<stereotype1, stereotype2...>>']]],
  ['Icon',50,25,'icon',[['Text','icon']]],
  ['Region',130,100,'region',[['Left region','Region 1'],['Right region','Region 2']]],
  ['State (composite)',140,176,'stateComposite',[
-  ['Name','State1'],['Invariant','[invariant1]'],['Kind','«extended/final»'],['Nested state','State2'],
+  ['Name','State1'],['Invariant','[invariant1]'],['Kind','<<extended/final>>'],['Nested state','State2'],
   ['Behavior','behavior1'],['Transition','transition1'],
  ]],
  ['State (dashed)',140,40,'stateDashed',[['Name','State1']]],
@@ -5652,27 +5697,64 @@ const uml25Entries=new Map([
  ['Opaque Action',140,40,'stereotypeLabel',[['Text','OpaqueAction1 spec.']]],
  ['Trigger',160,40,'stateTrigger',[['Text','Trigger1 spec.']]],
  ['Send Signal Action',160,40,'stateSend',[['Text','SendSignalAction1']]],
- ['Single Execution',300,160,'stateExecution',[['Text','«singleExecution»']]],
+ ['Single Execution',300,160,'stateExecution',[['Text','<<singleExecution>>']]],
  ['Parameter',140,40,'parameter',[['Text','Parameter1 spec.']]],
  ['Action',140,40,'state',[['Name','Action1']]],
- ['Activity Partition',140,70,'activityPartition',[['Kind','«external»'],['Action','Action1'],['Partition','(partition1)']]],
+ ['Activity Partition',140,70,'activityPartition',[['Kind','<<external>>'],['Action','Action1'],['Partition','(partition1)']]],
  ['Object Node',140,90,'objectNode',[['Name','ObjectNode1'],['States','[State1, State2...]'],['Annotation','{annotation1}']]],
  ['Activity Parameter Node',140,90,'activityParameter',[['Name','Parameter1 spec.'],['Annotation','{stream}']]],
  ['Object Node (ribbon)',160,40,'objectRibbon',[['Text','ObjectNode1']]],
- ['Behavior',160,60,'note',[['Keyword','«keyword»'],['Text','Behavior1 spec.']]],
+ ['Behavior',160,60,'behaviorNote',[['Keyword','<<keyword>>'],['Text','Behavior1 spec.']]],
  ['Join Node',150,80,'joinNode',[['Text','{joinSpec = join spec}']]],
  ['Activity Partition (grid)',180,200,'activityGrid',[
   ['Dimension','dimension1'],['Column 1','Partition1'],['Column 2','Partition2'],['Row 1','Partition3'],['Row 2','Partition4'],
+  ['Row 1 column 1',''],['Row 1 column 2',''],['Row 2 column 1',''],['Row 2 column 2',''],
  ],true],
  ['Interruptible Activity Region',200,100,'interruptible',[],true],
  ['State (dashed, centered)',140,40,'stateDashedCentered',[['Name','State1']]],
- ['Constraint / Precondition / Postcondition',160,60,'note',[['Keyword','«keyword»'],['Text','Constraint1 spec.']]],
+ ['Constraint / Precondition / Postcondition',160,60,'behaviorNote',[['Keyword','<<keyword>>'],['Text','Constraint1 spec.']]],
  ['Port (annotated)',155,76,'annotatedPort',[['Name','Pin1'],['State','[State1]'],['Kind','{control}'],['Parameter','Parameter1 spec.']]],
  ['Pin',30,30,'pin',[]],
  ['Input Pin',30,30,'inputPin',[]],
  ['Input Pin (filled)',30,30,'inputPinFilled',[]],
  ['Output Pin',30,30,'outputPin',[]],
  ['Output Pin (filled)',30,30,'outputPinFilled',[]],
+ ['Behavior Action',190,60,'behaviorAction',[['Name','CallBehaviorAction1']]],
+ ['Call Operation Action',140,40,'callOperationAction',[['Name','Action1'],['Operation','(Operation1)']]],
+ ['Value Specification Action',140,40,'valueSpecificationAction',[['Text','ValueSpecAction1 spec.']]],
+ ['Action with output',170,60,'actionWithOutput',[['Name','Action1'],['Output','variable1']]],
+ ['Action with input',170,40,'actionWithInput',[['Name','Action1'],['Input','variable1']]],
+ ['Read self object action',170,40,'actionWithInput',[['Name','Action1'],['Input','self']]],
+ ['Value specification action (with pin)',170,40,'actionWithInput',[['Name','Action1'],['Input','value1']]],
+ ['Send Object Action',160,40,'sendObjectAction',[['Name','SendObjectAction1']]],
+ ['Accept Event Action',170,40,'acceptEventAction',[['Name','AcceptEventAction1']]],
+ ['Time Event Trigger',40,40,'timeEventTrigger',[]],
+ ['Action with Parameters',150,50,'actionWithParameters',[['Name','Action1']]],
+ ['Structured Activity Node',200,100,'structuredActivityNode',[['Name','<<structured>>']]],
+ ['Expansion',300,300,'expansion',[['Keyword','<<keyword>>']],true],
+ ['Execution region',160,50,'executionRegion',[['Name','Action'],['Marker','*']]],
+ ['Execution node with action',210,60,'executionNodeAction',[['Name','Action1']]],
+ ['Interaction',290,160,'interactionFrame',[['Heading','Interaction heading'],['Property 1','Property1'],['Property 2','Property2']],true],
+ ['Lifelines',220,300,'lifelinePair',[['Lifeline 1','Lifeline1'],['Lifeline 2','Lifeline2']]],
+ ['Lifelines (with execution)',220,300,'lifelinePairExecution',[['Lifeline 1','Lifeline1'],['Lifeline 2','Lifeline2']]],
+ ['Destruction Occurence Specification',100,300,'lifelineDestruction',[['Lifeline 1','Lifeline1']]],
+ ['Interaction (with constraints)',290,250,'interactionConstraints',[['Heading','Interaction heading'],['Constraint 1','[constraint1]'],['Constraint 2','[constraint2]']],true],
+ ['Lifeline Continuation',220,200,'lifelineContinuation',[['Lifeline 1','Lifeline1'],['Lifeline 2','Lifeline2'],['Continuation','Continuation1']]],
+ ['Lifeline State Invariant',100,200,'lifelineInvariant',[['Lifeline 1','Lifeline1'],['Upper invariant','State1 inv.'],['Lower invariant','{State2 inv.}']]],
+ ['Interaction Use',260,120,'interactionUse',[['Heading','Ref'],['Reference','Interaction1']],true],
+ ['Lifeline',100,200,'lifelineGates',[['Lifeline 1','Lifeline1']]],
+ ['Use Case',180,140,'useCaseFrame',[['Class','Class1'],['Heading','Heading1'],['Interaction','Interaction1']],true],
+ ['Classifier (use case)',180,120,'useCaseClassifier',[['Name','UseCase1'],['Section','extension points'],['Extension point','Extension point 1']],true],
+ ['Extension Point Classifier',160,88,'extensionPointClassifier',[['Name','UseCase1'],['Section','extension points'],['Extension point','Extension point 1']]],
+ ['Actor',30,60,'actorFigure',[['Name','Actor']]],
+ ['Actor (stereotype)',160,70,'actorStereotype',[['Stereotype','<<actor>>'],['Name','Actor1']]],
+ ['Extension',140,60,'extensionNote',[['Condition','Extend condition 1'],['Extension point','Extension point 1']]],
+ ['Deployment',130,140,'deployment',[['Target','DeploymentTarget1'],['Node','Node1']]],
+ ['Deployment Specification',180,60,'deploymentStereotype',[['Stereotype','<<deployment spec>>'],['Name','Deployment1']]],
+ ['Artifact',180,60,'deploymentStereotype',[['Stereotype','<<artifact>>'],['Name','Artifact1']]],
+ ['Information item',200,50,'informationItem',[['Name','InformationItem1']]],
+ ['Qualifier',60,30,'qualifier',[['Name','qualifier1']]],
+ ['Lifeline (framed execution)',160,160,'framedExecution',[['Name','LifeLine1']]],
 ].map(([name,width,height,type,fields,container=false])=>['UML 2.5: '+name,{width,height,type,fields,container}]));
 const sapEssentialsPalette=[sapEssentialsImage,...sapEssentialsComposites.keys(),sapUserAndClient,sapLegend,sapDiagramTitle,sapEssentialsCloud,sapWideDiagramTitle,sapLegendShort,sapSamlOidc,sapIdpProtocols,sapHttpsProtocol,sapUserStore];
 const sapEssentialsTags=["sap btp service icons component groups essentials 3rd third party provider identity management","sap btp service icons component groups essentials","sap btp service icons component groups essentials","sap btp service icons component groups essentials","sap btp service icons component groups essentials","sap btp service icons component groups essentials","sap btp service icons component groups essentials","sap btp service icons component groups essentials","sap btp service icons component groups essentials diagram title","sap btp service icons component groups essentials","sap btp service icons component groups essentials diagram title","sap btp service icons component groups essentials legend compact short","sap btp service icons component groups essentials","sap btp service icons component groups essentials","https protocol",""];
@@ -5974,6 +6056,59 @@ const paletteRelationshipStencils=new Map([...umlFinalRelations,...umlNamedRelat
  edge:true,width:125,height:0,routing:branch.bend?'Orthogonal':'Straight',style:branch.style??{},
  labels:branch.property?[{value:branch.property,x:1,dy:-5,anchor:branch.anchor},{value:branch.multiplicity,x:1,dy:12,anchor:branch.anchor}]:[]
 }]),...sysmlDiamondAssociations,...sysmlReferenceAssociations,[sysmlBlocksDependency,sysmlBlocksDependencySpec],[sysmlInstanceRelation,{...sysmlInstanceLinkSpec,name:'Relation',tags:'sysml block relation',width:160}],[sysmlInstanceLink,sysmlInstanceLinkSpec],[sysmlOrthogonalRelation,sysmlOrthogonalRelationSpec],[sysmlStructureLink,sysmlStructureLinkSpec],[sysmlBlockRelation,{...sysmlBlockDefinitionLinkSpec,name:'Relation',tags:'sysml block relation'}],...sysmlModelRelationships,[sysmlTextualPath,sysmlTextualPathSpec],[sysmlPackageImport,sysmlPackageImportSpec],[sysmlBlockDefinitionLink,sysmlBlockDefinitionLinkSpec],[bpmnConversationLink,{"style":{"edgeStyle":"elbowEdgeStyle","fontSize":"12","html":"1","shape":"link"},"width":160,"height":0,"label":"","name":"Conversation Link","tags":"bpmn business process model notation conversation link","edge":true}],...archimate4Relationships,...archimate3Relationships,...archimate2Edges,...bpmnAssociations,...bpmnSequenceFlows, ...bpmnMessageFlows,...sysmlNoteLinkSpecs,[bpmnParticipantAssociation,{edge:true,width:0,height:30,style:{dashed:'1',dashPattern:'1 2'},tags:''}]]);
+const uml25EndpointLabels=[
+ {value:'end1',x:-1,anchor:'start',dx:3,dy:-5},
+ {value:'0..1',x:-1,anchor:'start',dx:3,dy:13},
+];
+const uml25FinalConnectorTemplates=new Map([
+ ['Redefine',200,{endArrow:'none'},[
+  {value:'{redefines}',x:0,anchor:'middle',dy:13},...uml25EndpointLabels,
+  {value:'Association1',x:1,anchor:'end',dx:-3,dy:-5},
+  {value:'{modifier1}',x:1,anchor:'end',dx:-3,dy:13},
+ ]],
+ ['Connector',160,{endArrow:'none'},[
+  ...uml25EndpointLabels,{value:'Connector1',x:1,anchor:'end',dx:-3,dy:-5},
+ ]],
+ ['Provided Interface',160,{endArrow:'oval',endFill:'0',endSize:'8'},[]],
+ ['Required Interface (socket)',160,{endArrow:'halfCircle',endFill:'0',endSize:'2'},[]],
+ ['Structural Feature',160,{endArrow:'none'},[{value:'feature1',x:-1,anchor:'start',dx:3,dy:-5}]],
+ ['Collaboration Use',160,{endArrow:'open',dashed:'1'},[{value:'<<occurence>>',x:0,anchor:'middle',dy:-5}]],
+ ['Extension (connector)',160,{endArrow:'block',endFill:'1',endSize:'6'},[{value:'{required}',x:-1,anchor:'start',dx:3,dy:-5}]],
+ ['Transition',160,{endArrow:'open'},[
+  {value:'Transition1 spec.',x:0,anchor:'middle',dy:-5},
+  {value:'(via connectionPoint1)',x:0,anchor:'middle',dy:13},
+ ]],
+ ['Activity (connector)',160,{endArrow:'open'},[
+  {value:'{annotation1}',x:0,anchor:'middle',dy:13},
+  {value:'Edge1',x:-1,anchor:'start',dx:3,dy:-5},
+  {value:'[guard]',x:1,anchor:'end',dx:-3,dy:-5},
+ ]],
+ ['Control Flow',160,{endArrow:'open'},[{value:'<<multicast/multireceive>>',x:0,anchor:'middle',dy:13}]],
+ ['Collaboration link',40,{endArrow:'none'},[{value:'ConnectableElement',x:0,anchor:'start',dx:5}]],
+ ['Action link',80,{endArrow:'open',endSize:'6'},[]],
+ ['Object node link',40,{endArrow:'block',endFill:'1',endSize:'6'},[]],
+ ['Message',160,{endArrow:'open'},[{value:'Message1 label',x:0,anchor:'middle',dy:-5}]],
+ ['Message, synchronous call',160,{endArrow:'block',endFill:'1'},[]],
+ ['Message, reply',160,{endArrow:'block',endFill:'1',dashed:'1'},[]],
+ ['Message, create',160,{endArrow:'open',dashed:'1'},[]],
+ ...['Extend','Include','Deploy'].map(name=>[name,160,{endArrow:'open',dashed:'1'},
+  [{value:'<<'+name.toLowerCase()+'>>',x:0,anchor:'middle',dy:-5}]]),
+].map(([name,width,style,labels])=>['UML 2.5: '+name,{name,width,height:0,style,labels,routing:'Straight',edge:true}]));
+for(const [kind,template] of uml25FinalConnectorTemplates)paletteRelationshipStencils.set(kind,template);
+paletteRelationshipStencils.set(uml25ElectronicActivity,{name:'Activity (electronic flow)',edge:true,width:160,height:0,routing:'Straight',style:{},electronic:true});
+const uml25ActivityComposites=new Map([
+ ['Action (pair)',300,35,[[0,5,100,30,'Rounded Rectangle','Action1'],[180,5,100,30,'Rounded Rectangle','Action2'],[132,0,16,16,'Rectangle','']], [0,1],[100,20,180,20],'Action link'],
+ ['Object Node (with flow)',120,30,[[0,15,0,0,'Waypoint',''],[40,0,80,30,'Rectangle','ObjectNode1']],[0,1],[0,15,40,15],'Object node link'],
+ ['Activity (incoming)',70,30,[[0,15,0,0,'Waypoint',''],[40,0,30,30,'Ellipse','']],[0,1],[0,15,40,15],'Action link'],
+ ['Activity (outgoing)',70,30,[[0,0,30,30,'Ellipse',''],[70,15,0,0,'Waypoint','']],[0,1],[30,15,70,15],'Action link'],
+ ['Message lost',164,4,[[0,2,0,0,'Waypoint',''],[160,0,4,4,uml25MessageDot,'']],[0,1],[0,2,160,2],'Action link'],
+ ['Message found',164,4,[[0,0,4,4,uml25MessageDot,''],[164,2,0,0,'Waypoint','']],[0,1],[4,2,164,2],'Action link'],
+ ['Message (incoming)',120,30,[[0,15,0,0,'Waypoint',''],[40,0,80,30,'Rounded Rectangle','Message1']],[0,1],[0,15,40,15],'Action link'],
+ ['Message (outgoing)',120,30,[[0,0,80,30,'Rounded Rectangle','Message1'],[120,15,0,0,'Waypoint','']],[0,1],[80,15,120,15],'Action link'],
+ ['Port with provided interface',60,30,[[0,0,30,30,'Rectangle',''],[52,11,8,8,uml25PortBall,'']],[0,1],[30,15,52,15],'Port stem'],
+ ['Port with required interface',60,30,[[0,0,30,30,'Rectangle',''],[55,10,5,10,uml25PortSocket,'']],[0,1],[30,15,55,15],'Port stem'],
+].map(([name,width,height,vertices,endpoints,line,link])=>['UML 2.5: '+name,{width,height,vertices,endpoints,line,link:'UML 2.5: '+link}]));
+paletteRelationshipStencils.set('UML 2.5: Port stem',{edge:true,width:22,height:0,routing:'Straight',style:{endArrow:'none'}});
 const paletteRelationshipEdges=new Map();
 for(const [kind,entry] of paletteRelationshipStencils){
  const {style,width,height}=entry;
@@ -6262,8 +6397,22 @@ const libraryShapes={
  'UML 2.5':[...[...uml25Entries.keys()].slice(0,12),'UML 2.5: Interface Generalization','UML 2.5: Required Interface',
   'UML 2.5: Property (multiplicity)','UML 2.5: Property','UML 2.5: Port',
   'UML 2.5: Port with provided interface','UML 2.5: Port with required interface',
-  ...[...uml25Entries.keys()].slice(15).flatMap(key=>key==='UML 2.5: Pin'?['UML 2.5: Object Flow',key]:[key]),
-  'Actor','Use Case','Class','Interface','Component','Package','Lifeline','Activation','Frame','Provided Interface','Required Interface','Initial State','Final State'],
+  ...[...uml25Entries.keys()].slice(15).flatMap(key=>{
+   if(key==='UML 2.5: Pin')return ['UML 2.5: Object Flow',key];
+   if(key==='UML 2.5: Classifier (use case)')return ['UML 2.5: Observation','UML 2.5: Time constraint','UML 2.5: Duration constraint',key];
+   if(key==='UML 2.5: Qualifier'||key==='UML 2.5: Lifeline (framed execution)')return [];
+   return [key];
+  }),
+  'UML 2.5: Template Binding','UML 2.5: Inner class','UML 2.5: Element / Package Merge / Package Import, Substitution','UML 2.5: Constraint (connector)','UML 2.5: Dependency',uml25BranchedDependency,'UML 2.5: Realization',
+  'UML 2.5: Generalization Set',...uml25AssociationVariants.map(([name])=>'UML 2.5: '+name),
+  uml25AssociationDiamond,uml25AssociationTriangle,
+  'UML 2.5: Redefine','UML 2.5: Qualifier','UML 2.5: Connector','UML 2.5: Provided Interface','UML 2.5: Required Interface (socket)',
+  'UML 2.5: Structural Feature',uml25Usage,uml25CollaborationLink,'UML 2.5: Collaboration Use',
+  'UML 2.5: Extension (connector)','UML 2.5: Transition','UML 2.5: Activity (connector)','UML 2.5: Control Flow',
+  ...[...uml25ActivityComposites.keys()].slice(0,4),
+  uml25ElectronicActivity,uml25PairedActivity,'UML 2.5: Message','UML 2.5: Message, synchronous call','UML 2.5: Message, reply','UML 2.5: Message, create',
+  ...[...uml25ActivityComposites.keys()].slice(4,6),'UML 2.5: Lifeline (framed execution)',
+  ...[...uml25ActivityComposites.keys()].slice(6,8),'UML 2.5: Extend','UML 2.5: Include','UML 2.5: Deploy'],
   'BPMN 2.0 General':[...bpmnGeneralData.keys(),...bpmnGeneralBasic.keys(),...bpmnGeneralLanes.keys(),...bpmnConversations.keys(),bpmnGeneralAnnotation,'Cross-Functional Flowchart',...bpmnPools.keys(),bpmnGeneralGroup,...bpmnAssociations.keys(),bpmnConversationLink,...bpmnSequenceFlows.keys(),...bpmnMessageFlows.keys()],
  'BPMN 2.0 Tasks':[...bpmnTasks.keys()],
  'BPMN 2.0 Choreographies':[...bpmnChoreographies.keys(),...bpmnParticipants.keys()],
@@ -8242,8 +8391,40 @@ function drawAws17Group(frame,style){
    'stroke-dasharray':style['stroke-dasharray']==='8 5'?frame.dash:style['stroke-dasharray']??frame.dash}));
  return group;
 }
-function drawUml25(template,style,data){
- const {width:w,height:h,type,fields}=template;
+function uml25FramePins(type,width,height){
+ return [30,50,70,90].flatMap((near,i)=>{
+  const pins=[[near,-10,false],[near,height-10,true]];
+  if(type==='expansion'){
+   const right=width-110+20*i,bottom=height-110+20*i;
+   pins.push([right,-10,false],[right,height-10,true],
+    [-10,near,false],[-10,bottom,false],[width-10,near,false],[width-10,bottom-(i===3?1:0),false]);
+  }
+  return pins;
+ });
+}
+const uml25ActionCorner=10*(1-Math.SQRT1_2);
+const uml25ActionAnchors=new Map([
+ ['behaviorAction',[0,0,190,60,190,0,190]],
+ ['actionWithOutput',[0,20,100,40,170,0,110]],
+ ['actionWithInput',[70,0,100,40,170,60,170]],
+].map(([type,[x,y,bodyWidth,bodyHeight,width,left,right]])=>{
+ const k=uml25ActionCorner,end=x+bodyWidth,bottom=y+bodyHeight;
+ const height=bottom,midX=x+bodyWidth/2,midY=y+bodyHeight/2;
+ return [type,[[midX,y],[midX,bottom],[left,midY],[right,midY],
+  [x+k,y+k],[end-k,y+k],[end-k,bottom-k],[x+k,bottom-k]].map(([px,py])=>[px/width,py/height])];
+}));
+uml25ActionAnchors.set('actionWithParameters',[
+ [85,0],[85,50],[150,25],[0,17],[0,33],
+ [20+uml25ActionCorner,uml25ActionCorner],[150-uml25ActionCorner,uml25ActionCorner],
+ [150-uml25ActionCorner,50-uml25ActionCorner],[20+uml25ActionCorner,50-uml25ActionCorner],
+].map(([x,y])=>[x/150,y/50]));
+function drawUml25(template,style,data,dimensions){
+ const {type,fields}=template;
+ const fixedDetails=['expansion','executionNodeAction','interactionFrame','interactionConstraints',
+  'interactionUse','useCaseFrame','lifelineGates','useCaseClassifier','extensionPointClassifier','extensionNote',
+  'deployment','informationItem','framedExecution'].includes(type);
+ const w=fixedDetails?dimensions?.width??template.width:template.width;
+ const h=fixedDetails?dimensions?.height??template.height:template.height;
  const group=svg('g',{transform:`scale(${160/w} ${64/h})`,opacity:style.opacity??1});
  const values=new Map(fields);
  for(const [key,value] of data??[])values.set(key,value);
@@ -8253,31 +8434,172 @@ function drawUml25(template,style,data){
   const node=svg('text',{x,y,fill:style.stroke,'font-size':12,'dominant-baseline':'central',...attrs});
   node.textContent=label;group.append(node);
  };
- if(type==='frame'){
+ if(type==='behaviorAction'||type==='callOperationAction'||type==='valueSpecificationAction'){
+  group.append(svg('rect',{width:w,height:h,rx:10,...outline}));
+  const center={'text-anchor':'middle'};
+  if(type==='behaviorAction'){
+   path(`M${w-60} ${h/2+20}V${h/2}H${w-20}V${h/2+20}M${w-40} ${h/2-20}V${h/2+20}`,{fill:'none'});
+   wrapLabel(values.get('Name'),22).forEach((line,i,lines)=>text(line,7,h/2+(i-(lines.length-1)/2)*14));
+  }else if(type==='callOperationAction'){
+   text(values.get('Name'),w/2,9,center);
+   text(values.get('Operation'),w/2,23,center);
+  }else{
+   wrapLabel(values.get('Text'),22).forEach((line,i,lines)=>text(line,w/2,h/2+(i-(lines.length-1)/2)*14,center));
+  }
+ }else if(type==='actionWithOutput'||type==='actionWithInput'){
+  const input=type==='actionWithInput';
+  const bodyX=input?70:0,bodyY=input?0:20,pinX=input?60:100;
+  group.append(svg('rect',{x:bodyX,y:bodyY,width:100,height:40,rx:10,...outline}));
+  group.append(svg('rect',{x:pinX,y:bodyY+10,width:10,height:20,...outline}));
+  text(values.get('Name'),bodyX+50,bodyY+20,{'text-anchor':'middle'});
+  text(values.get(input?'Input':'Output'),input?58:112,input?20:15,{'text-anchor':input?'end':'start'});
+ }else if(type==='sendObjectAction'||type==='acceptEventAction'){
+  const accept=type==='acceptEventAction';
+  path(accept?`M0 0H${w}V${h}H0L20 ${h/2}Z`:`M0 0H${w-20}L${w} ${h/2}L${w-20} ${h}H0Z`);
+  wrapLabel(values.get('Name'),Math.floor((w-24)/7)).forEach((line,i,lines)=>
+   text(line,w/2+(accept?7:0),h/2+(i-(lines.length-1)/2)*16,{'text-anchor':'middle','font-size':14}));
+ }else if(type==='timeEventTrigger'){
+  path(`M0 0H${w}L${w/2} ${h/2}Z M0 ${h}H${w}L${w/2} ${h/2}Z`);
+ }else if(type==='actionWithParameters'){
+  group.append(svg('rect',{x:20,width:w-20,height:h,rx:10,...outline}));
+  group.append(svg('rect',{x:5,y:h/2-17,width:20,height:34,...outline}));
+  for(const offset of [-13,3])group.append(svg('rect',{x:0,y:h/2+offset,width:10,height:10,...outline}));
+  wrapLabel(values.get('Name'),20).forEach((line,i)=>text(line,w/2+5,14+i*14,{'text-anchor':'middle'}));
+ }else if(type==='structuredActivityNode'){
+  group.append(svg('rect',{width:w,height:h,rx:10,...outline,'stroke-dasharray':'4 3'}));
+  text(values.get('Name'),12,13);
+ }else if(type==='expansion'){
+  group.append(svg('rect',{width:w,height:h,rx:10,...outline,'stroke-dasharray':'4 3'}));
+  for(const [x,y] of uml25FramePins(type,w,h))group.append(svg('rect',{x,y,width:20,height:20,...outline}));
+  text(values.get('Keyword'),22,29);
+ }else if(type==='executionRegion'||type==='executionNodeAction'){
+  group.append(svg('rect',{width:w,height:h,rx:10,...outline}));
+  text(values.get('Name'),w/2,h/2,{'text-anchor':'middle'});
+  if(type==='executionRegion')text(values.get('Marker'),w-10,h/2,{'text-anchor':'middle'});
+  else for(const [x,y] of uml25FramePins(type,w,h))group.append(svg('rect',{x,y,width:20,height:20,...outline}));
+ }else if(type==='interactionFrame'||type==='interactionConstraints'){
   group.append(svg('rect',{width:w,height:h,...outline}));
-  path('M0 28H146L160 15V0',{fill:'none'});
-  text(values.get('Heading'),8,14,{'font-weight':700});
- }else if(type==='note'){
+  path('M0 30H160L170 15V0',{fill:'none'});
+  text(values.get('Heading'),8,15);
+  if(type==='interactionConstraints'){
+   text(values.get('Constraint 1'),22,50);
+   path('M0 130H290',{fill:'none','stroke-dasharray':'3 3'});
+   wrapLabel(values.get('Constraint 2'),40).forEach((line,i)=>text(line,22,153+i*14));
+  }else{
+   text(values.get('Property 1'),22,50);
+   path('M120 80H245L270 105V140H120Z M245 80V105H270');
+   wrapLabel(values.get('Property 2'),18).forEach((line,i)=>text(line,132,91+i*14));
+  }
+ }else if(type==='interactionUse'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path('M0 30H40L50 15V0',{fill:'none'});
+  text(values.get('Heading'),8,15);
+  text(values.get('Reference'),110,60,{'text-anchor':'middle'});
+ }else if(type==='useCaseClassifier'||type==='extensionPointClassifier'){
+  const ellipse=type==='useCaseClassifier';
+  if(ellipse)group.append(svg('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,...outline}));
+  else{
+   group.append(svg('rect',{width:w,height:h,...outline}));
+   group.append(svg('ellipse',{cx:w-15,cy:15,rx:10,ry:8,...outline}));
+  }
+  const inset=Math.min(9,w/2);
+  path(ellipse?`M${inset} 35H${w-inset}`:`M0 34H${w}`,{fill:'none'});
+  text(values.get('Name'),ellipse?w/2:6,15,ellipse?{'text-anchor':'middle'}:{'font-weight':700});
+  text(values.get('Section'),w/2,ellipse?55:49,{'text-anchor':'middle'});
+  text(values.get('Extension point'),ellipse?27:6,ellipse?85:74);
+ }else if(type==='actorFigure'){
+  group.append(svg('circle',{cx:15,cy:7.5,r:7.5,...outline}));
+  path('M15 15V40 M0 20H30 M0 60L15 40L30 60',{fill:'none'});
+  text(values.get('Name'),15,70,{'text-anchor':'middle'});
+ }else if(type==='actorStereotype'||type==='deploymentStereotype'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  text(values.get('Stereotype'),w/2,h/2-15,{'text-anchor':'middle'});
+  text(values.get('Name'),w/2,h/2+14,{'text-anchor':'middle','font-weight':700});
+ }else if(type==='deployment'){
+  for(const [x,y,width,height] of [[0,0,w,h],[10,50,100,80]]){
+   const transform=`translate(${x} ${y})`;
+   const depth=Math.min(10,width,height);
+   path(`M${depth} 0H${width}V${height-depth}L${width-depth} ${height}H0V${depth}Z`,{transform});
+   path(`M0 ${depth}H${width-depth}L${width} 0M${width-depth} ${depth}V${height}`,{fill:'none',transform});
+  }
+  text(values.get('Target'),17,10);
+  text(values.get('Node'),65,60,{'text-anchor':'middle'});
+ }else if(type==='qualifier'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  const lines=wrapLabel(values.get('Name'),9);
+  lines.forEach((line,i)=>text(line,w/2,h/2+(i-(lines.length-1)/2)*12,{'text-anchor':'middle'}));
+ }else if(type==='informationItem'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path(`M${w-45} ${h/2-10}L${w-15} ${h/2}L${w-45} ${h/2+10}Z`,{fill:style.stroke});
+  text(values.get('Name'),12,h/2);
+ }else if(type==='extensionNote'){
+  const fold=Math.min(25,w,h);
+  path(`M0 0H${w-fold}L${w} ${fold}V${h}H0Z M${w-fold} 0V${fold}H${w}`);
+  text(values.get('Condition'),7,12.5);
+  wrapLabel(values.get('Extension point'),Math.max(1,Math.floor((w-14)/6.5))).forEach((line,i)=>text(line,7,32+i*14));
+ }else if(type==='useCaseFrame'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path(`M0 30H${w}`,{fill:'none'});
+  text(values.get('Class'),w/2,15,{'text-anchor':'middle','font-weight':700});
+  group.append(svg('rect',{x:20,y:50,width:140,height:70,...outline}));
+  path('M20 80H90L100 65V50',{fill:'none'});
+  text(values.get('Heading'),28,65);
+  text(values.get('Interaction'),32,100);
+ }else if(type==='framedExecution'){
+  group.append(svg('rect',{width:w,height:h,...outline}),
+   svg('rect',{x:30,y:10,width:100,height:30,...outline}),
+   svg('rect',{x:75,y:60,width:10,height:60,...outline}));
+  path('M80 40V60M80 120V150',{fill:'none','stroke-dasharray':'3 3'});
+  path('M0 60H75M69 56L75 60L69 64',{fill:'none'});
+  text(values.get('Name'),80,25,{'text-anchor':'middle'});
+ }else if(type.startsWith('lifeline')){
+  const destruction=type==='lifelineDestruction';
+  const gated=type==='lifelineGates',headWidth=gated?w:100,headHeight=Math.min(40,h);
+  for(const [i,x] of (template.width===100?[0]:[0,120]).entries()){
+   group.append(svg('rect',{x,width:headWidth,height:headHeight,...outline}));
+   path(`M${x+headWidth/2} ${headHeight}V${h}`,{fill:'none','stroke-dasharray':'3 3'});
+   text(values.get('Lifeline '+(i+1)),x+headWidth/2,headHeight/2,{'text-anchor':'middle'});
+   if(type==='lifelinePairExecution')group.append(svg('rect',{x:x+45,y:90,width:10,height:120,...outline,fill:'#808080'}));
+  }
+  if(destruction)path('M30 280L70 320M70 280L30 320',{fill:'none'});
+  if(type==='lifelineContinuation'){
+   group.append(svg('rect',{x:30,y:60,width:160,height:30,rx:5,...outline}));
+   text(values.get('Continuation'),110,75,{'text-anchor':'middle'});
+  }else if(type==='lifelineInvariant'){
+   group.append(svg('rect',{x:10,y:50,width:80,height:30,rx:5,...outline}));
+   text(values.get('Upper invariant'),50,65,{'text-anchor':'middle'});
+   text(values.get('Lower invariant'),50,155,{'text-anchor':'middle'});
+  }else if(type==='lifelineGates'){
+   path('M30 90V70H70V90 M30 150V170H70V150',{fill:'none'});
+  }
+ }else if(type==='frame'){
+  group.append(svg('rect',{width:w,height:h,...outline}));
+  path('M0 30H150L160 15V0',{fill:'none'});
+  text(values.get('Heading'),8,15);
+ }else if(type==='note'||type==='behaviorNote'){
   path(`M0 0H${w-25}L${w} 25V${h}H0Z M${w-25} 0V25H${w}`);
   if(values.has('Keyword'))text(values.get('Keyword'),6,11);
   const lines=wrapLabel(values.get('Text'),Math.floor((w-27)/6.5));
-  lines.forEach((line,i)=>text(line,w/2,(values.has('Keyword')?30:14)+i*14,{'text-anchor':'middle'}));
+  const behavior=type==='behaviorNote';
+  lines.forEach((line,i)=>text(line,behavior?7:w/2,(values.has('Keyword')?30:14)+i*14,
+   {'text-anchor':behavior?'start':'middle'}));
  }else if(type==='signature'){
   group.append(svg('rect',{width:w,height:h,...outline,'stroke-dasharray':'4 3'}));
   values.get('Text').split('\n').forEach((line,i)=>text(line,5,10+i*16));
  }else if(type==='classifier'){
   group.append(svg('rect',{width:w,height:h,...outline}));
-  path('M0 55H140M0 119H140',{fill:'none'});
+  path('M0 55H140M0 139H140',{fill:'none'});
   for(const [key,y] of [['Keyword',11],['Name',26],['Modifier',41]])text(values.get(key),70,y,{'text-anchor':'middle','font-weight':key==='Name'?700:400});
-  text('attributes',70,65,{'text-anchor':'middle'});
+  text(values.get('Attribute heading'),70,65,{'text-anchor':'middle'});
   text(values.get('Attribute 1'),5,85);text(values.get('Attribute 2'),5,105,{fill:'#808080'});
-  text('operations',70,135,{'text-anchor':'middle'});text(values.get('Operation'),5,155);
+  text(values.get('Attribute continuation'),5,125);
+  text(values.get('Operation heading'),70,153,{'text-anchor':'middle'});text(values.get('Operation'),5,173);
  }else if(type==='structure'||type==='instanceStructure'){
   const instance=type==='instanceStructure',center={'text-anchor':'middle'};
   group.append(svg('rect',{width:w,height:h,...outline}));
-  path(instance?'M0 30H140M0 68H140':'M0 30H140M0 60H140',{fill:'none'});
+  path(instance?'M0 30H140M0 64H140':'M0 30H140',{fill:'none'});
   text(values.get('Name'),70,15,{...center,'font-weight':instance?400:700,'text-decoration':instance?'underline':'none'});
-  text('internal structure',70,instance?78:45,center);
+  text(values.get('Structure heading'),70,instance?78:45,center);
   if(instance){
    text(values.get('Slot'),6,49);
    group.append(svg('rect',{x:30,y:98,width:80,height:30,...outline}));
@@ -8307,15 +8629,16 @@ function drawUml25(template,style,data){
   group.append(svg('rect',{width:w,height:h,...outline}));
   group.append(svg('rect',{x:115,y:9,width:16,height:20,...outline}));
   for(const y of [12,22])group.append(svg('rect',{x:110,y,width:10,height:4,...outline}));
-  text(values.get('Name'),8,20,{'font-weight':700});
-  text('provided interfaces',70,52,{'text-anchor':'middle'});
-  text(values.get('Provided interface'),8,77);
-  text('required interfaces',70,102,{'text-anchor':'middle'});
-  text(values.get('Required interface'),8,129);
+  path('M0 44H140M0 102H140',{fill:'none'});
+  text(values.get('Name'),6,12);
+  text(values.get('Provided heading'),70,58,{'text-anchor':'middle'});
+  text(values.get('Provided interface'),6,83);
+  text(values.get('Required heading'),70,116,{'text-anchor':'middle'});
+  text(values.get('Required interface'),6,141);
  }else if(type==='collaboration'){
   group.append(svg('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,...outline,'stroke-dasharray':'4 3'}));
   const center={'text-anchor':'middle'};
-  text(values.get('Name'),135,22,center);
+  text(values.get('Name'),135,15,center);
   path('M39 34H231',{fill:'none','stroke-dasharray':'4 3'});
   for(const [y,key] of [[50,'Classifier 1'],[170,'Classifier 2']]){
    group.append(svg('rect',{x:85,y,width:100,height:30,...outline}));
@@ -8335,17 +8658,21 @@ function drawUml25(template,style,data){
    group.append(svg('rect',{x:20,y:50,width:110,height:30,...outline}));
    text(values.get('Element'),75,65,center);
   }
-  if(type==='packageText')text(values.get('Text'),75,65,center);
+  if(type==='packageText'){
+   const lines=values.get('Text').split('\n').flatMap(line=>wrapLabel(line,23));
+   lines.forEach((line,i)=>text(line,75,65+(i-(lines.length-1)/2)*14,center));
+  }
   if(type==='model')path('M134 38L142 50H126Z',{fill:'none'});
  }else if(type==='stereotype'||type==='stereotypedClass'){
-  group.append(svg('rect',{width:w,height:h,...outline}));
   if(type==='stereotype'){
+   path(`M0 0H${w-25}L${w} 25V${h}H0Z M${w-25} 0V25H${w}`);
    for(const [i,key] of ['Name','Property 1','Property 2'].entries())text(values.get(key),5,12.5+i*25);
   }else{
+   group.append(svg('rect',{width:w,height:h,...outline}));
    path('M0 29H140',{fill:'none'});
-   text(values.get('Name'),70,14,{'text-anchor':'middle','font-weight':700});
-   text(values.get('Stereotype'),70,42,{'text-anchor':'middle'});
-   text(values.get('Property'),5,67);
+   text(values.get('Name'),70,14.5,{'text-anchor':'middle','font-weight':700});
+   text(values.get('Stereotype'),70,41.5,{'text-anchor':'middle'});
+   text(values.get('Property'),6,66.5);
   }
  }else if(type==='region'){
   group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
@@ -8355,51 +8682,54 @@ function drawUml25(template,style,data){
  }else if(type==='stateComposite'){
   const center={'text-anchor':'middle'};
   group.append(svg('rect',{width:w,height:h,rx:25,...outline}));
-  path('M0 60H140M0 114H140M0 143H140',{fill:'none'});
+  path('M0 60H140M0 114H140M0 147H140',{fill:'none'});
   text(values.get('Name'),70,13,{...center,'text-decoration':'underline'});
   text(values.get('Invariant'),70,31,center);text(values.get('Kind'),70,49,center);
   group.append(svg('rect',{x:30,y:70,width:80,height:30,rx:5,...outline}));
   text(values.get('Nested state'),70,85,center);
-  text(values.get('Behavior'),7,128);text(values.get('Transition'),7,157);
+  text(values.get('Behavior'),7,130.5);text(values.get('Transition'),7,163.5);
  }else if(type==='state'||type==='stateDashed'||type==='stateFolder'||type==='stateCollapsed'){
   if(type==='stateFolder'){
    path('M0 5Q0 0 5 0H95Q100 0 100 5V30H135Q140 30 140 35V85Q140 90 135 90H5Q0 90 0 85Z M0 30H100');
   }else group.append(svg('rect',{width:w,height:h,rx:5,...outline,...(type==='stateDashed'?{'stroke-dasharray':'4 3'}:{})}));
   text(values.get('Name'),type==='stateFolder'?50:70,type==='stateCollapsed'?16:12,{'text-anchor':'middle'});
   if(type==='stateCollapsed'){
-   for(const x of [58,74])group.append(svg('rect',{x,y:44,width:8,height:6,rx:2,...outline}));
-   path('M66 47H74',{fill:'none'});
+   for(const x of [100,120])group.append(svg('rect',{x,y:40,width:10,height:10,rx:3,...outline,fill:'none'}));
+   path('M110 45H120',{fill:'none'});
   }
  }else if(type==='stateEntry'||type==='stateExit'){
-  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{x:40,width:140,height:50,rx:5,...outline}));
-  group.append(svg('circle',{cx:40,cy:25,r:7,...outline}));
-  if(type==='stateExit')path('M36 21L44 29M44 21L36 29',{fill:'none'});
+  group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{x:50,width:130,height:50,rx:10,...outline}));
+  group.append(svg('circle',{cx:50,cy:25,r:10,...outline}));
+  if(type==='stateExit')path('M45 20L55 30M55 20L45 30',{fill:'none'});
   text(values.get('Name'),110,25,{'text-anchor':'middle'});
-  text(values.get('Point label'),24,50,{'text-anchor':'middle'});
+  text(values.get('Point label'),25,50,{'text-anchor':'middle'});
  }else if(['stateInitial','stateFinal','stateCircle','stateFlowFinal'].includes(type)){
-  group.append(svg('circle',{cx:w/2,cy:h/2,r:w/2-.5,...outline,...(type==='stateInitial'?{fill:style.stroke}:{})}));
-  if(type==='stateFinal')group.append(svg('circle',{cx:w/2,cy:h/2,r:w*.32,fill:style.stroke}));
-  if(type==='stateFlowFinal')path('M5 5L25 25M25 5L5 25',{fill:'none'});
+  group.append(svg('circle',{cx:w/2,cy:h/2,r:w/2,...outline,
+   fill:type==='stateInitial'?style.stroke:type==='stateFinal'?'none':style.fill}));
+  if(type==='stateFinal')group.append(svg('circle',{cx:w/2,cy:h/2,r:w/2-4,...outline,fill:style.stroke}));
+  if(type==='stateFlowFinal')path('M4.35 4.35L25.65 25.65M25.65 4.35L4.35 25.65',{fill:'none'});
   if(values.has('Text'))text(values.get('Text'),w/2,h/2,{'text-anchor':'middle'});
  }else if(type==='stateChoice'){
   path('M15 0L30 15L15 30L0 15Z');
  }else if(type==='stateTerminate'){
   group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
-  path('M2 2L28 28M28 2L2 28',{fill:'none','stroke-width':2});
+  path('M30 0L0 30M0 0L30 30',{fill:'none'});
  }else if(type==='stateFork'){
   group.append(svg('rect',{width:w,height:h,fill:style.stroke}));
  }else if(type==='stateTrigger'||type==='stateSend'||type==='stateExecution'){
   if(type==='stateExecution')group.append(svg('rect',{width:w,height:h,rx:25,...outline}));
-  else path(type==='stateTrigger'?'M0 0H160V40H0L20 20Z':'M0 0H140L160 20L140 40H0Z');
-  text(values.get('Text'),type==='stateExecution'?w-30:w/2,type==='stateExecution'?22:h/2,
-   {'text-anchor':type==='stateExecution'?'end':'middle','font-size':14});
+  else path(type==='stateTrigger'?'M0 0H160L140 20L160 40H0Z':'M0 0H140L160 20L140 40H0Z');
+  const execution=type==='stateExecution',fontSize=execution?12:14;
+  const lines=wrapLabel(values.get('Text'),execution?35:19);
+  lines.forEach((line,i)=>text(line,execution?w-32:w/2,execution?19+i*14:h/2+(i-(lines.length-1)/2)*16,
+   {'text-anchor':execution?'end':'middle','font-size':fontSize}));
  }else if(type==='parameter'){
   group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{y:10,width:30,height:30,...outline}));
   path('M50 40L65 25L80 40Z');
   text(values.get('Text'),90,10,{'text-anchor':'middle'});
  }else if(type==='activityPartition'){
   group.append(svg('rect',{width:w,height:h,rx:5,...outline}));
-  ['Kind','Action','Partition'].forEach((key,i)=>text(values.get(key),70,17+i*18,{'text-anchor':'middle'}));
+  ['Kind','Action','Partition'].forEach((key,i)=>text(values.get(key),70,21+i*14,{'text-anchor':'middle'}));
  }else if(type==='objectNode'||type==='activityParameter'){
   group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{width:w,height:60,...outline}));
   text(values.get('Name'),70,type==='objectNode'?14:30,{'text-anchor':'middle'});
@@ -8410,7 +8740,7 @@ function drawUml25(template,style,data){
   text(values.get('Text'),80,20,{'text-anchor':'middle','font-size':14});
  }else if(type==='joinNode'){
   group.append(svg('rect',{width:w,height:h,fill:'transparent'}),svg('rect',{width:5,height:h,fill:style.stroke}));
-  text(values.get('Text'),10,12);
+  text(values.get('Text'),12,10);
  }else if(type==='activityGrid'){
   group.append(svg('rect',{width:w,height:h,fill:style.fill}));
   path('M20 20H180V200H0V40H180M20 20V200M100 20V200M0 110H180',{fill:'none'});
@@ -8419,6 +8749,10 @@ function drawUml25(template,style,data){
   text(values.get('Column 1'),60,30,center);text(values.get('Column 2'),140,30,center);
   for(const [key,y] of [['Row 1',75],['Row 2',155]]){
    text(values.get(key),10,y,{...center,transform:`rotate(-90 10 ${y})`});
+   for(const [column,x] of [[1,60],[2,140]]){
+    const lines=wrapLabel(values.get(key+' column '+column),11);
+    lines.forEach((line,i)=>text(line,x,y+(i-(lines.length-1)/2)*14,center));
+   }
   }
  }else if(type==='interruptible'||type==='stateDashedCentered'){
   group.append(svg('rect',{width:w,height:h,rx:type==='interruptible'?10:5,...outline,'stroke-dasharray':'4 3'}));
@@ -8435,7 +8769,8 @@ function drawUml25(template,style,data){
  }else if(type==='stereotypeLabel'||type==='icon'){
   if(type==='icon')group.append(svg('ellipse',{cx:w/2,cy:h/2,rx:w/2,ry:h/2,...outline}));
   else group.append(svg('rect',{width:w,height:h,fill:'transparent'}));
-  text(values.get('Text'),w/2,h/2,{'text-anchor':'middle'});
+  const lines=type==='icon'?[values.get('Text')]:wrapLabel(values.get('Text'),Math.floor((w-8)/6.5));
+  lines.forEach((line,i)=>text(line,w/2,h/2+(i-(lines.length-1)/2)*14,{'text-anchor':'middle'}));
  }else{
   group.append(svg('rect',{width:w,height:h,...outline}));
   if(type==='compact')path(`M5 0V${h}M${w-5} 0V${h}`,{fill:'none'});
@@ -8484,6 +8819,17 @@ function drawSysmlNote(width,height,fold,fill,stroke){
  surface.append(svg('path',{d:'M0 0H'+(width-size)+'L'+width+' '+size+'V'+height+'H0Z',fill,stroke}),
   svg('path',{d:'M'+(width-size)+' 0V'+size+'H'+width,fill:'none',stroke}));
  return surface;
+}
+function umlFrameTabSize(data,width,height){
+ const values=new Map(data);
+ return [Math.min(width,Math.max(10,Number(values.get('Heading width'))||60)),
+  Math.min(height,Math.max(15,Number(values.get('Heading height'))||30))];
+}
+function umlFrameTabData(data,tabWidth,tabHeight,width,height){
+ const values=new Map(data);
+ values.set('Heading width',String(Math.round(Math.min(width,Math.max(10,tabWidth)))));
+ values.set('Heading height',String(Math.round(Math.min(height,Math.max(15,tabHeight)))));
+ return [...values];
 }
 function geometry(kind,style,chamfer,data,dimensions){
  const sysmlNote=sysmlModelNotes.get(kind)?.note;
@@ -8579,7 +8925,17 @@ function geometry(kind,style,chamfer,data,dimensions){
 
  const shape=aliases[kind]||kind;
  const uml25=uml25Entries.get(shape);
- if(uml25)return drawUml25(uml25,style,data);
+ if(shape===uml25BranchedDependency||shape===uml25MessageDot)return svg('ellipse',{cx:80,cy:32,rx:160/6,ry:64/6,fill:style.stroke});
+ if(shape===uml25PortBall)return svg('ellipse',{cx:80,cy:32,rx:160/3,ry:64/3,...style,fill:'none'});
+ if(shape===uml25ActivityRectangle){
+  const width=dimensions?.width??100,height=dimensions?.height??30,radius=Math.min(5,width/2,height/2);
+  return svg('rect',{width:160,height:64,rx:160*radius/width,ry:64*radius/height,...style});
+ }
+ if(shape===uml25PortSocket)return svg('path',{d:'M113.333 5.333C24.444 5.333 24.444 58.667 113.333 58.667',...style,fill:'none'});
+ if(shape===uml25AssociationDiamond)return svg('path',{d:'M80 0L160 32L80 64L0 32Z',...style});
+ if(shape===uml25CollaborationEllipse)return svg('ellipse',{cx:80,cy:32,rx:80,ry:32,...style});
+ if(shape===uml25AssociationTriangle)return svg('path',{d:'M40 0L120 32L40 64Z',...style,fill:style.stroke});
+ if(uml25)return drawUml25(uml25,style,data,dimensions);
  const alibabaCloud=alibabaCloudStencils.get(shape);
  if(alibabaCloud)return drawAlibabaCloudStencil(alibabaCloud,style);
  const vendorIcon=salesforceIcons.get(shape)??aws17Stencils.get(shape)??networkVectorStencils.get(shape);
@@ -8724,9 +9080,7 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  if(shape===umlFrame){
   const width=dimensions?.width??300,height=dimensions?.height??200;
-  const values=new Map(data);
-  const tabWidth=Math.min(width,Math.max(10,Number(values.get('Heading width'))||60));
-  const tabHeight=Math.min(height,Math.max(15,Number(values.get('Heading height'))||30));
+  const [tabWidth,tabHeight]=umlFrameTabSize(data,width,height);
   const x=tabWidth*160/width,y=tabHeight*64/height;
   const cutX=Math.min(tabWidth,10)*160/width,cutY=Math.min(tabHeight,15)*64/height;
   const group=svg('g',{});
@@ -9504,7 +9858,8 @@ function geometry(kind,style,chamfer,data,dimensions){
 let relationMarkerSequence=0;
 function decorateRelationEdge(group,path,relation){
  const color=path.getAttribute('stroke');
- if(relation.notation==='dashed'||relation.dashed)path.setAttribute('stroke-dasharray','2 4');
+ if(relation.uml&&relation.weight)path.setAttribute('stroke-width',relation.weight);
+ if(relation.dash||relation.notation==='dashed'||relation.dashed)path.setAttribute('stroke-dasharray',relation.dash??'2 4');
  if(relation.notation==='double'){
   const d=path.getAttribute('d');
   const [x1,y1,x2,y2]=d.match(/-?\d+(?:\.\d+)?/g).map(Number);
@@ -9520,7 +9875,17 @@ function decorateRelationEdge(group,path,relation){
   if(relation.uml){
    const transform=side==='start'?'scale(-1 1)':'scale(1 1)';
    const common={fill:'#ffffff',stroke:color,'stroke-width':1.5,transform};
-   if(symbol==='umlOpen')marker.append(svg('path',{d:'M-6 -4L0 0L-6 4',...common,fill:'none'}));
+   if(symbol==='umlOpen'){
+    const size=relation.markerSize?.[side]??6,half=relation.markerSize?size/2:4;
+    marker.append(svg('path',{d:`M-${size} -${half}L0 0L-${size} ${half}`,...common,fill:'none'}));
+   }
+   else if(symbol==='umlHollowTriangle')marker.append(svg('path',{d:'M-8 -5L0 0L-8 5Z',...common}));
+   else if(symbol==='umlFilledDot')marker.append(svg('circle',{cx:-3,cy:0,r:3,...common,fill:color}));
+   else if(symbol==='umlNonNavigable')marker.append(svg('path',{d:'M-5 -5L5 5M-5 5L5 -5',...common,fill:'none','stroke-width':1}));
+   else if(symbol==='umlSharedDiamond'||symbol==='umlFilledDiamond')marker.append(svg('path',{
+    d:'M0 0L-8 -4L-16 0L-8 4Z',...common,fill:symbol==='umlFilledDiamond'?color:common.fill}));
+   else if(symbol==='umlCirclePlus')marker.append(svg('circle',{cx:-4,cy:0,r:4,...common}),
+    svg('path',{d:'M-8 0H0M-4 -4V4',...common,fill:'none'}));
    else if(symbol==='interfaceOval')marker.append(svg('circle',{cx:-4,cy:0,r:4,...common}));
    else if(symbol==='interfaceSocket')marker.append(svg('path',{d:'M-5 -5A5 5 0 0 1 -5 5',...common,fill:'none'}));
    else marker.append(svg('rect',{x:-15,y:-8,width:15,height:16,...common}));
@@ -9539,7 +9904,7 @@ function decorateRelationEdge(group,path,relation){
   defs.append(marker);group.append(defs);path.setAttribute('marker-'+side,`url(#${id})`);
  }
 }
-function drawRelationBadge(group,path,relation,label){
+function drawRelationBadge(group,path,relation,labels){
  if(relation?.name==='Object Flow'&&relation.uml){
   const length=path.getTotalLength(),{x,y}=path.getPointAtLength(length/2);
   const before=path.getPointAtLength(Math.max(0,length/2-1)),after=path.getPointAtLength(Math.min(length,length/2+1));
@@ -9550,12 +9915,18 @@ function drawRelationBadge(group,path,relation,label){
   group.append(symbol);return;
  }
  if(!relation?.badge&&!relation?.caption)return;
- const {x,y}=path.getPointAtLength(path.getTotalLength()/2);
+ const atStart=relation.captionAnchor==='start';
+ const {x,y}=path.getPointAtLength(atStart?0:path.getTotalLength()/2);
  const badge=svg('g',{'pointer-events':'none'});
  if(relation.badge)badge.append(svg('rect',{x:x-40,y:y-15,width:80,height:30,rx:15,fill:'#ffffff',stroke:path.getAttribute('stroke')}));
- const text=svg('text',{x,y:relation.badge?y:y-10,fill:relation.badge?'#334155':path.getAttribute('stroke'),'font-size':11,
-  'text-anchor':'middle','dominant-baseline':'central'});
- text.textContent=label??(relation.badge||relation.caption);badge.append(text);group.append(badge);
+ const text=svg('text',{x:x+(atStart?5:0),y:y+(relation.badge?0:relation.captionOffset??-10),fill:relation.badge?'#334155':path.getAttribute('stroke'),'font-size':11,
+  'text-anchor':atStart?'start':'middle','dominant-baseline':'central'});
+ text.textContent=labels?.[0]??(relation.badge||relation.caption);badge.append(text);
+ if(relation.secondaryCaption){
+  const secondary=text.cloneNode();secondary.setAttribute('y',y+10);
+  secondary.textContent=labels?.[1]??relation.secondaryCaption;badge.append(secondary);
+ }
+ group.append(badge);
 }
 let sapMarkerSequence=0;
 function sapConnectorPolyline(path){
@@ -9687,12 +10058,16 @@ function styleIbmCloudConnector(attributes,connector,parent){
    attributes['marker-'+end]='url(#'+id+')';continue;
   }
   if(interfaceMarker){
-   const size=Number(style[side+'Size']),radius=type==='oval'||sequenceMarker?size/2:size,extent=radius*2+2*weight;
+   const size=Number(style[side+'Size']);
+   const uml25Socket=connector===paletteRelationshipEdges.get('UML 2.5: Required Interface (socket)');
+   const radius=type==='oval'||sequenceMarker?size/2:uml25Socket?size+weight+1:size;
+   const extent=radius*2+2*weight;
    const markerWidth=extent+weight+(lollipopBall?radius:0);
    const marker=svg('marker',{id,viewBox:[-extent,-extent/2,markerWidth,extent].join(' '),refX:0,refY:0,
     markerWidth,markerHeight:extent,markerUnits:'userSpaceOnUse',orient:'auto-start-reverse'});
    const glyph=type==='oval'||sequenceMarker?svg('circle',{cx:lollipopBall?0:-radius,cy:0,r:radius,fill:style[side+'Fill']==='1'?color:'var(--surface, #fff)',stroke:color}):
-    svg('path',{d:'M0 '+(-radius)+'A'+radius+' '+radius+' 0 0 0 0 '+radius,fill:'none',stroke:color});
+    svg('path',{d:uml25Socket?`M0 ${-radius}Q${-radius} ${-radius} ${-radius} 0Q${-radius} ${radius} 0 ${radius}`:
+     'M0 '+(-radius)+'A'+radius+' '+radius+' 0 0 0 0 '+radius,fill:'none',stroke:color});
    marker.append(glyph);const defs=svg('defs',{});defs.append(marker);parent.append(defs);
    attributes['marker-'+end]='url(#'+id+')';continue;
   }
@@ -9821,6 +10196,86 @@ function setConnectorCaption(element,value){
  }
 }
 function stencilPreview(shape){
+ if(shape===uml25ObjectFlow){
+  const preview=svg('svg',{viewBox:'-4 -4 138 38','aria-hidden':'true'});
+  const outline={stroke:'#475569',fill:'none'};
+  preview.append(svg('path',{d:'M0 15H50M44 11L50 15L44 19M80 15H130M124 11L130 15L124 19',...outline}),
+   svg('rect',{x:50,width:30,height:30,...outline,fill:'#ffffff'}));
+  return preview;
+ }
+ if(shape===uml25PairedActivity){
+  const preview=svg('svg',{viewBox:'-5 -9 172 56','aria-hidden':'true'});
+  const flow=valueStreamInformationPath(60,0,100,20,true);
+  const baseline={d:'M0 40H160',fill:'none'};
+  styleIbmCloudConnector(baseline,paletteRelationshipEdges.get('UML 2.5: Action link'),preview);
+  preview.append(svg('path',baseline),
+   svg('path',{d:flow.d,stroke:'#000000',fill:'none'}),svg('path',{d:flow.head,stroke:'#000000',fill:'#000000'}));
+  return preview;
+ }
+ const activity=uml25ActivityComposites.get(shape);
+ if(activity){
+  const {width,height,vertices,line,link}=activity;
+  const preview=svg('svg',{viewBox:`-3 -3 ${width+6} ${height+6}`,'aria-hidden':'true'});
+  const [x1,y1,x2,y2]=line;
+  const edge={d:`M${x1} ${y1}L${x2} ${y2}`,fill:'none'};
+  styleIbmCloudConnector(edge,paletteRelationshipEdges.get(link),preview);
+  preview.append(svg('path',edge));
+  for(const [x,y,w,h,kind,name] of vertices){
+   if(kind==='Waypoint')continue;
+   const outline={fill:'#ffffff',stroke:'#475569'};
+   if(kind===uml25PortBall||kind===uml25PortSocket){
+    preview.append(kind===uml25PortBall?svg('circle',{cx:x+4,cy:y+4,r:4,...outline,fill:'none'}):
+     svg('path',{d:`M${x+5} ${y}A5 5 0 0 0 ${x+5} ${y+10}`,...outline,fill:'none'}));
+    continue;
+   }
+   preview.append(kind==='Ellipse'||kind===uml25MessageDot?svg('ellipse',{
+    cx:x+w/2,cy:y+h/2,rx:w/2,ry:h/2,...outline,fill:kind===uml25MessageDot?outline.stroke:outline.fill}):
+    svg('rect',{x,y,width:w,height:h,rx:kind==='Rounded Rectangle'?5:0,...outline}));
+   if(name){
+    const caption=svg('text',{x:x+w/2,y:y+h/2,'dominant-baseline':'central','text-anchor':'middle','font-size':12,fill:'#475569'});
+    caption.textContent=name;preview.append(caption);
+   }
+  }
+  return preview;
+ }
+ if(shape===uml25Usage||shape===uml25CollaborationLink){
+  const usage=shape===uml25Usage;
+  const preview=svg('svg',{viewBox:usage?'-2 -3 128 36':'-3 -2 163 104','aria-hidden':'true'});
+  const outline={fill:'#ffffff',stroke:'#475569'};
+  if(usage){
+   preview.append(svg('rect',{width:60,height:30,...outline}),
+    svg('path',{d:'M60 15H116M120 11Q116 11 116 15Q116 19 120 19',...outline,fill:'none'}));
+  }else{
+   const caption=(value,x,y,anchor='middle')=>{
+    const label=svg('text',{x,y,'text-anchor':anchor,'font-size':10,fill:'#475569'});
+    label.textContent=value;return label;
+   };
+   preview.append(svg('ellipse',{cx:50,cy:15,rx:50,ry:15,...outline,'stroke-dasharray':'10 10'}),
+    svg('path',{d:'M50 30V70',...outline,fill:'none'}),
+    svg('rect',{x:10,y:70,width:80,height:30,...outline}),
+    caption('Collaboration1',50,19),caption('Classifier1',50,89),caption('ConnectableElement',55,53,'start'));
+  }
+  return preview;
+ }
+ if(shape===uml25AssociationDiamond||shape===uml25AssociationTriangle){
+  const preview=svg('svg',{viewBox:'-4 -4 148 30','aria-hidden':'true'});
+  const diamond=shape===uml25AssociationDiamond;
+  const style={stroke:'#475569',fill:diamond?'#ffffff':'#475569'};
+  preview.append(svg('path',{d:diamond?'M0 10H60M80 10H140':'M0 22H140',stroke:style.stroke,fill:'none'}),
+   svg('path',{d:diamond?'M70 0L80 10L70 20L60 10Z':'M65 0L71 6L65 12Z',...style}));
+  return preview;
+ }
+ if(shape===uml25BranchedDependency){
+  const preview=svg('svg',{viewBox:'-12 -26 164 132','aria-hidden':'true'});
+  const group=svg('g',{});
+  for(const [i,[x,y]] of uml25DependencyTerminals.entries()){
+   const relation=uml25Connectors.get(uml25DependencyBranches[i]);
+   const line=svg('path',{d:i<2?`M${x} ${y}L70 40`:`M70 40L${x} ${y}`,fill:'none',stroke:'#475569'});
+   decorateRelationEdge(group,line,relation);group.append(line);
+   if(i<2)drawRelationBadge(group,line,relation);
+  }
+  group.append(svg('circle',{cx:70,cy:40,r:2,fill:'#475569'}));preview.append(group);return preview;
+ }
  if(shape===umlActivationBar){
   const preview=svg('svg',{viewBox:'-2 -2 14 84','aria-hidden':'true'});
   preview.append(svg('rect',{width:10,height:80,fill:'#ffffff',stroke:'#000000'}));
@@ -10711,7 +11166,7 @@ function stencilPreview(shape){
    const preview=svg('svg',{viewBox:relationship.previewBox??('-6 -18 '+(width+12)+' '+(height+34)),'aria-hidden':'true'});
    const spec=paletteRelationshipEdges.get(shape),attributes={d:height?'M0 0V'+(height/2)+'H'+width+'V'+height:'M0 0H'+width,fill:'none'};
    styleIbmCloudConnector(attributes,spec,preview);
-   const information=valueStreamInformationEdges.get(shape);
+   const information=valueStreamInformationEdges.get(shape)??(relationship.electronic?relationship:null);
    const informationPath=information?valueStreamInformationPath(0,0,width,height,information.electronic):null;
    if(informationPath)attributes.d=informationPath.d;
    if(umlSequenceEdges.get(shape)?.reverse)attributes.d='M'+width+' 0H0';
@@ -11127,8 +11582,12 @@ function stencilPreview(shape){
  }
  const uml25=uml25Entries.get(shape);
  if(uml25){
-  const width=Math.min(160,64*uml25.width/uml25.height),height=width*uml25.height/uml25.width;
-  const fit=svg('g',{transform:`translate(${(160-width)/2} ${(64-height)/2}) scale(${width/160} ${height/64})`});
+  const bottomOnly=['lifelineDestruction','actorFigure'].includes(uml25.type);
+  const overflow=['expansion','executionNodeAction'].includes(uml25.type)||bottomOnly?20:0;
+  const width=Math.min(160,64*uml25.width/(uml25.height+overflow)),height=width*uml25.height/uml25.width;
+  const topOverflow=bottomOnly?0:overflow/2;
+  const y=(64-height)/2+(topOverflow-overflow/2)*height/uml25.height;
+  const fit=svg('g',{transform:`translate(${(160-width)/2} ${y}) scale(${width/160} ${height/64})`});
   fit.append(drawUml25(uml25,{fill:'#ffffff',stroke:'#475569'}));el.append(fit);return el;
  }
  const alibabaCloud=alibabaCloudStencils.get(shape);
@@ -11487,6 +11946,7 @@ function groupMembers(node){
  return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set(['DFD: Entity',...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
+for(const [kind,template] of uml25Entries)if(template.container)containerKinds.add(kind);
 containerKinds.add(sysmlModel);
 containerKinds.add(sysmlBlockDefinition);
 containerKinds.add(sysmlNamespace);
@@ -11661,7 +12121,12 @@ function placeShapeCopies(payload){
  }
  if(tagFilter&&copies.some(node=>!node.tags?.includes(tagFilter)))tagFilter=null;
  current.nodes.push(...copies);
- if(payload.edges.length){current.edges??=[];current.edges.push(...payload.edges.map(edge=>({...edge,from:newIds.get(edge.from),to:newIds.get(edge.to)})));}
+ if(payload.edges.length){
+  current.edges??=[];
+  current.edges.push(...payload.edges.map(edge=>({...edge,from:newIds.get(edge.from),to:newIds.get(edge.to),
+   ...(edge.sequenceY===undefined?{}:{sequenceY:edge.sequenceY+24}),
+   ...(edge.sequencePoints?{sequencePoints:edge.sequencePoints.map(([x,y])=>[x+24,y+24])}:{})})));
+ }
  selectShapes(copies);
 }
 const hiddenLibraries=new Set();
@@ -11764,6 +12229,147 @@ function gcpZoneNode(cell,x,y){
    Top:Number(style.spacingTop??0),Bold:style.fontStyle==='1','Font Color':color,'Word Wrap':style.whiteSpace==='wrap'}};
 }
 async function insertLibraryShape(kind,point){
+ const lifelineType=uml25Entries.get(kind)?.type;
+ if(lifelineType==='lifelineContinuation'||lifelineType==='lifelineInvariant'){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const outline={layerId,fill:'#ffffff',stroke:'#475569',lineWidth:1};
+  const first={kind:umlLifeline,name:'Lifeline1',x,y,width:100,height:200,...outline};
+  ensureNodeId(first,nodes);nodes.push(first);
+  const continuation=lifelineType==='lifelineContinuation';
+  const details=continuation?[
+   {kind:umlLifeline,name:'Lifeline2',x:x+120,y,width:100,height:200,...outline},
+   {kind:'Rounded Rectangle',name:'Continuation1',x:x+30,y:y+60,width:160,height:30,...outline},
+  ]:[
+   {kind:'Rounded Rectangle',name:'State1 inv.',x:x+10,y:y+50,width:80,height:30,...outline,containerId:first.nodeId},
+   {kind:'Text',name:'{State2 inv.}',x,y:y+140,width:100,height:30,...outline,containerId:first.nodeId,fillEnabled:false,lineEnabled:false,
+    text:{Alignment:'Center',Vertical:'Middle'}},
+  ];
+  for(const node of details){ensureNodeId(node,nodes);nodes.push(node);}
+  selectShapes(continuation?[first,...details]:[first]);return;
+ }
+ if(['lifelinePair','lifelinePairExecution','lifelineDestruction'].includes(lifelineType)){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const destruction=lifelineType==='lifelineDestruction';
+  const participants=(destruction?[0]:[0,120]).map((dx,i)=>{
+   const participant={kind:umlLifeline,name:'Lifeline'+(i+1),x:x+dx,y,width:100,height:300,layerId,fill:'#ffffff',stroke:'#475569'};
+   ensureNodeId(participant,nodes);nodes.push(participant);
+   if(lifelineType!=='lifelinePair'){
+    const marker=destruction?{kind:umlDestruction,x:x+dx+30,y:y+280,width:40,height:40,fill:'#ffffff'}:
+     {kind:umlActivationBar,x:x+dx+45,y:y+90,width:10,height:120,fill:'#808080'};
+    const child={...marker,name:'',layerId,stroke:'#475569',containerId:participant.nodeId};
+    ensureNodeId(child,nodes);nodes.push(child);
+   }
+   return participant;
+  });
+  selectShapes(participants);return;
+ }
+ if(kind===uml25ObjectFlow){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const square={kind:'Rectangle',name:'',x:x+50,y,width:30,height:30,layerId,fill:'#ffffff',stroke:'#475569',lineWidth:1};
+  const endpoints=[0,130].map(dx=>({kind:'Waypoint',name:'',x:x+dx-10,y:y+5,width:20,height:20,layerId,
+   fill:'#ffffff',fillEnabled:false,lineEnabled:false}));
+  for(const node of [square,...endpoints]){ensureNodeId(node,nodes);nodes.push(node);}
+  current.edges??=[];
+  for(const [from,to] of [[endpoints[0],square],[square,endpoints[1]]]){
+   current.edges.push({from:from.nodeId,to:to.nodeId,type:'Line',routing:'Straight',paletteKind:'UML 2.5: Action link'});
+  }
+  selectShapes([square]);return;
+ }
+ if(kind===uml25PairedActivity){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const terminals=[[0,40],[160,40],[60,0],[100,20]].map(([dx,dy])=>{
+   const node={kind:'Waypoint',name:'',x:x+dx-10,y:y+dy-10,width:20,height:20,layerId,
+    fill:'#ffffff',fillEnabled:false,lineEnabled:false};
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  });
+  current.edges??=[];
+  for(const [i,paletteKind] of ['UML 2.5: Action link',uml25ElectronicActivity].entries()){
+   current.edges.push({from:terminals[i*2].nodeId,to:terminals[i*2+1].nodeId,type:'Line',routing:'Straight',paletteKind});
+  }
+  selectShapes(terminals);return;
+ }
+ const activity=uml25ActivityComposites.get(kind);
+ if(activity){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const originX=point?.x??350,originY=point?.y??180;
+  const inserted=activity.vertices.map(([dx,dy,width,height,shape,name])=>{
+   const waypoint=shape==='Waypoint',dot=shape===uml25MessageDot,offset=waypoint?10:dot?4:0;
+   const port=shape===uml25PortBall||shape===uml25PortSocket;
+   const node={kind:shape==='Rounded Rectangle'?uml25ActivityRectangle:shape,name,x:originX+dx-offset,y:originY+dy-offset,
+    width:waypoint?20:dot?12:width,height:waypoint?20:dot?12:height,layerId,fill:dot?'#475569':'#ffffff',stroke:'#475569',lineWidth:1,
+    fillEnabled:!waypoint,lineEnabled:!waypoint};
+   if(port){
+    node.x-=(12-width)/2;node.y-=(12-height)/2;node.width=12;node.height=12;node.aspectLocked=true;
+   }
+   ensureNodeId(node,nodes);nodes.push(node);return node;
+  });
+  const [source,target]=activity.endpoints.map(i=>inserted[i]);
+  current.edges??=[];
+  current.edges.push({from:source.nodeId,to:target.nodeId,type:'Line',routing:'Straight',paletteKind:activity.link});
+  selectShapes(inserted.filter(node=>node.kind!=='Waypoint'));return;
+ }
+ if(kind===uml25Usage||kind===uml25CollaborationLink){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,usage=kind===uml25Usage;
+  const outline={layerId,fill:'#ffffff',stroke:'#475569',lineWidth:1};
+  const source=usage?{kind:'Rectangle',name:'',x,y,width:60,height:30,...outline}:
+   {kind:'Rectangle',name:'Classifier1',x:x+10,y:y+70,width:80,height:30,...outline};
+  const target=usage?{kind:'Waypoint',name:'',x:x+110,y:y+5,width:20,height:20,...outline,fillEnabled:false,lineEnabled:false}:
+   {kind:uml25CollaborationEllipse,name:'Collaboration1',x,y,width:100,height:30,...outline,pattern:'Dashed'};
+  for(const node of [source,target]){ensureNodeId(node,nodes);nodes.push(node);}
+  current.edges??=[];
+  current.edges.push({from:source.nodeId,to:target.nodeId,type:'Line',routing:'Straight',
+   paletteKind:usage?'UML 2.5: Required Interface (socket)':'UML 2.5: Collaboration link'});
+  selectShapes([usage?source:target]);return;
+ }
+ if(kind===uml25AssociationDiamond||kind===uml25AssociationTriangle){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180,diamond=kind===uml25AssociationDiamond;
+  const symbol={kind,name:'',x:x+(diamond?60:62),y,width:diamond?20:12,height:diamond?20:12,layerId,
+   fill:diamond?'#ffffff':'#475569',stroke:'#475569',aspectLocked:true};
+  const terminals=[0,140].map(dx=>({kind:'Waypoint',name:'',x:x+dx-10,y:y+(diamond?10:22)-10,
+   width:20,height:20,layerId,fill:'#ffffff',fillEnabled:false,lineEnabled:false}));
+  for(const node of [symbol,...terminals]){ensureNodeId(node,nodes);nodes.push(node);}
+  const chain=diamond?[terminals[0],symbol,terminals[1]]:terminals;
+  current.edges??=[];
+  for(let i=1;i<chain.length;i++)current.edges.push({from:chain[i-1].nodeId,to:chain[i].nodeId,type:'Line',routing:'Straight'});
+  selectShapes([symbol]);return;
+ }
+ if(kind===uml25BranchedDependency){
+  checkpoint();
+  const current=pages[page],{nodes}=current,layerId=current.activeLayer||'background';
+  revealActiveLayer(current);
+  const x=point?.x??350,y=point?.y??180;
+  const junction={kind,name:'',x:x+64,y:y+34,width:12,height:12,layerId,fill:'#475569',stroke:'#475569'};
+  ensureNodeId(junction,nodes);nodes.push(junction);
+  current.edges??=[];
+  for(const [i,[dx,dy]] of uml25DependencyTerminals.entries()){
+   const terminal={kind:'Waypoint',name:'',x:x+dx-10,y:y+dy-10,width:20,height:20,layerId,fill:'#ffffff',fillEnabled:false,lineEnabled:false};
+   ensureNodeId(terminal,nodes);nodes.push(terminal);
+   const [source,target]=i<2?[terminal,junction]:[junction,terminal];
+   current.edges.push({from:source.nodeId,to:target.nodeId,type:'Line',routing:'Straight',
+    relation:uml25DependencyBranches[i]});
+  }
+  selectShapes([junction]);return;
+ }
  if(kind===umlActivationBar){
   insert(kind,point?.x,point?.y,{name:'',width:10,height:80,fill:'#ffffff',stroke:'#000000',lineWidth:1},point);
   return;
@@ -12993,7 +13599,7 @@ async function insertLibraryShape(kind,point){
  const generalType=Object.hasOwn(attachablePaletteConnectors,kind)?attachablePaletteConnectors[kind]:null;
  if(kind==='DFD: Directional Connector'||relation||sapConnectors.has(kind)||cumulusConnectors.has(kind)||gcpPaths.has(kind)||ibmConnectors.has(kind)||ibmCloudConnectors.has(kind)||kind===network2018CommLink||(!point&&generalType)){
   freehand=null;
-  const style=relation?{type:'Line',routing:relation.notation==='crow'?'Entity-Relation':'Straight',relation:kind}:generalType?{type:generalType,routing:paletteConnectorRouting(kind),paletteKind:kind}:{type:'Directional Arrow',routing:'Straight'};
+  const style=relation?{type:'Line',routing:relation.routing??(relation.notation==='crow'?'Entity-Relation':'Straight'),relation:kind}:generalType?{type:generalType,routing:paletteConnectorRouting(kind),paletteKind:kind}:{type:'Directional Arrow',routing:'Straight'};
   connectionSource={paletteConnector:true,node:pages[page].nodes[selected],style};
   render();
   drawing.querySelectorAll('.node')[selected??0]?.focus();
@@ -13860,6 +14466,19 @@ function sysmlContinuationPoints(width,height){
   [dx,dy],[1-dx,dy],[dx,1-dy],[1-dx,1-dy]];
 }
 function closestLibraryAnchor(node,target){
+ if(node.kind===uml25PortBall||node.kind===uml25PortSocket)return [node.x+node.width*(node.kind===uml25PortBall?1/6:7/24),node.y+node.height/2];
+ if(node.kind===uml25BranchedDependency)return [node.x+node.width/2,node.y+node.height/2];
+ if(node.kind===uml25MessageDot){
+  const cx=node.x+node.width/2,cy=node.y+node.height/2;
+  const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+  const scale=Math.hypot(dx/(node.width/6),dy/(node.height/6));
+  return scale?[cx+dx/scale,cy+dy/scale]:[cx,cy];
+ }
+ if(uml25Entries.get(node.kind)?.type==='lifelineGates'){
+  const {width,height}=node;
+  const y=target.y+(target.height??64)/2;
+  return [node.x+width/2,Math.max(node.y+Math.min(40,height),Math.min(node.y+height,y))];
+ }
  if(umlLifelineTemplates.has(node.kind)){
   const {width,height}=node;
   const y=target.y+(target.height??64)/2;
@@ -13874,14 +14493,15 @@ function closestLibraryAnchor(node,target){
   const scale=Math.max(2*Math.abs(y),Math.abs(x+.2*y*(node.flipX?-1:1)*(node.flipY?-1:1))/.4);
   return scale?[cx+dx/scale,cy+dy/scale]:null;
  }
- if((dfd?.name==='Decision / Entity Relationship'||node.kind===umlCondition)){
+ const statePoint=uml25Entries.get(node.kind)?.type;
+ if(statePoint==='stateChoice'||dfd?.name==='Decision / Entity Relationship'||node.kind===umlCondition||node.kind===uml25AssociationDiamond){
   const {width,height}=node,cx=node.x+width/2,cy=node.y+height/2;
   const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
   const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
   const scale=2*(Math.abs(dx*cos+dy*sin)/width+Math.abs(-dx*sin+dy*cos)/height);
   return scale?[cx+dx/scale,cy+dy/scale]:null;
  }
- if(node.kind===umlStart||node.kind===umlEnd||dfd?.base==='Ellipse'||dfd?.base==='Double Ellipse'||networkVectorStencils.get(node.kind)?.ellipsePerimeter||libraryImageEntries.get(node.kind)?.ellipsePerimeter||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))){
+ if(['stateInitial','stateFinal','stateCircle','stateFlowFinal'].includes(statePoint)||node.kind===uml25CollaborationEllipse||node.kind==='UML 2.5: Icon'||node.kind==='UML 2.5: Classifier (collaboration)'||node.kind==='UML 2.5: Classifier (use case)'||node.kind===umlStart||node.kind===umlEnd||dfd?.base==='Ellipse'||dfd?.base==='Double Ellipse'||networkVectorStencils.get(node.kind)?.ellipsePerimeter||libraryImageEntries.get(node.kind)?.ellipsePerimeter||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))){
   const rx=(node.width??160)/2,ry=(node.height??64)/2,cx=node.x+rx,cy=node.y+ry;
   const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
   const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
@@ -13995,7 +14615,16 @@ function closestLibraryAnchor(node,target){
    ...[0,1].flatMap(x=>[0,.25,.5,.75,1].map(y=>[x,y,dy*(1-y),0])),
    ...[.25,.5,.75].map(x=>[x,1])];
  })():null;
- const points=(umlActivationKinds.has(node.kind)?[[0,0,5],[0,1,-5],[1,0,5],[1,1,-5]]:null)??(node.kind===umlDestruction?[[.5,.5]]:null)??(node.kind===umlForkJoin?[[0,.5],[.25,.5],[.5,.5],[.75,.5],[1,.5]]:null)??(umlInterfaceSymbols.has(node.kind)?[[0,.5],[1,.5]]:null)??packagePoints??modulePoints??blockPoints??(umlItemEntries.get(node.kind)?.label?[[0,.5],[1,.5]]:null)??loopPoints??externalPoints??objectPoints??cylinderPoints??(node.kind==='DFD: Entity'?sysmlActivityPerimeter:null)??dataStorePoints??checkPoints??check2Points??documentPoints??archivePoints??southTrianglePoints??manualInputPoints??startPoints??stateMachinePoints??signalPoints??compositePoints??continuationPoints??sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
+ const statePortPoints=statePoint==='stateEntry'||statePoint==='stateExit'?[[115,0],[115,50],[40,25],[180,25],[52.93,2.93],[177.07,2.93],[177.07,47.07],[52.93,47.07]].map(([x,y])=>[x/180,y/60]):null;
+ const bodyPoints=statePoint==='objectNode'||statePoint==='activityParameter'?[[.5,0],[0,1/3],[1,1/3],[.5,2/3]]:null;
+ const activityPoints=statePoint==='joinNode'?[[0,.5],[5/150,.5],[2.5/150,0],[2.5/150,1]]:statePoint==='activityGrid'?[0,1].flatMap(x=>[.15,.375,.775].map(y=>[x,y])):null;
+ const pinPoints=/^(?:pin|(?:input|output)Pin(?:Filled)?)$/.test(statePoint??'')?[[0,.5],[1,.5]]:
+  statePoint==='annotatedPort'?[[0,.5],[30/155,.5],[15/155,23/76],[15/155,53/76]]:null;
+ const framePinPoints=statePoint==='expansion'||statePoint==='executionNodeAction'?
+  uml25FramePins(statePoint,node.width,node.height).flatMap(([x,y,bottom])=>
+   [0,10,20].map(dx=>[(x+dx)/node.width,(y+(bottom?20:0))/node.height])):null;
+ const actorPoints=statePoint==='actorFigure'?[[.25,.1],[.5,0],[.75,.1],[0,1/3],[0,1],[1,1/3],[1,1],[.5,.5]]:null;
+ const points=actorPoints??framePinPoints??statePortPoints??bodyPoints??activityPoints??pinPoints??uml25ActionAnchors.get(statePoint)??(node.kind==='UML 2.5: State (collapsed)'?[[.5,0],[.5,1],[0,.5],[1,.5],[2.93/140,2.93/60],[1-2.93/140,2.93/60],[1-2.93/140,1-2.93/60],[2.93/140,1-2.93/60]]:null)??(node.kind==='UML 2.5: Class (stereotype)'?[0,1].flatMap(x=>[[x,41.5/79],[x,66.5/79]]):null)??(umlActivationKinds.has(node.kind)?[[0,0,5],[0,1,-5],[1,0,5],[1,1,-5]]:null)??(node.kind===umlDestruction?[[.5,.5]]:null)??(node.kind===umlForkJoin?[[0,.5],[.25,.5],[.5,.5],[.75,.5],[1,.5]]:null)??(umlInterfaceSymbols.has(node.kind)?[[0,.5],[1,.5]]:null)??packagePoints??modulePoints??blockPoints??(umlItemEntries.get(node.kind)?.label?[[0,.5],[1,.5]]:null)??loopPoints??externalPoints??objectPoints??cylinderPoints??(node.kind==='DFD: Entity'?sysmlActivityPerimeter:null)??dataStorePoints??checkPoints??check2Points??documentPoints??archivePoints??southTrianglePoints??manualInputPoints??startPoints??stateMachinePoints??signalPoints??compositePoints??continuationPoints??sapTextElements.get(node.kind)?.points??gcpZoneCells.get(node.kind)?.points??rowPorts??listPorts??(flowchart?flowchartPorts[flowchart.name]:null)??(basic?basicPorts[basic.name]:null)??(arrow?arrowPorts[arrow.name]:null)??(Object.hasOwn(advancedPrimitives,node.kind)?advancedPrimitives[node.kind].ports:null)??(sitemapStencils.has(node.kind)?sitemapAnchors:kubernetesStencils.has(node.kind)?kubernetesAnchors:salesforceIcons.get(node.kind)?.points??alibabaCloudStencils.get(node.kind)?.points??aws17Stencils.get(node.kind)?.points??(network2025Stencils.has(node.kind)&&network2025Background(node.data)?network2025PlatePoints:networkVectorStencils.get(node.kind)?.points)??libraryImageEntries.get(node.kind)?.points);
  if(!points?.length)return null;
  const width=node.width??160,height=node.height??64;
  const cx=node.x+width/2,cy=node.y+height/2;
@@ -14076,20 +14705,47 @@ function sysmlStructuredFlowPath(x1,y1,x2,y2,routing){
  const from='M'+x1+' '+y1;
  return routing==='Orthogonal'?from+'H'+((x1+x2)/2)+'V'+y2+'H'+x2:from+'L'+x2+' '+y2;
 }
-function connectorPath(source,target,routing,paletteKind){
+function umlSequenceTerminal(node,nodes){
+ const {x,y,width,height}=node;
+ const lifeline=umlLifelineTemplates.has(node.kind)||uml25Entries.get(node.kind)?.type==='lifelineGates';
+ if(lifeline)return {owner:node,center:x+width/2,top:y+Math.min(40,height),bottom:y+height,mid:y+height/2,half:0};
+ if(!umlActivationKinds.has(node.kind)||!node.containerId)return null;
+ const owner=nodes.find(candidate=>candidate.nodeId===node.containerId&&umlLifelineTemplates.has(candidate.kind));
+ return owner?{owner,center:x+width/2,top:y,bottom:y+height,mid:y+height/2,half:width/2}:null;
+}
+function umlSequencePath(a,b,sequenceY,points=[]){
+ const clamp=(y,t)=>Math.max(t.top,Math.min(t.bottom,y));
+ const anchor=(terminal,[x,y])=>[terminal.center+(x>=terminal.center?1:-1)*terminal.half,clamp(y,terminal)];
+ if(points.length>1&&(a.owner!==b.owner||points.length>2)){
+  return 'M'+[anchor(a,points[0]),...points,anchor(b,points.at(-1))].map(point=>point.join(' ')).join('L');
+ }
+ if(a.owner===b.owner){
+  let startY=clamp(points[0]?.[1]??sequenceY??a.mid,a);
+  if(startY===b.bottom&&a.top<startY)startY=Math.max(a.top,startY-30);
+  const endY=clamp(points[1]?.[1]??startY+30,b);
+  const bend=points[0]?.[0]??Math.max(a.center+a.half,b.center+b.half)+30;
+  const [x1]=anchor(a,[bend,startY]),[x2]=anchor(b,[bend,endY]);
+  return `M${x1} ${startY}H${bend}V${endY}H${x2}`;
+ }
+ const dir=a.center<=b.center?1:-1;
+ const x1=a.center+dir*a.half,x2=b.center-dir*b.half;
+ const top=Math.max(a.top,b.top),bottom=Math.min(a.bottom,b.bottom);
+ if(top<=bottom){
+  const y=Math.max(top,Math.min(bottom,points[0]?.[1]??sequenceY??(a.mid+b.mid)/2));
+  return `M${x1} ${y}H${x2}`;
+ }
+ const y=sequenceY??(a.mid+b.mid)/2;
+ return `M${x1} ${clamp(y,a)}L${x2} ${clamp(y,b)}`;
+}
+function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoints){
  if(paletteKind===umlSelfCall&&target.kind===umlSelfCall){
   const x=source.x+(source.width??20)/2,y=source.y+(source.height??20)/2;
   const right=target.x+target.width,bend=Math.max(x+30,right+10);
   return 'M'+x+' '+y+'H'+bend+'V'+(target.y+10)+'H'+right;
  }
- if(umlLifelineTemplates.has(source.kind)&&umlLifelineTemplates.has(target.kind)){
-  const top=Math.max(source.y+Math.min(40,source.height),target.y+Math.min(40,target.height));
-  const bottom=Math.min(source.y+source.height,target.y+target.height);
-  if(top<=bottom){
-   const y=Math.max(top,Math.min(bottom,(source.y+source.height/2+target.y+target.height/2)/2));
-   return 'M'+(source.x+source.width/2)+' '+y+'H'+(target.x+target.width/2);
-  }
- }
+ const nodes=pages[page].nodes;
+ const sequenceSource=umlSequenceTerminal(source,nodes),sequenceTarget=umlSequenceTerminal(target,nodes);
+ if(sequenceSource&&sequenceTarget)return umlSequencePath(sequenceSource,sequenceTarget,sequenceY,sequencePoints);
  if(paletteKind==='SysML Choice: Right'){
   const startX=source.x+source.width,startY=source.y+source.height/2;
   const endX=target.x+target.width/2,endY=target.y+target.height/2;
@@ -14276,7 +14932,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  for(const [source,target,edge={}] of links){
   if(!source||!target||!shapeVisible(source)||!shapeVisible(target))continue;
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
-  const attributes={class:'diagram-connector',d:connectorPath(source,target,routing,edge.paletteKind),fill:'none',stroke:'#8da4b9','stroke-width':2};
+  const attributes={class:'diagram-connector',d:connectorPath(source,target,routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints),fill:'none',stroke:'#8da4b9','stroke-width':2};
   if(type==='Directional Arrow'||type==='Bidirectional Arrow')attributes['marker-end']='url(#arrow)';
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
@@ -14310,7 +14966,8 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    attributes.fill='var(--sub)';
    attributes['stroke-width']=1;
   }
-  const information=valueStreamInformationEdges.get(edge.paletteKind);
+  const relationship=paletteRelationshipStencils.get(edge.paletteKind);
+  const information=valueStreamInformationEdges.get(edge.paletteKind)??(relationship?.electronic?relationship:null);
   const informationPath=information?valueStreamInformationPath(
    ...connectorPath(source,target,'Straight',edge.paletteKind).slice(1).split(/[ L]+/).map(Number),information.electronic):null;
   if(informationPath)attributes.d=informationPath.d;
@@ -14345,7 +15002,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   if(cloudConnector?.style.shape==='link')drawing.append(svg('path',{d:attributes.d,fill:'none',stroke:'var(--surface, #fff)','stroke-width':2,'pointer-events':'none'}));
   if(informationPath?.head)drawing.append(svg('path',{d:informationPath.head,fill:attributes.stroke,stroke:attributes.stroke,'pointer-events':'none'}));
   drawGeneralConnectorDetails(path,edge);
-  drawRelationBadge(drawing,path,relation,edge.labels?.[0]);
+  drawRelationBadge(drawing,path,relation,edge.labels);
  }
  const eraseTargets=[];
  for(const [index,stroke] of strokes.entries()){
@@ -14378,7 +15035,8 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
  }
  const dash={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
  const sapArea=sapAreaShapes.get(n.kind);
- const strokeDash=n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)/1.5).join(' '):dash[n.pattern]||'none';
+ const strokeDash=n.kind===uml25CollaborationEllipse&&n.pattern==='Dashed'?'10 10':
+  n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)/1.5).join(' '):dash[n.pattern]||'none';
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth});
@@ -14453,6 +15111,27 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    handle.style.cursor=n.locked?'not-allowed':'ew-resize';
    handle.onpointerdown=e=>beginTransform(e,n,'chamfer');frame.append(handle);
   }
+  if(n.kind===umlFrame&&!n.locked){
+   const width=n.width??160,height=n.height??64;
+   const [tabWidth,tabHeight]=umlFrameTabSize(n.data,width,height);
+   const x=160*tabWidth/width,y=64*tabHeight/height;
+   const handle=svg('path',{d:`M${x} ${y-5}l5 5-5 5-5-5Z`,fill:'#d4af37',
+    class:'uml-frame-tab-handle',role:'button',tabindex:0,'aria-label':'Resize frame heading'});
+   handle.style.cursor='move';
+   handle.onpointerdown=e=>beginTransform(e,n,'frameTab');
+   handle.onkeydown=e=>{
+    const step=e.shiftKey?10:1;
+    const directions={ArrowLeft:[-step,0],ArrowRight:[step,0],ArrowUp:[0,-step],ArrowDown:[0,step]};
+    if(!Object.hasOwn(directions,e.key))return;
+    e.preventDefault();e.stopPropagation();
+    const [dx,dy]=directions[e.key];
+    const data=umlFrameTabData(n.data,tabWidth+dx,tabHeight+dy,width,height);
+    if(JSON.stringify(data)===JSON.stringify(n.data))return;
+    checkpoint();n.data=data;render();
+    drawing.querySelector('.uml-frame-tab-handle')?.focus();
+   };
+   frame.append(handle);
+  }
   g.append(frame);
  }
 
@@ -14464,8 +15143,8 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
   const origin=canvasPoint(e);
   if(origin)drag={mode:'shape',id:e.pointerId,shape:n,index:i,origin,x:n.x,y:n.y,startX:e.clientX,startY:e.clientY};
  };
- const choose=(extend=false)=>{
-  if(connectionSource){connectTo(n);return;}
+ const choose=(extend=false,point)=>{
+  if(connectionSource){connectTo(n,point);return;}
   const members=groupMembers(n).filter(node=>node!==n).concat(n);
   if(!extend){selectShapes(members);return;}
   const group=selectedShapes();selectShapes(group.includes(n)?group.filter(node=>!members.includes(node)):[...new Set([...group,...members])]);
@@ -14476,7 +15155,7 @@ function render(){const {nodes,seed,edges=[],strokes=[]}=pages[page];updateViewp
    if(parent){selectShapes([parent]);return;}
   }
   if((e.ctrlKey||e.metaKey)&&n.link&&!freehand&&!connectionSource){openShapeLink(n);return;}
-  if(!freehand&&(connectionSource||selected!==i||e.shiftKey||additionalSelection.size))choose(e.shiftKey);
+  if(!freehand&&(connectionSource||selected!==i||e.shiftKey||additionalSelection.size))choose(e.shiftKey,connectionSource?canvasPoint(e):undefined);
  };g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!n.locked){
@@ -14577,7 +15256,7 @@ function editShapeData(node=pages[page].nodes[selected]){
  function add(key='',value=''){
   if(fields.length>=40)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
-  const k=make('input'),v=make(((node.kind===sysmlAllocatedStereotype||node.kind===sysmlSubmachine)&&key==='Name'||node.kind===sysmlRateFrame&&key==='Rate'||networkVectorStencils.get(node.kind)?.probability&&['Upper probability','Lower probability'].includes(key)||node.kind===sysmlObjectPin&&key==='Pin'||ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||uml25Entries.get(node.kind)?.height===50&&key==='Text')?'textarea':'input');
+  const k=make('input'),v=make(((node.kind===sysmlAllocatedStereotype||node.kind===sysmlSubmachine)&&key==='Name'||node.kind===sysmlRateFrame&&key==='Rate'||networkVectorStencils.get(node.kind)?.probability&&['Upper probability','Lower probability'].includes(key)||node.kind===sysmlObjectPin&&key==='Pin'||ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||['signature','packageText'].includes(uml25Entries.get(node.kind)?.type)&&key==='Text')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
    input.value=initial;input.placeholder=label;input.setAttribute('aria-label',label);input.maxLength=max;input.style.minWidth=0;
   }
@@ -14585,7 +15264,9 @@ function editShapeData(node=pages[page].nodes[selected]){
   row.append(k,v,button('Remove property',()=>{fields.splice(fields.indexOf(field),1);row.remove();},'×'));
   fields.push(field);entries.append(row);
  }
- for(const [key,value] of node.data||[])add(key,value);
+ const data=new Map(uml25Entries.get(node.kind)?.fields);
+ for(const [key,value] of node.data??[])data.set(key,value);
+ for(const [key,value] of data)add(key,value);
  if(!fields.length)add();
  dialog('Edit Data',[entries,button('Add Property',()=>add()),message,button('Apply',()=>{
   const result=fields.map(({k,v})=>[k.value.trim(),v.value]).filter(([key,value])=>key||value);
@@ -14835,6 +15516,8 @@ function connectorLabels(kind){
  const relationship=paletteRelationshipEdges.get(kind);
  if(relationship?.labels.length)return relationship.labels.map(label=>label.value);
  if(salesforceConnectors.get(kind)?.badge)return ['Relationship'];
+ const uml=uml25Connectors.get(kind);
+ if(uml?.routing&&uml.caption)return uml.secondaryCaption?[uml.caption,uml.secondaryCaption]:[uml.caption];
  if(kind==='Connector with Label')return ['Label'];
  if(kind==='Connector with Labels')return ['Label','Source','Target'];
  return [];
@@ -14865,6 +15548,7 @@ function drawGeneralConnectorDetails(path,edge){
   const relationshipLabel=paletteRelationshipEdges.get(edge.paletteKind)?.labels[index];
   const point=relationshipLabel?path.getPointAtLength(length*(relationshipLabel.x+1)/2):index===0?midpoint:path.getPointAtLength(index===1?0:length);
   const text=svg('text',{x:point.x+(relationshipLabel?.dx??0),y:point.y+(relationshipLabel?(relationshipLabel.dy??-(relationshipLabel.y||5)):index===0?4:-5),'text-anchor':relationshipLabel?(relationshipLabel.anchor??(relationshipLabel.x<0?'start':'end')):['middle','start','end'][index],'font-size':relationshipLabel?.anchor?10:12,'font-weight':relationshipLabel?.bold?'bold':null,fill:'var(--text)',stroke:'var(--sub)','stroke-width':4,'paint-order':'stroke'});
+  if(uml25FinalConnectorTemplates.has(edge.paletteKind))text.setAttribute('stroke','none');
   setConnectorCaption(text,edge.labels?.[index]??name);
   overlay.append(text);
  }
@@ -14886,22 +15570,47 @@ function editConnectorEndpoints(edge){
  const defaultLabels=connectorLabels(edge.paletteKind??edge.relation);
  const labels=defaultLabels.map((name,index)=>{const field=property(message?'Message':name,'');if(name.includes('\n'))field.lastChild.replaceWith(make('textarea'));field.lastChild.value=edge.labels?.[index]??name;return field;});
  for(const field of labels)field.lastChild.maxLength=200;
+ const heightField=property('Message height',''),height=heightField.lastChild;
+ height.type='number';height.step='any';height.placeholder='Automatic';height.value=edge.sequenceY??'';
+ const pointField=property('Waypoints (x, y per line)',''),pointInput=make('textarea');
+ pointInput.placeholder='120, 80';pointInput.maxLength=1600;
+ pointInput.value=(edge.sequencePoints??[]).map(point=>point.join(', ')).join('\n');
+ pointField.lastChild.replaceWith(pointInput);
+ const parsePoints=()=>pointInput.value.trim().split(/\n/).filter(line=>line.trim()).map(line=>
+  line.split(',').map(value=>value.trim()?Number(value):NaN));
+ const validPoints=points=>points.length<=32&&points.every(point=>point.length===2&&point.every(Number.isFinite));
+ const selectedEndpoints=()=>[candidates[Number(from.select.value)],candidates[Number(to.select.value)]];
+ const isSequence=(source,target)=>source&&target&&umlSequenceTerminal(source,documentPage.nodes)&&umlSequenceTerminal(target,documentPage.nodes);
  const save=button('Apply',()=>{
-  const source=candidates[Number(from.select.value)],target=candidates[Number(to.select.value)];
-  if(!source||!target||source===target)return;
+  const [source,target]=selectedEndpoints(),sequence=isSequence(source,target);
+  const points=sequence?parsePoints():[];
+  if(!source||!target||source===target&&!sequence||sequence&&(!height.validity.valid||!validPoints(points)))return;
+  const sequenceY=sequence&&height.value!==''?height.valueAsNumber:undefined;
   const values=labels.map(field=>field.lastChild.value);
   const changed=values.some((value,index)=>value!==(edge.labels??defaultLabels)[index]);
-  if(source.nodeId!==edge.from||target.nodeId!==edge.to||changed){
+  if(source.nodeId!==edge.from||target.nodeId!==edge.to||changed||sequenceY!==edge.sequenceY||
+   JSON.stringify(points)!==JSON.stringify(edge.sequencePoints??[])){
    checkpoint();edge.from=ensureNodeId(source,documentPage.nodes);edge.to=ensureNodeId(target,documentPage.nodes);
    if(changed)edge.labels=values;
+   if(sequenceY===undefined)delete edge.sequenceY;
+   else edge.sequenceY=sequenceY;
+   if(points.length)edge.sequencePoints=points;
+   else delete edge.sequencePoints;
   }
   $('dialog').close();render();
  });
- const update=()=>{save.disabled=from.select.value===to.select.value;};
- from.select.onchange=to.select.onchange=update;update();
- dialog('Connector endpoints',[from.field,to.field,...labels,save,button('Cancel',()=>$('dialog').close())]);
+ const update=()=>{
+  const [source,target]=selectedEndpoints(),sequence=isSequence(source,target);
+  heightField.hidden=!sequence;height.disabled=!sequence;
+  pointField.hidden=!sequence;pointInput.disabled=!sequence;
+  const valid=validPoints(parsePoints());
+  pointInput.setCustomValidity(valid?'':'Enter up to 32 pairs of finite coordinates, one pair per line.');
+  save.disabled=!source||!target||source===target&&!sequence||sequence&&(!height.validity.valid||!valid);
+ };
+ from.select.onchange=to.select.onchange=height.oninput=pointInput.oninput=update;update();
+ dialog('Connector endpoints',[from.field,to.field,...labels,heightField,pointField,save,button('Cancel',()=>$('dialog').close())]);
 }
-function connectTo(target){
+function connectTo(target,point){
  const pending=connectionSource;
  if(pending?.paletteConnector&&!pending.node){
   pending.node=target;
@@ -14910,13 +15619,17 @@ function connectTo(target){
  }
  const source=pending?.paletteConnector?pending.node:pending;
  connectionSource=null;
- if(!source||source===target){render();return;}
+ if(!source){render();return;}
  const documentPage=pages[page], nodes=documentPage.nodes;
  const style=pending.paletteConnector?pending.style:nextConnection;
- if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to&&edge.relation===style.relation&&edge.paletteKind===style.paletteKind)){render();return;}
+ const sequence=umlSequenceTerminal(source,nodes)&&umlSequenceTerminal(target,nodes);
+ if(source===target&&!sequence){render();return;}
+ const sequenceY=sequence&&Number.isFinite(point?.y)?Math.round(point.y*100)/100:undefined;
+ if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to&&edge.relation===style.relation&&edge.paletteKind===style.paletteKind&&(!sequence||edge.sequenceY===sequenceY))){render();return;}
  checkpoint();
  documentPage.edges??=[];
- documentPage.edges.push({from:ensureNodeId(source,nodes),to:ensureNodeId(target,nodes),...style});
+ documentPage.edges.push({from:ensureNodeId(source,nodes),to:ensureNodeId(target,nodes),...style,
+  ...(sequenceY===undefined?{}:{sequenceY})});
  selected=nodes.indexOf(target);render();
 }
 function beginTransform(event,node,mode,hx=0,hy=0){
@@ -14925,6 +15638,10 @@ function beginTransform(event,node,mode,hx=0,hy=0){
  event.stopPropagation();event.preventDefault();
  const width=node.width??160,height=node.height??64,angle=node.angle??0;
  drag={mode,id:event.pointerId,shape:node,origin,hx,hy,width,height,angle,x:node.x,y:node.y,before:snapshot(),original:{x:node.x,y:node.y,width:node.width,height:node.height,angle:node.angle,chamfer:node.chamfer}};
+ if(mode==='frameTab'){
+  drag.tab=umlFrameTabSize(node.data,width,height);
+  drag.original.data=node.data;
+ }
  if(mode==='resize'&&umlComponentTemplates.has(node.kind)){
   const badge=pages[page].nodes.find(child=>child.containerId===node.nodeId&&child.kind===umlComponentTemplates.get(node.kind).badge);
   if(badge)drag.componentBadge={badge,x:badge.x,y:badge.y};
@@ -14954,6 +15671,13 @@ function resizeBounds(state,point,lockAspect){
  return {width,height,x:state.x+state.width/2+shiftX*cos-shiftY*sin-width/2,y:state.y+state.height/2+shiftX*sin+shiftY*cos-height/2};
 }
 function transformShape(state,point,shift){
+ if(state.mode==='frameTab'){
+  const angle=state.angle*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const dx=point.x-state.origin.x,dy=point.y-state.origin.y;
+  const localX=(dx*cos+dy*sin)*(state.shape.flipX?-1:1);
+  const localY=(-dx*sin+dy*cos)*(state.shape.flipY?-1:1);
+  return {data:umlFrameTabData(state.shape.data,state.tab[0]+localX,state.tab[1]+localY,state.width,state.height)};
+ }
  if(state.mode==='chamfer'){
   const angle=state.angle*Math.PI/180;
   const localX=(point.x-state.origin.x)*Math.cos(angle)+(point.y-state.origin.y)*Math.sin(angle);
@@ -15044,7 +15768,7 @@ canvas.onpointermove=e=>{
  if(drag.mode==='pan'){
   drag.moved=true;pan={x:drag.origin.x-(e.clientX-drag.x)*1/drag.scaleX,y:drag.origin.y-(e.clientY-drag.y)*1/drag.scaleY};render();return;
  }
- if(['resize','rotate','chamfer'].includes(drag.mode)){
+ if(['resize','rotate','chamfer','frameTab'].includes(drag.mode)){
   const point=canvasPoint(e);if(!point)return;
   if(!drag.moved&&Math.hypot(point.x-drag.origin.x,point.y-drag.origin.y)<1)return;
   drag.moved=true;Object.assign(drag.shape,transformShape(drag,point,e.shiftKey));
@@ -15411,8 +16135,9 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
+     page.edges.some(edge=>edge?.sequencePoints!==undefined&&(!Array.isArray(edge.sequencePoints)||edge.sequencePoints.length>32||edge.sequencePoints.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>edge?.workzoneBends!==undefined&&(!Array.isArray(edge.workzoneBends)||edge.workzoneBends.length>32||edge.workzoneBends.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
-     page.edges.some(edge=>!edge||edge.from===edge.to||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight"))))))
+     page.edges.some(edge=>!edge||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||!ids.has(edge.from)||!ids.has(edge.to)||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
