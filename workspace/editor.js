@@ -14892,12 +14892,14 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
  }
  return `${from}H${midpoint}V${y2}H${x2}`;
 }
+const viewportWidth=()=>canvas.clientWidth;
+const viewportHeight=()=>canvas.clientHeight;
 function updateViewport(){
- canvas.setAttribute('viewBox',[pan.x,pan.y,900/zoom,650/zoom].join(' '));
+ canvas.setAttribute('viewBox',[pan.x,pan.y,viewportWidth()/zoom,viewportHeight()/zoom].join(' '));
  const grid=canvas.querySelector(':scope > rect');
- const settings=pages[page],size=settings.gridSize??20,large=size*5;
+ const settings=pages[page],size=settings.gridSize??20,large=size;
  const minor=$('minor'),major=$('major');
- for(const [pattern,interval] of [[minor,size],[major,large]]){
+ for(const [pattern,interval] of [[minor,size/2],[major,large]]){
   pattern.setAttribute('width',interval);pattern.setAttribute('height',interval);
   pattern.querySelector('path').setAttribute('d',`M${interval} 0H0V${interval}`);
  }
@@ -14905,7 +14907,7 @@ function updateViewport(){
  minor.querySelector('path').style.stroke=settings.gridColor||'';
  major.querySelector('path').style.stroke=settings.gridColor||'';
  major.querySelector('path').style.strokeOpacity=settings.gridColor?'0.8':'';
- minor.querySelector('path').style.strokeOpacity=settings.gridColor?'0.38':'';
+ minor.querySelector('path').style.strokeOpacity=String(.38*Math.min(1,Math.max(0,(zoom-.35)/.65)));
  canvas.parentElement.style.backgroundColor=settings.background||'';
  let backdrop=$('page-background-image');
  if(settings.backgroundImage){
@@ -14914,7 +14916,7 @@ function updateViewport(){
  }else backdrop?.remove();
 
 
- for(const [key,value] of Object.entries({x:pan.x-900/zoom,y:pan.y-650/zoom,width:2700/zoom,height:1950/zoom}))grid.setAttribute(key,value);
+ for(const [key,value] of Object.entries({x:pan.x-viewportWidth()/zoom,y:pan.y-viewportHeight()/zoom,width:3*viewportWidth()/zoom,height:3*viewportHeight()/zoom}))grid.setAttribute(key,value);
  grid.style.visibility=toggles.has('Grid')?'visible':'hidden';
  updateRulers();
 }
@@ -14968,8 +14970,8 @@ function snapShape(state,x,y){
 function drawAlignmentGuides(){
  if(drag?.mode!=='shape')return;
  const stroke={class:'alignment-guide',stroke:'#22c55e','stroke-width':1,'stroke-dasharray':'5 4','vector-effect':'non-scaling-stroke','pointer-events':'none'};
- if(drag.guideX!==undefined)drawing.append(svg('line',{x1:drag.guideX,x2:drag.guideX,y1:pan.y-650/zoom,y2:pan.y+1300/zoom,...stroke}));
- if(drag.guideY!==undefined)drawing.append(svg('line',{x1:pan.x-900/zoom,x2:pan.x+1800/zoom,y1:drag.guideY,y2:drag.guideY,...stroke}));
+ if(drag.guideX!==undefined)drawing.append(svg('line',{x1:drag.guideX,x2:drag.guideX,y1:pan.y-viewportHeight()/zoom,y2:pan.y+2*viewportHeight()/zoom,...stroke}));
+ if(drag.guideY!==undefined)drawing.append(svg('line',{x1:pan.x-viewportWidth()/zoom,x2:pan.x+2*viewportWidth()/zoom,y1:drag.guideY,y2:drag.guideY,...stroke}));
 }
 const backgroundLayer={id:'background',name:'Background',visible:true};
 function diagramLayers(documentPage){return documentPage.layers||[backgroundLayer];}
@@ -16057,13 +16059,13 @@ function diagramBounds(){
 function fitCanvas(mode){
  const paper=pageBox(),art=mode==='Page Width'?paper:diagramBounds();
  const bounds=art.width||art.height?art:paper,margin=42;
- const desired=mode==='Page Width'?900/(bounds.width+margin*2):Math.min(900/(bounds.width+margin*2),650/(bounds.height+margin*2));
+ const desired=mode==='Page Width'?viewportWidth()/(bounds.width+margin*2):Math.min(viewportWidth()/(bounds.width+margin*2),viewportHeight()/(bounds.height+margin*2));
  const next=Math.min(4,Math.max(.25,desired));
- pan={x:bounds.x+bounds.width/2-450/next,y:mode==='Page Width'?bounds.y-margin:bounds.y+bounds.height/2-325/next};
+ pan={x:bounds.x+bounds.width/2-viewportWidth()/2/next,y:mode==='Page Width'?bounds.y-margin:bounds.y+bounds.height/2-viewportHeight()/2/next};
  changeZoom(next,null);
  document.querySelector('#tools select').value=mode;
 }
-function changeZoom(value,anchor={x:pan.x+450/zoom,y:pan.y+325/zoom}){const next=Math.min(4,Math.max(.25,value));if(anchor)pan=zoomFromAnchor(pan,anchor,zoom,next);zoom=next;const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
+function changeZoom(value,anchor={x:pan.x+viewportWidth()/2/zoom,y:pan.y+viewportHeight()/2/zoom}){const next=Math.min(4,Math.max(.25,value));if(anchor)pan=zoomFromAnchor(pan,anchor,zoom,next);zoom=next;const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
 function renderPages(){$('pages').replaceChildren(...pages.map((p,i)=>{const b=button(p.name,()=>switchPage(i));b.classList.toggle('current',i===page);return b;}));}
 function switchPage(i){additionalSelection.clear();tagFilter=null;connectionSource=null;freehand=null;page=i;selected=null;tab='Diagram';renderPages();resetView();}
 $('addPage').onclick=()=>{let n=1;while(pages.some(p=>p.name==='Page-'+n))n++;checkpoint();pages.push({name:'Page-'+n,nodes:[],seed:false});switchPage(pages.length-1);};
@@ -16833,13 +16835,13 @@ function outline(){
  const view=svg('rect',{fill:'none',stroke:'var(--green)','stroke-width':8});
  function update(){
   mini.replaceChildren(...pages[page].nodes.filter(node=>shapeVisible(node)).map(node=>svg('rect',{x:node.x,y:node.y,width:node.width??160,height:node.height??64,rx:6,fill:node.fill,stroke:'var(--line)','stroke-width':4})),view);
-  for(const [key,value] of Object.entries({x:pan.x,y:pan.y,width:900/zoom,height:650/zoom}))view.setAttribute(key,value);
+  for(const [key,value] of Object.entries({x:pan.x,y:pan.y,width:viewportWidth()/zoom,height:viewportHeight()/zoom}))view.setAttribute(key,value);
  }
  mini.onclick=e=>{
   const matrix=mini.getScreenCTM();
   if(!matrix)return;
   const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-  pan={x:point.x-450/zoom,y:point.y-325/zoom};render();update();
+  pan={x:point.x-viewportWidth()/2/zoom,y:point.y-viewportHeight()/2/zoom};render();update();
  };
  const controls=make('div');controls.className='outline-controls';
  controls.append(button('Zoom In',()=>{changeZoom(zoom*1.2);update();}),button('Zoom Out',()=>{changeZoom(zoom/1.2);update();}),button('Fit Window',()=>{fitCanvas('Fit Window');update();}));
@@ -16964,7 +16966,7 @@ document.addEventListener('keydown',event=>{
 function releaseSpacePan(){spacePan=false;if(drag?.mode!=='pan')canvas.style.cursor=freehand?'crosshair':'';}
 document.addEventListener('keyup',event=>{if(event.code==='Space')releaseSpacePan();});
 window.addEventListener('blur',releaseSpacePan);
-new ResizeObserver(updateRulers).observe(canvas);
+new ResizeObserver(updateViewport).observe(canvas);
 document.addEventListener('keydown',e=>{
  if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
  const mod=e.ctrlKey||e.metaKey;
@@ -16975,3 +16977,48 @@ document.addEventListener('keydown',e=>{
 renderLibraries();renderPages();render();consumeSharedDiagram();
 window.addEventListener('hashchange',consumeSharedDiagram);
 
+
+const workspaceControls=$('workspace-controls');
+const workspaceControlOptions=$('workspace-control-options');
+const workspaceRegions=[
+ ['Header','body > header'],['Menus','#menus'],['Toolbar','#tools'],
+ ['Shapes','#library'],['Format','#inspector'],['Pages','body > footer'],
+ ['Assistant','#bot-launcher,#bot-window'],['Rulers','.stage > .ruler']
+].map(([label,selector])=>{
+ const row=document.createElement('label'),input=document.createElement('input');
+ const regions=[...document.querySelectorAll(selector)];
+ input.type='checkbox';
+ input.checked=true;
+ const setVisible=visible=>{
+  input.checked=visible;
+  for(const region of regions)region.classList.toggle('workspace-control-hidden',!visible);
+ };
+ input.addEventListener('change',()=>setVisible(input.checked));
+ row.append(input,label);
+ workspaceControlOptions.append(row);
+ return {input,setVisible};
+});
+const updateWorkspaceToggle=()=>{
+ const label=workspaceRegions.some(({input})=>input.checked)?'Hide all':'Show all';
+ toggleWorkspaceControls.textContent=label;
+ toggleWorkspaceControls.title=label;
+ toggleWorkspaceControls.setAttribute('aria-label',label);
+};
+const toggleWorkspaceControls=button('Hide all',()=>{
+ const hiding=workspaceRegions.some(({input})=>input.checked);
+ for(const {setVisible} of workspaceRegions)setVisible(!hiding);
+ updateWorkspaceToggle();
+ workspaceControls.open=false;
+ canvas.focus();
+});
+workspaceControlOptions.append(toggleWorkspaceControls);
+workspaceControlOptions.addEventListener('change',updateWorkspaceToggle);
+document.addEventListener('pointerdown',event=>{
+ if(!workspaceControls.contains(event.target))workspaceControls.open=false;
+});
+const topControls=[...document.querySelectorAll('body > header,#menus,#tools')];
+const toolbarObserver=new ResizeObserver(()=>{
+ const bottom=Math.max(0,...topControls.map(control=>control.getBoundingClientRect().bottom));
+ document.body.style.setProperty('--workspace-panel-top',Math.ceil(bottom+8)+'px');
+});
+for(const control of topControls)toolbarObserver.observe(control);
