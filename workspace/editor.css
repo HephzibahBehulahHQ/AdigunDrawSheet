@@ -7,3 +7,20 @@
 .sequence-handle{opacity:0;pointer-events:none;fill:var(--panel);stroke:#22c55e;stroke-width:2;cursor:move}
 .sequence-edge.active .sequence-handle,.sequence-edge:focus-within .sequence-handle,.sequence-edge.dragging .sequence-handle,.sequence-handle:focus{opacity:1;pointer-events:all}
 .sequence-endpoint{stroke:#38bdf8}
+html,body.floating-workspace{width:100%;height:100%;margin:0;overflow:hidden}
+body.floating-workspace{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:8px;box-sizing:border-box}
+.floating-workspace > main{position:fixed;inset:0;display:block;min-width:0;min-height:0;z-index:1}
+.floating-workspace .stage{position:absolute;inset:0;padding:0;overflow:hidden}
+.floating-workspace #canvas{display:block;width:100%;height:100%}
+.floating-workspace > :is(header,#menus,#tools,footer){position:relative;max-width:100%;width:max-content;min-width:0;z-index:9;border:1px solid var(--border,#29435b);border-radius:8px;box-shadow:0 4px 16px #0003}
+.floating-workspace > #tools{overflow:visible}
+.floating-workspace > footer{position:fixed;bottom:8px;left:8px;max-width:calc(100% - 180px)}
+.floating-workspace main > aside{position:absolute;top:var(--workspace-panel-top,156px);bottom:56px;width:min(270px,32vw);z-index:4;border:1px solid var(--border,#29435b);border-radius:8px;box-shadow:0 4px 16px #0003}
+.floating-workspace #library{left:8px}
+.floating-workspace #inspector{right:8px}
+.floating-workspace .workspace-control-hidden{display:none!important}
+#workspace-controls{position:fixed;bottom:8px;right:8px;z-index:20;color:inherit;background:var(--panel,#152235);border:1px solid var(--border,#29435b);border-radius:8px}
+#workspace-controls > summary{padding:9px 12px;cursor:pointer}
+#workspace-control-options{position:absolute;bottom:calc(100% + 6px);right:0;display:grid;gap:7px;min-width:160px;padding:10px;background:inherit;border:1px solid var(--border,#29435b);border-radius:8px}
+#workspace-controls:not([open]) #workspace-control-options{display:none}
+#workspace-control-options label{display:flex;align-items:center;gap:8px;white-space:nowrap;cursor:pointer}
