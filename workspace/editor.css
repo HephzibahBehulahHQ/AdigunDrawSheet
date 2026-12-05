@@ -68,3 +68,6 @@ body.floating-workspace{display:flex;flex-direction:column;align-items:flex-star
 #bot-content form,#bot-content label{display:grid;gap:8px}#bot-content input{min-width:0;width:100%;font:16px system-ui;min-height:44px}#bot-content output{display:block;margin:12px 0;overflow-wrap:anywhere}#bot-content button{min-height:44px}
 
 #bot-content [hidden]{display:none!important}
+
+.swatch-navigation{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.swatches button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:-3px}

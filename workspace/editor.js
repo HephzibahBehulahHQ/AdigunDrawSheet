@@ -15583,9 +15583,58 @@ function applyArrangeValue(active,label,initial,field){
  if(size)layoutMockupButtonBar(active,buttons);
  render();
 }
+const swatchWords={
+ 'Apply fill {color}':['Füllfarbe {color} anwenden','Lo àwọ̀ inú {color}','Use fill colour {color}'],
+ 'Previous swatches':['Vorherige Farbfelder','Àwọn àwọ̀ tó ṣáájú','Previous colours'],
+ 'Next swatches':['Nächste Farbfelder','Àwọn àwọ̀ tó tẹ̀ lé','Next colours'],
+ '{page} of {total}':['{page} von {total}','{page} nínú {total}','{page} of {total}'],
+};
+function swatchText(label,values){const index=['de','yo','pcm'].indexOf($('locale').value);const text=swatchWords[label]?.[index]??label;return values?text.replace(/\{(\w+)\}/g,(token,key)=>values[key]??token):text;}
+const styleSwatchPages=[
+ ['#163a32','#19334d','#322c24','#593345','#323870','#195c54','#7c5626','#364153'],
+ ['#ffffff','#f8fafc','#a3b4c9','#000000','#22c55e','#2875e2','#d4af37','#dc2626']
+];
+let styleSwatchPage=0;
+function renderStyleSwatches(active){
+ const palette=make('div'),grid=make('div'),navigation=make('div');
+ grid.className='swatches';navigation.className='swatch-navigation';
+ const selectedNodes=active?selectedShapes():[];
+ const editable=selectedNodes.filter(node=>!connectionItemLocked(node,pages[page]));
+ const colors=styleSwatchPages[styleSwatchPage];
+ for(const color of colors){
+  const swatch=button(swatchText('Apply fill {color}',{color}),()=>{
+   const targets=editable.filter(node=>!connectionItemLocked(node,pages[page])&&node.fill!==color);
+   if(active?!targets.length:defaultStyle.fill===color)return;
+   checkpoint();
+   if(active)for(const node of targets)node.fill=color;
+   else defaultStyle.fill=color;
+   render();
+   $('properties').querySelector(`[data-swatch="${color}"]`)?.focus({preventScroll:true});
+  });
+  swatch.dataset.swatch=color;
+  swatch.disabled=Boolean(active&&!editable.length);
+  swatch.style.backgroundColor=color;
+  const pressed=active?selectedNodes.length>0&&selectedNodes.every(node=>node.fill===color):defaultStyle.fill===color;
+  swatch.setAttribute('aria-pressed',String(pressed));
+  grid.append(swatch);
+ }
+ const change=step=>{
+  styleSwatchPage=(styleSwatchPage+step+styleSwatchPages.length)%styleSwatchPages.length;
+  renderInspector();
+  $('properties').querySelector(`[data-swatch-page="${step}"]`)?.focus({preventScroll:true});
+ };
+ const previous=button(swatchText('Previous swatches'),()=>change(-1),'←');
+ const next=button(swatchText('Next swatches'),()=>change(1),'→');
+ previous.dataset.swatchPage='-1';next.dataset.swatchPage='1';
+ const status=make('span',swatchText('{page} of {total}',{page:styleSwatchPage+1,total:styleSwatchPages.length}));
+ status.setAttribute('aria-live','polite');
+ navigation.append(previous,status,next);
+ palette.append(grid,navigation);
+ return palette;
+}
 function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(t,()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
- if(tab==='Style'){const sw=make('div');sw.className='swatches';for(const c of ['#163a32','#19334d','#322c24','#593345','#323870','#195c54','#7c5626','#364153']){const b=button(c,()=>{if(active){checkpoint();active.fill=c;render();}});b.style.background=c;sw.append(b);}panel.append(sw);}
+ if(tab==='Style')panel.append(renderStyleSwatches(active));
  const pageState=pages[page];
  const pageFields={'Grid Size':'gridSize','Grid Color':'gridColor','Background':'background','Paper Size':'paper','Orientation':'orientation','Page Width (mm)':'paperWidth','Page Height (mm)':'paperHeight'};
  let settings;
