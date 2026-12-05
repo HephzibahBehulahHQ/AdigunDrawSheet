@@ -16916,10 +16916,16 @@ Object.assign(actions,{
  'About AdigunDrawSheet':()=>dialog('About AdigunDrawSheet',[make('p','AdigunDrawSheet · HB Trading')])
 });
 let popup=null;
-function closePopup(){popup?.parentElement.firstElementChild.setAttribute('aria-expanded','false');popup?.remove();popup=null;}
-function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup();run();}:null);b.disabled=!run;if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
-function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup();if(wasOpen)return;popup=make('div');popup.className='popup';popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');popup.querySelector('button:not(:disabled),summary')?.focus();}
-for(const [name,list] of Object.entries(catalog.menus)){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
+function closePopup(restoreFocus=false){
+ if(!popup)return;
+ const trigger=popup.parentElement.firstElementChild;
+ trigger.setAttribute('aria-expanded','false');trigger.removeAttribute('aria-controls');
+ popup.remove();popup=null;
+ if(restoreFocus)trigger.focus();
+}
+function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run;if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
+function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
+for(const [index,[name,list]] of Object.entries(catalog.menus).entries()){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.id='editor-menu-'+index;trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
 document.addEventListener('click',e=>{if(!e.target.closest('#menus,.popup'))closePopup();});
 function focusableMenuItems(level){
  return [...level.children].map(item=>item.matches('details')?item.querySelector(':scope > summary'):item)
@@ -16948,9 +16954,9 @@ function menuKeys(event){
  if(key==='Escape'){
   const nested=active?.closest('details');
   if(nested&&nested.open){event.preventDefault();nested.open=false;nested.querySelector(':scope > summary').focus();return;}
-  const owner=popup.parentElement.firstElementChild;closePopup();owner.focus();event.preventDefault();return;
+  closePopup(true);event.preventDefault();return;
  }
- if(key==='Tab'){closePopup();return;}
+ if(key==='Tab'){closePopup(true);return;}
  if(!popup.contains(active))return;
  const summary=active.matches('summary'),parent=active.parentElement;
  const level=summary?parent.parentElement:parent;
