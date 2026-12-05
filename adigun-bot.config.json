@@ -1,0 +1,123 @@
+{
+  "version": 1,
+  "productId": "adigundrawsheet",
+  "displayName": "AdigunDrawSheet",
+  "division": "Trading",
+  "runtimeScope": "this-product-only",
+  "taskLanguage": "en",
+  "contextProviders": [
+    "diagram document, pages, shapes and connectors"
+  ],
+  "supportedContentTypes": [
+    "text/plain"
+  ],
+  "cloudGeneration": false,
+  "tools": [
+    {
+      "id": "summary",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "add-shape",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "rename-selected",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    },
+    {
+      "id": "create-flow",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": true
+    },
+    {
+      "id": "undo",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "request": {
+            "type": "string",
+            "maxLength": 5000
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "additionalProperties": false
+      },
+      "outputSchema": {
+        "type": "string"
+      },
+      "requiresConfirmation": false
+    }
+  ],
+  "safetyRules": [
+    "No arbitrary executable model output.",
+    "No privileged account actions or cross-product state access.",
+    "No success receipt without an implemented native action or observed state."
+  ],
+  "persistence": "Use the host application’s existing native persistence and history only."
+}
