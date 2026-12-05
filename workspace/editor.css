@@ -63,3 +63,4 @@ body.floating-workspace{display:flex;flex-direction:column;align-items:flex-star
   transform: translateX(-50%);
 }
 .stage.canvas-hidden > :not(.canvas-visibility-toggle) { visibility: hidden; }
+.selected-connection{filter:drop-shadow(0 0 2px var(--green)) drop-shadow(0 0 2px var(--green))}
