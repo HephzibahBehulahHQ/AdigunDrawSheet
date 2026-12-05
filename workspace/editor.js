@@ -16981,6 +16981,31 @@ function menuKeys(event){
 document.addEventListener('keydown',menuKeys);
 function table(){const grid=make('div');grid.className='table-picker';for(let i=0;i<64;i++){const x=i%8+1,y=Math.floor(i/8)+1;const b=button(x+' × '+y,()=>{$('dialog').close();insertTable({columns:x,rows:y,cells:Array(x*y).fill('')});},'·');const light=()=>[...grid.children].forEach((c,j)=>c.classList.toggle('lit',j%8<x&&Math.floor(j/8)<y));b.onmouseenter=light;b.onfocus=light;grid.append(b);}dialog('Table',[grid]);}
 function control(label,icon,handler){const b=button(label,handler,icon);b.disabled=!handler;$('tools').append(b);return b;}
+const canvasVisibilityLabels={
+ 'Hide Canvas':['Zeichenfläche ausblenden','Fi pápá àwòrán pamọ́','Hide canvas'],
+ 'Show Canvas':['Zeichenfläche anzeigen','Fi pápá àwòrán hàn','Show canvas'],
+};
+function labelForCanvasVisibility(hidden){
+ const label=hidden?'Show Canvas':'Hide Canvas';
+ return canvasVisibilityLabels[label][['de','yo','pcm'].indexOf($('locale').value)]??label;
+}
+const canvasStage=canvas.closest('.stage');
+const canvasVisibilityButton=make('button');
+canvasVisibilityButton.type='button';
+canvasVisibilityButton.className='canvas-visibility-toggle';
+canvasVisibilityButton.setAttribute('aria-controls',canvas.id);
+function syncCanvasVisibilityLabel(){
+ const hidden=canvasStage.classList.contains('canvas-hidden');
+ canvasVisibilityButton.textContent=labelForCanvasVisibility(hidden);
+ canvasVisibilityButton.setAttribute('aria-expanded',String(!hidden));
+}
+canvasVisibilityButton.onclick=()=>{
+ const hidden=canvasStage.classList.toggle('canvas-hidden');
+ canvas.inert=hidden;
+ syncCanvasVisibilityLabel();
+};
+canvasStage.append(canvasVisibilityButton);
+syncCanvasVisibilityLabel();
 control('Shapes','◧',()=>toggle('Shapes'));
 const zoomList=make('select');zoomList.setAttribute('aria-label','Zoom');for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));zoomList.value='100%';zoomList.onchange=()=>{const value=zoomList.value;if(value.endsWith('%'))changeZoom(parseInt(value,10)/100);else fitCanvas(value);};$('tools').append(zoomList);
 const zoomText=make('span','100%');zoomText.id='zoom';zoomText.hidden=true;$('tools').append(zoomText);

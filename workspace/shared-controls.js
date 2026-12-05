@@ -17,6 +17,7 @@ function setLocale(value){
  const words=uiWords[value]||uiWords.en;
  document.documentElement.lang=value;
  localeControl.value=value;
+ syncCanvasVisibilityLabel();
  for(const [index,group] of [...$('menus').children].entries()){
   const trigger=group.firstElementChild;
   trigger.textContent=words.menus[index];trigger.setAttribute('aria-label',words.menus[index]);
