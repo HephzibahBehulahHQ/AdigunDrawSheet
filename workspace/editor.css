@@ -64,3 +64,7 @@ body.floating-workspace{display:flex;flex-direction:column;align-items:flex-star
 }
 .stage.canvas-hidden > :not(.canvas-visibility-toggle) { visibility: hidden; }
 .selected-connection{filter:drop-shadow(0 0 2px var(--green)) drop-shadow(0 0 2px var(--green))}
+
+#bot-content form,#bot-content label{display:grid;gap:8px}#bot-content input{min-width:0;width:100%;font:16px system-ui;min-height:44px}#bot-content output{display:block;margin:12px 0;overflow-wrap:anywhere}#bot-content button{min-height:44px}
+
+#bot-content [hidden]{display:none!important}
