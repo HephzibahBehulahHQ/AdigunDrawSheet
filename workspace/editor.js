@@ -18295,7 +18295,7 @@ function exportOptions(initialFormat){
  Object.assign(scale.lastChild,{min:.25,max:4,step:.25,required:true});
  const update=()=>{
   const kind=format.lastChild.value;
-  scope.hidden=kind!=='XML';
+  scope.hidden=kind!=='XML'&&kind!=='PDF';
   scale.hidden=kind!=='PNG'&&kind!=='JPEG';
   padding.hidden=scale.hidden&&kind!=='SVG';
   selection.hidden=padding.hidden||(!selectedShapes().length&&!selectedVisibleConnections().length);
@@ -18312,9 +18312,11 @@ function exportOptions(initialFormat){
   else if(kind==='PNG')downloadRaster('image/png','.png',options);
   else if(kind==='JPEG')downloadRaster('image/jpeg','.jpg',options);
   else if(kind==='XML')downloadDrawioXml(scope.lastChild.selectedIndex===1);
+  else if(kind==='PDF')downloadPdf(scope.lastChild.selectedIndex===0);
   else actions['Export as / '+kind]();
  });
- format.lastChild.onchange=update;
+ format.lastChild.onchange=()=>{scope.lastChild.selectedIndex=format.lastChild.value==='PDF'?1:0;update();};
+ if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
  padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
  dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,download]);
@@ -18433,7 +18435,13 @@ async function copyAsImage(){
   }
  }
 }
-function pdfWithJpeg(bytes,width,height,pageWidth,pageHeight){
+function pdfPaperDimensions(){
+ const current=pages[page];
+ if(current.paper!=='Letter'&&current.paper!=='Legal')return pageBox();
+ const width=215.9*2.5,height=(current.paper==='Letter'?279.4:355.6)*2.5;
+ return current.orientation==='Landscape'?{width:height,height:width}:{width,height};
+}
+function pdfWithJpeg(images){
  const encoder=new TextEncoder(),parts=[],offsets=[0];
  let length=0;
  const append=value=>{const data=typeof value==='string'?encoder.encode(value):value;parts.push(data);length+=data.byteLength;};
@@ -18442,28 +18450,45 @@ function pdfWithJpeg(bytes,width,height,pageWidth,pageHeight){
   if(stream){append('\nstream\n');append(stream);append('\nendstream');}
   append('\nendobj\n');
  };
- const margin=24,ratio=Math.min((pageWidth-2*margin)/width,(pageHeight-2*margin)/height);
- const w=width*ratio,h=height*ratio;
- const matrix=[w,0,0,h,(pageWidth-w)/2,(pageHeight-h)/2].map(value=>value.toFixed(3)).join(' ');
- const paint=encoder.encode('q\n'+matrix+' cm\n/Artwork Do\nQ');
  append('%PDF-1.4\n');append(Uint8Array.from([37,226,227,207,211,10]));
  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
- object(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
- object(3,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageWidth.toFixed(3)+' '+pageHeight.toFixed(3)+'] /Resources << /XObject << /Artwork 4 0 R >> >> /Contents 5 0 R >>');
- object(4,'<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.byteLength+' >>',bytes);
- object(5,'<< /Length '+paint.byteLength+' >>',paint);
+ const pageRefs=images.map((_,index)=>3+index*3+' 0 R');
+ object(2,'<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+images.length+' >>');
+ for(const [index,{bytes,width,height,pageWidth,pageHeight}] of images.entries()){
+  const pageId=3+index*3,imageId=pageId+1,paintId=pageId+2;
+  const margin=Math.min(24,pageWidth/10,pageHeight/10),ratio=Math.min((pageWidth-2*margin)/width,(pageHeight-2*margin)/height);
+  const w=width*ratio,h=height*ratio;
+  const matrix=[w,0,0,h,(pageWidth-w)/2,(pageHeight-h)/2].map(value=>value.toFixed(3)).join(' ');
+  const paint=encoder.encode('q\n'+matrix+' cm\n/Artwork Do\nQ');
+  object(pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageWidth.toFixed(3)+' '+pageHeight.toFixed(3)+'] /Resources << /XObject << /Artwork '+imageId+' 0 R >> >> /Contents '+paintId+' 0 R >>');
+  object(imageId,'<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.byteLength+' >>',bytes);
+  object(paintId,'<< /Length '+paint.byteLength+' >>',paint);
+ }
  const xref=length;
- append('xref\n0 6\n0000000000 65535 f \n');
+ append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
  for(const offset of offsets.slice(1))append(String(offset).padStart(10,'0')+' 00000 n \n');
- append('trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
+ append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(){
+async function downloadPdf(allPages=false){
  try{
-  const paper=pageBox(),points=72/(25.4*2.5);
-  const raster=await renderRaster(),jpg=await encodeRaster(raster,'image/jpeg'),bytes=new Uint8Array(await jpg.arrayBuffer());
-  downloadBlob(pdfWithJpeg(bytes,raster.width,raster.height,paper.width*points,paper.height*points),'application/pdf','.pdf');
- }catch{if(!$('dialog').open)dialog(editorText('Export'),[make('p','The page could not be exported as PDF.')]);}
+  const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
+  if(allPages){
+   const filter=tagFilter;tagFilter=null;selected=null;
+   try{
+    for(page=0;page<pages.length;page++){
+     render();artwork.push({svg:buildStandaloneSvg(),paper:pdfPaperDimensions()});
+    }
+   }finally{page=originalPage;selected=originalSelected;tagFilter=filter;render();}
+  }else artwork.push({svg:buildStandaloneSvg(),paper:pdfPaperDimensions()});
+  const images=[];
+  for(const entry of artwork){
+   const raster=await renderRaster(undefined,entry.svg),jpg=await encodeRaster(raster,'image/jpeg');
+   images.push({bytes:new Uint8Array(await jpg.arrayBuffer()),width:raster.width,height:raster.height,
+    pageWidth:entry.paper.width*points,pageHeight:entry.paper.height*points});
+  }
+  downloadBlob(pdfWithJpeg(images),'application/pdf','.pdf',title);
+ }catch(error){if(!$('dialog').open)dialog(editorText('Export'),[make('p',exportErrorMessage(error,'The page could not be exported as PDF.'))]);}
 }
 const imageTypes=['image/png','image/jpeg','image/webp'];
 function diagramImage(value){
@@ -20578,7 +20603,7 @@ async function toggleFullscreen(){
  }
 }
 
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':downloadPdf,'Export as / XML':downloadDrawioXml,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':renameDiagram,'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':renameDiagram,'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
