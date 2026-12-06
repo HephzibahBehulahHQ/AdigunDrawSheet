@@ -17121,6 +17121,40 @@ function historyForLocation(){
  try{window.history.replaceState(null,'',location.pathname+location.search);}catch{}
 }
 $('share').onclick=shareDiagram;
+// Adapted from draw.io templates/basic/flowchart.xml, 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+const lampFlowchart={
+ nodes:[
+  ["Lamp doesn't work",'Rounded Rectangle',160,80,120,40],
+  ['Lamp\nplugged in?','Diamond',170,170,100,80],
+  ['Plug in lamp','Rounded Rectangle',320,190,120,40],
+  ['Bulb\nburned out?','Diamond',170,290,100,80],
+  ['Repair Lamp','Rounded Rectangle',160,430,120,40],
+  ['Replace Bulb','Rounded Rectangle',320,310,120,40]
+ ],
+ edges:[[0,1],[1,3,'Yes'],[1,2,'No'],[3,4,'No'],[3,5,'Yes']]
+};
+function insertLampFlowchart(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const dx=pan.x+viewportWidth()/2/zoom-300,dy=pan.y+viewportHeight()/2/zoom-275;
+ checkpoint();revealActiveLayer(current);
+ const nodes=lampFlowchart.nodes.map(([name,kind,x,y,width,height])=>{
+  const node={name,kind,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   text:{Size:12,'Font Color':'#000000','Word Wrap':true}};
+  ensureNodeId(node,current.nodes);current.nodes.push(node);return node;
+ });
+ current.edges??=[];
+ for(const [from,to,label] of lampFlowchart.edges){
+  current.edges.push({from:nodes[from].nodeId,to:nodes[to].nodeId,type:'Directional Arrow',routing:label?paletteConnectorRouting('Connector with Label'):'Orthogonal',
+   ...(label?{paletteKind:'Connector with Label',labels:[label]}:{})});
+ }
+ $('dialog').close();selectShapes(nodes);
+}
+function insertTemplateDialog(){
+ if(activeLayerLocked())return;
+ const choice=button('Flowchart',insertLampFlowchart);
+ dialog('Template',[choice]);choice.focus();
+}
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
  const color=property('Color',current.color),width=property('Width',current.width),opacity=property('Opacity',current.opacity),erase=property('Erase',current.erase);
@@ -17368,7 +17402,7 @@ Object.assign(actions,{
  'To Front':()=>reorderSelection('To Front'),'To Back':()=>reorderSelection('To Back'),
  'Bring Forward':()=>reorderSelection('Bring Forward'),'Send Backward':()=>reorderSelection('Send Backward'),
  'Navigation / Home':navigationHome,'Navigation / Enter Group':enterGroup,'Navigation / Exit Group':exitGroup,
- 'Remove from Group':removeFromGroup,'Insert / Link':insertLink,
+ 'Remove from Group':removeFromGroup,'Insert / Link':insertLink,'Insert / Template':insertTemplateDialog,
  'Flip Horizontal':()=>editSelection(n=>n.flipX=!n.flipX),'Flip Vertical':()=>editSelection(n=>n.flipY=!n.flipY),
  'Rotate 90°':()=>editSelection(n=>n.angle=((n.angle??0)+90)%360),
  Autosize:autosizeSelection
@@ -17508,7 +17542,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image'].includes(item)&&activeLayerLocked()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
