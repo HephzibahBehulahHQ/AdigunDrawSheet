@@ -18187,6 +18187,9 @@ function downloadBlob(data,type,extension,title=$('title').value){
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
+ 'Include editable copy (all pages)':['Bearbeitbare Kopie aller Seiten einbetten','Fi ẹ̀dà gbogbo ojú ìwé tí a lè ṣàtúnṣe sínú rẹ̀','Add copy wey person fit edit (all pages)'],
+ 'This diagram is too large to embed in a PDF.':['Dieses Diagramm ist zu groß zum Einbetten in eine PDF-Datei.','Àwòrán yìí tóbi jù láti fi sínú PDF.','This diagram too big to put inside PDF.'],
+ 'This PDF does not contain a readable DrawSheet diagram.':['Diese PDF-Datei enthält kein lesbares DrawSheet-Diagramm.','PDF yìí kò ní àwòrán DrawSheet tí a lè kà.','This PDF no get DrawSheet diagram wey fit open.'],
  'Fit to page':['An Seite anpassen','Mú bá ojú ìwé mu','Fit am to page'],
  'Zoom (%)':['Zoom (%)','Ìwọ̀n sísúnmọ́ (%)','Zoom (%)'],
  'The zoom would create more than 100 PDF pages.':['Mit diesem Zoom entstehen mehr als 100 PDF-Seiten.','Ìwọ̀n sísúnmọ́ yìí yóò dá ju ojú ìwé PDF ọgọ́rùn-ún lọ.','This zoom go create more than 100 PDF pages.'],
@@ -18300,6 +18303,7 @@ function exportOptions(initialFormat){
  const padding=property(editorText('Export padding'),24),scale=property(editorText('Export scale'),2);
  const transparent=property(editorText('Transparent background'),false);
  const grid=property(editorText('Grid'),false);
+ const editableCopy=property(copyImageText('Include editable copy (all pages)'),false);
  const selection=property(editorText('Selection only'),false);
  const scope=property(editorText('Pages'),[editorText('All pages'),editorText('Current page')]);
  const pdfSelection=new Option(editorText('Selection only'),'selection');
@@ -18333,7 +18337,7 @@ function exportOptions(initialFormat){
   pdfZoom.hidden=crop.hidden||(!crop.lastChild.checked&&fit.lastChild.checked);
   padding.hidden=scale.hidden&&kind!=='SVG'&&(crop.hidden||!crop.lastChild.checked);
   selection.hidden=kind==='PDF'||padding.hidden||!hasSelection;
-  grid.hidden=kind!=='PDF';
+  editableCopy.hidden=grid.hidden=kind!=='PDF';
   transparent.hidden=kind!=='PNG'&&kind!=='SVG'&&kind!=='PDF';
   download.disabled=invalidRange||[padding,scale,pdfZoom].some(field=>!field.hidden&&!field.lastChild.validity.valid);
  };
@@ -18352,7 +18356,7 @@ function exportOptions(initialFormat){
    const range=mode==='range'?[from.lastChild.valueAsNumber-1,to.lastChild.valueAsNumber-1]:null;
    downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range,
     crop.lastChild.checked?options.padding:null,pdfZoom.hidden?null:pdfZoom.lastChild.valueAsNumber/100,
-    {transparent:options.transparent,grid:grid.lastChild.checked});
+    {transparent:options.transparent,grid:grid.lastChild.checked,includeCopy:editableCopy.lastChild.checked});
   }
   else actions['Export as / '+kind]();
  });
@@ -18360,7 +18364,7 @@ function exportOptions(initialFormat){
  if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
  fit.lastChild.onchange=crop.lastChild.onchange=pdfZoom.lastChild.oninput=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
- dialog(editorText('Export'),[format,padding,scale,transparent,grid,selection,scope,from,to,rangeStatus,crop,fit,pdfZoom,download]);
+ dialog(editorText('Export'),[format,padding,scale,transparent,grid,selection,scope,from,to,rangeStatus,crop,fit,pdfZoom,editableCopy,download]);
 }
 function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
@@ -18497,18 +18501,22 @@ async function encodePdfArtwork(raster,transparent){
  const [bytes,mask]=await Promise.all([compress(rgb),compress(alpha)]);
  return {bytes,mask};
 }
-function pdfWithImages(images){
+function pdfWithImages(images,attachment){
  const encoder=new TextEncoder(),parts=[],offsets=[0];
  let length=0;
  const append=value=>{const data=typeof value==='string'?encoder.encode(value):value;parts.push(data);length+=data.byteLength;};
  const object=(index,body,stream)=>{
   offsets[index]=length;append(index+' 0 obj\n'+body);
-  if(stream){append('\nstream\n');append(stream);append('\nendstream');}
+  let streamOffset;
+  if(stream){append('\nstream\n');streamOffset=length;append(stream);append('\nendstream');}
   append('\nendobj\n');
+  return streamOffset;
  };
  append('%PDF-1.4\n');append(Uint8Array.from([37,226,227,207,211,10]));
- object(1,'<< /Type /Catalog /Pages 2 0 R >>');
  const stride=images.some(image=>image.mask)?4:3;
+ const fileSpec=3+images.length*stride,embeddedFile=fileSpec+1;
+ const names=attachment?' /Names << /EmbeddedFiles << /Names [(diagram.adigundrawsheet.json) '+fileSpec+' 0 R] >> >>':'';
+ object(1,'<< /Type /Catalog /Pages 2 0 R'+names+' >>');
  const pageRefs=images.map((_,index)=>3+index*stride+' 0 R');
  object(2,'<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+images.length+' >>');
  const imageObjects=new Map();
@@ -18535,15 +18543,23 @@ function pdfWithImages(images){
    else object(maskId,'null');
   }
  }
+ if(attachment){
+  object(fileSpec,'<< /Type /Filespec /F (diagram.adigundrawsheet.json) /EF << /F '+embeddedFile+' 0 R >> >>');
+  const offset=object(embeddedFile,'<< /Type /EmbeddedFile /Subtype /application#2Fjson /Length '+attachment.length+' >>',attachment);
+  append('%AdigunDrawSheetAttachment '+offset+' '+attachment.length+'\n');
+ }
  const xref=length;
  append('xref\n0 '+offsets.length+'\n0000000000 65535 f \n');
  for(const offset of offsets.slice(1))append(String(offset).padStart(10,'0')+' 00000 n \n');
  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false}={}){
+async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false,includeCopy=false}={}){
  try{
   const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
+  const attachment=includeCopy?new TextEncoder().encode(serializeDiagram(snapshot())):null;
+  if(attachment&&attachment.length>maxNativeDiagramBytes)
+   throw new StandaloneImageError(copyImageText('This diagram is too large to embed in a PDF.'));
   const cropped=cropPadding!==null;
   const capturePage=()=>{
    const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24,transparent,grid});
@@ -18585,7 +18601,7 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
    for(const tile of entry.tiles)images.push({...encoded,width:raster.width,height:raster.height,cropped,tile,
     pageWidth:entry.pageWidth,pageHeight:entry.pageHeight});
   }
-  downloadBlob(pdfWithImages(images),'application/pdf','.pdf',title);
+  downloadBlob(pdfWithImages(images,attachment),'application/pdf','.pdf',title);
  }catch(error){if(!$('dialog').open)dialog(editorText('Export'),[make('p',exportErrorMessage(error,'The page could not be exported as PDF.'))]);}
 }
 const imageTypes=['image/png','image/jpeg','image/webp'];
@@ -19338,18 +19354,37 @@ async function readDeviceDiagram(source,fileName){
   const title=root.getAttribute('name')||fileName.replace(/\.(?:drawio|xml)$/i,'')||'Imported diagram';
   return validateDiagram({format:diagramFormat,version:1,diagram:{title,page:0,pages:imported}});
 }
+async function readEditablePdf(file){
+ const invalid=()=>new Error(copyImageText('This PDF does not contain a readable DrawSheet diagram.'));
+ // The exporter writes this pointer directly before its classic cross-reference table.
+ // Read only the bounded tail and JSON bytes. Never interpret PDF objects or actions.
+ const tailOffset=Math.max(0,file.size-131072);
+ const tail=await file.slice(tailOffset).text();
+ const entry=tail.match(/%AdigunDrawSheetAttachment (\d{1,15}) (\d{1,8})\nxref\n[\s\S]*?\nstartxref\n\d+\n%%EOF\s*$/);
+ if(!entry)throw invalid();
+ const offset=Number(entry[1]),length=Number(entry[2]);
+ const suffix='\nendstream\nendobj\n';
+ if(offset<12||length<1||length>maxNativeDiagramBytes||offset+length+suffix.length>file.size)throw invalid();
+ const separator=await file.slice(offset+length,offset+length+suffix.length).text();
+ if(separator!==suffix)throw invalid();
+ try{return validateDiagram(JSON.parse(await file.slice(offset,offset+length).text()));}
+ catch{throw invalid();}
+}
+async function readDeviceFile(file){
+ if(await file.slice(0,5).text()==='%PDF-')return readEditablePdf(file);
+ if(file.size>maxNativeDiagramBytes)throw new Error('Choose a diagram under 16 MB.');
+ const source=await file.text();
+ if(source.trimStart().startsWith('<')&&file.size>maxDiagramBytes)throw new Error('Choose a draw.io XML file under 2 MB.');
+ return readDeviceDiagram(source,file.name);
+}
 function openFromDevice(append=false){
- const picker=make('input');picker.type='file';picker.accept='.json,.drawio,.xml,application/json,text/xml,application/xml';picker.setAttribute('aria-label',editorText('Diagram file'));
+ const picker=make('input');picker.type='file';picker.accept='.json,.drawio,.xml,.pdf,application/json,text/xml,application/xml,application/pdf';picker.setAttribute('aria-label',editorText('Diagram file'));
  const message=make('p');message.setAttribute('role','status');
  const open=button(editorText(append?'Preview':'Open'),async()=>{
   const file=picker.files[0];if(!file)return;
   open.disabled=true;
   try{
-   if(file.size>maxNativeDiagramBytes)throw new Error('Choose a diagram under 16 MB.');
-   const source=await file.text();
-   if(source.trimStart().startsWith('<')&&file.size>maxDiagramBytes)throw new Error('Choose a draw.io XML file under 2 MB.');
-   if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
-   const state=await readDeviceDiagram(source,file.name);
+   const state=await readDeviceFile(file);
    if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
    if(append)previewDeviceImport(state);
    else withSavedChanges('Open from Device',()=>replaceDocument(state,null,true));
@@ -19410,8 +19445,11 @@ function openRecent(){
  dialog(editorText('Open Recent'),[list,status]);refresh();
 }
 
+function serializeDiagram(state,space){
+ return JSON.stringify({format:diagramFormat,version:1,diagram:state},null,space);
+}
 function downloadDiagramSnapshot(state){
- const data=JSON.stringify({format:diagramFormat,version:1,diagram:state},null,2);
+ const data=serializeDiagram(state,2);
  downloadBlob(data,diagramMime,'.adigundrawsheet.json',state.title);
 }
 const sharePrefix='#diagram=';
