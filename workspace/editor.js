@@ -18058,27 +18058,15 @@ function clearLegacyRecoveryDrafts(){
    }
   }catch{}
  }
- try{
-  const open=indexedDB.open('adigundrawsheet-recovery');
-  // An absent database has no drafts. Abort its creation.
-  open.onupgradeneeded=()=>open.transaction.abort();
-  open.onsuccess=()=>{
-   const db=open.result;
-   try{
-    if(db.objectStoreNames.contains('drafts'))
-     db.transaction('drafts','readwrite').objectStore('drafts').clear();
-   }finally{db.close();}
-  };
- }catch{}
 }
 clearLegacyRecoveryDrafts();
 let documentDatabase,editRevision=0;
 function openDocumentDatabase(){
  if(!documentDatabase)documentDatabase=new Promise((resolve,reject)=>{
-  const request=indexedDB.open('adigundrawsheet-recovery',2);
+  const request=indexedDB.open('adigundrawsheet-recovery',3);
   request.onupgradeneeded=()=>{
    const database=request.result;
-   if(!database.objectStoreNames.contains('drafts'))database.createObjectStore('drafts');
+   if(database.objectStoreNames.contains('drafts'))database.deleteObjectStore('drafts');
    if(!database.objectStoreNames.contains('documents'))database.createObjectStore('documents',{keyPath:'id'});
   };
   request.onsuccess=()=>{
@@ -18091,6 +18079,8 @@ function openDocumentDatabase(){
  }).catch(error=>{documentDatabase=undefined;throw error;});
  return documentDatabase;
 }
+// Retire recovery records at startup without waiting for the first manual save.
+openDocumentDatabase().catch(()=>{});
 function markDocumentDirty(){
  $('save').hidden=false;editRevision++;
 }
