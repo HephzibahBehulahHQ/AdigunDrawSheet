@@ -12014,6 +12014,25 @@ function exitGroup(){
  editingGroup=null;
  selectShapes(pages[page].nodes.filter(node=>node.groupId===id&&shapeVisible(node)));
 }
+function navigationHome(){
+ editingGroup=null;connectionSource=null;
+ selectShapes([]);
+ resetView();
+}
+function removableGroupMember(){
+ const current=pages[page],node=current.nodes[selected];
+ return node?.groupId&&shapeVisible(node)&&!connectionItemLocked(node,current)?node:null;
+}
+function removeFromGroup(){
+ const node=removableGroupMember();
+ if(!node)return;
+ const current=pages[page],remaining=current.nodes.filter(member=>member!==node&&member.groupId===node.groupId);
+ checkpoint();
+ delete node.groupId;
+ if(remaining.length===1&&!connectionItemLocked(remaining[0],current))delete remaining[0].groupId;
+ editingGroup=null;
+ selectShapes([node]);
+}
 function groupMembers(node){
  return node.groupId&&node.groupId!==activeEditingGroup()?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
@@ -17288,7 +17307,8 @@ Object.assign(actions,{
  'Lock/Unlock':lockSelection,
  'To Front':()=>reorderSelection('To Front'),'To Back':()=>reorderSelection('To Back'),
  'Bring Forward':()=>reorderSelection('Bring Forward'),'Send Backward':()=>reorderSelection('Send Backward'),
- 'Navigation / Enter Group':enterGroup,'Navigation / Exit Group':exitGroup,
+ 'Navigation / Home':navigationHome,'Navigation / Enter Group':enterGroup,'Navigation / Exit Group':exitGroup,
+ 'Remove from Group':removeFromGroup,
  'Flip Horizontal':()=>editSelection(n=>n.flipX=!n.flipX),'Flip Vertical':()=>editSelection(n=>n.flipY=!n.flipY),
  'Rotate 90°':()=>editSelection(n=>n.angle=((n.angle??0)+90)%360),
  Autosize:autosizeSelection
@@ -17428,6 +17448,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
+ item==='Remove from Group'&&!removableGroupMember()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
