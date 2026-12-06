@@ -17404,11 +17404,43 @@ function insertEntityRelationshipDiagram(){
  }
  $('dialog').close();selectShapes(inserted);
 }
+// Adapted from draw.io templates/basic/sequence.xml at 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+function insertSequenceDiagram(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const dx=pan.x+viewportWidth()/2/zoom-172.5,dy=pan.y+viewportHeight()/2/zoom-190;
+ const inserted=[];
+ function add(kind,name,x,y,width,height,containerId){
+  const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,
+   ...(containerId?{containerId}:{}),text:{Size:12,'Font Color':'#000000'}};
+  ensureNodeId(node,current.nodes);current.nodes.push(node);inserted.push(node);return node.nodeId;
+ }
+ checkpoint();revealActiveLayer(current);
+ const first=add(umlLifeline,':Object',40,40,100,300);
+ const left=add(umlActivationBar,'',85,110,10,190,first);
+ const callback=add(umlActivationBar,'',90,160,10,80,first);
+ const second=add(umlLifeline,':Object',220,40,100,300);
+ const right=add(umlActivationBar,'',265,120,10,170,second);
+ current.edges??=[];
+ const foundPoint=[25+dx,110+dy];
+ current.edges.push({from:null,to:left,type:'Line',routing:'Straight',paletteKind:umlFoundEdge,
+  sequenceFree:[foundPoint,null],sequenceY:foundPoint[1],labels:['dispatch']});
+ for(const [from,to,paletteKind,y,label] of [
+  [left,right,umlSyncDispatch,120,'dispatch'],
+  [right,left,umlSyncReturn,280,'return'],
+  [right,callback,umlCallbackEdge,160,'callback'],
+  [callback,right,umlSyncReturn,230,'return']
+ ]){
+  current.edges.push({from,to,type:'Line',routing:'Straight',paletteKind,sequenceY:y+dy,labels:[label]});
+ }
+ $('dialog').close();selectShapes(inserted);
+}
 function insertTemplateDialog(){
  if(activeLayerLocked())return;
  const classes=button('Class Diagram',insertClassDiagram);
  dialog('Template',[classes,button('Flowchart',insertLampFlowchart),button('Org Chart',insertOrgChart),
-  button('Swimlane Diagram',insertSwimlaneDiagram),button('Entity Relationship Diagram',insertEntityRelationshipDiagram)]);classes.focus();
+  button('Swimlane Diagram',insertSwimlaneDiagram),button('Entity Relationship Diagram',insertEntityRelationshipDiagram),
+  button('Sequence Diagram',insertSequenceDiagram)]);classes.focus();
 }
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
