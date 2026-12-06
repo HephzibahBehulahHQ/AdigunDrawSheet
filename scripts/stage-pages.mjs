@@ -5,7 +5,7 @@ import {fileURLToPath} from 'node:url';
 
 const product = 'drawsheet';
 const extensions = new Set(['.html','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.svg','.webp','.gif','.ico','.woff','.woff2','.ttf','.webmanifest','.txt']);
-const drawRoot = new Set(['index.html','overview.js','overview.css','image.png']);
+const drawRoot = new Set(['index.html','overview.js','overview.css','image.png','hb-shell.js','hb-shell.css','hb-official.jpg']);
 const multiImages = new Set(['app-icon-192.png','app-icon-512.png','landing-circuit.png']);
 const special = new Set(['CNAME','.nojekyll','.well-known/hb-product.json']);
 function allowed(file) {
