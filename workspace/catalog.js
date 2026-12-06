@@ -168,6 +168,7 @@ const catalog = {
         "Horizontal Flow",
         "Vertical Flow",
         "Tree",
+        "Horizontal Tree",
         "Radial Tree",
         "Circle",
         "Organic",

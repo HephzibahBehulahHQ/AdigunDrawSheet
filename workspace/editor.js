@@ -14948,6 +14948,17 @@ function umlSequencePath(a,b,sequenceY,points=[],pins=[],sides=[]){
  const y=points[0]?.[1]??sequenceY??(a.mid+b.mid)/2;
  return `M${x1} ${clamp(y,a)}L${x2} ${clamp(y,b)}`;
 }
+function connectorWaypointPath(source,target,points){
+ const attach=(node,[x,y])=>{
+  const width=node.width??160,height=node.height??64;
+  const cx=node.x+width/2,cy=node.y+height/2,dx=x-cx,dy=y-cy;
+  const factor=Math.max(Math.abs(dx)/(width/2),Math.abs(dy)/(height/2));
+  if(!factor)return null;
+  return closestLibraryAnchor(node,{x,y,width:0,height:0})??[cx+dx/factor,cy+dy/factor];
+ };
+ const first=attach(source,points[0]),last=attach(target,points.at(-1));
+ return first&&last?'M'+[first,...points,last].map(point=>point.join(' ')).join('L'):null;
+}
 function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoints,sequencePins,sequenceSides){
  if(paletteKind===umlSelfCall&&target.kind===umlSelfCall){
   const x=source.x+(source.width??20)/2,y=source.y+(source.height??20)/2;
@@ -15260,6 +15271,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
   const d=freeSource||freeTarget?umlSequencePath(freeSource?umlSequenceFree(freeSource):umlSequenceTerminal(source,nodes),
    freeTarget?umlSequenceFree(freeTarget):umlSequenceTerminal(target,nodes),edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides):
+   (routing==='Orthogonal'&&source?.nodeId===edge.from&&target?.nodeId===edge.to&&edge.waypoints?.length?connectorWaypointPath(source,target,edge.waypoints):null)??
    connectorPath(source,target,routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
   if(source?.mindTemplateCollapsed&&mindTemplateStyles.has(edge.paletteKind))continue;
   const attributes={class:'diagram-connector',d,fill:'none',stroke:'#8da4b9','stroke-width':2};
@@ -16254,24 +16266,27 @@ function editConnectorEndpoints(edge){
  const validPins=()=>pinInputs.every(input=>input.validity.valid);
  const pointField=property('Waypoints (x, y per line)',''),pointInput=make('textarea');
  pointInput.placeholder='120, 80';pointInput.maxLength=1600;
- pointInput.value=(edge.sequencePoints??[]).map(point=>point.join(', ')).join('\n');
+ pointInput.value=(edge.sequencePoints??edge.waypoints??[]).map(point=>point.join(', ')).join('\n');
  pointField.lastChild.replaceWith(pointInput);
  const parsePoints=()=>pointInput.value.trim().split(/\n/).filter(line=>line.trim()).map(line=>
   line.split(',').map(value=>value.trim()?Number(value):NaN));
  const validPoints=points=>points.length<=32&&points.every(point=>point.length===2&&point.every(Number.isFinite));
  const selectedEndpoints=()=>[from.select,to.select].map(select=>candidates[Number(select.value)]??null);
  const isSequence=(source,target)=>[source,target].every((node,index)=>node?umlSequenceTerminal(node,documentPage.nodes):edge.sequenceFree?.[index]);
+ const isOrthogonal=(source,target)=>Boolean(source&&target&&!edge.paletteKind&&!edge.relation&&(edge.routing??'Orthogonal')==='Orthogonal');
  const save=button('Apply',()=>{
-  const [source,target]=selectedEndpoints(),sequence=isSequence(source,target);
-  const points=sequence?parsePoints():[];
-  if((!source||!target||source===target)&&!sequence||sequence&&(!height.validity.valid||!validPoints(points)||!validPins()))return;
+  const [source,target]=selectedEndpoints(),sequence=isSequence(source,target),orthogonal=!sequence&&isOrthogonal(source,target);
+  const points=sequence||orthogonal?parsePoints():[];
+  if((!source||!target||source===target)&&!sequence||((sequence||orthogonal)&&!validPoints(points))||sequence&&(!height.validity.valid||!validPins()))return;
+  const sequencePoints=sequence?points:[],waypoints=orthogonal?points:[];
   const sequenceY=sequence&&height.value!==''?height.valueAsNumber:undefined;
   const pins=pinInputs.map((input,index)=>sequence&&input.value!==''?
    Number(input.value)===Number(input.defaultValue)&&input.defaultValue!==''?edge.sequencePins[index]:input.valueAsNumber/100:null);
   const values=labels.map(field=>field.lastChild.value);
   const changed=values.some((value,index)=>value!==(edge.labels??defaultLabels)[index]);
   if((source?.nodeId??null)!==edge.from||(target?.nodeId??null)!==edge.to||changed||sequenceY!==edge.sequenceY||
-   JSON.stringify(points)!==JSON.stringify(edge.sequencePoints??[])||JSON.stringify(pins)!==JSON.stringify(edge.sequencePins??[null,null])){
+   JSON.stringify(sequencePoints)!==JSON.stringify(edge.sequencePoints??[])||JSON.stringify(waypoints)!==JSON.stringify(edge.waypoints??[])||
+   JSON.stringify(pins)!==JSON.stringify(edge.sequencePins??[null,null])){
    checkpoint();edge.from=source?ensureNodeId(source,documentPage.nodes):null;edge.to=target?ensureNodeId(target,documentPage.nodes):null;
    if(edge.sequenceFree){
     if(source&&target)delete edge.sequenceFree;
@@ -16280,8 +16295,10 @@ function editConnectorEndpoints(edge){
    if(changed)edge.labels=values;
    if(sequenceY===undefined)delete edge.sequenceY;
    else edge.sequenceY=sequenceY;
-   if(points.length)edge.sequencePoints=points;
+   if(sequencePoints.length)edge.sequencePoints=sequencePoints;
    else delete edge.sequencePoints;
+   if(waypoints.length)edge.waypoints=waypoints;
+   else delete edge.waypoints;
    if(pins.some(pin=>pin!=null))edge.sequencePins=pins;
    else delete edge.sequencePins;
    if(edge.sequenceSides){
@@ -16294,11 +16311,12 @@ function editConnectorEndpoints(edge){
  const update=()=>{
   const [source,target]=selectedEndpoints(),sequence=isSequence(source,target);
   heightField.hidden=!sequence;height.disabled=!sequence;
-  pointField.hidden=!sequence;pointInput.disabled=!sequence;
+  const hasPoints=sequence||isOrthogonal(source,target);
+  pointField.hidden=!hasPoints;pointInput.disabled=!hasPoints;
   pinFields.forEach((field,index)=>{field.hidden=!sequence||![source,target][index];field.lastChild.disabled=field.hidden;});
   const valid=validPoints(parsePoints());
   pointInput.setCustomValidity(valid?'':'Enter up to 32 pairs of finite coordinates, one pair per line.');
-  save.disabled=(!source||!target||source===target)&&!sequence||sequence&&(!height.validity.valid||!valid||!validPins());
+  save.disabled=(!source||!target||source===target)&&!sequence||hasPoints&&!valid||sequence&&(!height.validity.valid||!validPins());
  };
  from.select.onchange=to.select.onchange=height.oninput=pointInput.oninput=update;update();
  pinInputs.forEach(input=>{input.defaultValue=input.value;input.oninput=update;});
@@ -17007,6 +17025,7 @@ function validateDiagram(file){
      page.edges.some(edge=>edge?.sequencePoints!==undefined&&(!Array.isArray(edge.sequencePoints)||edge.sequencePoints.length>32||edge.sequencePoints.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>edge?.sequencePins!==undefined&&(!Array.isArray(edge.sequencePins)||edge.sequencePins.length!==2||edge.sequencePins.some(pin=>pin!==null&&(!Number.isFinite(pin)||pin<0||pin>1))))||
      page.edges.some(edge=>edge?.sequenceSides!==undefined&&(!Array.isArray(edge.sequenceSides)||edge.sequenceSides.length!==2||edge.sequenceSides.some((side,index)=>side!==null&&((side!==-1&&side!==1)||edge.sequencePins?.[index]==null))))||
+     page.edges.some(edge=>edge?.waypoints!==undefined&&(!Array.isArray(edge.waypoints)||edge.waypoints.length>32||edge.waypoints.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>edge?.workzoneBends!==undefined&&(!Array.isArray(edge.workzoneBends)||edge.workzoneBends.length>32||edge.workzoneBends.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>edge?.sequenceFree!==undefined&&(!canDetachSequence(edge)||!Array.isArray(edge.sequenceFree)||edge.sequenceFree.length!==2||!edge.sequenceFree.some(Boolean)||
       edge.sequenceFree.some((point,index)=>{
@@ -18368,7 +18387,7 @@ function distributeSelection(axis){
 for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
 actions['Distribute / Horizontal']=()=>distributeSelection('x');
 actions['Distribute / Vertical']=()=>distributeSelection('y');
-const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
+const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
  const incoming=new Map(nodes.map(node=>[node,0]));
@@ -18443,7 +18462,79 @@ function flowGraph(count,links){
  }
  return {ranks:component.map(index=>rank[index]),groups};
 }
-function flowLayout(kind){
+let treeEngineRequest;
+function loadTreeEngine(){
+ if(!treeEngineRequest){
+  treeEngineRequest=new Promise((resolve,reject)=>{
+   const script=make('script');
+   script.src='elk-bundled.js?v=f17e0d78eb2b';
+   script.onload=()=>window.ELK?resolve(new window.ELK()):reject(Error('ELK did not initialize.'));
+   script.onerror=()=>{script.remove();reject(Error('Could not load ELK.'));};
+   document.head.append(script);
+  }).catch(error=>{treeEngineRequest=null;throw error;});
+ }
+ return treeEngineRequest;
+}
+function layoutForest(size,links,preferredRoot){
+ const neighbors=Array.from({length:size},()=>[]);
+ const incoming=new Set();
+ for(const [from,to] of links){
+  neighbors[from].push(to);neighbors[to].push(from);incoming.add(to);
+ }
+ const indices=neighbors.map((_,index)=>index);
+ const roots=[...indices.filter(index=>!incoming.has(index)),...indices];
+ if(preferredRoot>=0)roots.unshift(preferredRoot);
+ const seen=new Set(),forest=[];
+ for(const root of roots){
+  if(seen.has(root))continue;
+  const queue=[root];seen.add(root);
+  for(const node of queue){
+   for(const next of neighbors[node]){
+    if(seen.has(next))continue;
+    seen.add(next);queue.push(next);forest.push([node,next]);
+   }
+  }
+ }
+ return forest;
+}
+async function treeLayoutPositions(kind,units,links,preferredRoot,spacing){
+ const engine=await loadTreeEngine();
+ const layout=input=>engine.layout({
+  id:'tree',
+  layoutOptions:{
+   'elk.algorithm':kind==='Radial Tree'?'radial':'mrtree',
+   'elk.direction':kind==='Horizontal Tree'?'RIGHT':'DOWN',
+   'elk.spacing.nodeNode':String(spacing)
+  },
+  children:units.map(({width,height},index)=>({
+   id:String(index),width,height,
+   ...(index===preferredRoot?{layoutOptions:{'elk.processingOrder.preferredRoot':'true'}}:{})
+  })),
+  edges:input.map(([source,target],index)=>({id:'edge-'+index,sources:[String(source)],targets:[String(target)]}))
+ });
+ let graph,usesOriginalEdges=!(preferredRoot>=0);
+ try{graph=await layout(usesOriginalEdges?links:layoutForest(units.length,links,preferredRoot));}
+ catch(error){
+  if(kind!=='Radial Tree'||!(error instanceof RangeError))throw error;
+  const forest=layoutForest(units.length,links,preferredRoot);
+  if(forest.length===links.length)throw error;
+  usesOriginalEdges=false;graph=await layout(forest);
+ }
+ const left=Math.min(...graph.children.map(node=>node.x)),top=Math.min(...graph.children.map(node=>node.y));
+ if(graph.children.length!==units.length||graph.children.some(node=>!Number.isFinite(node.x)||!Number.isFinite(node.y)))
+  throw Error('ELK returned incomplete geometry.');
+ const routes=new Map();
+ for(const edge of usesOriginalEdges?graph.edges:[]){
+  const [from,to]=links[Number(edge.id.slice(5))]??[];
+  if(edge.sources[0]!==String(from)||edge.targets[0]!==String(to))continue;
+  const [section]=edge.sections??[];
+  if(edge.sections?.length!==1||!section.bendPoints?.length||section.bendPoints.length>32)continue;
+  if(section.bendPoints.every(({x,y})=>Number.isFinite(x)&&Number.isFinite(y)))
+   routes.set(Number(edge.id.slice(5)),section.bendPoints.map(({x,y})=>[x-left,y-top]));
+ }
+ return {positions:new Map(graph.children.map(({id,x,y})=>[Number(id),[x-left,y-top]])),routes};
+}
+async function scopedLayout(kind,options){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
  if(selectedContainer&&connectionItemLocked(selectedContainer,current))return;
@@ -18467,16 +18558,44 @@ function flowLayout(kind){
  units.forEach(({members},index)=>{
   for(const node of members){moving.add(node);if(node.nodeId)owner.set(node.nodeId,index);}
  });
- const links=(current.edges??[]).map(edge=>[owner.get(edge.from),owner.get(edge.to)])
-  .filter(([a,b])=>a!==undefined&&b!==undefined&&a!==b);
+ const routedEdges=(current.edges??[]).filter(edge=>{
+  const from=owner.get(edge.from),to=owner.get(edge.to);
+  return from!==undefined&&to!==undefined&&from!==to;
+ });
+ const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
  const {ranks,groups}=flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
  const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
  const fixed=visible.filter(node=>node.containerId===containerId).map(box);
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
+ const tree=treeLayoutKinds.has(kind),routeUpdates=new Map();
+ if(tree){
+  const selectedRoot=options.useSelection&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
+  const {positions:placed,routes}=await treeLayoutPositions(kind,units,links,selectedRoot,options.spacing);
+  if(!options.isCurrent()||pages[page]!==current||current.nodes!==nodes)return;
+  const blocked=[];
+  // Move the tree as a whole past fixed obstacles to keep descendants aligned.
+  for(const [index,[x,y]] of placed){
+   const unit=units[index];
+   for(const bound of fixed){
+    if(top+y>=bound.bottom+12||top+y+unit.height+12<=bound.y)continue;
+    blocked.push([bound.x-left-x-unit.width-12,bound.right-left-x+12]);
+   }
+  }
+  let shift=0;
+  for(const [start,end] of blocked.sort(([a],[b])=>a-b))if(start<shift&&shift<end)shift=end;
+  for(const [index,[x,y]] of placed)positions.set(index,[left+x+shift-units[index].x,top+y-units[index].y]);
+  for(const [index,edge] of routedEdges.entries()){
+   const [from,to]=links[index];
+   if(edge.paletteKind||edge.relation||edge.sequenceFree||edge.sequencePoints||
+      (edge.routing??'Orthogonal')!=='Orthogonal'||units[from].members.length!==1||units[to].members.length!==1)continue;
+   const points=routes.get(index)?.map(([x,y])=>[left+x+shift,top+y]);
+   if(JSON.stringify(points)!==JSON.stringify(edge.waypoints))routeUpdates.set(edge,points);
+  }
+ }
  let crossOffset=0;
- for(const group of groups){
+ for(const group of tree?[]:groups){
   let span=0;
   const lanes=new Map();
   for(const index of group){
@@ -18493,10 +18612,14 @@ function flowLayout(kind){
   }
   crossOffset+=span;
  }
- if([...positions.values()].every(([x,y])=>!x&&!y))return;
+ if(!routeUpdates.size&&[...positions.values()].every(([x,y])=>!x&&!y))return;
  checkpoint();
  for(const [index,[x,y]] of positions){
   for(const node of units[index].members){node.x+=x;node.y+=y;}
+ }
+ for(const [edge,points] of routeUpdates){
+  if(points)edge.waypoints=points;
+  else delete edge.waypoints;
  }
  for(const edge of current.edges??[]){
   const index=owner.get(edge.from);
@@ -18507,8 +18630,9 @@ function flowLayout(kind){
  }
  render();
 }
-function applyLayout(kind){
- if(kind==='Horizontal Flow'||kind==='Vertical Flow'){flowLayout(kind);return;}
+const treeLayoutKinds=new Set(['Tree','Horizontal Tree','Radial Tree']);
+function applyLayout(kind,options){
+ if(['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree'].includes(kind))return scopedLayout(kind,options);
  const current=pages[page],nodes=current.nodes.filter(node=>!node.locked&&shapeVisible(node,current));
  if(nodes.length<2)return;
  const dx=Math.max(...nodes.map(node=>node.width??160))+55,dy=Math.max(...nodes.map(node=>node.height??64))+50;
@@ -18529,11 +18653,49 @@ function applyLayout(kind){
  });
  render();
 }
+function treeLayoutSettings(kind){
+ const key='adigundrawsheet.layout.'+kind;
+ const defaults={spacing:kind==='Radial Tree'?20:40,useSelection:false};
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key))??{};}catch{}
+ const spacing=property('Node Spacing',Number.isFinite(saved.spacing)&&saved.spacing>=0&&saved.spacing<=10000?saved.spacing:defaults.spacing);
+ const number=spacing.lastChild;number.min=0;number.max=10000;number.step='any';number.required=true;
+ const root=property('Use Selection as Root',saved.useSelection===true);
+ root.lastChild.disabled=!selectedShapes().length||containerKinds.has(selectedShapes()[0].kind);
+ const status=make('p');
+ status.setAttribute('role','status');
+ const reset=button('Reset',()=>{number.value=defaults.spacing;root.lastChild.checked=defaults.useSelection;number.focus();});
+ const apply=button('Apply',async ()=>{
+
+  if(!number.reportValidity())return;
+  const settings={spacing:number.valueAsNumber,useSelection:root.lastChild.checked};
+  const modal=$('dialog'),rootUnavailable=root.lastChild.disabled;
+  const isCurrent=()=>modal.open&&modal.contains(apply);
+  apply.disabled=true;reset.disabled=true;number.disabled=true;root.lastChild.disabled=true;
+  status.textContent='Applying layout…';
+  try{
+   await applyLayout(kind,{...settings,useSelection:settings.useSelection&&!rootUnavailable,isCurrent});
+   if(!isCurrent())return;
+   try{localStorage.setItem(key,JSON.stringify(settings));}catch{}
+   modal.close();
+  }catch(error){
+   if(!isCurrent())return;
+   status.textContent=error instanceof Error?error.message:'Layout could not be applied.';
+   apply.disabled=false;reset.disabled=false;number.disabled=false;root.lastChild.disabled=rootUnavailable;
+   apply.focus();
+  }
+ });
+ dialog(kind,[spacing,root,reset,apply,status]);
+}
+function requestLayout(kind){
+ if(treeLayoutKinds.has(kind))treeLayoutSettings(kind);
+ else applyLayout(kind);
+}
 function layoutDialog(){
  const layout=property('Layout',layoutChoices);
- dialog('Auto-Layout',[layout,button('Apply',()=>{$('dialog').close();applyLayout(layout.lastChild.value);})]);
+ dialog('Auto-Layout',[layout,button('Apply',()=>{$('dialog').close();requestLayout(layout.lastChild.value);})]);
 }
-for(const kind of layoutChoices)actions['Layout / '+kind]=()=>applyLayout(kind);
+for(const kind of layoutChoices)actions['Layout / '+kind]=()=>requestLayout(kind);
 function editSelection(change){const node=pages[page].nodes[selected];if(!node||node.locked)return;checkpoint();change(node);render();}
 function stackingTarget(command){
  const current=pages[page],nodes=current.nodes,node=nodes[selected];
