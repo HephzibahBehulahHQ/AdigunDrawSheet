@@ -8,10 +8,16 @@ const localeControl=$('locale'), appearanceControl=$('appearance'), botWindow=$(
 const deviceTheme=matchMedia('(prefers-color-scheme: light)');
 function readPreference(key,fallback){try{return localStorage.getItem(key)||fallback;}catch{return fallback;}}
 function writePreference(key,value){try{localStorage.setItem(key,value);}catch{}}
-function setAppearance(value){
- appearanceControl.value=value;
- document.documentElement.classList.toggle('light',value==='Light'||(value==='Automatic'&&deviceTheme.matches));
- writePreference('adigundrawsheet.appearance',value);
+const appearancePreferenceKey='adigundrawsheet.appearance';
+function setAppearance(value,persist=true){
+ const choice=['Dark','Light','Automatic'].includes(value)?value:'Dark';
+ const light=choice==='Light'||choice==='Automatic'&&deviceTheme.matches;
+ const root=document.documentElement;
+ const colorsChanged=root.classList.contains('light')!==light;
+ appearanceControl.value=choice;
+ root.classList.toggle('light',light);
+ if(colorsChanged)renderInspector();
+ if(persist)writePreference(appearancePreferenceKey,choice);
 }
 const localePreferenceKey='adigundrawsheet.locale';
 function setLocale(value,persist=true){
@@ -44,9 +50,11 @@ localeControl.onchange=()=>setLocale(localeControl.value);
 window.addEventListener('storage',event=>{
  if(event.storageArea===localStorage&&(event.key===localePreferenceKey||event.key===null))
   setLocale(readPreference(localePreferenceKey,'en'),false);
+ if(event.key===appearancePreferenceKey||event.key===null)
+  setAppearance(readPreference(appearancePreferenceKey,'Dark'),false);
 });
 appearanceControl.onchange=()=>setAppearance(appearanceControl.value);
-deviceTheme.addEventListener('change',()=>{if(appearanceControl.value==='Automatic')setAppearance('Automatic');});
+deviceTheme.addEventListener('change',()=>{if(appearanceControl.value==='Automatic')setAppearance('Automatic',false);});
 for(const value of ['Light','Dark','Automatic'])actions[value]=()=>setAppearance(value);
 for(const [label,value] of Object.entries({English:'en',Deutsch:'de',Yorùbá:'yo','Nigerian Pidgin':'pcm'}))actions[label]=()=>setLocale(value);
 $('profile').onclick=()=>{
@@ -75,4 +83,4 @@ $('bot-header').onpointerdown=event=>{
  header.onlostpointercapture=()=>{header.onpointermove=null;};
 };
 setLocale(readPreference('adigundrawsheet.locale','en'));
-setAppearance(readPreference('adigundrawsheet.appearance','Dark'));
+setAppearance(readPreference(appearancePreferenceKey,'Dark'),false);
