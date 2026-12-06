@@ -15603,25 +15603,54 @@ function minimumChoreographyHeight(kind){
  const layout=bpmnChoreographies.get(kind)?.choreography;
  return layout?layout.top+layout.bottom+(layout.markers.length?16:12):12;
 }
-function applyArrangeValue(active,label,initial,field){
- if(active.locked){renderInspector();return;}
- const key=({'Constrain Proportions':'aspectLocked','Flip Horizontal':'flipX','Flip Vertical':'flipY'})[label]||label.toLowerCase();
- const next=field.type==='checkbox'?field.checked:field.valueAsNumber;
- const size=key==='width'||key==='height';
- const buttons=mockupButtonBarButtons(active),minWidth=12*Math.max(1,buttons.length);
- if(typeof next==='number'&&(!Number.isFinite(next)||(size&&next<(key==='width'?minWidth:minimumChoreographyHeight(active.kind))))){field.value=initial;return;}
- const previous=active[key]??initial;
- if(next===previous)return;
- checkpoint();
- if(active.aspectLocked&&key==='width')active.height=(active.height??64)*next/(active.width??160);
- if(active.aspectLocked&&key==='height')active.width=Math.max(buttons.length?minWidth:0,(active.width??160)*next/(active.height??64));
+const arrangeFields={
+ Width:['width',160],Height:['height',64],'Constrain Proportions':['aspectLocked',false],
+ X:['x',0],Y:['y',0],Angle:['angle',0],'Flip Horizontal':['flipX',false],'Flip Vertical':['flipY',false]
+};
+function arrangeValue(node,label){
+ const [key,fallback]=arrangeFields[label];
+ return node[key]??fallback;
+}
+function applyArrangeValue(label,field){
+ const current=pages[page],nodes=selectedShapes().filter(node=>!connectionItemLocked(node,current));
+ const [key]=arrangeFields[label],next=field.type==='checkbox'?field.checked:field.valueAsNumber;
+ const focused=document.activeElement===field;
+ const refresh=update=>{
+  if(update)render();else renderInspector();
+  if(focused)[...$('properties').querySelectorAll('input')].find(input=>input.getAttribute('aria-label')===field.getAttribute('aria-label'))?.focus({preventScroll:true});
+ };
+ if(!nodes.length||(typeof next==='number'&&!Number.isFinite(next))){refresh(false);return;}
  if(key==='x'||key==='y'){
-  const delta=next-previous;
-  for(const node of movingShapes(active))if(node!==active&&!node.locked)node[key]+=delta;
+  const delta=next-Math.min(...nodes.map(node=>node[key]));
+  if(!delta)return;
+  const moving=new Set(nodes.flatMap(movingShapes).filter(node=>!connectionItemLocked(node,current)));
+  checkpoint();
+  for(const node of moving)node[key]+=delta;
+  const ids=new Set([...moving].map(node=>node.nodeId).filter(Boolean));
+  for(const edge of current.edges??[]){
+   if(!ids.has(edge.from)||!ids.has(edge.to))continue;
+   if(edge.sequencePoints)edge.sequencePoints=edge.sequencePoints.map(([x,y])=>key==='x'?[x+delta,y]:[x,y+delta]);
+   if(key==='y'&&Number.isFinite(edge.sequenceY))edge.sequenceY+=delta;
+  }
+ }else{
+  const size=key==='width'||key==='height';
+  const changes=nodes.filter(node=>arrangeValue(node,label)!==next).map(node=>{
+   const buttons=mockupButtonBarButtons(node),minWidth=12*Math.max(1,buttons.length);
+   const values={[key]:next};
+   if(node.aspectLocked&&key==='width')values.height=(node.height??64)*next/(node.width??160);
+   if(node.aspectLocked&&key==='height')values.width=Math.max(buttons.length?minWidth:0,(node.width??160)*next/(node.height??64));
+   return {node,buttons,values,minWidth};
+  });
+  if(!changes.length)return;
+  if(size&&changes.some(({node,values,minWidth})=>(values.width!==undefined&&values.width<minWidth)||
+   (values.height!==undefined&&values.height<minimumChoreographyHeight(node.kind)))){refresh(false);return;}
+  checkpoint();
+  for(const {node,buttons,values} of changes){
+   Object.assign(node,values);
+   if(size)layoutMockupButtonBar(node,buttons);
+  }
  }
- active[key]=next;
- if(size)layoutMockupButtonBar(active,buttons);
- render();
+ refresh(true);
 }
 const swatchWords={
  'Apply fill {color}':['Füllfarbe {color} anwenden','Lo àwọ̀ inú {color}','Use fill colour {color}'],
@@ -15781,6 +15810,16 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:active.gradient??false,'Gradient Color':active.gradientColor||'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:false,Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
  if(!active&&tab==='Diagram'&&pageState.paper==='Custom')Object.assign(settings,{'Page Width (mm)':pageState.paperWidth??210,'Page Height (mm)':pageState.paperHeight??297});
  for(const [k,v] of Object.entries(settings)){const row=property(k,v);
+ if(active&&tab==='Arrange'){
+  const chosen=selectedShapes(),editable=chosen.filter(node=>!connectionItemLocked(node,pages[page]));
+  const input=row.lastChild;
+  input.disabled=!editable.length;
+  if((k==='X'||k==='Y')&&editable.length)input.value=Math.min(...editable.map(node=>arrangeValue(node,k)));
+  else if(chosen.some(node=>arrangeValue(node,k)!==v)){
+   if(input.type==='checkbox'){input.checked=false;input.indeterminate=true;}
+   else{input.value='';input.placeholder='Mixed values';}
+  }
+ }
  if(!active&&tab==='Diagram'){
   if(Array.isArray(v))row.lastChild.value=pageState[pageFields[k]]||v[0];
  }if(active&&tab==='Style'&&k==='Gradient Direction')row.lastChild.value=active.gradientDirection||'South';if(active&&tab==='Style'&&k==='Pattern')row.lastChild.value=active.pattern||'Solid';if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{
@@ -15800,12 +15839,12 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
   if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Size'&&(value<6||value>120))){field.value=active.text?.[k]??v;return;}
   checkpoint();if(k==='Text')active.name=value;else{active.text??={};active.text[k]=value;}render();return;
  }
- if(active&&tab==='Arrange')applyArrangeValue(active,k,v,e.target);
+ if(active&&tab==='Arrange')applyArrangeValue(k,e.target);
  };
  if(active&&tab==='Arrange'&&typeof v==='number')row.lastChild.onkeydown=e=>{
   if(e.key!=='Enter')return;
   e.preventDefault();e.stopPropagation();
-  applyArrangeValue(active,k,v,e.currentTarget);
+  applyArrangeValue(k,e.currentTarget);
  };
  panel.append(row);}
  if(!active&&tab==='Diagram'){
