@@ -18187,6 +18187,9 @@ function downloadBlob(data,type,extension,title=$('title').value){
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
+ 'Fit to page':['An Seite anpassen','Mú bá ojú ìwé mu','Fit am to page'],
+ 'Zoom (%)':['Zoom (%)','Ìwọ̀n sísúnmọ́ (%)','Zoom (%)'],
+ 'The zoom would create more than 100 PDF pages.':['Mit diesem Zoom entstehen mehr als 100 PDF-Seiten.','Ìwọ̀n sísúnmọ́ yìí yóò dá ju ojú ìwé PDF ọgọ́rùn-ún lọ.','This zoom go create more than 100 PDF pages.'],
  'Crop to diagram':['Auf Diagramm zuschneiden','Gé dé ààlà àwòrán','Crop reach diagram'],
  'Page range':['Seitenbereich','Ààlà ojú ìwé','Page range'],
  'From page':['Von Seite','Láti ojú ìwé','Start page'],
@@ -18290,6 +18293,8 @@ function exportOptions(initialFormat){
  const pdfRange=new Option(copyImageText('Page range'),'range');
  const from=property(copyImageText('From page'),page+1),to=property(copyImageText('To page'),pages.length);
  const crop=property(copyImageText('Crop to diagram'),false);
+ const fit=property(copyImageText('Fit to page'),true),pdfZoom=property(copyImageText('Zoom (%)'),100);
+ Object.assign(pdfZoom.lastChild,{min:10,max:400,step:1,required:true});
  const rangeStatus=make('p');
  rangeStatus.setAttribute('role','status');
  for(const field of [from,to])Object.assign(field.lastChild,{min:1,max:pages.length,step:1,required:true});
@@ -18311,10 +18316,12 @@ function exportOptions(initialFormat){
   rangeStatus.textContent=invalidRange?copyImageText('Enter a valid page range.'):'';
   scale.hidden=kind!=='PNG'&&kind!=='JPEG';
   crop.hidden=kind!=='PDF';
+  fit.hidden=crop.hidden||crop.lastChild.checked;
+  pdfZoom.hidden=crop.hidden||(!crop.lastChild.checked&&fit.lastChild.checked);
   padding.hidden=scale.hidden&&kind!=='SVG'&&(crop.hidden||!crop.lastChild.checked);
   selection.hidden=kind==='PDF'||padding.hidden||!hasSelection;
   transparent.hidden=kind!=='PNG'&&kind!=='SVG';
-  download.disabled=invalidRange||[padding,scale].some(field=>!field.hidden&&!field.lastChild.validity.valid);
+  download.disabled=invalidRange||[padding,scale,pdfZoom].some(field=>!field.hidden&&!field.lastChild.validity.valid);
  };
  const download=button(editorText('Download'),()=>{
   if(download.disabled)return;
@@ -18330,15 +18337,15 @@ function exportOptions(initialFormat){
    const mode=scope.lastChild.value;
    const range=mode==='range'?[from.lastChild.valueAsNumber-1,to.lastChild.valueAsNumber-1]:null;
    downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range,
-    crop.lastChild.checked?options.padding:null);
+    crop.lastChild.checked?options.padding:null,pdfZoom.hidden?null:pdfZoom.lastChild.valueAsNumber/100);
   }
   else actions['Export as / '+kind]();
  });
  format.lastChild.onchange=()=>{scope.lastChild.selectedIndex=format.lastChild.value==='PDF'?1:0;update();};
  if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
- crop.lastChild.onchange=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
+ fit.lastChild.onchange=crop.lastChild.onchange=pdfZoom.lastChild.oninput=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
- dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,from,to,rangeStatus,crop,download]);
+ dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,from,to,rangeStatus,crop,fit,pdfZoom,download]);
 }
 function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
@@ -18473,15 +18480,23 @@ function pdfWithJpeg(images){
  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
  const pageRefs=images.map((_,index)=>3+index*3+' 0 R');
  object(2,'<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+images.length+' >>');
- for(const [index,{bytes,width,height,pageWidth,pageHeight,cropped}] of images.entries()){
+ const imageObjects=new Map();
+ for(const [index,{bytes,width,height,pageWidth,pageHeight,cropped,tile}] of images.entries()){
   const pageId=3+index*3,imageId=pageId+1,paintId=pageId+2;
+  const artworkId=imageObjects.get(bytes)??imageId;
   const margin=cropped?0:Math.min(24,pageWidth/10,pageHeight/10);
   const ratio=Math.min((pageWidth-2*margin)/width,(pageHeight-2*margin)/height);
-  const w=cropped?pageWidth:width*ratio,h=cropped?pageHeight:height*ratio;
-  const matrix=[w,0,0,h,(pageWidth-w)/2,(pageHeight-h)/2].map(value=>value.toFixed(3)).join(' ');
-  const paint=encoder.encode('q\n'+matrix+' cm\n/Artwork Do\nQ');
-  object(pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageWidth.toFixed(3)+' '+pageHeight.toFixed(3)+'] /Resources << /XObject << /Artwork '+imageId+' 0 R >> >> /Contents '+paintId+' 0 R >>');
-  object(imageId,'<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.byteLength+' >>',bytes);
+  const w=tile?.width??(cropped?pageWidth:width*ratio),h=tile?.height??(cropped?pageHeight:height*ratio);
+  const x=tile?margin-tile.x:(pageWidth-w)/2;
+  const y=tile?pageHeight-margin+tile.y-h:(pageHeight-h)/2;
+  const matrix=[w,0,0,h,x,y].map(value=>value.toFixed(3)).join(' ');
+  const clip=tile?[margin,margin,pageWidth-2*margin,pageHeight-2*margin].map(value=>value.toFixed(3)).join(' ')+' re W n\n':'';
+  const paint=encoder.encode('q\n'+clip+matrix+' cm\n/Artwork Do\nQ');
+  object(pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageWidth.toFixed(3)+' '+pageHeight.toFixed(3)+'] /Resources << /XObject << /Artwork '+artworkId+' 0 R >> >> /Contents '+paintId+' 0 R >>');
+  if(artworkId===imageId){
+   imageObjects.set(bytes,imageId);
+   object(imageId,'<< /Type /XObject /Subtype /Image /Width '+width+' /Height '+height+' /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length '+bytes.byteLength+' >>',bytes);
+  }else object(imageId,'null');
   object(paintId,'<< /Length '+paint.byteLength+' >>',paint);
  }
  const xref=length;
@@ -18490,20 +18505,32 @@ function pdfWithJpeg(images){
  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null){
+async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null){
  try{
   const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
   const cropped=cropPadding!==null;
   const capturePage=()=>{
    const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24});
-   let paper=pdfPaperDimensions();
-   if(cropped){
+   const paper=pdfPaperDimensions();
+   let pageWidth=paper.width*points,pageHeight=paper.height*points,tiles=[null];
+   if(cropped||zoomFactor!==null){
     const image=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
-    paper={width:Number(image.getAttribute('width')),height:Number(image.getAttribute('height'))};
-    if(!Number.isFinite(paper.width)||!Number.isFinite(paper.height)||paper.width<=0||paper.height<=0)
+    const width=Number(image.getAttribute('width'))*points*(zoomFactor??1);
+    const height=Number(image.getAttribute('height'))*points*(zoomFactor??1);
+    if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0)
      throw new Error('Invalid diagram dimensions');
+    if(cropped){pageWidth=width;pageHeight=height;}
+    else{
+     const margin=Math.min(24,pageWidth/10,pageHeight/10);
+     const printableWidth=pageWidth-2*margin,printableHeight=pageHeight-2*margin;
+     const columns=Math.ceil(width/printableWidth),rows=Math.ceil(height/printableHeight);
+     if(columns*rows>100)throw new StandaloneImageError(copyImageText('The zoom would create more than 100 PDF pages.'));
+     tiles=Array.from({length:rows*columns},(_,index)=>({
+      width,height,x:(index%columns)*printableWidth,y:Math.floor(index/columns)*printableHeight
+     }));
+    }
    }
-   artwork.push({svg,paper});
+   artwork.push({svg,pageWidth,pageHeight,tiles});
   };
   if(allPages||range){
    const [first,last]=range??[0,pages.length-1];
@@ -18514,11 +18541,14 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
     }
    }finally{page=originalPage;selected=originalSelected;tagFilter=filter;render();}
   }else capturePage();
+  if(zoomFactor!==null&&artwork.reduce((count,entry)=>count+entry.tiles.length,0)>100)
+   throw new StandaloneImageError(copyImageText('The zoom would create more than 100 PDF pages.'));
   const images=[];
   for(const entry of artwork){
    const raster=await renderRaster(undefined,entry.svg),jpg=await encodeRaster(raster,'image/jpeg');
-   images.push({bytes:new Uint8Array(await jpg.arrayBuffer()),width:raster.width,height:raster.height,cropped,
-    pageWidth:entry.paper.width*points,pageHeight:entry.paper.height*points});
+   const bytes=new Uint8Array(await jpg.arrayBuffer());
+   for(const tile of entry.tiles)images.push({bytes,width:raster.width,height:raster.height,cropped,tile,
+    pageWidth:entry.pageWidth,pageHeight:entry.pageHeight});
   }
   downloadBlob(pdfWithJpeg(images),'application/pdf','.pdf',title);
  }catch(error){if(!$('dialog').open)dialog(editorText('Export'),[make('p',exportErrorMessage(error,'The page could not be exported as PDF.'))]);}
