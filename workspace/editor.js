@@ -14448,6 +14448,7 @@ function labelWritingDirection(label,mode){
  return /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u.test(firstLetter)?'rtl':'ltr';
 }
 function shapeLabel(node,sx,sy,preview=false){
+ if(node.hideLabel===true)return svg('g',{});
  const cardCell=gcpZoneCells.get(node.kind);
  if(cardCell?.divider){
   const group=svg('g',{class:'shape-label',transform:'scale('+1/sx+' '+1/sy+')'});
@@ -16511,6 +16512,8 @@ function shapePropertyText(label){
 const textOverflowKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Text','Cylinder','Diamond']);
 const textFlowKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Diamond']);
 const textFlowShapes=new Map([['Disabled',null],['Automatic',null],['Ellipse','ellipse'],['Diamond','rhombus']]);
+const singleArrowDirections=new Map([['East','Arrow Right'],['West','Arrow Left'],['North','Arrow Up'],['South','Arrow Down']]);
+const doubleArrowDirections=new Map([['East','Double Arrow'],['South','Double Arrow Vertical']]);
 function shapePropertyInspector(node){
  const current=pages[page],locked=connectionItemLocked(node,current),text=node.text??{};
  const sides=['Top','Right','Bottom','Left'];
@@ -16530,6 +16533,10 @@ function shapePropertyInspector(node){
  const flowEnabled=textFlowKinds.has(node.kind)&&Boolean(node.textFlowShape)&&node.textFlowShape!=='Disabled';
  if(flowEnabled)limits['Text Flow Padding']={key:'textFlowPadding',value:node.textFlowPadding??2,min:0,max:10000};
  const choices={};
+ const arrowDirections=advancedPrimitives[node.kind]?.twoHeads?doubleArrowDirections:singleArrowDirections;
+ const direction=[...arrowDirections].find(([,kind])=>kind===node.kind)?.[0];
+ const canHideLabel=textOverflowKinds.has(node.kind)||Boolean(direction);
+ if(direction)choices.Direction={key:'kind',value:direction,options:[...arrowDirections.keys()],decode:value=>arrowDirections.get(value)};
  if(textOverflowKinds.has(node.kind))choices['Text Overflow']={key:'textOverflow',value:node.textOverflow??'Visible',options:['Visible','Hidden']};
  if(textFlowKinds.has(node.kind))choices['Text Flow Shape']={key:'textFlowShape',value:node.textFlowShape??'Disabled',options:[...textFlowShapes.keys()]};
  const commit=(label,apply)=>{
@@ -16553,15 +16560,23 @@ function shapePropertyInspector(node){
  };
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
   const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
-  const row=property(shapePropertyText(label),choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
+  const toggle=label==='Hide Label'&&canHideLabel;
+  const row=property(shapePropertyText(label),toggle?node.hideLabel===true:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
   const input=row.lastChild;
+  if(toggle){
+   input.disabled=locked;
+   input.onchange=()=>{
+    if(input.checked!==(node.hideLabel===true))commit(label,()=>{node.hideLabel=input.checked;});
+   };
+   return row;
+  }
   if(choice){
    [...input.options].forEach((option,index)=>{option.value=choice.options[index];option.textContent=editorText(option.value);});
    input.value=choice.value;input.disabled=locked;
    input.onchange=()=>{
     if(input.value===choice.value||!choice.options.includes(input.value))return;
-    commit(label,()=>{node[choice.key]=input.value;});
+    commit(label,()=>{node[choice.key]=choice.decode?choice.decode(input.value):input.value;});
    };
    return row;
   }
@@ -18282,6 +18297,7 @@ function validateDiagram(file){
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
    if(typeof node?.name!=='string'||node.name.length>10000||
+      node.hideLabel!==undefined&&typeof node.hideLabel!=='boolean'||
       node.textOverflow!==undefined&&!['Visible','Hidden'].includes(node.textOverflow)||
       node.textFlowShape!==undefined&&!textFlowShapes.has(node.textFlowShape)||
       node.textFlowPadding!==undefined&&(!Number.isFinite(node.textFlowPadding)||node.textFlowPadding<0||node.textFlowPadding>10000)||
@@ -18357,7 +18373,9 @@ function newDiagram(){
 const xmlShapeStyles=new Map([
  ['Rectangle',''],['Rounded Rectangle','rounded=1'],['Text','text'],['Ellipse','ellipse'],['Circle','ellipse'],
  ['Diamond','rhombus'],['Triangle','triangle'],['Hexagon','hexagon'],['Cylinder','shape=cylinder3'],
- ['Vertical Container','swimlane'],['Horizontal Container','swimlane;horizontal=0']
+ ['Vertical Container','swimlane'],['Horizontal Container','swimlane;horizontal=0'],
+ ...[...singleArrowDirections].map(([direction,kind])=>[kind,'shape=singleArrow;direction='+direction.toLowerCase()]),
+ ...[...doubleArrowDirections].map(([direction,kind])=>[kind,'shape=doubleArrow;direction='+direction.toLowerCase()])
 ]);
 const drawioInlineTags={Bold:'b',Italic:'i',Underline:'u',Strikethrough:'s'};
 const drawioInlineStyles={b:'Bold',strong:'Bold',i:'Italic',em:'Italic',u:'Underline',s:'Strikethrough',strike:'Strikethrough',del:'Strikethrough'};
@@ -18437,6 +18455,7 @@ function makePageSource(state){
    node.kind==='Rounded Rectangle'&&Number.isFinite(node.cornerRadius)?'arcSize='+node.cornerRadius:'',
    node.kind==='Cylinder'&&Number.isFinite(node.cylinderDepth)?'size='+Math.min(node.cylinderDepth,(node.height??80)/2):'',
    ...['opacity','fillOpacity','strokeOpacity'].filter(key=>Number.isFinite(node[key])).map(key=>key+'='+node[key]),
+   typeof node.hideLabel==='boolean'?'noLabel='+(node.hideLabel?1:0):'',
    textOverflowKinds.has(node.kind)&&['Visible','Hidden'].includes(node.textOverflow)?'overflow='+node.textOverflow.toLowerCase():'',
    textFlowKinds.has(node.kind)&&node.textFlowShape&&textFlowShapes.has(node.textFlowShape)?'shapeInside='+(node.textFlowShape==='Disabled'?0:1):'',
    textFlowShapes.get(node.textFlowShape)?'shapeInsideShape='+textFlowShapes.get(node.textFlowShape):'',
@@ -18520,7 +18539,10 @@ function readPageSource(source,name){
   if(!geometry||geometry.getAttribute('relative')==='1')throw Error('Relative XML shape geometry is unsupported.');
   const data=decode(cell,'drawSheetNode'),style=styleOf(cell);
   const shape=style.get('shape')??['text','ellipse','rhombus','triangle','hexagon','swimlane'].find(key=>style.has(key))??'rectangle';
-  const kind={text:'Text',ellipse:'Ellipse',rhombus:'Diamond',triangle:'Triangle',hexagon:'Hexagon',swimlane:style.get('horizontal')==='0'?'Horizontal Container':'Vertical Container',cylinder3:'Cylinder',rectangle:style.get('rounded')==='1'?'Rounded Rectangle':'Rectangle'}[shape];
+  const direction=style.get('direction')??'east';
+  const arrowKind=shape==='singleArrow'?singleArrowDirections.get(direction[0]?.toUpperCase()+direction.slice(1)):
+   shape==='doubleArrow'?doubleArrowDirections.get(['north','south'].includes(direction)?'South':'East'):undefined;
+  const kind=arrowKind??{text:'Text',ellipse:'Ellipse',rhombus:'Diamond',triangle:'Triangle',hexagon:'Hexagon',swimlane:style.get('horizontal')==='0'?'Horizontal Container':'Vertical Container',cylinder3:'Cylinder',rectangle:style.get('rounded')==='1'?'Rounded Rectangle':'Rectangle'}[shape];
   if(!data&&!kind)throw Error('Unsupported XML shape: '+shape+'.');
   const fill=style.get('fillColor'),stroke=style.get('strokeColor');
   const rich=style.get('html')==='1'?readDrawioRichLabel(value??'',(data?.kind??kind)==='Textbox'):null;
@@ -18542,6 +18564,8 @@ function readPageSource(source,name){
    const raw=style.get(key)?.trim(),value=Number(raw);
    if(raw&&Number.isFinite(value)&&value>=0&&value<=100)node[key]=value;
   }
+  const hiddenLabel=style.get('noLabel');
+  if(hiddenLabel==='1'||hiddenLabel==='0')node.hideLabel=hiddenLabel==='1';
   const overflow=style.get('overflow'),flowMode=style.get('shapeInside'),flowShape=style.get('shapeInsideShape');
   if(textOverflowKinds.has(node.kind)&&(overflow==='hidden'||overflow==='visible'))node.textOverflow=overflow==='hidden'?'Hidden':'Visible';
   if(textFlowKinds.has(node.kind)){
