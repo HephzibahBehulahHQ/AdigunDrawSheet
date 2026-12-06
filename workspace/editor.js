@@ -15548,19 +15548,19 @@ function editShapeGeometry(){
  dialog('Edit Geometry',[...fields.map(({row})=>row),apply]);
  if(!node.locked){fields[0].input.focus();fields[0].input.select();}
 }
-function linkInsertionLocked(){
+function activeLayerLocked(){
  const current=pages[page];
  return diagramLayers(current).some(layer=>layer.id===(current.activeLayer??'background')&&layer.locked);
 }
 function insertLink(){
- if(linkInsertionLocked())return;
+ if(activeLayerLocked())return;
  const address=property('Link',''),caption=property('Text','');
  const input=address.lastChild,status=make('p');
  input.type='url';input.required=true;input.maxLength=2048;
  caption.lastChild.maxLength=1000;
  status.setAttribute('role','status');
  const apply=button('Insert',()=>{
-  if(linkInsertionLocked())return;
+  if(activeLayerLocked())return;
   const url=shapeLink(input.value.trim());
   if(!url||url.length>2048){
    status.textContent='Enter an HTTP or HTTPS address without credentials.';
@@ -16863,23 +16863,29 @@ function localImageDialog(title,buttonLabel,complete){
  const status=make('p');status.setAttribute('role','status');
  const target=pages[page];
  const add=button(buttonLabel,async()=>{
-  const picked=file.files[0];if(!picked)return;
-  add.disabled=true;
+  const picked=file.files[0];if(!picked||file.disabled)return;
+  add.disabled=true;file.disabled=true;
   try{
    const image=await makeDiagramImage(picked);
    if(!$('dialog').open||!file.isConnected||pages[page]!==target)return;
    complete(image,picked,target);$('dialog').close();
   }catch(error){status.textContent=error.message||'The image could not be opened.';}
-  finally{add.disabled=!file.files.length;}
+  finally{file.disabled=false;add.disabled=!file.files.length;}
  });
  add.disabled=true;file.onchange=()=>{add.disabled=!file.files.length;status.textContent='';};
  dialog(title,[file,status,add]);file.focus();
 }
 function insertImage(){
+ if(activeLayerLocked())return;
  localImageDialog('Insert Image','Insert',(image,picked)=>{
-  const ratio=Math.min(1,300/Math.max(image.width,image.height));
+  if(activeLayerLocked())throw new Error('The active layer is locked.');
+  const availableWidth=Math.max(1,(viewportWidth()-32)/zoom),availableHeight=Math.max(1,(viewportHeight()-32)/zoom);
+  const ratio=Math.min(1,300/Math.max(image.width,image.height),availableWidth/image.width,availableHeight/image.height);
+  const width=image.width*ratio,height=image.height*ratio;
   const name=picked.name.replace(/\.[^.]+$/,'').slice(0,120)||'Image';
-  insert(name,350,180,{kind:'Image',image:image.data,width:Math.max(12,image.width*ratio),height:Math.max(12,image.height*ratio),aspectLocked:true});
+  insert('Image',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
+   name,image:image.data,width,height,aspectLocked:true
+  });
  });
 }
 function choosePageImage(){
@@ -17484,7 +17490,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&item==='Link'&&linkInsertionLocked()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
