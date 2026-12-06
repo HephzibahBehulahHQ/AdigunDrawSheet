@@ -1,0 +1,13 @@
+OrgChart Layout
+Copyright (c) 2017 Roman Polunin.
+MIT license. See OrgChart-LICENSE.txt.
+Source: https://github.com/romanpolunin/OrgChart
+
+Bridge.NET 15.6.0 and Bridge.Collections
+Copyright 2008-2016 Object.NET, Inc.
+Apache License 2.0. See Bridge-LICENSE.txt.
+Source: https://github.com/cshtml5/Bridge
+
+The three runtime files are unmodified from draw.io
+revision 44dc33fb1ec64c9675b4346e667191a4e0de24de.
+https://github.com/jgraph/drawio/tree/44dc33fb1ec64c9675b4346e667191a4e0de24de/src/main/webapp/js/orgchart

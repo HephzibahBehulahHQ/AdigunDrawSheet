@@ -18409,7 +18409,7 @@ function distributeSelection(axis){
 for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
 actions['Distribute / Horizontal']=()=>distributeSelection('x');
 actions['Distribute / Vertical']=()=>distributeSelection('y');
-const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle','Organic','Mindmap'];
+const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle','Organic','Mindmap','Org Chart'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
  const incoming=new Map(nodes.map(node=>[node,0]));
@@ -18612,6 +18612,95 @@ function mindmapPositions(units,links,{level,gap}){
  const left=Math.min(...points.map(([,x])=>x)),top=Math.min(...points.map(([,,y])=>y));
  return new Map(points.map(([index,x,y])=>[index,[x-left,y-top]]));
 }
+let orgChartRequest;
+const loadedOrgChartAssets=new Set();
+function loadOrgChart(){
+ if(!orgChartRequest){
+  const assets={"bridge.min.js":"479694cdb31c","bridge.collections.min.js":"5988d0038ae7","OrgChart.Layout.min.js":"74aca070a833"};
+  orgChartRequest=(async()=>{
+   for(const [name,version] of Object.entries(assets)){
+    if(loadedOrgChartAssets.has(name))continue;
+    await new Promise((resolve,reject)=>{
+     const script=make('script');
+     script.src='orgchart/'+name+'?v='+version;
+     script.onload=()=>{loadedOrgChartAssets.add(name);resolve();};
+     script.onerror=()=>{script.remove();reject(Error('Could not load Org Chart.'));};
+     document.head.append(script);
+    });
+   }
+   if(!window.OrgChart?.Layout)throw Error('Org Chart did not initialize.');
+  })().catch(error=>{orgChartRequest=null;throw error;});
+ }
+ return orgChartRequest;
+}
+function orgChartPositions(units,links,{type,level,gap,stackLevel}){
+ const {Layout,Test}=OrgChart;
+ const parents=new Map();
+ for(const [manager,report] of links){
+  if(manager===report||parents.has(report))continue;
+  let ancestor=manager;
+  while(ancestor!==undefined&&ancestor!==report)ancestor=parents.get(ancestor);
+  if(ancestor!==report)parents.set(report,manager);
+ }
+ const data=new Test.TestDataSource();
+ for(let index=0;index<units.length;index++){
+  const item=new Test.TestDataItem();
+  item.Id=String(index);item.ParentId=parents.has(index)?String(parents.get(index)):null;
+  data.Items.add(item.getId(),item);
+ }
+ const diagram=new Layout.Diagram();
+ diagram.setBoxes(new Layout.BoxContainer.$ctor1(data));
+ const add=(id,Strategy,settings={})=>{
+  const strategy=new Strategy();
+  Object.assign(strategy,{ParentChildSpacing:level,SiblingSpacing:gap,...settings});
+  diagram.LayoutSettings.LayoutStrategies.add(id,strategy);
+ };
+ const center=Layout.BranchParentAlignment.Center;
+ add('linear',Layout.LinearLayoutStrategy,{ParentAlignment:center});
+ for(const count of [2,4])add('hanger'+count,Layout.MultiLineHangerLayoutStrategy,{ParentAlignment:center,MaxSiblingsPerRow:count});
+ for(const count of [1,2])add('fishbone'+count,Layout.MultiLineFishboneLayoutStrategy,{ParentAlignment:center,MaxGroups:count});
+ add('columnLeft',Layout.SingleColumnLayoutStrategy,{ParentAlignment:Layout.BranchParentAlignment.Right});
+ add('columnRight',Layout.SingleColumnLayoutStrategy,{ParentAlignment:Layout.BranchParentAlignment.Left});
+ add('stack',Layout.StackingLayoutStrategy,{ParentAlignment:Layout.BranchParentAlignment.InvalidValue,Orientation:Layout.StackOrientation.SingleColumnVertical});
+ add('assistants',Layout.FishboneAssistantsLayoutStrategy,{ParentAlignment:center});
+ diagram.LayoutSettings.DefaultLayoutStrategyId='stack';
+ diagram.LayoutSettings.DefaultAssistantLayoutStrategyId='assistants';
+ const state=new Layout.LayoutState(diagram);
+ const size=id=>{const {width,height}=units[Number(id)];return new Layout.Size.$ctor1(width,height);};
+ state.addOperationChanged((_,args)=>{
+  if(args.State.getCurrentOperation()!==Layout.LayoutState.Operation.PreprocessVisualTree)return;
+  diagram.getVisualTree().IterateParentFirst(node=>{
+   if(node.Element.getIsDataBound())node.Element.Size=size(node.Element.DataId);
+   return true;
+  });
+ });
+ state.BoxSizeFunc=size;
+ state.LayoutOptimizerFunc=node=>{
+  if(node.getIsAssistantRoot())return null;
+  if(stackLevel>=2&&node.Level>=stackLevel-1)return 'columnRight';
+  if(type!=='smart'&&type!=='stackedLeaves')return type;
+  const count=node.getChildCount();
+  let managers=0;
+  for(let i=0;i<count;i++)if(node.Children.getItem(i).getChildCount())managers++;
+  if(type==='stackedLeaves')return managers?'linear':'columnRight';
+  if(count<=1||managers<=1&&count<=4)return 'stack';
+  if(managers>1)return 'hanger4';
+  return count<=8?'fishbone1':'fishbone2';
+ };
+ Layout.LayoutAlgorithm.Apply(state);
+ const positions=new Map();
+ diagram.getVisualTree().IterateParentFirst(node=>{
+  if(node.Element.getIsDataBound())positions.set(Number(node.Element.DataId),[node.State.TopLeft.X,node.State.TopLeft.Y]);
+  return true;
+ });
+ if(positions.size!==units.length||[...positions.values()].some(point=>!point.every(Number.isFinite)))
+  throw Error('Org Chart returned incomplete geometry.');
+ const left=Math.min(...[...positions.values()].map(point=>point[0]));
+ const top=Math.min(...[...positions.values()].map(point=>point[1]));
+ for(const [index,[x,y]] of positions)positions.set(index,[x-left,y-top]);
+ return positions;
+}
+
 async function scopedLayout(kind,options){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
@@ -18641,15 +18730,15 @@ async function scopedLayout(kind,options){
   return from!==undefined&&to!==undefined&&from!==to;
  });
  const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
- const circle=kind==='Circle',mindmap=kind==='Mindmap',elk=treeLayoutKinds.has(kind)||kind==='Organic';
- const flow=circle||mindmap||elk?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
+ const circle=kind==='Circle',mindmap=kind==='Mindmap',org=kind==='Org Chart',elk=treeLayoutKinds.has(kind)||kind==='Organic';
+ const flow=circle||mindmap||elk||org?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
  const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
  const fixed=visible.filter(node=>node.containerId===containerId).map(box);
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
  const routeUpdates=new Map(),straightEdges=[];
- if(elk||circle||mindmap){
+ if(elk||circle||mindmap||org){
   let placed,routes;
   if(circle){
    const radius=Math.max(100,units.length*Math.max(...units.map(({width,height})=>Math.max(width,height)))/Math.PI);
@@ -18659,6 +18748,10 @@ async function scopedLayout(kind,options){
    }));
   }else if(mindmap){
    placed=mindmapPositions(units,links,options);
+  }else if(org){
+   await loadOrgChart();
+   if(!options.isCurrent()||pages[page]!==current||current.nodes!==nodes)return;
+   placed=orgChartPositions(units,links,options);
   }else{
    const selectedRoot=options.useSelection&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
    ({positions:placed,routes}=await elkLayoutPositions(kind,units,links,selectedRoot,options));
@@ -18682,7 +18775,7 @@ async function scopedLayout(kind,options){
       units[from].members.length!==1||units[to].members.length!==1)continue;
    if(circle){
     if(edge.routing!=='Straight')straightEdges.push(edge);
-   }else if(!mindmap&&(edge.routing??'Orthogonal')!=='Orthogonal')continue;
+   }else if(!mindmap&&!org&&(edge.routing??'Orthogonal')!=='Orthogonal')continue;
    const points=routes?.get(index)?.map(([x,y])=>[left+x+shift,top+y]);
    if(JSON.stringify(points)!==JSON.stringify(edge.waypoints))routeUpdates.set(edge,points);
   }
@@ -18849,7 +18942,50 @@ function mindmapLayoutSettings(){
  });
  dialog('Mindmap',[...fields.map(({field})=>field),reset,apply]);
 }
+const orgTypes={
+ Linear:'linear','Hanger 2':'hanger2','Hanger 4':'hanger4','Fishbone 1':'fishbone1','Fishbone 2':'fishbone2',
+ 'Single Column Left':'columnLeft','Single Column Right':'columnRight',Smart:'smart','Stacked Leaves':'stackedLeaves'
+};
+function orgChartSettings(){
+ const key='adigundrawsheet.layout.Org Chart',defaults={type:'Hanger 4',level:20,gap:20,stackLevel:0};
+ let stored={};
+ try{stored=JSON.parse(localStorage.getItem(key))??{};}catch{}
+ const type=property('Org Chart Type',Object.keys(orgTypes)),choice=type.lastChild;
+ choice.value=Object.hasOwn(orgTypes,stored.type)?stored.type:defaults.type;
+ const fields=[['level','Parent Child Spacing'],['gap','Sibling Spacing'],['stackLevel','Stack Level']].map(([key,label])=>{
+  const field=property(label,defaults[key]),input=field.lastChild;
+  Object.assign(input,{min:key==='stackLevel'?0:1,max:1000,step:key==='stackLevel'?'1':'any',required:true});
+  if(Number.isFinite(stored[key]))input.value=stored[key];
+  if(!input.validity.valid||key==='stackLevel'&&input.valueAsNumber===1)input.value=defaults[key];
+  return {key,field,input};
+ });
+ const stack=fields.find(field=>field.key==='stackLevel').input;
+ const status=make('p');status.setAttribute('role','status');
+ const reset=button('Reset',()=>{choice.value=defaults.type;for(const {key,input} of fields)input.value=defaults[key];stack.setCustomValidity('');choice.focus();});
+ stack.oninput=()=>stack.setCustomValidity('');
+ const apply=button('Apply',async ()=>{
+  stack.setCustomValidity(stack.valueAsNumber===1?'Enter 0 or a level of 2 or higher.':'');
+  if(!fields.every(({input})=>input.reportValidity()))return;
+  const settings={type:choice.value,...Object.fromEntries(fields.map(({key,input})=>[key,input.valueAsNumber]))};
+  const modal=$('dialog'),isCurrent=()=>modal.open&&modal.contains(apply);
+  const controls=[choice,reset,apply,...fields.map(({input})=>input)];
+  controls.forEach(control=>control.disabled=true);status.textContent='Applying layout…';
+  try{
+   await applyLayout('Org Chart',{...settings,type:orgTypes[settings.type],isCurrent});
+   if(!isCurrent())return;
+   try{localStorage.setItem(key,JSON.stringify(settings));}catch{}
+   modal.close();
+  }catch(error){
+   if(!isCurrent())return;
+   status.textContent=error instanceof Error?error.message:'Layout could not be applied.';
+   controls.forEach(control=>control.disabled=false);apply.focus();
+  }
+ });
+ dialog('Org Chart',[type,...fields.map(({field})=>field),reset,apply,status]);
+}
 function requestLayout(kind){
+ if(kind==='Org Chart'){orgChartSettings();return;}
+
  if(kind==='Mindmap'){mindmapLayoutSettings();return;}
 
  if(kind==='Organic'){organicLayoutSettings();return;}
