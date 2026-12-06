@@ -16995,8 +16995,44 @@ $('page-dock').addEventListener('keydown',event=>{
  }
 });
 $('pageOptions').onclick=()=>{const rename=property(editorText('Name'),pages[page].name);const action=(name,fn)=>button(name,()=>{$('dialog').close();fn();});dialog(editorText('Page options'),[rename,action('Rename',()=>{checkpoint();pages[page].name=rename.lastChild.value.trim()||pages[page].name;renderPages();}),action('Duplicate',()=>{checkpoint();const p=structuredClone(pages[page]);p.name+=' Copy';pages.splice(page+1,0,p);switchPage(page+1);}),action('Delete',()=>{if(pages.length>1){checkpoint();pages.splice(page,1);switchPage(Math.min(page,pages.length-1));}}),...[-1,1].map(d=>action(d<0?'Move Left':'Move Right',()=>{const to=page+d;if(to>=0&&to<pages.length){checkpoint();[pages[page],pages[to]]=[pages[to],pages[page]];switchPage(to);}}))]);};
-const shortcutMap={'Clear Waypoints':'Alt+Shift+R',Save:'Ctrl+S','Save as...':'Ctrl+Shift+S','Print...':'Ctrl+P',Undo:'Ctrl+Z',Redo:'Ctrl+Y',Cut:'Ctrl+X',Copy:'Ctrl+C',Paste:'Ctrl+V',Duplicate:'Ctrl+D','Edit Data':'Ctrl+M','Edit Style':'Ctrl+E','Select All':'Ctrl+A','Lock/Unlock':'Ctrl+L',Group:'Ctrl+G',Ungroup:'Ctrl+Shift+G'};
-$('shortcuts').onclick=()=>dialog(editorText('Keyboard Shortcuts'),Object.entries(shortcutMap).map(([k,v])=>make('p',k+' · '+v)));
+const shortcutGroups=[
+ ['File',[
+  ['Save','Ctrl+S'],['Save as...','Ctrl+Shift+S'],['Print...','Ctrl+P']
+ ]],
+ ['Edit',[
+  ['Undo','Ctrl+Z'],['Redo','Ctrl+Y','Ctrl+Shift+Z'],['Cut','Ctrl+X'],['Copy','Ctrl+C'],['Paste','Ctrl+V'],
+  ['Duplicate','Ctrl+D'],['Delete','Delete'],['Select All','Ctrl+A'],['Lock/Unlock','Ctrl+L'],
+  ['Edit Data','Ctrl+M'],['Edit Style','Ctrl+E']
+ ]],
+ ['Arrange',[
+  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R']
+ ]]
+];
+const shortcutMap=Object.fromEntries(shortcutGroups.flatMap(([,commands])=>commands.map(([command,primary])=>[command,primary])));
+const keyboardCommands=new Map(shortcutGroups.flatMap(([,commands])=>commands.flatMap(([command,...keys])=>keys.map(key=>[key.toLowerCase(),command]))));
+function shortcutLabel(chord){
+ return /Mac|iPhone|iPad/.test(navigator.platform)?chord.replace('Ctrl+','⌘+').replace('Alt+','⌥+'):chord;
+}
+function openKeyboardShortcuts(){
+ const sections=shortcutGroups.map(([title,commands])=>{
+  const section=make('section'),table=make('table'),caption=make('caption',editorText(title)),body=make('tbody');
+  for(const [command,...keys] of commands){
+   const row=make('tr'),heading=make('th',editorText(command)),value=make('td');
+   heading.scope='row';
+   keys.forEach((key,index)=>{if(index)value.append(' / ');value.append(make('kbd',shortcutLabel(key)));});
+   row.append(heading,value);body.append(row);
+  }
+  table.append(caption,body);section.append(table);return section;
+ });
+ const canvasKeys=make('ul');canvasKeys.lang='en';
+ canvasKeys.append(...[
+  'F2 edits the label of the focused shape.',
+  'Arrow keys move a focused unlocked shape by one unit. Hold Shift to move by ten.',
+  'Hold Space and drag on the canvas to pan.'
+ ].map(text=>make('li',text)));
+ dialog(editorText('Keyboard Shortcuts'),[...sections,canvasKeys]);
+}
+$('shortcuts').onclick=openKeyboardShortcuts;
 $('title').oninput=()=>$('save').hidden=false;
 $('save').onclick=()=>openSave();
 window.addEventListener('beforeunload',event=>{
@@ -19981,7 +20017,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(item==='Copy on Connect')b.setAttribute('aria-pressed',String(copyOnConnectEnabled()));
  if(item==='Collapse/Expand')b.setAttribute('aria-pressed',String(foldingEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
- if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
+ if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutLabel(shortcutMap[item]));return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
 for(const [index,[name,list]] of Object.entries(catalog.menus).entries()){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.id='editor-menu-'+index;trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
 document.addEventListener('click',e=>{if(!e.target.closest('#menus,.popup'))closePopup();});
@@ -20091,10 +20127,10 @@ document.addEventListener('keyup',event=>{if(event.code==='Space')releaseSpacePa
 window.addEventListener('blur',releaseSpacePan);
 new ResizeObserver(updateViewport).observe(canvas);
 document.addEventListener('keydown',e=>{
- if(e.target.matches('input,textarea,select,[contenteditable]')||$('dialog').open)return;
- const mod=e.ctrlKey||e.metaKey;
+ if(e.defaultPrevented||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||$('dialog').open)return;
  const key=e.key.toLowerCase();
- const command=e.altKey&&e.shiftKey&&!mod&&key==='r'?'Clear Waypoints':key==='delete'?'Delete':mod?({z:e.shiftKey?'Redo':'Undo',y:'Redo',d:'Duplicate',x:'Cut',c:'Copy',v:'Paste',a:'Select All',g:e.shiftKey?'Ungroup':'Group',l:'Lock/Unlock',e:'Edit Style',m:'Edit Data',p:'Print...',s:e.shiftKey?'Save as...':'Save'})[key]:null;
+ const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
+ const command=keyboardCommands.get(chord);
  if(command){e.preventDefault();actions[command]();}
 });
 renderLibraries();renderPages();render();consumeSharedDiagram();
