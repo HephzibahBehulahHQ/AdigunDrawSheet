@@ -42,7 +42,8 @@ function updateNavigation() {
   const [name, launch, returnLabel, directLabel] = navigationLabels[locale];
   document.documentElement.lang = locale;
   studio.setAttribute('aria-label', name);
-  document.querySelector('#studio-nav-label').textContent = name;
+  const nativeNavigationLabel = document.querySelector('#studio-nav-label');
+  if (nativeNavigationLabel) nativeNavigationLabel.textContent = name;
   document.querySelector('#studio-launch-label').textContent = launch;
   document.querySelector('#back').textContent = returnLabel;
   direct.textContent = directLabel;
@@ -89,20 +90,25 @@ function route() {
   const match = /^#studio(?:\/(architecture|workflow))?$/.exec(location.hash);
   const nextHash = match ? location.hash : '';
   if (nextHash === displayedHash) return true;
-  if (activeFrame?.contentDocument?.querySelector('#save:not([hidden])') &&
-      !window.confirm('Leave this diagram and discard unsaved changes? Use Save to keep a copy.')) {
+  const key = match?.[1];
+  const replaceFrame = Boolean(match && activeFrame && key && activeFrame.dataset.preset !== key);
+  if (replaceFrame && activeFrame.contentDocument?.querySelector('#save:not([hidden])') &&
+      !window.confirm('Replace this diagram and discard unsaved changes? Use Save to keep a copy.')) {
     history.replaceState(null, '', location.pathname + location.search + displayedHash);
     return false;
   }
-  activeFrame?.remove();
-  activeFrame = null;
+  if (replaceFrame) {
+    activeFrame.remove();
+    activeFrame = null;
+  }
   overview.hidden = Boolean(match);
   studio.hidden = !match;
   document.body.classList.toggle('studio-open', Boolean(match));
   displayedHash = match ? '#studio' : '';
   if (!match) return true;
-  const key = match[1];
   if (key) history.replaceState(null, '', location.pathname + location.search + displayedHash);
+  // Returning from the landing page resumes the same native diagram and undo stack.
+  if (activeFrame) return true;
   const frame = document.createElement('iframe');
   frame.allowFullscreen = true;
   frame.dataset.preset=Object.hasOwn(presets,key)?key:'blank';
