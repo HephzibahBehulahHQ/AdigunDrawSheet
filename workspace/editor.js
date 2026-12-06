@@ -19791,21 +19791,61 @@ function outline(){
  update();dialog(editorText('Outline'),[mini,controls]);
 }
 function commandSearch(){
- const input=make('input');input.type='search';input.placeholder='Search commands';input.setAttribute('aria-label','Search commands');
+ const input=make('input');input.type='search';input.placeholder=editorText('Search commands');input.setAttribute('aria-label',input.placeholder);
  const results=make('div');results.className='command-results';
- const names=new Set();
- function collect(entries){for(const entry of entries)if(Array.isArray(entry))collect(entry.slice(1));else names.add(entry);}
- Object.values(catalog.menus).forEach(collect);
+ const status=make('p');status.setAttribute('role','status');
+ const commands=[];
+ function collect(items,group,parent=''){
+  for(const item of items){
+   if(Array.isArray(item)){
+    if(item.length===1&&actions[item[0]])collect(item,group,parent);
+    else collect(item.slice(1),group,item[0]);
+    continue;
+   }
+   const run=menuCommand(item,parent);
+   if(!run)continue;
+   const path=parent?parent+' / '+item:item;
+   const label=parent?editorText(parent)+' / '+editorText(item):editorText(item);
+   commands.push({item,parent,path,label,group,run});
+  }
+ }
+ for(const [group,items] of Object.entries(catalog.menus))collect(items,group);
+ const normalize=value=>value.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase();
  function update(){
-  const query=input.value.trim().toLowerCase();
-  results.replaceChildren(...[...names].filter(name=>name.toLowerCase().includes(query)).map(name=>{
-   const run=actions[name];const item=button(name,run?()=>{$('dialog').close();run();}:null);item.disabled=!run;return item;
+  const query=normalize(input.value.trim());
+  const matches=commands.filter(({path,label,group})=>
+   normalize(group+' '+path).includes(query)||normalize(editorText(group)+' '+label).includes(query));
+  results.replaceChildren(...matches.map(({item,parent,label,run})=>{
+   const result=button(label,()=>{
+    if(!menuCommandAvailable(item,parent))return;
+    $('dialog').close();run();
+   });
+   result.disabled=!menuCommandAvailable(item,parent);
+   return result;
   }));
+  const emptyMessage={de:'Keine passenden Befehle.',yo:'Kò sí àṣẹ tó bá ìwádìí mu.',pcm:'No command match.'};
+  status.textContent=matches.length?'':(emptyMessage[$('locale').value]??'No matching commands.');
  }
  input.oninput=update;
- input.onkeydown=e=>{if(e.key==='ArrowDown'){e.preventDefault();results.querySelector('button:not(:disabled)')?.focus();}};
- update();dialog(editorText('Search'),[input,results]);input.focus();
+ function available(){return [...results.querySelectorAll('button:not(:disabled)')];}
+ input.onkeydown=event=>{
+  if(event.isComposing||!['ArrowDown','ArrowUp','Enter'].includes(event.key))return;
+  event.preventDefault();
+  const items=available();
+  if(event.key==='Enter'){items[0]?.click();return;}
+  items.at(event.key==='ArrowUp'?-1:0)?.focus();
+ };
+ results.onkeydown=event=>{
+  if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+  const items=available(),index=items.indexOf(event.target);
+  if(index<0)return;
+  event.preventDefault();
+  const target={ArrowDown:items[index+1],ArrowUp:items[index-1],Home:items[0],End:items.at(-1)}[event.key];
+  (target??input).focus();
+ };
+ update();dialog(editorText('Search'),[input,results,status]);input.focus();
 }
+
 const scratch=[];
 function scratchpad(){
  const active=pages[page].nodes[selected];
@@ -19847,9 +19887,11 @@ actions['Collapse/Expand']=toggleFolding;
 actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
-function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
- parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
+ parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
+function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
  if(parent==='Language')b.setAttribute('aria-pressed',String(item===$('locale').selectedOptions[0]?.textContent));
  if(parent==='Theme')b.setAttribute('aria-pressed',String(item===workspaceTheme));
  if(parent==='Appearance')b.setAttribute('aria-pressed',String(item===$('appearance').value));
