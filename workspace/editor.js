@@ -14518,6 +14518,35 @@ function editIos6Selection(node,template){
   checkpoint();node.data=[...updated];$('dialog').close();render();
  })]);
 }
+function usesAutomaticLabelSize(node){
+ return node.kind==='Autosize Text'||node.kind==='Text'||Boolean(sapTextElements.get(node.kind)?.autosize);
+}
+function measuredLabelSize(node){
+ const text=node.text??{},size=text.Size??12;
+ const lines=node.name.split('\n'),measure=make('canvas').getContext('2d');
+ const font=!text.Font||text.Font==='System'?'system-ui':text.Font;
+ measure.font=(text.Italic?'italic ':'')+(text.Bold?'bold ':'')+size+'px '+font;
+ const maximum=lines.reduce((width,line)=>Math.max(width,measure.measureText(line).width),0);
+ return {
+  width:Math.max(24,Math.ceil(maximum+16+(text.Left??0)+(text.Right??0))),
+  height:Math.max(30,Math.ceil(lines.length*size*1.18+12+(text.Top??0)+(text.Bottom??0)))
+ };
+}
+function supportsMeasuredLabelSize(node){
+ return usesAutomaticLabelSize(node)||general.includes(node.kind)&&!node.image&&!node.table&&!containerKinds.has(node.kind)&&
+  !editableFreeConnectors.has(node.kind)&&!['Textbox','Waypoint'].includes(node.kind);
+}
+function canAutosizeLabel(node){
+ return !connectionItemLocked(node,pages[page])&&node.hideLabel!==true&&Boolean(node.name.trim())&&supportsMeasuredLabelSize(node);
+}
+function autosizeSelection(){
+ const changes=selectedShapes().filter(canAutosizeLabel).map(node=>({node,size:measuredLabelSize(node)}))
+  .filter(({node,size})=>node.width!==size.width||node.height!==size.height);
+ if(!changes.length)return;
+ checkpoint();
+ for(const {node,size} of changes)Object.assign(node,size);
+ render();
+}
 function editLabel(index){
  const node=pages[page].nodes[index];if(!node)return;
  if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlRequirementDiagram||node.kind===sysmlRequirement||node.kind===sysmlRequirementTestCase||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlDetailedState||node.kind===sysmlStateMachine||node.kind===sysmlSubmachine||node.kind===sysmlUseCaseExtensions||node.kind===sysmlUseCaseActorBox||node.kind===sysmlAllocatedStereotype||node.kind===sysmlAllocationBlock||node.kind===sysmlAllocationComment||sysmlStereotypeNoteKinds.includes(node.kind)||node.kind===sysmlStereotypePanel||node.kind===sysmlStereotypeCompact||umlComponentTemplates.has(node.kind)||node.kind===umlInterface||node.kind===umlInterface2||node.kind===umlObjectAttributes||node.kind===umlEntity||umlCompactClasses.has(node.kind)||node.kind===valueStreamOrders||node.kind===valueStreamTimeline||valueStreamKanbanCards.has(node.kind)||node.kind===valueStreamFifoLane||node.kind===valueStreamDataBox||node.kind===valueStreamCustomer||valueStreamProcesses.has(node.kind)||node.kind===sysmlAllocationIbd||node.kind===sysmlAllocationIbdPart||node.kind===sysmlAllocationPartition||node.kind===sysmlAllocationPartitionAction||node.kind===sysmlAllocationActivity||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
@@ -14555,13 +14584,7 @@ function editLabel(index){
  const apply=()=>{
   if(input.value!==node.name){
    checkpoint();node.name=input.value;
-   if(node.kind==='Autosize Text'||node.kind==='Text'||sapTextElements.get(node.kind)?.autosize){
-    const lines=node.name.split('\n'),size=node.text?.Size??12;
-    const context=make('canvas').getContext('2d');
-    context.font=(node.text?.Bold?'bold ':'')+size+'px '+(node.text?.Font==='System'||!node.text?.Font?'system-ui':node.text.Font);
-    node.width=Math.max(24,Math.ceil(Math.max(...lines.map(line=>context.measureText(line).width)))+16);
-    node.height=Math.max(30,Math.ceil(lines.length*size*1.18)+12);
-   }
+   if(usesAutomaticLabelSize(node))Object.assign(node,measuredLabelSize(node));
    render();renderLibraries();
   }
   $('dialog').close();drawing.querySelectorAll('.node')[index]?.focus();
@@ -15793,7 +15816,10 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  }
  if(active&&tab==='Arrange'){
   panel.append(button('Edit Geometry',editShapeGeometry));
-  for(const name of ['To Front','To Back','Bring Forward','Send Backward','Autosize'])panel.append(button(name,actions[name]));
+  for(const name of ['To Front','To Back','Bring Forward','Send Backward'])panel.append(button(name,actions[name]));
+  const autosize=button('Autosize',actions.Autosize);
+  autosize.disabled=!selectedShapes().some(canAutosizeLabel);
+  panel.append(autosize);
   for(const name of ['Group','Ungroup']){
    const control=button(groupControlLabel(name),()=>{
     actions[name]();
@@ -17113,7 +17139,7 @@ Object.assign(actions,{
  'Bring Forward':()=>reorderSelection(selected+1),'Send Backward':()=>reorderSelection(selected-1),
  'Flip Horizontal':()=>editSelection(n=>n.flipX=!n.flipX),'Flip Vertical':()=>editSelection(n=>n.flipY=!n.flipY),
  'Rotate 90°':()=>editSelection(n=>n.angle=((n.angle??0)+90)%360),
- Autosize:()=>editSelection(n=>{n.width=Math.max(96,n.name.length*9+28);n.height=64;})
+ Autosize:autosizeSelection
 });
 for(const name of toggles)actions[name]=()=>toggle(name);
 for(const name of general)actions[name]=()=>insert(name);
