@@ -18368,7 +18368,7 @@ function distributeSelection(axis){
 for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
 actions['Distribute / Horizontal']=()=>distributeSelection('x');
 actions['Distribute / Vertical']=()=>distributeSelection('y');
-const layoutChoices=['Horizontal Flow','Vertical Flow','Circle'];
+const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Radial Tree','Circle'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
  const incoming=new Map(nodes.map(node=>[node,0]));
@@ -18443,7 +18443,69 @@ function flowGraph(count,links){
  }
  return {ranks:component.map(index=>rank[index]),groups};
 }
-function flowLayout(kind){
+function treeLayoutPositions(kind,units,links,groups,preferredRoot,dx,dy){
+ const outgoing=units.map(()=>[]),incoming=units.map(()=>[]);
+ for(const [from,to] of links){outgoing[from].push(to);incoming[to].push(from);}
+ const positions=new Map(),placed=new Set();
+ const radial=kind==='Radial Tree';
+ let offset=0;
+ for(const group of groups){
+  const roots=group.includes(preferredRoot)?[preferredRoot,...group]:[...group.filter(index=>!incoming[index].length),...group];
+  for(const root of roots){
+   if(placed.has(root))continue;
+   const traversal=[root],children=new Map(),depth=new Map([[root,0]]);
+   placed.add(root);
+   for(const node of traversal){
+    const neighbors=root===preferredRoot?[...outgoing[node],...incoming[node]]:outgoing[node];
+    const branch=[];
+    for(const next of neighbors){
+     if(placed.has(next))continue;
+     placed.add(next);traversal.push(next);branch.push(next);depth.set(next,depth.get(node)+1);
+    }
+    children.set(node,branch);
+   }
+   const ordered=[],stack=[root];
+   while(stack.length){
+    const node=stack.pop();ordered.push(node);
+    const branch=children.get(node);
+    for(let i=branch.length-1;i>=0;i--)stack.push(branch[i]);
+   }
+   const local=new Map();
+   if(radial){
+    const levels=new Map();
+    for(const node of ordered){
+     const level=depth.get(node);
+     if(!levels.has(level))levels.set(level,[]);
+     levels.get(level).push(node);
+    }
+    const separation=Math.hypot(dx,dy);
+    let radius=0;
+    for(const [level,nodes] of [...levels].sort(([a],[b])=>a-b)){
+     if(level)radius=Math.max(radius+separation,nodes.length>1?separation/(2*Math.sin(Math.PI/nodes.length)):0);
+     nodes.forEach((node,index)=>{
+      const angle=-Math.PI/2+index*2*Math.PI/nodes.length;
+      local.set(node,[Math.cos(angle)*radius-units[node].width/2,Math.sin(angle)*radius-units[node].height/2]);
+     });
+    }
+   }else{
+    const centers=new Map();
+    let leaf=0;
+    for(const node of ordered)if(!children.get(node).length)centers.set(node,leaf++*dx);
+    for(let index=ordered.length-1;index>=0;index--){
+     const node=ordered[index],branch=children.get(node);
+     if(branch.length)centers.set(node,(centers.get(branch[0])+centers.get(branch.at(-1)))/2);
+     local.set(node,[centers.get(node)-units[node].width/2,depth.get(node)*dy]);
+    }
+   }
+   const left=Math.min(...[...local.values()].map(([x])=>x)),top=Math.min(...[...local.values()].map(([,y])=>y));
+   const right=Math.max(...[...local].map(([node,[x]])=>x+units[node].width));
+   for(const [node,[x,y]] of local)positions.set(node,[offset+x-left,y-top]);
+   offset+=right-left+55;
+  }
+ }
+ return positions;
+}
+function scopedLayout(kind){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
  if(selectedContainer&&connectionItemLocked(selectedContainer,current))return;
@@ -18475,8 +18537,25 @@ function flowLayout(kind){
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
+ const tree=kind==='Tree'||kind==='Radial Tree';
+ if(tree){
+  const selectedRoot=selectedNodes.length===1&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
+  const placed=treeLayoutPositions(kind,units,links,groups,selectedRoot,dx,dy);
+  const blocked=[];
+  // Move the tree as a whole past fixed obstacles to keep descendants aligned.
+  for(const [index,[x,y]] of placed){
+   const unit=units[index];
+   for(const bound of fixed){
+    if(top+y>=bound.bottom+12||top+y+unit.height+12<=bound.y)continue;
+    blocked.push([bound.x-left-x-unit.width-12,bound.right-left-x+12]);
+   }
+  }
+  let shift=0;
+  for(const [start,end] of blocked.sort(([a],[b])=>a-b))if(start<shift&&shift<end)shift=end;
+  for(const [index,[x,y]] of placed)positions.set(index,[left+x+shift-units[index].x,top+y-units[index].y]);
+ }
  let crossOffset=0;
- for(const group of groups){
+ for(const group of tree?[]:groups){
   let span=0;
   const lanes=new Map();
   for(const index of group){
@@ -18508,7 +18587,7 @@ function flowLayout(kind){
  render();
 }
 function applyLayout(kind){
- if(kind==='Horizontal Flow'||kind==='Vertical Flow'){flowLayout(kind);return;}
+ if(['Horizontal Flow','Vertical Flow','Tree','Radial Tree'].includes(kind)){scopedLayout(kind);return;}
  const current=pages[page],nodes=current.nodes.filter(node=>!node.locked&&shapeVisible(node,current));
  if(nodes.length<2)return;
  const dx=Math.max(...nodes.map(node=>node.width??160))+55,dy=Math.max(...nodes.map(node=>node.height??64))+50;
