@@ -17922,28 +17922,58 @@ function freehandOptions(){
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
  dialog('Freehand',[color,width,opacity,erase,status,start,stop]);
 }
-function parseDiagramText(value){
- const lines=value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
+const textDiagramModes={
+ 'Step chain':{direction:'TB',hint:'Enter one step per line or chain steps with ->.'},
+ 'Horizontal Flow':{direction:'LR',hint:'Enter source -> target or source -> label -> target, one connection per line.'},
+ 'Vertical Flow':{direction:'TB',hint:'Enter source -> target or source -> label -> target, one connection per line.'},
+ 'Horizontal Tree':{direction:'LR',hint:'Enter one shape per line. Indent a line under its parent.'},
+ 'Vertical Tree':{direction:'TB',hint:'Enter one shape per line. Indent a line under its parent.'}
+};
+function parseDiagramText(value,mode='Step chain'){
+ const lines=value.replace(/\r\n?/g,'\n').split('\n').map((raw,index)=>({raw,line:raw.trim(),index}))
+  .filter(({line})=>line);
  if(!lines.length)throw new Error('Enter at least one shape label.');
- const labels=[],indices=new Map(),links=[],seen=new Set();
- const hasArrows=lines.some(line=>line.includes('->'));
- for(const [lineIndex,line] of lines.entries()){
-  const fields=hasArrows?line.split('->').map(label=>label.trim()):[line];
-  if(fields.some(label=>!label||label.length>120))throw new Error('Check the labels on line '+(lineIndex+1)+'.');
-  const chain=fields.map(label=>{
-   if(hasArrows&&indices.has(label))return indices.get(label);
-   const index=labels.push(label)-1;indices.set(label,index);return index;
-  });
-  if(!hasArrows&&lineIndex)links.push([lineIndex-1,lineIndex]);
-  for(let i=1;i<chain.length;i++){
-   const from=chain[i-1],to=chain[i],key=from+':'+to;
-   if(from!==to&&!seen.has(key)){links.push([from,to]);seen.add(key);}
-  }
-  if(labels.length>100||links.length>300)throw new Error('Use up to 100 shapes and 300 connections.');
+ const labels=[],links=[],indices=new Map(),seen=new Set(),ancestors=[];
+ const sequence=mode==='Step chain',tree=mode.endsWith('Tree'),hasArrows=lines.some(({line})=>line.includes('->'));
+ const sharedLabels=!tree&&(!sequence||hasArrows);
+ const node=label=>{
+  if(sharedLabels&&indices.has(label))return indices.get(label);
+  const index=labels.push(label==='""'?'':label)-1;
+  if(sharedLabels)indices.set(label,index);
+  return index;
+ };
+ function link(from,to,label){
+  const key=JSON.stringify([from,to,label??'']);
+  if(from!==to&&!seen.has(key)){links.push([from,to,label]);seen.add(key);}
  }
- return {labels,links};
+ let previous;
+ for(const {raw,line,index} of lines){
+  const fail=message=>{throw new Error('Line '+(index+1)+': '+message);};
+  if(tree){
+   const indent=raw.match(/^\s*/)[0].replace(/\t/g,'    ').length;
+   if(line.length>120)fail('Use labels with up to 120 characters.');
+   if(!ancestors.length&&indent)fail('Start the tree with an unindented root.');
+   while(ancestors.length&&ancestors.at(-1).indent>=indent)ancestors.pop();
+   const child=node(line);
+   if(ancestors.length)link(ancestors.at(-1).node,child);
+   ancestors.push({indent,node:child});
+  }else{
+   const fields=line.split('->').map(label=>label.trim());
+   if(fields.some(label=>!label||label.length>120))fail('Use labels with 1 to 120 characters.');
+   if(!sequence&&fields.length>3)fail('Use source -> target or source -> label -> target.');
+   if(!sequence&&fields.length===3){
+    link(node(fields[0]),node(fields[2]),fields[1]);
+   }else{
+    const chain=fields.map(node);
+    if(sequence&&!hasArrows&&previous!==undefined)link(previous,chain[0]);
+    for(let i=1;i<chain.length;i++)link(chain[i-1],chain[i]);
+    previous=chain.at(-1);
+   }
+  }
+  if(labels.length>100||links.length>300)fail('Use up to 100 shapes and 300 connections.');
+ }
+ return {labels,links,direction:textDiagramModes[mode].direction};
 }
-function insertDiagramText(value){insertParsedDiagram(parseDiagramText(value));}
 function insertParsedDiagram({labels,links,kinds,direction,metadata}){
  const current=pages[page];
  if(direction&&activeLayerLocked())throw new Error('Unlock the active layer before inserting a diagram.');
@@ -18158,13 +18188,23 @@ function sqlSchemaDialog(){
  input.focus();
 }
 function fromTextDialog(){
- const text=make('textarea');text.setAttribute('aria-label','Diagram text');text.rows=7;text.maxLength=18000;text.placeholder='Start -> Review -> Finish';
+ if(activeLayerLocked())return;
+ const mode=property('Type',Object.keys(textDiagramModes)),hint=make('p');
+ const text=make('textarea');text.setAttribute('aria-label','Diagram text');text.rows=7;text.maxLength=18000;
+ text.placeholder='Start -> Review -> Finish';
  const status=make('p');status.setAttribute('role','status');
+ const refresh=()=>{
+  const selectedMode=mode.lastChild.value;
+  hint.textContent=textDiagramModes[selectedMode].hint;
+  text.placeholder=selectedMode.endsWith('Tree')?'Root\n  Child\n    Grandchild':selectedMode==='Step chain'?'Start -> Review -> Finish':'Start -> approved -> Finish';
+  status.textContent='';
+ };
+ mode.lastChild.onchange=refresh;refresh();
  const insertButton=button('Insert',()=>{
-  try{insertDiagramText(text.value);$('dialog').close();}
-  catch(error){status.textContent=error.message;}
+  try{insertParsedDiagram(parseDiagramText(text.value,mode.lastChild.value));$('dialog').close();}
+  catch(error){status.textContent=error.message;text.focus();}
  });
- dialog('From Text',[make('p','Enter one step per line or connect labels with ->.'),text,status,insertButton]);text.focus();
+ dialog('From Text',[mode,hint,text,status,insertButton]);text.focus();
 }
 function parseCsvRecords(source,{maxColumns=8,maxRows=8,lineOffset=0}={}){
  const text=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
@@ -18569,7 +18609,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV'].includes(item)&&activeLayerLocked()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
