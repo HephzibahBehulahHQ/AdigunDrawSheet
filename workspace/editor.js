@@ -16079,34 +16079,63 @@ function mockupButtonBarButtons(node){
 function layoutMockupButtonBar(node,buttons){
  if(!buttons.length)return;
  const width=node.width/buttons.length;
- buttons.forEach((child,index)=>Object.assign(child,{x:node.x+index*width,y:node.y,width,height:node.height}));
+ buttons.forEach((child,index)=>{
+  if(!connectionItemLocked(child,pages[page]))Object.assign(child,{x:node.x+index*width,y:node.y,width,height:node.height});
+ });
+}
+function translateShapeRoutes(current,moving,dx,dy){
+ const ids=new Set([...moving].map(node=>node.nodeId).filter(Boolean));
+ const translate=points=>points.map(([x,y])=>[x+dx,y+dy]);
+ for(const edge of current.edges??[]){
+  if(!ids.has(edge.from)||!ids.has(edge.to)||connectionItemLocked(edge,current))continue;
+  if(edge.waypoints)edge.waypoints=translate(edge.waypoints);
+  if(edge.sequencePoints)edge.sequencePoints=translate(edge.sequencePoints);
+  if(Number.isFinite(edge.sequenceY))edge.sequenceY+=dy;
+ }
 }
 function editShapeGeometry(){
- const node=pages[page].nodes[selected];if(!node)return;
+ const current=pages[page],node=current.nodes[selected];
+ if(!node||connectionItemLocked(node,current))return;
+ const buttons=mockupButtonBarButtons(node);
  const fields=[
   ['x','X',node.x],['y','Y',node.y],['width','Width',node.width??160],
   ['height','Height',node.height??64],['angle','Angle',node.angle??0]
  ].map(([key,label,value])=>{
-  const row=property(label,value),input=row.lastChild;
-  input.required=true;input.step='any';input.disabled=Boolean(node.locked);
-  input.min=key==='width'?12*Math.max(1,mockupButtonBarButtons(node).length):key==='height'?12:-1000000;
-  input.max=1000000;
+  const row=property(editorText(label),value),input=row.lastChild;
+  const min=key==='width'?12*Math.max(1,buttons.length):key==='height'?minimumChoreographyHeight(node.kind):-1000000;
+  Object.assign(input,{required:true,step:'any',min:Math.min(min,value),max:Math.max(1000000,value)});
   return {key,row,input,value};
  });
  const apply=button(editorText('Apply'),()=>{
-  if(node.locked||fields.some(({input})=>!input.reportValidity()))return;
-  const changes=fields.filter(({input,value})=>input.valueAsNumber!==value);
-  if(changes.length){
+  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current))return;
+  if(fields.some(({input})=>!input.reportValidity()))return;
+  const next=Object.fromEntries(fields.filter(({input,value})=>input.valueAsNumber!==value)
+   .map(({key,input})=>[key,input.valueAsNumber]));
+  if(node.aspectLocked){
+   if(next.width!==undefined&&next.height===undefined)next.height=(node.height??64)*next.width/(node.width??160);
+   if(next.height!==undefined&&next.width===undefined)next.width=(node.width??160)*next.height/(node.height??64);
+  }
+  const invalid=fields.find(({key,input})=>next[key]!==undefined&&(!Number.isFinite(next[key])||next[key]<Number(input.min)||next[key]>Number(input.max)));
+  if(invalid){invalid.input.value=next[invalid.key];invalid.input.reportValidity();return;}
+  if(Object.keys(next).length){
    checkpoint();
-   for(const {key,input} of changes)node[key]=input.valueAsNumber;
-   layoutMockupButtonBar(node,mockupButtonBarButtons(node));
+   const dx=(next.x??node.x)-node.x,dy=(next.y??node.y)-node.y;
+   if(dx||dy){
+    const moving=movingShapes(node).filter(member=>!connectionItemLocked(member,current));
+    for(const member of moving){member.x+=dx;member.y+=dy;}
+    translateShapeRoutes(current,moving,dx,dy);
+   }
+   const resize=next.width!==undefined||next.height!==undefined;
+   const groupResize=resize?captureGroupResize(node,current):null;
+   Object.assign(node,next);
+   if(resize)layoutMockupButtonBar(node,buttons);
+   applyGroupResize(groupResize);
    render();
   }
   $('dialog').close();
  });
- apply.disabled=Boolean(node.locked);
  dialog(editorText('Edit Geometry'),[...fields.map(({row})=>row),apply]);
- if(!node.locked){fields[0].input.focus();fields[0].input.select();}
+ fields[0].input.focus();fields[0].input.select();
 }
 function activeLayerLocked(){
  const current=pages[page];
@@ -16303,12 +16332,7 @@ function applyArrangeValue(label,field){
   const moving=new Set(nodes.flatMap(movingShapes).filter(node=>!connectionItemLocked(node,current)));
   checkpoint();
   for(const node of moving)node[key]+=delta;
-  const ids=new Set([...moving].map(node=>node.nodeId).filter(Boolean));
-  for(const edge of current.edges??[]){
-   if(!ids.has(edge.from)||!ids.has(edge.to))continue;
-   if(edge.sequencePoints)edge.sequencePoints=edge.sequencePoints.map(([x,y])=>key==='x'?[x+delta,y]:[x,y+delta]);
-   if(key==='y'&&Number.isFinite(edge.sequenceY))edge.sequenceY+=delta;
-  }
+  translateShapeRoutes(current,moving,key==='x'?delta:0,key==='y'?delta:0);
  }else{
   const size=key==='width'||key==='height';
   if(nodes.every(node=>arrangeValue(node,label)===next))return;
@@ -16872,7 +16896,9 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
   panel.append(controls);
  }
  if(active&&tab==='Arrange'){
-  panel.append(button(editorText('Edit Geometry'),editShapeGeometry));
+  const geometry=button(editorText('Edit Geometry'),editShapeGeometry);
+  geometry.disabled=connectionItemLocked(active,pages[page]);
+  panel.append(geometry);
   for(const name of stackingCommands){
    const control=button(name,actions[name]);control.disabled=!stackingTarget(name);panel.append(control);
   }
