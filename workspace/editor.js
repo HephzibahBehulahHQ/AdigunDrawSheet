@@ -17492,6 +17492,182 @@ function newDiagram(){
  });
  dialog(editorText('New...'), [name,create]);name.lastChild.focus();name.lastChild.select();
 }
+const xmlShapeStyles=new Map([
+ ['Rectangle',''],['Rounded Rectangle','rounded=1'],['Text','text'],['Ellipse','ellipse'],['Circle','ellipse'],
+ ['Diamond','rhombus'],['Triangle','triangle'],['Hexagon','hexagon'],['Cylinder','shape=cylinder3'],
+ ['Vertical Container','swimlane'],['Horizontal Container','swimlane;horizontal=0']
+]);
+function makePageSource(state){
+ const source=state.pages[state.page],doc=document.implementation.createDocument(null,'mxGraphModel');
+ const model=doc.documentElement;
+ const append=(parent,name,attrs={})=>{
+  const element=doc.createElement(name);
+  for(const [key,value] of Object.entries(attrs))if(value!==undefined)element.setAttribute(key,value);
+  parent.append(element);return element;
+ };
+ const {nodes,edges=[],...settings}=source;
+ model.setAttribute('drawSheetPage',JSON.stringify(settings));
+ const root=append(model,'root');
+ append(root,'mxCell',{id:'0'});
+ const layers=diagramLayers(source);
+ for(const [index,layer] of layers.entries())append(root,'mxCell',{id:index===0?'1':layer.id,parent:'0',value:layer.name,visible:layer.visible?'1':'0',drawSheetLayer:layer.id});
+ const ids=new Map(nodes.map((node,index)=>[node,node.nodeId??'new-shape-'+index]));
+ const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
+ for(const node of nodes){
+  const container=byId.get(node.containerId);
+  const layer=layers.find(layer=>layer.id===(node.layerId??'background'));
+  const {name,x,y,width,height,nodeId,...data}=node;
+  const style=[xmlShapeStyles.get(node.kind),node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
+   node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:''].filter(Boolean).join(';');
+  const cell=append(root,'mxCell',{id:ids.get(node),value:name,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
+  append(cell,'mxGeometry',{as:'geometry',x:x-(container?.x??0),y:y-(container?.y??0),width:width??160,height:height??64});
+ }
+ for(const [index,edge] of edges.entries()){
+  const {from,to,freeTarget,...data}=edge;
+  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'',edge.type==='Line'?'endArrow=none':'endArrow=classic',edge.type==='Bidirectional Arrow'?'startArrow=classic':''].filter(Boolean).join(';');
+  const cell=append(root,'mxCell',{id:'edge-'+index,edge:'1',parent:'1',source:from??undefined,target:to??undefined,style,drawSheetEdge:JSON.stringify(data)});
+  const geometry=append(cell,'mxGeometry',{as:'geometry',relative:'1'});
+  if(freeTarget)append(geometry,'mxPoint',{as:'targetPoint',x:freeTarget[0],y:freeTarget[1]});
+  if(edge.waypoints?.length){
+   const points=append(geometry,'Array',{as:'points'});
+   for(const [x,y] of edge.waypoints)append(points,'mxPoint',{x,y});
+  }
+ }
+ const serializer=new XMLSerializer();
+ return serializer.serializeToString(doc).replaceAll('><mxCell','>\n    <mxCell')
+  .replace('><root>','>\n  <root>').replace('></root>','>\n  </root>').replace('></mxGraphModel>','>\n</mxGraphModel>');
+}
+function readPageSource(source,name){
+ if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error('XML document types and entities are not supported.');
+ const doc=new DOMParser().parseFromString(source,'application/xml'),model=doc.documentElement;
+ if(doc.querySelector('parsererror')||model.tagName!=='mxGraphModel'||model.children.length!==1||model.firstElementChild.tagName!=='root')
+  throw Error('Enter one valid mxGraphModel with a root element.');
+ const cells=new Map();
+ for(const wrapper of model.firstElementChild.children){
+  const wrapped=wrapper.tagName==='object'||wrapper.tagName==='UserObject';
+  const cell=wrapped&&wrapper.children.length===1?wrapper.firstElementChild:wrapper;
+  if(cell.tagName!=='mxCell')throw Error('Unsupported XML element: '+wrapper.tagName+'.');
+  const id=wrapped?wrapper.getAttribute('id')??cell.getAttribute('id'):cell.getAttribute('id');
+  if(!id||cells.has(id))throw Error('XML cells must have unique identifiers.');
+  cells.set(id,{cell,value:wrapped?wrapper.getAttribute('label')??cell.getAttribute('value'):cell.getAttribute('value')});
+ }
+ const decode=(cell,name)=>{
+  const raw=cell.getAttribute(name);
+  if(raw===null)return null;
+  let value;
+  try{value=JSON.parse(raw);}catch{throw Error('Invalid '+name+' data.');}
+  if(!value||typeof value!=='object'||Array.isArray(value))throw Error('Invalid '+name+' data.');
+  return value;
+ };
+ const styleOf=cell=>new Map((cell.getAttribute('style')??'').split(';').filter(Boolean).map(token=>{
+  const index=token.indexOf('=');return index<0?[token,'1']:[token.slice(0,index),token.slice(index+1)];
+ }));
+ const number=(element,key,fallback)=>{
+  const value=element?.getAttribute(key);const result=value===null||value===undefined?fallback:Number(value);
+  if(!Number.isFinite(result))throw Error('Invalid XML geometry: '+key+'.');
+  return result;
+ };
+ const color=/^#[0-9a-f]{6}$/i;
+ const shapeId=new Map(),vertices=[...cells].filter(([,entry])=>entry.cell.getAttribute('vertex')==='1');
+ if(vertices.length>5000)throw Error('This diagram has too many shapes.');
+ const reserved=new Set(vertices.map(([id])=>id).filter(id=>/^shape-[0-9]+$/.test(id)));
+ let nextId=1;
+ for(const [id] of vertices){
+  if(reserved.has(id)){shapeId.set(id,id);continue;}
+  while(reserved.has('shape-'+nextId))nextId++;
+  shapeId.set(id,'shape-'+nextId++);
+ }
+ const settings=decode(model,'drawSheetPage');
+ const layerById=new Map(),layers=[];
+ for(const [id,{cell,value}] of cells){
+  if(cell.getAttribute('parent')!=='0'||cell.hasAttribute('vertex')||cell.hasAttribute('edge'))continue;
+  const layerId=!layers.length?'background':/^layer-[0-9]+$/.test(cell.getAttribute('drawSheetLayer'))?cell.getAttribute('drawSheetLayer'):'layer-'+layers.length;
+  layerById.set(id,layerId);
+  const previous=settings?.layers?.find(layer=>layer.id===layerId);
+  layers.push({...previous,id:layerId,name:value||previous?.name||(!layers.length?'Background':'Layer '+layers.length),visible:cell.getAttribute('visible')!=='0'});
+ }
+ const nodesById=new Map(),parents=new Map();
+ for(const [id,{cell,value}] of vertices){
+  const geometry=cell.querySelector(':scope > mxGeometry');
+  if(!geometry||geometry.getAttribute('relative')==='1')throw Error('Relative XML shape geometry is unsupported.');
+  const data=decode(cell,'drawSheetNode'),style=styleOf(cell);
+  const shape=style.get('shape')??['text','ellipse','rhombus','triangle','hexagon','swimlane'].find(key=>style.has(key))??'rectangle';
+  const kind={text:'Text',ellipse:'Ellipse',rhombus:'Diamond',triangle:'Triangle',hexagon:'Hexagon',swimlane:style.get('horizontal')==='0'?'Horizontal Container':'Vertical Container',cylinder3:'Cylinder',rectangle:style.get('rounded')==='1'?'Rounded Rectangle':'Rectangle'}[shape];
+  if(!data&&!kind)throw Error('Unsupported XML shape: '+shape+'.');
+  const fill=style.get('fillColor'),stroke=style.get('strokeColor');
+  const label=!data&&style.get('html')==='1'?(value??'').replace(/<br\s*\/?>/gi,'\n').replace(/<[^>]*>/g,''):value??'';
+  const originalStyle=xmlShapeStyles.get(data?.kind);
+  const retained=originalStyle===undefined||originalStyle===''&&shape==='rectangle'&&kind==='Rectangle'||
+   originalStyle&&originalStyle.split(';').every(token=>{const [key,value='1']=token.split('=');return style.get(key)===value;});
+  const node={fill:'#163a32',...data,kind:data&&(retained||!kind)?data.kind:kind,name:label,nodeId:shapeId.get(id),
+   x:number(geometry,'x',0),y:number(geometry,'y',0),width:number(geometry,'width',160),height:number(geometry,'height',64)};
+  if(fill==='none')node.fillEnabled=false;else if(color.test(fill)){node.fill=fill;if(node.fillEnabled===false)node.fillEnabled=true;}
+  if(stroke==='none')node.lineEnabled=false;else if(color.test(stroke)){node.stroke=stroke;if(node.lineEnabled===false)node.lineEnabled=true;}
+  nodesById.set(id,node);parents.set(id,cell.getAttribute('parent'));
+ }
+ const placed=new Set();
+ for(const [id] of vertices){
+  const chain=[],visiting=new Set();
+  for(let parent=id;nodesById.has(parent)&&!placed.has(parent);parent=parents.get(parent)){
+   if(visiting.has(parent))throw Error('XML contains a circular container reference.');
+   visiting.add(parent);chain.push(parent);
+  }
+  while(chain.length){
+   const next=chain.pop(),node=nodesById.get(next),parentId=parents.get(next),parent=nodesById.get(parentId);
+   delete node.containerId;
+   if(parent){node.containerId=parent.nodeId;node.x+=parent.x;node.y+=parent.y;}
+   else if(layerById.has(parentId))node.layerId=layerById.get(parentId);
+   placed.add(next);
+  }
+ }
+ const edges=[];
+ for(const {cell} of cells.values())if(cell.getAttribute('edge')==='1'){
+  const from=shapeId.get(cell.getAttribute('source'))??null,to=shapeId.get(cell.getAttribute('target'))??null;
+  const data=decode(cell,'drawSheetEdge'),style=styleOf(cell);
+  const endpoint=cell.querySelector('mxGeometry > mxPoint[as="targetPoint"]');
+  if(!from&&!data?.sequenceFree||!to&&!endpoint&&!data?.sequenceFree)throw Error('A connector refers to a missing XML endpoint.');
+  const type=style.get('startArrow')&&style.get('startArrow')!=='none'?'Bidirectional Arrow':style.get('endArrow')==='none'?'Line':'Directional Arrow';
+  const routing=style.get('curved')==='1'?'Curved':style.get('edgeStyle')==='orthogonalEdgeStyle'?'Orthogonal':'Straight';
+  const points=cell.querySelector('mxGeometry > Array[as="points"]');
+  const waypoints=points?[...points.children].map(point=>[number(point,'x'),number(point,'y')]):data?.waypoints;
+  edges.push({type,routing,...data,from,to,...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
+ }
+ return {name,seed:false,...settings,nodes:[...nodesById.values()],edges,...(layers.length?{layers}:{} )};
+}
+function editDiagramSource(){
+ const before=snapshot(),status=make('p'),source=make('textarea');
+ source.rows=16;source.cols=76;source.spellcheck=false;source.setAttribute('aria-label',editorText('Edit Diagram'));
+ status.setAttribute('role','status');
+ const format=property('Format',['Page XML','Diagram JSON']),mode=property('Action',['Replace','Add as pages']);
+ const encode=()=>format.lastChild.value==='Page XML'?makePageSource(before):
+  JSON.stringify({format:diagramFormat,version:1,diagram:before},null,2);
+ let original=encode();
+ source.value=original;
+ format.lastChild.onchange=()=>{original=encode();source.value=original;status.textContent='';};
+ const apply=button(editorText('Apply'),()=>{
+  if(source.value===original&&mode.lastChild.value==='Replace'){$('dialog').close();return;}
+  try{
+   if(new TextEncoder().encode(source.value).length>maxDiagramBytes)throw Error('The diagram file is too large.');
+   const isXml=format.lastChild.value==='Page XML';
+   const parsed=isXml?{format:diagramFormat,version:1,diagram:{
+    ...before,page:0,pages:[readPageSource(source.value,before.pages[before.page].name)]
+   }}:JSON.parse(source.value);
+   const state=validateDiagram(parsed);
+   if(mode.lastChild.value==='Add as pages')importPages(state);
+   else{
+    if(isXml){
+     const updated={...before,pages:[...before.pages]};updated.pages[before.page]=state.pages[0];
+     const validated=validateDiagram({format:diagramFormat,version:1,diagram:updated});
+     checkpoint();restore(validated);
+    }
+    else{checkpoint();restore(state);}
+   }
+   $('dialog').close();
+  }catch(error){status.textContent=error instanceof SyntaxError?'The diagram source must be valid JSON.':error.message;}
+ });
+ dialog(editorText('Edit Diagram'),[format,mode,source,status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
+ source.focus();
+}
 function importPages(state){
  const count=pages.reduce((sum,p)=>sum+p.nodes.length,0)+state.pages.reduce((sum,p)=>sum+p.nodes.length,0);
  if(pages.length+state.pages.length>100||count>5000)throw new Error('Import would exceed 100 pages or 5,000 shapes.');
@@ -19538,6 +19714,7 @@ for(const name of Object.keys(workspaceThemes))actions['Theme / '+name]=()=>setW
 actions['Mathematical Typesetting']=toggleMathTypesetting;
 actions['Copy on Connect']=toggleCopyOnConnect;
 actions['Collapse/Expand']=toggleFolding;
+actions['Edit Diagram']=editDiagramSource;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
