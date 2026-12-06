@@ -18409,7 +18409,7 @@ function distributeSelection(axis){
 for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
 actions['Distribute / Horizontal']=()=>distributeSelection('x');
 actions['Distribute / Vertical']=()=>distributeSelection('y');
-const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle'];
+const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle','Organic'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
  const incoming=new Map(nodes.map(node=>[node,0]));
@@ -18519,14 +18519,16 @@ function layoutForest(size,links,preferredRoot){
  }
  return forest;
 }
-async function treeLayoutPositions(kind,units,links,preferredRoot,spacing){
+async function elkLayoutPositions(kind,units,links,preferredRoot,options){
  const engine=await loadTreeEngine();
  const layout=input=>engine.layout({
-  id:'tree',
+  id:'layout',
   layoutOptions:{
-   'elk.algorithm':kind==='Radial Tree'?'radial':'mrtree',
-   'elk.direction':kind==='Horizontal Tree'?'RIGHT':'DOWN',
-   'elk.spacing.nodeNode':String(spacing)
+   'elk.spacing.nodeNode':String(options.spacing),
+   ...(kind==='Organic'?organicEngineOptions(options):{
+    'elk.algorithm':kind==='Radial Tree'?'radial':'mrtree',
+    'elk.direction':kind==='Horizontal Tree'?'RIGHT':'DOWN'
+   })
   },
   children:units.map(({width,height},index)=>({
    id:String(index),width,height,
@@ -18585,15 +18587,15 @@ async function scopedLayout(kind,options){
   return from!==undefined&&to!==undefined&&from!==to;
  });
  const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
- const circle=kind==='Circle',tree=treeLayoutKinds.has(kind);
- const flow=circle||tree?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
+ const circle=kind==='Circle',elk=treeLayoutKinds.has(kind)||kind==='Organic';
+ const flow=circle||elk?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
  const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
  const fixed=visible.filter(node=>node.containerId===containerId).map(box);
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
  const routeUpdates=new Map(),straightEdges=[];
- if(tree||circle){
+ if(elk||circle){
   let placed,routes;
   if(circle){
    const radius=Math.max(100,units.length*Math.max(...units.map(({width,height})=>Math.max(width,height)))/Math.PI);
@@ -18603,7 +18605,7 @@ async function scopedLayout(kind,options){
    }));
   }else{
    const selectedRoot=options.useSelection&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
-   ({positions:placed,routes}=await treeLayoutPositions(kind,units,links,selectedRoot,options.spacing));
+   ({positions:placed,routes}=await elkLayoutPositions(kind,units,links,selectedRoot,options));
    if(!options.isCurrent()||pages[page]!==current||current.nodes!==nodes)return;
   }
   const blocked=[];
@@ -18716,7 +18718,66 @@ function treeLayoutSettings(kind){
  });
  dialog(kind,[spacing,root,reset,apply,status]);
 }
+function organicEngineOptions({method,iterations,repulsion,edgeLength}){
+ if(method==='Stress')return {
+  'elk.algorithm':'stress',
+  'elk.stress.desiredEdgeLength':String(edgeLength),
+  ...(iterations<0?{}:{'elk.stress.iterationLimit':String(iterations)})
+ };
+ return {'elk.algorithm':'force','elk.force.iterations':String(iterations),'elk.force.repulsivePower':String(repulsion)};
+}
+function organicLayoutSettings(){
+ const key='adigundrawsheet.layout.Organic';
+ const defaults={'Force-directed':{spacing:10,iterations:300,repulsion:0},Stress:{spacing:80,iterations:-1,edgeLength:100}};
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key))??{};}catch{}
+ const method=property('Method',Object.keys(defaults)),choice=method.lastChild;
+ if(Object.hasOwn(defaults,saved.method))choice.value=saved.method;
+ const labels={spacing:'Node Spacing',iterations:'Iterations',repulsion:'Repulsive Power',edgeLength:'Edge Length'};
+ const fields=Object.fromEntries(Object.entries(labels).map(([name,label])=>[name,property(label,0)]));
+ const status=make('p');status.setAttribute('role','status');
+ const refresh=(reset=false)=>{
+  const values=defaults[choice.value],stored=reset?{}:saved[choice.value]??{};
+  for(const [name,field] of Object.entries(fields)){
+   const input=field.lastChild;
+   field.hidden=!Object.hasOwn(values,name);input.disabled=field.hidden;input.required=!field.hidden;
+   input.min=name==='iterations'?(choice.value==='Stress'?-1:1):0;input.max=name==='iterations'?2000:10000;
+   input.step=name==='spacing'||name==='edgeLength'?'any':'1';
+   input.value=Number.isFinite(stored[name])?stored[name]:values[name]??0;
+   if(!input.validity.valid)input.value=values[name]??0;
+  }
+ };
+ choice.onchange=()=>refresh();
+ const reset=button('Reset',()=>{refresh(true);fields.spacing.lastChild.focus();});
+ const apply=button('Apply',async ()=>{
+  const active=Object.entries(fields).filter(([,field])=>!field.hidden);
+  if(!active.every(([,field])=>field.lastChild.reportValidity()))return;
+  const settings={method:choice.value,...Object.fromEntries(active.map(([name,field])=>[name,field.lastChild.valueAsNumber]))};
+  const modal=$('dialog'),isCurrent=()=>modal.open&&modal.contains(apply);
+  apply.disabled=reset.disabled=choice.disabled=true;
+  for(const [,field] of active)field.lastChild.disabled=true;
+  status.textContent='Applying layout…';
+  try{
+   await applyLayout('Organic',{...settings,isCurrent});
+   if(!isCurrent())return;
+   const {method,...values}=settings;
+   saved={...saved,method,[method]:values};
+   try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
+   modal.close();
+  }catch(error){
+   if(!isCurrent())return;
+   status.textContent=error instanceof Error?error.message:'Layout could not be applied.';
+   apply.disabled=reset.disabled=choice.disabled=false;
+   for(const [,field] of active)field.lastChild.disabled=false;
+   apply.focus();
+  }
+ });
+ refresh();
+ dialog('Organic',[method,...Object.values(fields),reset,apply,status]);
+}
 function requestLayout(kind){
+ if(kind==='Organic'){organicLayoutSettings();return;}
+
  if(treeLayoutKinds.has(kind))treeLayoutSettings(kind);
  else applyLayout(kind);
 }
