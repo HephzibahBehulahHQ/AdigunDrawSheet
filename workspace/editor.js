@@ -15302,6 +15302,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
    if(selectedConnections.has(edge))path.classList.add('selected-connection');
   }
   const relation=relationStencil(edge.relation);
+  if(edge.relation===templateErRelation&&source?.kind===templateErRow&&target?.kind===templateErRow)
+   path.setAttribute('d',templateErPath(source,target));
   if(relation)decorateRelationEdge(drawing,path,relation);
   if(edge.from&&edge.to||edge.sequenceFree){
    path.setAttribute('role','button');
@@ -15366,7 +15368,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
   scrollThumb.onpointerdown=e=>beginMockupScroll(e,n,scrollThumb);
  }
- if(n.kind===templatePool||n.kind===templateLane)renderTemplateSwimlane(n,g,sx,sy);
+ if(n.kind===templateErTable||n.kind===templateErRow)drawTemplateErShape(n,g,sx,sy);
+ else if(n.kind===templatePool||n.kind===templateLane)renderTemplateSwimlane(n,g,sx,sy);
  else if(n.kind===orgChartRoleKind&&n.image)renderOrgChartRole(n,g,sx,sy);
  else if(n.image){
   const asset=libraryImageEntries.get(n.kind);
@@ -17330,11 +17333,82 @@ function insertSwimlaneDiagram(){
  }
  $('dialog').close();selectShapes(inserted);
 }
+// Adapted from draw.io templates/basic/erd.xml at 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+const templateErTable='Entity Relationship Diagram: Table',templateErRow='Entity Relationship Diagram: Row';
+const templateErRelation='Entity Relationship Diagram: One to zero or many';
+containerKinds.add(templateErTable);
+entityRelationEdges.set(templateErRelation,{name:'One to zero or many',notation:'crow',start:'ERone',end:'ERzeroToMany'});
+const entityRelationshipTables=[
+ {name:'Orders',x:450,y:120,height:130,rows:[
+  ['PK','order_id int NOT NULL'],['FK1','customer_id int NOT NULL'],['','order_date date NOT NULL']
+ ]},
+ {name:'Shipments',x:450,y:280,height:130,rows:[
+  ['PK','shipment_id int NOT NULL'],['FK1','order_id int NOT NULL'],['','shipment_date date NOT NULL']
+ ]},
+ {name:'Customers',x:120,y:120,height:100,rows:[
+  ['PK','customer_id int NOT NULL'],['','customer_name char(50) NOT NULL']
+ ]}
+];
+function drawTemplateErShape(node,group,sx,sy){
+ if(node.kind===templateErRow){
+  group.append(svg('rect',{width:160,height:64,fill:'transparent','pointer-events':'none'}));
+  if(node.lineEnabled!==false)group.append(svg('path',{d:'M0 64H160',stroke:node.stroke,'stroke-width':node.lineWidth??1,
+   'vector-effect':'non-scaling-stroke','pointer-events':'none'}));
+  return;
+ }
+ const table=svg('g',{class:'template-er-table',transform:'scale('+1/Math.abs(sx)+' '+1/Math.abs(sy)+')'});
+ const width=node.width,height=node.height,header=Math.min(30,height),text=node.text??{};
+ const stroke=node.lineEnabled===false?'none':node.stroke;
+ table.append(svg('rect',{width,height,fill:node.fillEnabled===false?'none':node.fill,stroke,'stroke-width':node.lineWidth??1}),
+  svg('path',{d:'M0 '+header+'H'+width,stroke,'stroke-width':node.lineWidth??1}));
+ const caption=svg('text',{x:width/2,y:header/2,'text-anchor':'middle','dominant-baseline':'central',
+  fill:text['Font Color']??'#000000','font-size':text.Size??12,'font-weight':text.Bold===false?'400':'700'});
+ caption.textContent=node.name;table.append(caption);group.append(table);
+}
+function templateErPath(from,to){
+ const fromY=from.y+from.height/2,toY=to.y+to.height/2;
+ const fromRight=from.x+from.width,toRight=to.x+to.width;
+ if(fromRight<=to.x||toRight<=from.x){
+  const forward=fromRight<=to.x,start=forward?fromRight:from.x,end=forward?to.x:toRight;
+  const lead=Math.min(30,Math.abs(end-start)/3)*(forward?1:-1);
+  return 'M'+start+' '+fromY+'H'+(start+lead)+'L'+(end-lead)+' '+toY+'H'+end;
+ }
+ const outside=Math.max(fromRight,toRight)+30;
+ return 'M'+fromRight+' '+fromY+'H'+outside+'V'+toY+'H'+toRight;
+}
+function insertEntityRelationshipDiagram(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const dx=pan.x+viewportWidth()/2/zoom-410,dy=pan.y+viewportHeight()/2/zoom-265;
+ const inserted=[];
+ function add(kind,name,x,y,width,height,options={}){
+  const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,...options};
+  ensureNodeId(node,current.nodes);current.nodes.push(node);inserted.push(node);return node.nodeId;
+ }
+ checkpoint();revealActiveLayer(current);
+ const rows=entityRelationshipTables.map(({name,x,y,height,rows})=>{
+  const table=add(templateErTable,name,x,y,250,height);
+  return rows.map(([key,label],index)=>{
+   const top=y+30+index*30,primary=key==='PK';
+   const row=add(templateErRow,'',x,top,250,30,{containerId:table,lineEnabled:primary,fillEnabled:false});
+   const options={containerId:row,fillEnabled:false,lineEnabled:false};
+   add('Textbox',key,x,top,30,30,{...options,text:{Size:12,Bold:primary,'Font Color':'#000000'}});
+   add('Textbox',label,x+30,top,220,30,{...options,text:{Size:12,Bold:primary,Underline:primary,
+    'Font Color':'#000000',Alignment:'Left',Left:6,'Word Wrap':false}});
+   return row;
+  });
+ });
+ current.edges??=[];
+ for(const [from,to] of [[rows[2][0],rows[0][1]],[rows[0][0],rows[1][1]]]){
+  current.edges.push({from,to,type:'Line',routing:'Entity-Relation',relation:templateErRelation});
+ }
+ $('dialog').close();selectShapes(inserted);
+}
 function insertTemplateDialog(){
  if(activeLayerLocked())return;
  const classes=button('Class Diagram',insertClassDiagram);
  dialog('Template',[classes,button('Flowchart',insertLampFlowchart),button('Org Chart',insertOrgChart),
-  button('Swimlane Diagram',insertSwimlaneDiagram)]);classes.focus();
+  button('Swimlane Diagram',insertSwimlaneDiagram),button('Entity Relationship Diagram',insertEntityRelationshipDiagram)]);classes.focus();
 }
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
