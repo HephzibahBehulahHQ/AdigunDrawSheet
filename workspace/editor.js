@@ -19587,6 +19587,92 @@ Object.assign(actions,{
 for(const name of toggles)actions[name]=()=>toggle(name);
 for(const name of general)actions[name]=()=>insert(name);
 for(const name of ['Dark','Light','Automatic'])actions[name]=()=>document.documentElement.classList.toggle('light',name==='Light'||(name==='Automatic'&&matchMedia('(prefers-color-scheme: light)').matches));
+function configureWorkspace(){
+ const current=pages[page];
+ const fields={
+  theme:{label:'Theme',choices:Object.keys(workspaceThemes),value:workspaceTheme},
+  appearance:{label:'Appearance',choices:['Dark','Light','Automatic'],value:$('appearance').value},
+  language:{label:'Language',choices:Object.keys(uiWords),value:$('locale').value},
+  copyOnConnect:{label:'Copy on Connect',choices:[null,true,false],value:copyOnConnectOverride??null},
+  gridSize:{label:'Grid Size',value:current.gridSize??20,min:2,max:200},
+  foldingEnabled:{label:'Collapse/Expand',value:foldingEnabled()},
+  mathEnabled:{label:'Mathematical Typesetting',value:Boolean(current.mathEnabled)},
+  connectorType:{label:'Connector Type',choices:connectionTypes,value:nextConnection.type},
+  connectorRouting:{label:'Connector Routing',choices:routingTypes,value:nextConnection.routing}
+ };
+ const entries=Object.entries(fields);
+ const status=make('p');status.setAttribute('role','alert');
+ const editor=make('div'),source=make('textarea');
+ source.hidden=true;source.rows=14;source.spellcheck=false;source.setAttribute('aria-label','JSON');
+ const mode=property(editorText('Configuration'),['Editor','JSON']);
+ const chooser=mode.lastChild;
+ const controls=entries.map(([key,field])=>{
+  const {label,value,choices,min,max}=field;
+  const row=property(editorText(label),choices?choices.map(choice=>String(choice)):value);
+  const input=row.lastChild;
+  if(choices)for(const [index,option] of [...input.options].entries()){
+   const choice=choices[index];
+   option.value=String(choice);
+   option.textContent=key==='language'?$('locale').options[index].textContent:editorText(({null:'Automatic',true:'On',false:'Off'})[choice]??choice);
+  }
+  if(min!==undefined){input.min=min;input.max=max;input.step='any';}
+  editor.append(row);
+  return {key,field,input};
+ });
+ let draft=Object.fromEntries(entries.map(([key,field])=>[key,field.value]));
+ function display(){
+  for(const {key,input} of controls){
+   if(input.type==='checkbox')input.checked=draft[key];
+   else input.value=String(draft[key]);
+  }
+  source.value=JSON.stringify(draft,null,2);
+ }
+ function readDraft(inJson){
+  const updates=inJson?JSON.parse(source.value):Object.fromEntries(controls.map(({key,field,input})=>[
+   key,field.choices?field.choices.find(choice=>String(choice)===input.value):input.type==='checkbox'?input.checked:input.valueAsNumber
+  ]));
+  if(!updates||typeof updates!=='object'||Array.isArray(updates))throw new Error('Use a JSON object for configuration.');
+  for(const [key,value] of Object.entries(updates)){
+   if(!Object.hasOwn(fields,key))throw new Error('Unknown configuration setting: '+key);
+   const {choices,min,max}=fields[key];
+   const valid=choices?choices.includes(value):min!==undefined?Number.isFinite(value)&&value>=min&&value<=max:typeof value==='boolean';
+   if(!valid)throw new Error('Invalid value for '+key+'.');
+  }
+  return {...draft,...updates};
+ }
+ function commitDraft(inJson){
+  try{draft=readDraft(inJson);status.textContent='';return true;}
+  catch(error){status.textContent=error instanceof SyntaxError?'Enter valid JSON.':error.message;return false;}
+ }
+ chooser.onchange=()=>{
+  const wasJson=!source.hidden;
+  if(!commitDraft(wasJson)){chooser.value=wasJson?'JSON':'Editor';return;}
+  display();
+  source.hidden=chooser.value!=='JSON';editor.hidden=!source.hidden;
+ };
+ const apply=button(editorText('Apply'),()=>{
+  if(!commitDraft(!source.hidden))return;
+  const pageKeys=['gridSize','foldingEnabled','mathEnabled'].filter(key=>draft[key]!==fields[key].value);
+  if(pageKeys.length){
+   checkpoint();
+   for(const key of pageKeys)current[key]=draft[key];
+  }
+  if(draft.copyOnConnect!==fields.copyOnConnect.value){
+   copyOnConnectOverride=draft.copyOnConnect??undefined;
+   if(draft.copyOnConnect===null){try{localStorage.removeItem(copyOnConnectKey);}catch{}}
+   else writePreference(copyOnConnectKey,String(draft.copyOnConnect));
+  }
+  nextConnection.type=draft.connectorType;nextConnection.routing=draft.connectorRouting;
+  $('dialog').close();
+  if(draft.theme!==fields.theme.value)setWorkspaceTheme(draft.theme);
+  else if(pageKeys.length)render();
+  if(draft.appearance!==fields.appearance.value)setAppearance(draft.appearance);
+  if(draft.language!==fields.language.value)setLocale(draft.language);
+ });
+ display();
+ dialog(editorText('Configuration'),[mode,editor,source,status,apply]);
+}
+
 function tagsPanel(){
  const current=pages[page],panel=make('div'),selection=[...selectedShapes(),...selectedVisibleConnections()];
  const editable=selection.filter(item=>current.nodes.includes(item)?!connectionItemLocked(item,current):
@@ -19759,6 +19845,7 @@ actions['Mathematical Typesetting']=toggleMathTypesetting;
 actions['Copy on Connect']=toggleCopyOnConnect;
 actions['Collapse/Expand']=toggleFolding;
 actions['Edit Diagram']=editDiagramSource;
+actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
