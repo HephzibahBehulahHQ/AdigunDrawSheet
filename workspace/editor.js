@@ -14641,6 +14641,7 @@ function drawTable(node,style){
  return table;
 }
 function editTable(node){
+ if(node.kind==='Table'){editPlainTable(node);return;}
  const {columns,rows,cells}=node.table;
  const isList=isListShape(node.kind);
  const form=make('div');form.className='table-cell-editor';
@@ -16352,7 +16353,7 @@ function syncShadowControl(){
  tool.setAttribute('aria-pressed',String(enabled>0&&enabled<targets.length?'mixed':enabled>0));
 }
 
-function renderInspector(){const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked();syncConnectionOptions();syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
+function renderInspector(){const tableTool=$('tools').querySelector('[data-toolbar-label="Table"]');if(tableTool)tableTool.disabled=activeLayerLocked();const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked();syncConnectionOptions();syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
  const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style')panel.append(renderStyleSwatches(active));
@@ -20276,7 +20277,75 @@ function menuKeys(event){
  }
 }
 document.addEventListener('keydown',menuKeys);
-function table(){const grid=make('div');grid.className='table-picker';for(let i=0;i<64;i++){const x=i%8+1,y=Math.floor(i/8)+1;const b=button(x+' × '+y,()=>{$('dialog').close();insertTable({columns:x,rows:y,cells:Array(x*y).fill('')});},'·');const light=()=>[...grid.children].forEach((c,j)=>c.classList.toggle('lit',j%8<x&&Math.floor(j/8)<y));b.onmouseenter=light;b.onfocus=light;grid.append(b);}dialog(editorText('Table'),[grid]);}
+function table(){
+ if(activeLayerLocked())return;
+ const side=8,grid=make('div'),size=make('p');
+ grid.className='table-picker';size.setAttribute('role','status');
+ const buttons=[];
+ function highlight(index){
+  const columns=index%side+1,rows=Math.floor(index/side)+1;
+  size.textContent=columns+' × '+rows;
+  buttons.forEach((item,position)=>item.classList.toggle('lit',position%side<columns&&Math.floor(position/side)<rows));
+ }
+ function focusIndex(index){
+  buttons.forEach((item,position)=>{item.tabIndex=position===index?0:-1;});
+  buttons[index].focus();
+ }
+ for(let index=0;index<side*side;index++){
+  const columns=index%side+1,rows=Math.floor(index/side)+1;
+  const cell=button(columns+' × '+rows,()=>{
+   if(activeLayerLocked())return;
+   $('dialog').close();insertTable({columns,rows,cells:Array(columns*rows).fill('')},true);
+  },'·');
+  cell.tabIndex=-1;
+  cell.onpointerenter=()=>highlight(index);
+  cell.onfocus=()=>highlight(index);
+  cell.onkeydown=event=>{
+   const next={ArrowLeft:columns>1?index-1:index,ArrowRight:columns<side?index+1:index,
+    ArrowUp:rows>1?index-side:index,ArrowDown:rows<side?index+side:index,Home:0,End:side*side-1};
+   if(!Object.hasOwn(next,event.key))return;
+   event.preventDefault();focusIndex(next[event.key]);
+  };
+  buttons.push(cell);grid.append(cell);
+ }
+ dialog(editorText('Table'),[size,grid]);focusIndex(0);
+}
+function editPlainTable(node){
+ const original=node.table,current=pages[page];
+ if(connectionItemLocked(node,current))return;
+ let {rows,columns}=original;
+ const sizes=Array.from({length:8},(_,index)=>String(index+1));
+ const rowControl=property(editorText('Rows'),sizes),columnControl=property(editorText('Columns'),sizes);
+ const form=make('div'),draft=new Map();
+ form.className='table-cell-editor';Object.assign(form.style,{display:'grid',gap:'4px'});
+ rowControl.lastChild.value=rows;columnControl.lastChild.value=columns;
+ original.cells.forEach((value,index)=>draft.set(Math.floor(index/columns)*8+index%columns,value));
+ function refresh(){
+  form.style.gridTemplateColumns='repeat('+columns+',minmax(0,1fr))';
+  const inputs=Array.from({length:rows*columns},(_,index)=>{
+   const row=Math.floor(index/columns),column=index%columns,key=row*8+column;
+   const field=make('input');field.type='text';field.maxLength=200;field.style.minWidth=0;
+   field.setAttribute('aria-label','Row '+(row+1)+', column '+(column+1));
+   field.value=draft.get(key)??'';field.oninput=()=>draft.set(key,field.value);
+   return field;
+  });
+  form.replaceChildren(...inputs);
+ }
+ const resize=()=>{rows=Number(rowControl.lastChild.value);columns=Number(columnControl.lastChild.value);refresh();};
+ rowControl.lastChild.onchange=resize;columnControl.lastChild.onchange=resize;refresh();
+ const apply=button(editorText('Apply'),()=>{
+  if(current!==pages[page]||!current.nodes.includes(node)||connectionItemLocked(node,current))return;
+  const cells=[...form.querySelectorAll('input')].map(field=>field.value);
+  if(rows!==original.rows||columns!==original.columns||cells.some((value,index)=>value!==original.cells[index])){
+   checkpoint();
+   if(columns!==original.columns)node.width=Math.max(160,(node.width??160)*columns/original.columns);
+   if(rows!==original.rows)node.height=Math.max(64,(node.height??64)*rows/original.rows);
+   node.table={rows,columns,cells};render();
+  }
+  $('dialog').close();
+ });
+ dialog(editorText('Edit Table'),[rowControl,columnControl,form,apply]);form.querySelector('input').focus();
+}
 function control(label,icon,handler){const b=button(label,handler,icon);b.dataset.toolbarLabel=label;b.disabled=!handler;$('tools').append(b);return b;}
 const canvasVisibilityLabels={
  'Hide Canvas':['Zeichenfläche ausblenden','Fi pápá àwòrán pamọ́','Hide canvas'],
