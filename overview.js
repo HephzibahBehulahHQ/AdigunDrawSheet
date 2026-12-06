@@ -27,6 +27,14 @@ function getOverviewLocale() {
 }
 
 
+const appearancePreference='adigundrawsheet.appearance';
+const systemAppearance=matchMedia('(prefers-color-scheme: light)');
+function updateStudioAppearance(){
+ let choice='Dark';
+ try{choice=localStorage.getItem(appearancePreference)??choice;}catch{}
+ studio.classList.toggle('light',choice==='Light'||choice==='Automatic'&&systemAppearance.matches);
+}
+systemAppearance.addEventListener('change',updateStudioAppearance);
 let activeFrame = null;
 let displayedHash = null;
 function updateNavigation() {
@@ -59,7 +67,7 @@ const presets = {
 };
 
 function workspaceUrl(key) {
-  const url = new URL('workspace/?v=8abeae91217e', location.href);
+  const url = new URL('workspace/?v=617573a9fbb9', location.href);
   if (!Object.hasOwn(presets, key)) return url;
   const preset = presets[key];
   const nodes = preset.labels.map((name, index) => {
@@ -254,8 +262,11 @@ document.addEventListener('visibilitychange', scheduleTrace);
 window.addEventListener('hashchange', scheduleTrace);
 updateNavigation();
 updateOverviewCopy();
+updateStudioAppearance();
 window.addEventListener('storage',event=>{
- if(event.storageArea===localStorage&&(event.key===localePreference||event.key===null)){updateNavigation();updateOverviewCopy();}
+ if(event.storageArea!==localStorage)return;
+ if(event.key===localePreference||event.key===null){updateNavigation();updateOverviewCopy();}
+ if(event.key===appearancePreference||event.key===null)updateStudioAppearance();
 });
 if (context) {
   const stars = Array.from({ length: 100 }, () => [Math.random(), Math.random(), Math.random()]);
