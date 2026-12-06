@@ -2,7 +2,8 @@ const overview = document.querySelector('#overview');
 const studio = document.querySelector('#studio');
 const frames = document.querySelector('#frames');
 const direct = document.querySelector('#direct');
-const openFrames = new Map();
+let activeFrame = null;
+let displayedHash = null;
 const presets = {
   architecture: {
     title: 'Request path',
@@ -41,25 +42,35 @@ function workspaceUrl(key) {
 
 function route() {
   const match = /^#studio(?:\/(architecture|workflow))?$/.exec(location.hash);
+  const nextHash = match ? location.hash : '';
+  if (nextHash === displayedHash) return true;
+  if (activeFrame?.contentDocument?.querySelector('#save:not([hidden])') &&
+      !window.confirm('Leave this diagram and discard unsaved changes? Use Save to keep a copy.')) {
+    history.replaceState(null, '', location.pathname + location.search + displayedHash);
+    return false;
+  }
+  activeFrame?.remove();
+  activeFrame = null;
   overview.hidden = Boolean(match);
   studio.hidden = !match;
   document.body.classList.toggle('studio-open', Boolean(match));
-  if (!match) return;
-  const key = match[1] || 'blank';
-  const url = workspaceUrl(key);
-  if (!openFrames.has(key)) {
-    const frame = document.createElement('iframe');
-    frame.title = Object.hasOwn(presets, key) ? presets[key].title + ' diagram' : 'AdigunDrawSheet editor';
-    frame.src = url.href;
-    openFrames.set(key, frame);
-    frames.append(frame);
-  }
-  for (const [id, frame] of openFrames) frame.hidden = id !== key;
-  direct.href = url.href;
+  displayedHash = match ? '#studio' : '';
+  if (!match) return true;
+  const key = match[1];
+  if (key) history.replaceState(null, '', location.pathname + location.search + displayedHash);
+  const frame = document.createElement('iframe');
+  frame.title = Object.hasOwn(presets, key) ? presets[key].title + ' diagram' : 'AdigunDrawSheet editor';
+  frame.src = workspaceUrl(key).href;
+  activeFrame = frame;
+  frames.append(frame);
+  direct.href = workspaceUrl().href;
   document.querySelector('#back').focus({ preventScroll: true });
+  return true;
 }
 
 window.addEventListener('hashchange', route);
+if (performance.getEntriesByType('navigation')[0]?.type === 'reload' && /^#studio\//.test(location.hash))
+  history.replaceState(null, '', location.pathname + location.search + '#studio');
 route();
 
 const sky = document.querySelector('#starfield');
@@ -151,7 +162,7 @@ if (context) {
 document.querySelector('#back').addEventListener('click', event => {
   event.preventDefault();
   history.pushState(null, '', location.pathname + location.search);
-  route();
+  if (!route()) return;
   scheduleTrace();
   document.querySelector('.nav .pill').focus({ preventScroll: true });
 });
