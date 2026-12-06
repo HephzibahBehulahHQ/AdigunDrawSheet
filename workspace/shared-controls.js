@@ -13,8 +13,10 @@ function setAppearance(value){
  document.documentElement.classList.toggle('light',value==='Light'||(value==='Automatic'&&deviceTheme.matches));
  writePreference('adigundrawsheet.appearance',value);
 }
-function setLocale(value){
- const words=uiWords[value]||uiWords.en;
+const localePreferenceKey='adigundrawsheet.locale';
+function setLocale(value,persist=true){
+ value=Object.hasOwn(uiWords,value)?value:'en';
+ const words=uiWords[value];
  document.documentElement.lang=value;
  localeControl.value=value;
  syncCanvasVisibilityLabel();
@@ -30,9 +32,19 @@ function setLocale(value){
  [...appearanceControl.options].forEach((option,index)=>option.textContent=words.themes[index]);
  $('profile').setAttribute('aria-label',words.login);$('profile').title=words.login;
  $('bot-description').textContent=words.desc;$('bot-search').textContent=words.commands;$('bot-shortcuts').textContent=words.keys;
- writePreference('adigundrawsheet.locale',value);
+ $('save').textContent=editorText('Unsaved changes. Click here to save.');
+ for(const item of $('tools').querySelectorAll('[data-toolbar-label]')){
+  const label=editorText(item.dataset.toolbarLabel);
+  item.setAttribute('aria-label',label);item.title=label;
+ }
+ renderInspector();
+ if(persist)writePreference(localePreferenceKey,value);
 }
 localeControl.onchange=()=>setLocale(localeControl.value);
+window.addEventListener('storage',event=>{
+ if(event.storageArea===localStorage&&(event.key===localePreferenceKey||event.key===null))
+  setLocale(readPreference(localePreferenceKey,'en'),false);
+});
 appearanceControl.onchange=()=>setAppearance(appearanceControl.value);
 deviceTheme.addEventListener('change',()=>{if(appearanceControl.value==='Automatic')setAppearance('Automatic');});
 for(const value of ['Light','Dark','Automatic'])actions[value]=()=>setAppearance(value);
