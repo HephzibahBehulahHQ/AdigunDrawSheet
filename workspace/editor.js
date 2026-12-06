@@ -15325,16 +15325,17 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   drawRelationBadge(drawing,path,relation,edge.labels);
  }
  const eraseTargets=[];
- for(const [index,stroke] of (exportSelection?[]:strokes).entries()){
+ for(const stroke of exportSelection?[]:strokes){
   if(tagFilter||!layerVisible(stroke))continue;
   const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
   const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
-  if(!freehand?.erase)continue;
+  if(!freehand?.erase||connectionItemLocked(stroke,pages[page]))continue;
   const target=svg('path',{class:'freehand-erase-target',d,...outline,stroke:'transparent','stroke-width':Math.max(18,stroke.width*zoom+8),'vector-effect':'non-scaling-stroke','pointer-events':'stroke'});
   target.onpointerdown=event=>{
-   if(event.button!==0||event.altKey)return;
-   event.preventDefault();event.stopPropagation();checkpoint();strokes.splice(index,1);render();
+   const current=pages[page],index=current.strokes?.indexOf(stroke)??-1;
+   if(event.button!==0||event.altKey||!freehand?.erase||index<0||connectionItemLocked(stroke,current))return;
+   event.preventDefault();event.stopPropagation();checkpoint();current.strokes.splice(index,1);render();
   };
   eraseTargets.push(target);
  }
@@ -16344,11 +16345,13 @@ canvas.onclick=()=>{if(drag?.moved||freehand)return;connectionSource=null;select
 canvas.onwheel=e=>{if(!e.ctrlKey&&!e.metaKey)return;e.preventDefault();changeZoom(zoom*Math.exp(-e.deltaY*.002),canvasPoint(e));};
 canvas.onpointerdown=e=>{
  if(freehand&&e.button===0&&!e.altKey&&!spacePan){
-  if(freehand.erase)return;
+  if(freehand.erase||activeLayerLocked()||drag)return;
   const point=canvasPoint(e);if(!point)return;
   e.preventDefault();const active=pages[page];
   if((active.strokes?.length??0)>=1000)return;
-  drag={mode:'freehand',id:e.pointerId,before:snapshot(),stroke:{layerId:active.activeLayer||'background',color:freehand.color,width:freehand.width,opacity:freehand.opacity,points:[[point.x,point.y],[point.x+.01,point.y]]}};
+  const layerId=active.activeLayer??'background',layer=diagramLayers(active).find(layer=>layer.id===layerId);
+  drag={mode:'freehand',id:e.pointerId,before:snapshot(),documentPage:active,layer,wasHidden:layer?.visible===false,
+   stroke:{layerId,color:freehand.color,width:freehand.width,opacity:freehand.opacity,points:[[point.x,point.y],[point.x+.01,point.y]]}};
   revealActiveLayer(active);active.strokes??=[];active.strokes.push(drag.stroke);canvas.setPointerCapture(e.pointerId);render();return;
  }
  if(e.button===0&&!e.altKey&&!spacePan&&!freehand&&!connectionSource&&!drag){
@@ -16402,6 +16405,9 @@ canvas.onpointermove=e=>{
   return;
  }
  if(drag.mode==='freehand'){
+  if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
+   discardFreehandStroke(drag);drag=null;render();return;
+  }
   const point=canvasPoint(e);
   if(point&&drag.stroke.points.length<2000){drag.stroke.points.push([point.x,point.y]);render();}
   return;
@@ -16446,7 +16452,12 @@ canvas.onpointerup=e=>{
   });
   selectShapes(extend?[...new Set([...selectedShapes(),...inside])]:inside);
  }
- else if(drag.mode==='freehand')checkpoint(drag.before);
+ else if(drag.mode==='freehand'){
+  if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
+   discardFreehandStroke(drag);drag=null;render();return;
+  }
+  checkpoint(drag.before);
+ }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
   if(drag.mode==='shape')setShapeContainer(drag.shape);
   checkpoint(drag.before);
@@ -16456,6 +16467,11 @@ canvas.onpointerup=e=>{
  if(finished.mode==='pan')canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
  setTimeout(()=>{if(drag===finished){drag=null;if(finished.mode==='sequenceHandle')render();}},0);
 };
+function discardFreehandStroke({documentPage,layer,wasHidden,stroke}){
+ const index=documentPage.strokes?.indexOf(stroke)??-1;
+ if(index>=0)documentPage.strokes.splice(index,1);
+ if(wasHidden)layer.visible=false;
+}
 canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
  if(drag.mode==='sequenceHandle'){
@@ -16469,7 +16485,7 @@ canvas.onpointercancel=e=>{
   render();return;
  }
  if(drag.mode==='mockupScroll'||drag.mode==='timelineStep'){drag.shape.data=drag.data;render();}
- else if(drag.mode==='freehand'){pages[page].strokes.pop();render();}
+ else if(drag.mode==='freehand'){discardFreehandStroke(drag);render();}
  else if(drag.mode==='shape'&&drag.moved){for(const member of drag.members){member.node.x=member.x;member.node.y=member.y;}render();}
  else if(drag.mode==='marquee')drawing.querySelector('.selection-marquee')?.remove();
  else if(drag.moved&&drag.mode!=='pan'){
@@ -17109,14 +17125,16 @@ function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
  const color=property('Color',current.color),width=property('Width',current.width),opacity=property('Opacity',current.opacity),erase=property('Erase',current.erase);
  for(const [field,min,max] of [[width,1,50],[opacity,1,100]]){field.lastChild.min=min;field.lastChild.max=max;}
+ const status=make('p');status.setAttribute('role','status');
  const start=button('Apply',()=>{
+  if(!erase.lastChild.checked&&activeLayerLocked()){status.textContent='The active layer is locked.';return;}
   if(!width.lastChild.reportValidity()||!opacity.lastChild.reportValidity())return;
   if(!Number.isFinite(width.lastChild.valueAsNumber)||!Number.isFinite(opacity.lastChild.valueAsNumber))return;
   freehand={color:color.lastChild.value,width:width.lastChild.valueAsNumber,opacity:opacity.lastChild.valueAsNumber,erase:erase.lastChild.checked};
   connectionSource=null;tagFilter=null;selected=null;$('dialog').close();render();canvas.focus();
  });
  const stop=button('Stop Drawing',()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
- dialog('Freehand',[color,width,opacity,erase,start,stop]);
+ dialog('Freehand',[color,width,opacity,erase,status,start,stop]);
 }
 function parseDiagramText(value){
  const lines=value.split(/\r?\n/).map(line=>line.trim()).filter(Boolean);
