@@ -15196,14 +15196,32 @@ function umlSequencePath(a,b,sequenceY,points=[],pins=[],sides=[]){
  const y=points[0]?.[1]??sequenceY??(a.mid+b.mid)/2;
  return `M${x1} ${clamp(y,a)}L${x2} ${clamp(y,b)}`;
 }
+const floatingPerimeterKinds=new Set(['Rectangle','Rounded Rectangle','Square','Process','Ellipse','Circle','Diamond']);
+const supportsPerimeter=node=>floatingPerimeterKinds.has(node.kind)&&!node.image&&!node.table;
+function expandedConnectionBounds(node){
+ const width=node.width??160,height=node.height??64;
+ const spacing=supportsPerimeter(node)?node.perimeterSpacing??0:0;
+ return {left:node.x-spacing,top:node.y-spacing,right:node.x+width+spacing,bottom:node.y+height+spacing,
+  cx:node.x+width/2,cy:node.y+height/2,spacing};
+}
+function waypointPerimeterPoint(node,[x,y]){
+ const bounds=expandedConnectionBounds(node),dx=x-bounds.cx,dy=y-bounds.cy;
+ const rx=(bounds.right-bounds.left)/2,ry=(bounds.bottom-bounds.top)/2;
+ const u=dx/rx,v=dy/ry;
+ const ratio=bounds.spacing&&['Ellipse','Circle'].includes(node.kind)?Math.hypot(u,v):
+  bounds.spacing&&node.kind==='Diamond'?Math.abs(u)+Math.abs(v):Math.max(Math.abs(u),Math.abs(v));
+ if(!ratio)return null;
+ return [bounds.cx+dx/ratio,bounds.cy+dy/ratio];
+}
+
 function connectorWaypointPath(source,target,points){
- const attach=(node,[x,y])=>{
-  const width=node.width??160,height=node.height??64;
-  const cx=node.x+width/2,cy=node.y+height/2,dx=x-cx,dy=y-cy;
-  const factor=Math.max(Math.abs(dx)/(width/2),Math.abs(dy)/(height/2));
-  if(!factor)return null;
-  return closestLibraryAnchor(node,{x,y,width:0,height:0})??[cx+dx/factor,cy+dy/factor];
+ const attach=(node,point)=>{
+  const fallback=waypointPerimeterPoint(node,point);
+  if(!fallback)return null;
+  if(expandedConnectionBounds(node).spacing)return fallback;
+  return closestLibraryAnchor(node,{x:point[0],y:point[1],width:0,height:0})??fallback;
  };
+
  const first=attach(source,points[0]),last=attach(target,points.at(-1));
  return first&&last?'M'+[first,...points,last].map(point=>point.join(' ')).join('L'):null;
 }
@@ -15266,11 +15284,13 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
  const sw=source.width??160,tw=target.width??160,sh=source.height??64,th=target.height??64;
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
  const horizontal=paletteKind==='Horizontal Elbow'||(paletteKind!=='Vertical Elbow'&&Math.abs(dx)>=Math.abs(dy));
- const start=closestLibraryAnchor(source,target),end=closestLibraryAnchor(target,source);
+ const sourceBounds=expandedConnectionBounds(source),targetBounds=expandedConnectionBounds(target);
+ const start=sourceBounds.spacing?null:closestLibraryAnchor(source,target);
+ const end=targetBounds.spacing?null:closestLibraryAnchor(target,source);
  if(!horizontal){
   const forward=dy>=0;
-  const [x1,y1]=start??[source.x+sw/2,source.y+(forward?sh:0)];
-  const [x2,y2]=end??[target.x+tw/2,target.y+(forward?0:th)];
+  const [x1,y1]=start??[sourceBounds.cx,forward?sourceBounds.bottom:sourceBounds.top];
+  const [x2,y2]=end??[targetBounds.cx,forward?targetBounds.top:targetBounds.bottom];
   const from=`M${x1} ${y1}`,mid=(y1+y2)/2;
   if(paletteKind==='Isometric Edge 1'||paletteKind==='Isometric Edge 2')return isometricRoute(x1,y1,x2,y2,paletteKind==='Isometric Edge 2');
   if(paletteKind==='Curve')return from+'C'+x2+' '+y1+' '+x1+' '+y2+' '+x2+' '+y2;
@@ -15281,8 +15301,8 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
   return `${from}V${mid}H${x2}V${y2}`;
  }
  const forward=dx>=0;
- const [x1,y1]=start??[source.x+(forward?sw:0),source.y+sh/2];
- const [x2,y2]=end??[target.x+(forward?0:tw),target.y+th/2];
+ const [x1,y1]=start??[forward?sourceBounds.right:sourceBounds.left,sourceBounds.cy];
+ const [x2,y2]=end??[forward?targetBounds.left:targetBounds.right,targetBounds.cy];
  const from=`M${x1} ${y1}`;
  if(paletteKind==='Isometric Edge 1'||paletteKind==='Isometric Edge 2')return isometricRoute(x1,y1,x2,y2,paletteKind==='Isometric Edge 2');
   if(paletteKind==='Curve')return from+'C'+x2+' '+y1+' '+x1+' '+y2+' '+x2+' '+y2;
@@ -15859,7 +15879,7 @@ function extractShapeStyle(node){
  const result={};
  for(const key of ['fill','stroke','gradientColor'])if(typeof node[key]==='string'&&/^#[0-9a-f]{6}$/i.test(node[key]))result[key]=node[key];
  for(const key of ['fillEnabled','lineEnabled','gradient','shadow','rounded','glass','sketch'])if(typeof node[key]==='boolean')result[key]=node[key];
- for(const [key,limit] of [['lineWidth',100],['opacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
+ for(const [key,limit] of [['lineWidth',100],['perimeterSpacing',100],['opacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
  if(['South','North','East','West'].includes(node.gradientDirection))result.gradientDirection=node.gradientDirection;
  if(['Solid','Dashed','Dotted','Dash-Dot'].includes(node.pattern))result.pattern=node.pattern;
  return result;
@@ -16064,7 +16084,7 @@ function drawShapeGlass(group,outline,node,index){
 const shapeStyleFields=[
  ['Fill','fillEnabled',true],['Fill Color','fill','#163a32'],['Gradient','gradient',false],['Gradient Color','gradientColor','#0b1220'],
  ['Gradient Direction','gradientDirection',['South','North','East','West']],['Line','lineEnabled',true],['Stroke Color','stroke','#7890a8'],
- ['Pattern','pattern',['Solid','Dashed','Dotted','Dash-Dot']],['Width','lineWidth',1.5],['Opacity','opacity',100],
+ ['Pattern','pattern',['Solid','Dashed','Dotted','Dash-Dot']],['Width','lineWidth',1.5],['Perimeter','perimeterSpacing',0,supportsPerimeter],['Opacity','opacity',100],
  ['Rounded','rounded',false,node=>rectangleStyles.has(node.kind)],['Glass','glass',false,canGlass],
  ['Shadow','shadow',false],['Sketch','sketch',false,node=>sketchStyleByKind.has(node.kind)]
 ];
@@ -17856,6 +17876,7 @@ function validateDiagram(file){
       (node.image!==undefined&&!diagramImage(node.image)&&node.image!==libraryImageEntries.get(node.kind)?.image)||
       (node.tags!==undefined&&(!Array.isArray(node.tags)||node.tags.length>30||node.tags.some(tag=>typeof tag!=='string'||!tag.trim()||tag.length>60)))||
       (node.link!==undefined&&!linkedPageId(node.link)&&!shapeLink(node.link))||
+      (node.perimeterSpacing!==undefined&&(!Number.isFinite(node.perimeterSpacing)||node.perimeterSpacing<0||node.perimeterSpacing>100))||
       (node.tooltip!==undefined&&(typeof node.tooltip!=='string'||node.tooltip.length>1000))||
       (node.data!==undefined&&(!Array.isArray(node.data)||node.data.length>Math.max(40,atlassianDatePickers.get(node.kind)?.parts.length??0)||node.data.some(entry=>!Array.isArray(entry)||entry.length!==2||
         typeof entry[0]!=='string'||!entry[0].trim()||entry[0].length>100||typeof entry[1]!=='string'||entry[1].length>1000)||
@@ -17940,7 +17961,7 @@ function makePageSource(state){
   const container=byId.get(node.containerId);
   const layer=layers.find(layer=>layer.id===(node.layerId??'background'));
   const {name,x,y,width,height,nodeId,...data}=node;
-  const style=[xmlShapeStyles.get(paintedShapeKind(node)),node.glass?'glass=1':'',node.sketch?'sketch=1':'',node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
+  const style=[xmlShapeStyles.get(paintedShapeKind(node)),node.glass?'glass=1':'',node.sketch?'sketch=1':'',node.perimeterSpacing?'perimeterSpacing='+node.perimeterSpacing:'',node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
    node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':''].filter(Boolean).join(';');
   const host=node.tags?.length&&!node.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:ids.get(node),label:name,tags:node.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?name:undefined,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
@@ -18028,6 +18049,7 @@ function readPageSource(source,name){
   const node={fill:'#163a32',...data,kind:data&&(retained||!kind)?data.kind:kind,name:label,nodeId:shapeId.get(id),
    x:number(geometry,'x',0),y:number(geometry,'y',0),width:number(geometry,'width',160),height:number(geometry,'height',64)};
   if(fill==='none')node.fillEnabled=false;else if(color.test(fill)){node.fill=fill;if(node.fillEnabled===false)node.fillEnabled=true;}
+  if(style.has('perimeterSpacing'))node.perimeterSpacing=Number(style.get('perimeterSpacing'));
   if(style.has('shadow'))node.shadow=style.get('shadow')==='1';
   if(style.has('glass'))node.glass=style.get('glass')==='1';
   if(style.has('sketch'))node.sketch=style.get('sketch')==='1';
