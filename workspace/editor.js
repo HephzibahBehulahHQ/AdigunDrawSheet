@@ -12298,6 +12298,46 @@ function placeShapeCopies(payload){
 const hiddenLibraries=new Set();
 const toggles=new Set(['Ruler','Grid','Page View','Guides','Connection Arrows','Connection Points','Format Panel','Shapes','Tooltips']);
 const main=document.querySelector('main'), canvas=$('canvas'), drawing=$('drawing');
+const workspaceThemes={
+ Classic:['Ruler','Grid','Page View','Guides','Connection Arrows','Connection Points','Format Panel','Shapes'],
+ Simple:['Grid','Guides','Connection Arrows','Shapes'],
+ Minimal:['Guides','Connection Arrows'],
+ Sketch:['Grid','Guides','Connection Arrows','Format Panel']
+};
+const workspaceThemeKey='adigundrawsheet.workspace-theme';
+let workspaceTheme='Classic';
+function syncWorkspacePanels(active=pages[page].nodes[selected]){
+ const showLibrary=toggles.has('Shapes');
+ // Keep shape properties available during editing in the reduced presets.
+ const showInspector=toggles.has('Format Panel')||Boolean(active)&&['Simple','Minimal'].includes(workspaceTheme);
+ for(const [id,hiddenClass,visible,labels] of [
+  ['library','hide-library',showLibrary,['Shapes','Shape Library']],
+  ['inspector','hide-inspector',showInspector,['Format Panel']]
+ ]){
+  const panel=$(id),hadFocus=panel.contains(document.activeElement);
+  main.classList.toggle(hiddenClass,!visible);
+  panel.inert=!visible;
+  const triggers=[...$('tools').querySelectorAll('[data-toolbar-label]')].filter(item=>labels.includes(item.dataset.toolbarLabel));
+  for(const trigger of triggers){
+   trigger.setAttribute('aria-controls',id);
+   trigger.setAttribute('aria-expanded',String(visible));
+  }
+  if(!visible&&hadFocus)(triggers[0]??canvas).focus({preventScroll:true});
+ }
+}
+function setWorkspaceTheme(name,persist=true){
+ const next=Object.hasOwn(workspaceThemes,name)?name:'Classic';
+ workspaceTheme=next;document.body.dataset.workspaceTheme=next;
+ for(const option of workspaceThemes.Classic){
+  if(workspaceThemes[next].includes(option))toggles.add(option);
+  else toggles.delete(option);
+ }
+ if(persist)try{localStorage.setItem(workspaceThemeKey,next);}catch{}
+ syncWorkspacePanels();
+ document.querySelectorAll('.ruler').forEach(element=>element.hidden=!toggles.has('Ruler'));
+ render();
+}
+
 function dialog(title,items){$('dialog').setAttribute('aria-labelledby','dialogTitle');$('dialogTitle').textContent=title;$('dialogContent').replaceChildren(...items);$('dialog').showModal();}
 $('closeDialog').onclick=()=>$('dialog').close();
 function property(name,value){const row=make('label');row.className='property';row.append(make('span',name));let el;
@@ -12306,7 +12346,7 @@ function property(name,value){const row=make('label');row.className='property';r
  el.setAttribute('aria-label',name);row.append(el);return row;
 }
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
-function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);main.classList.toggle('hide-library',!toggles.has('Shapes'));main.classList.toggle('hide-inspector',!toggles.has('Format Panel'));document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
+function toggle(name){if(toggles.has(name))toggles.delete(name);else toggles.add(name);syncWorkspacePanels();document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
 function insertSapUserAndClient(point){
  checkpoint();
  const current=pages[page],{nodes}=current;
@@ -15966,7 +16006,7 @@ function shapePropertyInspector(node){
  details.append(search,...rows);
  return details;
 }
-function renderInspector(){const active=pages[page].nodes[selected], tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
+function renderInspector(){const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style')panel.append(renderStyleSwatches(active));
  const pageState=pages[page];
@@ -19185,11 +19225,13 @@ function closePopup(restoreFocus=false){
  popup.remove();popup=null;
  if(restoreFocus)trigger.focus();
 }
+for(const name of Object.keys(workspaceThemes))actions['Theme / '+name]=()=>setWorkspaceTheme(name);
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(parent==='Language')b.setAttribute('aria-pressed',String(item===$('locale').selectedOptions[0]?.textContent));
+ if(parent==='Theme')b.setAttribute('aria-pressed',String(item===workspaceTheme));
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
 for(const [index,[name,list]] of Object.entries(catalog.menus).entries()){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.id='editor-menu-'+index;trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
@@ -19354,3 +19396,10 @@ const toolbarObserver=new ResizeObserver(()=>{
  document.body.style.setProperty('--workspace-panel-top',Math.ceil(bottom+8)+'px');
 });
 for(const control of topControls)toolbarObserver.observe(control);
+let initialWorkspaceTheme='Classic';
+try{initialWorkspaceTheme=localStorage.getItem(workspaceThemeKey)??initialWorkspaceTheme;}catch{}
+setWorkspaceTheme(initialWorkspaceTheme,false);
+window.addEventListener('storage',event=>{
+ if(event.storageArea===localStorage&&event.key===workspaceThemeKey)
+  setWorkspaceTheme(event.newValue??'Classic',false);
+});
