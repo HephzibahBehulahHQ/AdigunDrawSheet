@@ -15564,7 +15564,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   const a=collapsedTerminal(source),b=collapsedTerminal(target);
   return a===b&&(a!==source||b!==target)?[]:[[a,b,edge]];
  });
- const legendSamples=[],sequenceHandles=[];
+ const legendSamples=[],sequenceHandles=[],jumpConnectors=[];
  if(seed){
   const bySeed=new Map(nodes.filter(node=>node.seedKey).map(node=>[node.seedKey,node]));
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
@@ -15668,7 +15668,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   }
   if(edge.paletteKind===sapComponentsLegendConnector||sap?.workzoneStyle)legendSamples.push(path);
  else {
-  drawing.append(path);
+  drawing.append(path);jumpConnectors.push({path,edge});
   const handles=sequenceHandleGroup(path,edge,source,target);
   if(handles)sequenceHandles.push(handles);
  }
@@ -15678,6 +15678,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   drawGeneralConnectorDetails(path,edge);
   drawRelationBadge(drawing,path,relation,edge.labels);
  }
+ renderConnectorJumps(jumpConnectors);
  const eraseTargets=[];
  for(const stroke of exportSelection?[]:strokes){
   if(!layerVisible(stroke))continue;
@@ -16525,6 +16526,94 @@ function renderConnectorMarkerControl(panel,key,label){
  panel.append(row);
 }
 
+const connectorJumpStyles=new Set(['Arc','Gap','Sharp']);
+const jumpStyleValues=new Map([['Arc','arc'],['Gap','gap'],['Sharp','sharp']]);
+function renderLineJumpControl(panel){
+ const targets=()=>connectionOptionTargets('type').filter(edge=>edge.type!=='Link');
+ const selection=targets(),valueOf=edge=>edge.lineJump??'None';
+ const row=property(editorText('Line Jumps'),['None',...connectorJumpStyles]),input=row.lastChild;
+ for(const option of input.options){option.value=option.textContent;option.textContent=editorText(option.value);}
+ const values=new Set(selection.map(valueOf));
+ if(values.size>1){
+  const mixed=make('option',editorText('Mixed values'));mixed.value='';mixed.disabled=true;input.prepend(mixed);input.value='';
+ }else if(selection.length)input.value=valueOf(selection[0]);
+ input.disabled=!selection.length;
+ input.onchange=()=>{
+  if(input.value!=='None'&&!connectorJumpStyles.has(input.value))return;
+  const changes=targets().filter(edge=>valueOf(edge)!==input.value);
+  if(!changes.length)return;
+  checkpoint();
+  for(const edge of changes){if(input.value==='None')delete edge.lineJump;else edge.lineJump=input.value;}
+  render();panel.querySelector('[aria-label="'+editorText('Line Jumps')+'"]')?.focus({preventScroll:true});
+ };
+ panel.append(row);
+}
+function jumpSegments(path){
+ const data=path.getAttribute('d')??'';
+ if(!/^M[^M]*$/.test(data)||!/^[-0-9.e+\sMLHVCQ]+$/.test(data))return [];
+ const curved=/[CQ]/.test(data);
+ const length=curved?path.getTotalLength():0;
+ const samples=Math.max(2,Math.min(128,Math.ceil(length/8)));
+ const points=curved?Array.from({length:samples+1},(_,index)=>{
+  const {x,y}=path.getPointAtLength(length*index/samples);return [x,y];
+ }):sapConnectorPolyline(data);
+ let distance=0;
+ const segments=[];
+ for(let index=1;index<points.length;index++){
+  const [x,y]=points[index-1],dx=points[index][0]-x,dy=points[index][1]-y;
+  const length=Math.hypot(dx,dy);
+  if(length){segments.push({x,y,dx,dy,length,distance});distance+=length;}
+ }
+ return segments.map(segment=>({...segment,total:distance}));
+}
+function crossingOnRoute(a,b,radius){
+ const cross=a.dx*b.dy-a.dy*b.dx;
+ if(Math.abs(cross)<1e-8)return null;
+ const x=b.x-a.x,y=b.y-a.y;
+ const t=(x*b.dy-y*b.dx)/cross,u=(x*a.dy-y*a.dx)/cross;
+ if(t<0||t>1||u<0||u>1)return null;
+ const alongA=a.distance+t*a.length,alongB=b.distance+u*b.length;
+ if(alongA<=radius||a.total-alongA<=radius||alongB<=1||b.total-alongB<=1)return null;
+ return {x:a.x+t*a.dx,y:a.y+t*a.dy,ux:a.dx/a.length,uy:a.dy/a.length};
+}
+function renderConnectorJumps(connectors){
+ if(!connectors.some(({edge})=>connectorJumpStyles.has(edge.lineJump)))return;
+ const previous=[];
+ for(const [index,{path,edge}] of connectors.entries()){
+  const segments=jumpSegments(path),weight=Number(path.getAttribute('stroke-width'))||2;
+  const radius=2+weight;
+  const box=path.getBBox(),padding=radius*3;
+  if(connectorJumpStyles.has(edge.lineJump)&&!edge.paletteKind&&!edge.relation&&edge.type!=='Link'){
+   const crossings=[];
+   for(const prior of previous){
+    const b=prior.box;
+    if(b.right<box.left||b.left>box.right||b.bottom<box.top||b.top>box.bottom)continue;
+    for(const a of segments)for(const b of prior.segments){
+     const point=crossingOnRoute(a,b,radius);
+     if(point&&!crossings.some(other=>Math.hypot(point.x-other.x,point.y-other.y)<1))crossings.push(point);
+    }
+   }
+   if(crossings.length){
+    const bounds={x:box.x-padding,y:box.y-padding,width:box.width+2*padding,height:box.height+2*padding};
+    const id='connector-jump-mask-'+index,defs=svg('defs',{});
+    const mask=svg('mask',{id,...bounds,maskUnits:'userSpaceOnUse',maskContentUnits:'userSpaceOnUse'});
+    mask.append(svg('rect',{...bounds,fill:'#fff'}),...crossings.map(({x,y})=>svg('circle',{cx:x,cy:y,r:radius,fill:'#000'})));
+    defs.append(mask);drawing.append(defs);path.setAttribute('mask','url(#'+id+')');
+    if(edge.lineJump!=='Gap')for(const {x,y,ux,uy} of crossings){
+     const start=[x-ux*radius,y-uy*radius],end=[x+ux*radius,y+uy*radius];
+     const direction=Math.abs(ux)>=Math.abs(uy)?-Math.sign(ux):Math.sign(uy);
+     const arc=edge.lineJump==='Arc',height=radius*(arc?1.3:1)*direction;
+     const lift=([px,py])=>[px-uy*height,py+ux*height].join(' ');
+     const d='M'+start.join(' ')+(arc?'C'+lift(start)+' '+lift(end):'L'+lift(start)+'L'+lift(end))+(arc?' ':'L')+end.join(' ');
+     const bridge=svg('path',{class:'connector-jump',d,fill:'none',stroke:path.getAttribute('stroke'),'stroke-width':weight,'pointer-events':'none'});
+     bridge.style.filter=path.style.filter;path.after(bridge);
+    }
+   }
+  }
+  previous.push({box,segments});
+ }
+}
+
 function renderSelectedConnectorFormat(edges,panel){
  const locked=edge=>connectionItemLocked(edge,pages[page])||visibleConnections.get(edge).some(node=>node&&connectionItemLocked(node,pages[page]));
  const details=[['Connection Type','type',connectionTypes,'Directional Arrow'],['Waypoint Routing','routing',routingTypes,'Orthogonal']];
@@ -16536,6 +16625,7 @@ function renderSelectedConnectorFormat(edges,panel){
  }
  renderConnectorMarkerControl(panel,'startArrow','Line Start');
  renderConnectorMarkerControl(panel,'endArrow','Line End');
+ renderLineJumpControl(panel);
  const line=button(editorText('Line Color'),()=>openToolbarColor('stroke'));
  line.disabled=!colorTargets('stroke').length;panel.append(line);
  const shadow=property(editorText('Shadow'),edges.every(edge=>edge.shadow===true));
@@ -17897,7 +17987,7 @@ function validateDiagram(file){
        return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
         id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
       })))||
-     page.edges.some(edge=>!edge||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>!edge||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
@@ -18022,7 +18112,7 @@ function makePageSource(state){
  }
  for(const [index,edge] of edges.entries()){
   const {from,to,freeTarget,...data}=edge;
-  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'','endArrow='+(edge.endArrow??inheritedConnectorMarker(edge,'endArrow')),'startArrow='+(edge.startArrow??inheritedConnectorMarker(edge,'startArrow')),edge.stroke?'strokeColor='+edge.stroke:'',edge.shadow?'shadow=1':''].filter(Boolean).join(';');
+  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'','endArrow='+(edge.endArrow??inheritedConnectorMarker(edge,'endArrow')),'startArrow='+(edge.startArrow??inheritedConnectorMarker(edge,'startArrow')),edge.stroke?'strokeColor='+edge.stroke:'',edge.shadow?'shadow=1':'',edge.lineJump?'jumpStyle='+jumpStyleValues.get(edge.lineJump):''].filter(Boolean).join(';');
   const host=edge.tags?.length&&!edge.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:'edge-'+index,tags:edge.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?'edge-'+index:undefined,edge:'1',parent:'1',source:from??undefined,target:to??undefined,style,drawSheetEdge:JSON.stringify(data)});
   const geometry=append(cell,'mxGeometry',{as:'geometry',relative:'1'});
@@ -18136,8 +18226,9 @@ function readPageSource(source,name){
   const points=cell.querySelector('mxGeometry > Array[as="points"]');
   const waypoints=points?[...points.children].map(point=>[number(point,'x'),number(point,'y')]):data?.waypoints;
   const stroke=style.get('strokeColor');
+  const lineJump=[...jumpStyleValues].find(([,value])=>value===style.get('jumpStyle'))?.[0];
   const markers=Object.fromEntries(['startArrow','endArrow'].flatMap(key=>{const value=style.get(key);return !data&&connectorMarkerShapes.has(value)?[[key,value]]:[];}));
-  edges.push({type,routing,...markers,...(validPaintColor(stroke)?{stroke}:{}),...data,from,to,...(style.has('shadow')?{shadow:style.get('shadow')==='1'}:{}),...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
+  edges.push({type,routing,...(!data&&lineJump?{lineJump}:{}),...markers,...(validPaintColor(stroke)?{stroke}:{}),...data,from,to,...(style.has('shadow')?{shadow:style.get('shadow')==='1'}:{}),...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
  }
  return {name,seed:false,...settings,nodes:[...nodesById.values()],edges,...(layers.length?{layers}:{} )};
 }
