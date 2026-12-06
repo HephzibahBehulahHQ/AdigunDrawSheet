@@ -18506,7 +18506,7 @@ function treeLayoutPositions(kind,units,links,groups,preferredRoot,dx,dy){
  }
  return positions;
 }
-function scopedLayout(kind){
+function scopedLayout(kind,options){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
  if(selectedContainer&&connectionItemLocked(selectedContainer,current))return;
@@ -18538,10 +18538,10 @@ function scopedLayout(kind){
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
- const tree=['Tree','Horizontal Tree','Radial Tree'].includes(kind);
+ const tree=treeLayoutKinds.has(kind);
  if(tree){
-  const selectedRoot=selectedNodes.length===1&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
-  const placed=treeLayoutPositions(kind,units,links,groups,selectedRoot,dx,dy);
+  const selectedRoot=options.useSelection&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
+  const placed=treeLayoutPositions(kind,units,links,groups,selectedRoot,dx-55+options.spacing,dy-50+options.spacing);
   const blocked=[];
   // Move the tree as a whole past fixed obstacles to keep descendants aligned.
   for(const [index,[x,y]] of placed){
@@ -18587,8 +18587,9 @@ function scopedLayout(kind){
  }
  render();
 }
-function applyLayout(kind){
- if(['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree'].includes(kind)){scopedLayout(kind);return;}
+const treeLayoutKinds=new Set(['Tree','Horizontal Tree','Radial Tree']);
+function applyLayout(kind,options){
+ if(['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree'].includes(kind)){scopedLayout(kind,options);return;}
  const current=pages[page],nodes=current.nodes.filter(node=>!node.locked&&shapeVisible(node,current));
  if(nodes.length<2)return;
  const dx=Math.max(...nodes.map(node=>node.width??160))+55,dy=Math.max(...nodes.map(node=>node.height??64))+50;
@@ -18609,11 +18610,31 @@ function applyLayout(kind){
  });
  render();
 }
+function treeLayoutSettings(kind){
+ const key='adigundrawsheet.layout.'+kind;
+ const defaults={spacing:kind==='Radial Tree'?20:40,useSelection:false};
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key))??{};}catch{}
+ const spacing=property('Node Spacing',Number.isFinite(saved.spacing)&&saved.spacing>=0&&saved.spacing<=10000?saved.spacing:defaults.spacing);
+ const number=spacing.lastChild;number.min=0;number.max=10000;number.step='any';number.required=true;
+ const root=property('Use Selection as Root',saved.useSelection===true);
+ root.lastChild.disabled=!selectedShapes().length||containerKinds.has(selectedShapes()[0].kind);
+ dialog(kind,[spacing,root,button('Reset',()=>{number.value=defaults.spacing;root.lastChild.checked=defaults.useSelection;number.focus();}),button('Apply',()=>{
+  if(!number.reportValidity())return;
+  const settings={spacing:number.valueAsNumber,useSelection:root.lastChild.checked};
+  try{localStorage.setItem(key,JSON.stringify(settings));}catch{}
+  $('dialog').close();applyLayout(kind,{...settings,useSelection:settings.useSelection&&!root.lastChild.disabled});
+ })]);
+}
+function requestLayout(kind){
+ if(treeLayoutKinds.has(kind))treeLayoutSettings(kind);
+ else applyLayout(kind);
+}
 function layoutDialog(){
  const layout=property('Layout',layoutChoices);
- dialog('Auto-Layout',[layout,button('Apply',()=>{$('dialog').close();applyLayout(layout.lastChild.value);})]);
+ dialog('Auto-Layout',[layout,button('Apply',()=>{$('dialog').close();requestLayout(layout.lastChild.value);})]);
 }
-for(const kind of layoutChoices)actions['Layout / '+kind]=()=>applyLayout(kind);
+for(const kind of layoutChoices)actions['Layout / '+kind]=()=>requestLayout(kind);
 function editSelection(change){const node=pages[page].nodes[selected];if(!node||node.locked)return;checkpoint();change(node);render();}
 function stackingTarget(command){
  const current=pages[page],nodes=current.nodes,node=nodes[selected];
