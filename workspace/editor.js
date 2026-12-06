@@ -18409,7 +18409,7 @@ function distributeSelection(axis){
 for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
 actions['Distribute / Horizontal']=()=>distributeSelection('x');
 actions['Distribute / Vertical']=()=>distributeSelection('y');
-const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle','Organic'];
+const layoutChoices=['Horizontal Flow','Vertical Flow','Tree','Horizontal Tree','Radial Tree','Circle','Organic','Mindmap'];
 function layoutRanks(documentPage,nodes){
  const outgoing=new Map(nodes.map(node=>[node,[]]));
  const incoming=new Map(nodes.map(node=>[node,0]));
@@ -18558,6 +18558,60 @@ async function elkLayoutPositions(kind,units,links,preferredRoot,options){
  }
  return {positions:new Map(graph.children.map(({id,x,y})=>[Number(id),[x-left,y-top]])),routes};
 }
+function mindmapPositions(units,links,{level,gap}){
+ const topics=units.map(({x,y,width,height},index)=>({
+  index,width,height,x:x+width/2,y:y+height/2,targets:[],children:[],incoming:0
+ }));
+ for(const [from,to] of links){topics[from].targets.push(topics[to]);topics[to].incoming++;}
+ const visited=new Set(),roots=[],order=[];
+ for(const root of [...topics.filter(topic=>!topic.incoming),...topics]){
+  if(visited.has(root))continue;
+  const branch=[root];roots.push(root);visited.add(root);
+  for(const topic of branch)for(const child of topic.targets){
+   if(visited.has(child))continue;
+   visited.add(child);topic.children.push(child);branch.push(child);
+  }
+  for(const topic of branch)topic.root=root;
+  order.push(...branch);
+ }
+ const band=topics=>topics.reduce((total,topic,index)=>total+topic.band+(index?gap:0),0);
+ for(let i=order.length-1;i>=0;i--){
+  const topic=order[i];
+  topic.children.sort((a,b)=>a.y-b.y||a.index-b.index);
+  topic.band=Math.max(topic.height,band(topic.children));
+ }
+ for(const root of roots)Object.assign(root,{newX:0,newY:0,left:Infinity,right:-Infinity});
+ for(const topic of order){
+  const sides=[[],[]],heights=[0,0],unassigned=[];
+  for(const child of topic.children){
+   if(topic!==topic.root)child.side=topic.side;
+   else if(Math.abs(child.x-topic.x)>child.width/2)child.side=child.x>topic.x?0:1;
+   else{unassigned.push(child);continue;}
+   heights[child.side]+=child.band+gap;
+  }
+  for(const child of unassigned){
+   child.side=heights[0]<=heights[1]?0:1;heights[child.side]+=child.band+gap;
+  }
+  for(const child of topic.children)sides[child.side].push(child);
+  for(const [side,children] of sides.entries()){
+   let y=topic.newY-band(children)/2;
+   for(const child of children){
+    child.newX=topic.newX+(side===0?1:-1)*(topic.width/2+level+child.width/2);
+    child.newY=y+child.band/2;
+    y+=child.band+gap;
+   }
+  }
+  topic.root.left=Math.min(topic.root.left,topic.newX-topic.width/2);
+  topic.root.right=Math.max(topic.root.right,topic.newX+topic.width/2);
+ }
+ let x=0;
+ for(const root of roots.sort((a,b)=>a.x-b.x||a.index-b.index)){
+  root.offset=x-root.left;x+=root.right-root.left+level;
+ }
+ const points=order.map(topic=>[topic.index,Math.round(topic.newX+topic.root.offset-topic.width/2),Math.round(topic.newY-topic.height/2)]);
+ const left=Math.min(...points.map(([,x])=>x)),top=Math.min(...points.map(([,,y])=>y));
+ return new Map(points.map(([index,x,y])=>[index,[x-left,y-top]]));
+}
 async function scopedLayout(kind,options){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
@@ -18587,15 +18641,15 @@ async function scopedLayout(kind,options){
   return from!==undefined&&to!==undefined&&from!==to;
  });
  const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
- const circle=kind==='Circle',elk=treeLayoutKinds.has(kind)||kind==='Organic';
- const flow=circle||elk?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
+ const circle=kind==='Circle',mindmap=kind==='Mindmap',elk=treeLayoutKinds.has(kind)||kind==='Organic';
+ const flow=circle||mindmap||elk?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
  const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
  const fixed=visible.filter(node=>node.containerId===containerId).map(box);
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
  const routeUpdates=new Map(),straightEdges=[];
- if(elk||circle){
+ if(elk||circle||mindmap){
   let placed,routes;
   if(circle){
    const radius=Math.max(100,units.length*Math.max(...units.map(({width,height})=>Math.max(width,height)))/Math.PI);
@@ -18603,6 +18657,8 @@ async function scopedLayout(kind,options){
     const angle=index*2*Math.PI/units.length-Math.PI/2;
     return [index,[Math.round(left+radius+radius*Math.cos(angle))-left,Math.round(top+radius+radius*Math.sin(angle))-top]];
    }));
+  }else if(mindmap){
+   placed=mindmapPositions(units,links,options);
   }else{
    const selectedRoot=options.useSelection&&!selectedContainer?units.findIndex(unit=>unit.members.includes(selectedNodes[0])):undefined;
    ({positions:placed,routes}=await elkLayoutPositions(kind,units,links,selectedRoot,options));
@@ -18626,7 +18682,7 @@ async function scopedLayout(kind,options){
       units[from].members.length!==1||units[to].members.length!==1)continue;
    if(circle){
     if(edge.routing!=='Straight')straightEdges.push(edge);
-   }else if((edge.routing??'Orthogonal')!=='Orthogonal')continue;
+   }else if(!mindmap&&(edge.routing??'Orthogonal')!=='Orthogonal')continue;
    const points=routes?.get(index)?.map(([x,y])=>[left+x+shift,top+y]);
    if(JSON.stringify(points)!==JSON.stringify(edge.waypoints))routeUpdates.set(edge,points);
   }
@@ -18775,7 +18831,27 @@ function organicLayoutSettings(){
  refresh();
  dialog('Organic',[method,...Object.values(fields),reset,apply,status]);
 }
+function mindmapLayoutSettings(){
+ const key='adigundrawsheet.layout.Mindmap',defaults={level:40,gap:10};
+ let saved={};
+ try{saved=JSON.parse(localStorage.getItem(key))??{};}catch{}
+ const fields=[['level','Parent Child Spacing'],['gap','Sibling Spacing']].map(([key,label])=>{
+  const value=saved[key],field=property(label,Number.isFinite(value)&&value>=0&&value<=1000?value:defaults[key]);
+  Object.assign(field.lastChild,{min:0,max:1000,step:'any',required:true});
+  return {key,field,input:field.lastChild};
+ });
+ const reset=button('Reset',()=>{for(const {key,input} of fields)input.value=defaults[key];fields[0].input.focus();});
+ const apply=button('Apply',()=>{
+  if(!fields.every(({input})=>input.reportValidity()))return;
+  const settings=Object.fromEntries(fields.map(({key,input})=>[key,input.valueAsNumber]));
+  try{localStorage.setItem(key,JSON.stringify(settings));}catch{}
+  $('dialog').close();applyLayout('Mindmap',settings);
+ });
+ dialog('Mindmap',[...fields.map(({field})=>field),reset,apply]);
+}
 function requestLayout(kind){
+ if(kind==='Mindmap'){mindmapLayoutSettings();return;}
+
  if(kind==='Organic'){organicLayoutSettings();return;}
 
  if(treeLayoutKinds.has(kind))treeLayoutSettings(kind);
