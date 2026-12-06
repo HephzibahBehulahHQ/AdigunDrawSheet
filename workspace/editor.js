@@ -18187,6 +18187,10 @@ function downloadBlob(data,type,extension,title=$('title').value){
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
+ 'Page range':['Seitenbereich','Ààlà ojú ìwé','Page range'],
+ 'From page':['Von Seite','Láti ojú ìwé','Start page'],
+ 'To page':['Bis Seite','Dé ojú ìwé','End page'],
+ 'Enter a valid page range.':['Gib einen gültigen Seitenbereich ein.','Tẹ ààlà ojú ìwé tó tọ́.','Enter correct page range.'],
  'Paste attached connectors on their original page with both endpoint shapes present.':['Füge verbundene Linien auf ihrer ursprünglichen Seite ein, solange beide Endpunktformen vorhanden sind.','Lẹ̀ àwọn àsopọ̀ mọ́ ojú ìwé wọn nígbà tí ìrísí ìpẹ̀kun méjèèjì bá wà.','Paste attached connectors for their original page when both endpoint shapes still dey there.'],
  'Copy as Image':['Als Bild kopieren','Ṣe ẹ̀dà bí àwòrán','Copy as image'],
  'Select shapes to copy as an image.':['Wähle Formen zum Kopieren als Bild aus.','Yan àwọn ìrísí láti ṣe ẹ̀dà wọn bí àwòrán.','Select shapes wey you wan copy as image.'],
@@ -18282,19 +18286,32 @@ function exportOptions(initialFormat){
  const selection=property(editorText('Selection only'),false);
  const scope=property(editorText('Pages'),[editorText('All pages'),editorText('Current page')]);
  const pdfSelection=new Option(editorText('Selection only'),'selection');
+ const pdfRange=new Option(copyImageText('Page range'),'range');
+ const from=property(copyImageText('From page'),page+1),to=property(copyImageText('To page'),pages.length);
+ const rangeStatus=make('p');
+ rangeStatus.setAttribute('role','status');
+ for(const field of [from,to])Object.assign(field.lastChild,{min:1,max:pages.length,step:1,required:true});
  Object.assign(padding.lastChild,{min:0,max:500,required:true});
  Object.assign(scale.lastChild,{min:.25,max:4,step:.25,required:true});
  const update=()=>{
   const kind=format.lastChild.value;
   scope.hidden=kind!=='XML'&&kind!=='PDF';
   const hasSelection=Boolean(selectedShapes().length||selectedVisibleConnections().length);
-  if(kind==='PDF'&&hasSelection)scope.lastChild.append(pdfSelection);
+  if(kind==='PDF'&&hasSelection){if(!pdfSelection.parentNode)scope.lastChild.append(pdfSelection);}
   else pdfSelection.remove();
+  if(kind==='PDF'&&pages.length>1){if(!pdfRange.parentNode)scope.lastChild.append(pdfRange);}
+  else pdfRange.remove();
+  const showRange=kind==='PDF'&&scope.lastChild.value==='range';
+  from.hidden=to.hidden=!showRange;
+  const invalidRange=showRange&&(!from.lastChild.validity.valid||!to.lastChild.validity.valid||
+   from.lastChild.valueAsNumber>to.lastChild.valueAsNumber);
+  rangeStatus.hidden=!invalidRange;
+  rangeStatus.textContent=invalidRange?copyImageText('Enter a valid page range.'):'';
   scale.hidden=kind!=='PNG'&&kind!=='JPEG';
   padding.hidden=scale.hidden&&kind!=='SVG';
   selection.hidden=padding.hidden||!hasSelection;
   transparent.hidden=kind!=='PNG'&&kind!=='SVG';
-  download.disabled=[padding,scale].some(field=>!field.hidden&&!field.lastChild.validity.valid);
+  download.disabled=invalidRange||[padding,scale].some(field=>!field.hidden&&!field.lastChild.validity.valid);
  };
  const download=button(editorText('Download'),()=>{
   if(download.disabled)return;
@@ -18306,14 +18323,18 @@ function exportOptions(initialFormat){
   else if(kind==='PNG')downloadRaster('image/png','.png',options);
   else if(kind==='JPEG')downloadRaster('image/jpeg','.jpg',options);
   else if(kind==='XML')downloadDrawioXml(scope.lastChild.selectedIndex===1);
-  else if(kind==='PDF')downloadPdf(scope.lastChild.selectedIndex===0,scope.lastChild.value==='selection');
+  else if(kind==='PDF'){
+   const mode=scope.lastChild.value;
+   const range=mode==='range'?[from.lastChild.valueAsNumber-1,to.lastChild.valueAsNumber-1]:null;
+   downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range);
+  }
   else actions['Export as / '+kind]();
  });
  format.lastChild.onchange=()=>{scope.lastChild.selectedIndex=format.lastChild.value==='PDF'?1:0;update();};
  if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
- padding.lastChild.oninput=scale.lastChild.oninput=update;
+ scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
- dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,download]);
+ dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,from,to,rangeStatus,download]);
 }
 function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
@@ -18464,13 +18485,14 @@ function pdfWithJpeg(images){
  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(allPages=false,selectionOnly=false){
+async function downloadPdf(allPages=false,selectionOnly=false,range=null){
  try{
   const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
-  if(allPages){
+  if(allPages||range){
+   const [first,last]=range??[0,pages.length-1];
    const filter=tagFilter;tagFilter=null;selected=null;
    try{
-    for(page=0;page<pages.length;page++){
+    for(page=first;page<=last;page++){
      render();artwork.push({svg:buildStandaloneSvg(),paper:pdfPaperDimensions()});
     }
    }finally{page=originalPage;selected=originalSelected;tagFilter=filter;render();}
