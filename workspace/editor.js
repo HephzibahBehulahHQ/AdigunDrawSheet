@@ -15653,11 +15653,10 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
   if(!freehand?.erase||connectionItemLocked(stroke,pages[page]))continue;
   const target=svg('path',{class:'freehand-erase-target',d,...outline,stroke:'transparent','stroke-width':Math.max(18,stroke.width*zoom+8),'vector-effect':'non-scaling-stroke','pointer-events':'stroke'});
-  target.onpointerdown=event=>{
-   const current=pages[page],index=current.strokes?.indexOf(stroke)??-1;
-   if(event.button!==0||event.altKey||!freehand?.erase||index<0||connectionItemLocked(stroke,current))return;
-   event.preventDefault();event.stopPropagation();checkpoint();current.strokes.splice(index,1);render();
-  };
+  target.setAttribute('role','button');target.setAttribute('tabindex','0');
+  target.setAttribute('aria-label',editorText('Erase')+' '+(eraseTargets.length+1));
+  target.onpointerdown=event=>{if(event.button===0&&!event.altKey)eraseFreehandStroke(stroke,event);};
+  target.onkeydown=event=>{if(event.key==='Enter'||event.key==='Delete'||event.key===' ')eraseFreehandStroke(stroke,event);};
   eraseTargets.push(target);
  }
  nodes.forEach((n,i)=>{
@@ -17021,7 +17020,7 @@ canvas.onpointerup=e=>{
   if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
    discardFreehandStroke(drag);drag=null;render();return;
   }
-  checkpoint(drag.before);
+  checkpoint(drag.before);drag=null;return;
  }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
   if(drag.mode==='shape')setShapeContainer(drag.shape);
@@ -18674,6 +18673,30 @@ function insertTemplateDialog(){
   button('Sequence Diagram',insertSequenceDiagram),button('Simple Kanban Board',insertKanbanBoard),
   button('Cross-Functional Flowchart',insertCrossFunctionalFlowchart),button('Placeholders',insertSubnetTemplate),button('Mind Map',insertMindMap)]);classes.focus();
 }
+function stopFreehand(){
+ const returnFocus=drawing.contains(document.activeElement);
+ if(drag?.mode==='freehand'){
+  const pending=drag;drag=null;
+  discardFreehandStroke(pending);
+  if(canvas.hasPointerCapture(pending.id))canvas.releasePointerCapture(pending.id);
+ }
+ freehand=null;
+ render();
+ if(returnFocus)canvas.focus({preventScroll:true});
+}
+function eraseFreehandStroke(stroke,event){
+ const current=pages[page],index=current.strokes?.indexOf(stroke)??-1;
+ if(!freehand?.erase||index<0||connectionItemLocked(stroke,current))return;
+ event.preventDefault();event.stopPropagation();
+ const targets=[...drawing.querySelectorAll('.freehand-erase-target')];
+ const focusIndex=targets.indexOf(document.activeElement);
+ checkpoint();current.strokes.splice(index,1);render();
+ if(focusIndex>=0){
+  const remaining=drawing.querySelectorAll('.freehand-erase-target');
+  (remaining[Math.min(focusIndex,remaining.length-1)]??canvas).focus({preventScroll:true});
+ }
+}
+
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
  const color=property(editorText('Color'),current.color),width=property(editorText('Width'),current.width),opacity=property(editorText('Opacity'),current.opacity),erase=property(editorText('Erase'),current.erase);
@@ -18684,9 +18707,9 @@ function freehandOptions(){
   if(!width.lastChild.reportValidity()||!opacity.lastChild.reportValidity())return;
   if(!Number.isFinite(width.lastChild.valueAsNumber)||!Number.isFinite(opacity.lastChild.valueAsNumber))return;
   freehand={color:color.lastChild.value,width:width.lastChild.valueAsNumber,opacity:opacity.lastChild.valueAsNumber,erase:erase.lastChild.checked};
-  connectionSource=null;tagFilter=null;selected=null;$('dialog').close();render();canvas.focus();
+  connectionSource=null;tagFilter=null;$('dialog').close();selectShapes([]);canvas.focus();
  });
- const stop=button(editorText('Stop Drawing'),()=>{freehand=null;$('dialog').close();render();});stop.disabled=!freehand;
+ const stop=button(editorText('Stop Drawing'),()=>{$('dialog').close();stopFreehand();canvas.focus({preventScroll:true});});stop.disabled=!freehand;
  dialog(editorText('Freehand'),[color,width,opacity,erase,status,start,stop]);
 }
 const textDiagramModes={
@@ -20235,7 +20258,7 @@ function moveTopMenu(current,direction,open){
 }
 function menuKeys(event){
  const key=event.key,active=document.activeElement;
- if(key==='Escape'&&freehand&&!$('dialog').open){freehand=null;render();}
+ if(key==='Escape'&&freehand&&!$('dialog').open){event.preventDefault();stopFreehand();return;}
  if(key==='Escape'&&connectionSource){connectionSource=null;render();}
  if(key==='Escape'&&drag?.mode==='connectionArrow'){drag.cancelled=true;drawing.querySelector('.connection-preview')?.remove();}
  const top=active?.parentElement;
