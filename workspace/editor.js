@@ -16670,6 +16670,12 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
  else if(tab==='Arrange')settings={Width:active.width??160,Height:active.height??64,'Constrain Proportions':active.aspectLocked??false,X:active.x,Y:active.y,Angle:active.angle??0,'Flip Horizontal':active.flipX??false,'Flip Vertical':active.flipY??false};
  else{settings={};appendShapeStyleControls(panel);}
  if(!active&&tab==='Diagram'&&pageState.paper==='Custom')Object.assign(settings,{'Page Width (mm)':pageState.paperWidth??210,'Page Height (mm)':pageState.paperHeight??297});
+ if(active&&tab==='Text'){
+  for(const node of selectedShapes()){
+   const font=node.text?.Font;
+   if(font&&!settings.Font.includes(font))settings.Font.push(font);
+  }
+ }
  for(const [k,v] of Object.entries(settings)){const row=property(editorText(k),v);
  if(Array.isArray(v))[...row.lastChild.options].forEach((option,index)=>{option.value=v[index];option.textContent=editorText(v[index]);});
  if(active&&tab==='Arrange'){
@@ -16682,6 +16688,31 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
    else{input.value='';input.placeholder='Mixed values';}
   }
  }
+ if(active&&tab==='Text'){
+  const field=row.lastChild;
+  if(k==='Text')field.readOnly=connectionItemLocked(active,pages[page]);
+  else{
+   const nodes=selectedShapes();
+   const defaultValue=Array.isArray(v)?v[0]:v;
+   const textValue=node=>node.text?.[k]??defaultValue;
+   field.disabled=!nodes.some(node=>!connectionItemLocked(node,pages[page]));
+   const currentValue=textValue(nodes[0]??active);
+   if(nodes.some(node=>textValue(node)!==currentValue)){
+    if(field.type==='checkbox'){field.checked=false;field.indeterminate=true;}
+    else if(field.tagName==='SELECT'){
+     const mixed=make('option','Mixed values');
+     mixed.value='';mixed.disabled=true;field.prepend(mixed);field.value='';
+    }else if(field.type==='number'){
+     field.value='';field.placeholder='Mixed values';
+    }else if(field.type==='color'){
+     field.value=currentValue;
+     const hint=make('small','Mixed values');
+     row.firstChild.append(' ',hint);
+    }
+   }else if(field.type==='checkbox')field.checked=currentValue;
+   else field.value=currentValue;
+  }
+ }
  if(!active&&tab==='Style'&&k==='Theme')row.lastChild.value=workspaceTheme;
  if(!active&&tab==='Diagram'){
   if(Array.isArray(v))row.lastChild.value=pageState[pageFields[k]]||v[0];
@@ -16689,7 +16720,7 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
    const [min,max]=k==='Grid Size'?[2,200]:[25,2000];
    Object.assign(row.lastChild,{min,max,step:'any',required:true});
   }
- }if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{
+ }row.lastChild.onchange=e=>{
  if(!active&&tab==='Style'&&k==='Theme'){setWorkspaceTheme(e.target.value);return;}
  if(!active&&tab==='Style'&&k==='Sketch'){setWorkspaceTheme(e.target.checked?'Sketch':lastNonSketchTheme);return;}
  if(!active&&tab==='Diagram'&&pageFields[k]){
@@ -16706,8 +16737,23 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
  if(active&&tab==='Text'){
   const field=e.target;
   const value=field.type==='checkbox'?field.checked:field.type==='number'?field.valueAsNumber:field.value;
-  if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Size'&&(value<6||value>120))){field.value=active.text?.[k]??v;return;}
-  checkpoint();if(k==='Text')active.name=value;else{active.text??={};active.text[k]=value;}render();return;
+  if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Size'&&(value<6||value>120))){renderInspector();return;}
+  const defaultValue=Array.isArray(v)?v[0]:v;
+  const nodes=k==='Text'?(!connectionItemLocked(active,pages[page])&&value!==active.name?[active]:[]):selectedShapes().filter(node=>{
+   if(connectionItemLocked(node,pages[page]))return false;
+   return (node.text?.[k]??defaultValue)!==value;
+  });
+  if(!nodes.length)return;
+  checkpoint();
+  for(const node of nodes){
+   if(k==='Text')node.name=value;else{node.text??={};node.text[k]=value;}
+   if(usesAutomaticLabelSize(node)&&['Text','Font','Size','Bold','Italic','Top','Right','Bottom','Left'].includes(k))
+    Object.assign(node,measuredLabelSize(node));
+  }
+  const focused=document.activeElement===field;
+  render();
+  if(focused)[...panel.querySelectorAll('input,select,textarea')].find(input=>input.ariaLabel===field.ariaLabel)?.focus();
+  return;
  }
  if(active&&tab==='Arrange')applyArrangeValue(k,e.target);
  };
