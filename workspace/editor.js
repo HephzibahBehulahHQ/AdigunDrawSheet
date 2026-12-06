@@ -12121,6 +12121,16 @@ function snapRackEquipment(node,parent,nodes,centerY){
  node.width=parent.width-left-Number(style.marginRight);node.height=count*slot;
  return true;
 }
+function isShapeContainer(node){
+ if(typeof node.isContainer==='boolean')return node.isContainer;
+ const {kind}=node;
+ return rackGeneral.get(kind)?.sourceStyle.container==='1'||containerKinds.has(kind)||
+  [sapComponentsClientFrame,sapComponentsLegend,sapComponentsBtp,sapComponentsBiggerBox,sapWorkzoneFrame].includes(kind)||
+  sapComponentsFrameKinds.has(kind)||sapComponentsSolutionBoxes.has(kind);
+}
+function acceptsShapeDrop(node,current){
+ return node.dropTarget!==false&&!connectionItemLocked(node,current)&&shapeVisible(node,current);
+}
 function setShapeContainer(node,point){
  if(node.kind===kanbanCardKind){
   moveKanbanCard(node,point?.x??node.x+node.width/2,point?.y??node.y+node.height/2);return;
@@ -12128,7 +12138,7 @@ function setShapeContainer(node,point){
  if(node.kind===umlDestruction||umlActivationKinds.has(node.kind)){
   const nodes=pages[page].nodes,centerX=point?.x??node.x+node.width/2,centerY=point?.y??node.y+node.height/2;
   const target=nodes.filter(candidate=>umlLifelineTemplates.has(candidate.kind)&&(candidate.layerId||'background')===(node.layerId||'background')&&
-   shapeVisible(candidate)&&pointInsideContainer(candidate,centerX,centerY))
+   (candidate.nodeId===node.containerId||acceptsShapeDrop(candidate,pages[page]))&&pointInsideContainer(candidate,centerX,centerY))
    .sort((a,b)=>Math.abs(a.x+a.width/2-centerX)-Math.abs(b.x+b.width/2-centerX))[0];
   if(target){
    node.x=target.x+(target.width-node.width)/2;
@@ -12140,8 +12150,10 @@ function setShapeContainer(node,point){
  if(node.containerId&&pages[page].nodes.some(parent=>parent.nodeId===node.containerId&&(mockupMiscFrames.has(parent.kind)||parent.kind==='DFD: External Entity'||umlComponentTemplates.has(parent.kind)||parent.kind===umlCompositeState||umlClassTemplates.has(parent.kind))))return;
  const nodes=pages[page].nodes,excluded=new Set(movingShapes(node));
  const centerX=point?.x??node.x+(node.width??160)/2,centerY=point?.y??node.y+(node.height??64)/2;
- const candidates=nodes.filter(candidate=>(rackGeneral.get(candidate.kind)?.sourceStyle.container==="1"||containerKinds.has(candidate.kind)||candidate.kind===sapComponentsClientFrame||candidate.kind===sapComponentsLegend||candidate.kind===sapComponentsBtp||sapComponentsFrameKinds.has(candidate.kind)||candidate.kind===sapComponentsBiggerBox||candidate.kind===sapWorkzoneFrame||sapComponentsSolutionBoxes.has(candidate.kind))&&!excluded.has(candidate)&&
-  (candidate.layerId||'background')===(node.layerId||'background')&&shapeVisible(candidate)&&
+ const current=pages[page],existing=node.containerId&&nodes.find(candidate=>candidate.nodeId===node.containerId);
+ if(existing&&(!isShapeContainer(existing)||!acceptsShapeDrop(existing,current))&&pointInsideContainer(existing,centerX,centerY))return;
+ const candidates=nodes.filter(candidate=>isShapeContainer(candidate)&&!excluded.has(candidate)&&
+  (candidate.layerId||'background')===(node.layerId||'background')&&acceptsShapeDrop(candidate,current)&&
   pointInsideContainer(candidate,centerX,centerY));
  const parent=candidates.reverse().sort((a,b)=>(a.width??160)*(a.height??64)-(b.width??160)*(b.height??64))[0];
  if(!parent||!snapRackEquipment(node,parent,nodes,centerY)){delete node.containerId;return;}
@@ -16655,17 +16667,19 @@ function shapePropertyInspector(node){
  const values={
   ID:ensureNodeId(node,current.nodes),Shape:node.kind,Size:(node.width??160)+' × '+(node.height??64),
   'Text Flow Padding':sides.map(side=>text[side]??0).join(' / '),
-  Container:containerKinds.has(node.kind),
+  Container:isShapeContainer(node),
   'Resize Children':node.kind==='Shape Group'?node.resizeChildren===true:undefined,
   Perimeter:['Ellipse','Circle'].includes(node.kind)?'Ellipse':undefined
  };
  const canSetFixedDash=supportsFixedDash(node);
+ const canSetDropTarget=isShapeContainer(node)||umlLifelineTemplates.has(node.kind);
+ const canSetContainer=!node.image&&!node.table&&["Rectangle","Rounded Rectangle","Square"].includes(node.kind);
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
   const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
   const toggleKey=label==='Hide Label'&&canHideLabel?'hideLabel':
    label==='Rotate Constraint'&&canConstrain?'rotatePortConstraint':
-   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':label==='Fixed Dash'&&canSetFixedDash?'fixedDash':null;
-  const toggleValue=['connectable','allowArrows','fixedDash'].includes(toggleKey)?node[toggleKey]!==false:node[toggleKey]===true;
+   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':label==='Fixed Dash'&&canSetFixedDash?'fixedDash':label==='Drop Target'&&canSetDropTarget?'dropTarget':label==='Container'&&canSetContainer?'isContainer':null;
+  const toggleValue=['connectable','allowArrows','fixedDash','dropTarget'].includes(toggleKey)?node[toggleKey]!==false:node[toggleKey]===true;
   const row=property(shapePropertyText(label),toggleKey?toggleValue:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
   const input=row.lastChild;
@@ -18421,7 +18435,7 @@ function validateDiagram(file){
    if(typeof node?.name!=='string'||node.name.length>10000||
       node.portConstraint!==undefined&&!portConstraints.has(node.portConstraint)||
       node.rotatePortConstraint!==undefined&&typeof node.rotatePortConstraint!=='boolean'||
-      ['connectable','allowArrows','fixedDash'].some(key=>node[key]!==undefined&&typeof node[key]!=='boolean')||
+      ['connectable','allowArrows','fixedDash','dropTarget','isContainer'].some(key=>node[key]!==undefined&&typeof node[key]!=='boolean')||
       node.hideLabel!==undefined&&typeof node.hideLabel!=='boolean'||
       node.textOverflow!==undefined&&!['Visible','Hidden'].includes(node.textOverflow)||
       node.textFlowShape!==undefined&&!textFlowShapes.has(node.textFlowShape)||
@@ -18582,7 +18596,8 @@ function makePageSource(state){
    ...['opacity','fillOpacity','strokeOpacity'].filter(key=>Number.isFinite(node[key])).map(key=>key+'='+node[key]),
    portConstraints.has(node.portConstraint)?'portConstraint='+portConstraints.get(node.portConstraint).native:'',
    typeof node.rotatePortConstraint==='boolean'?'portConstraintRotation='+(node.rotatePortConstraint?1:0):'',
-   ...['connectable','allowArrows'].filter(key=>typeof node[key]==='boolean').map(key=>key+'='+Number(node[key])),
+   node.isContainer===false?'container=0':isShapeContainer(node)?'container=1':'',
+   ...['connectable','allowArrows','dropTarget'].filter(key=>typeof node[key]==='boolean').map(key=>key+'='+Number(node[key])),
    supportsFixedDash(node)?'dashed=1;dashPattern='+drawioDashPatterns[node.pattern]+';fixDash='+Number(node.fixedDash!==false):node.pattern==='Solid'?'dashed=0':'',
    Number.isFinite(node.lineWidth)?'strokeWidth='+node.lineWidth:'',
    drawioPerimeters.has(node.connectionPerimeter)?'perimeter='+drawioPerimeters.get(node.connectionPerimeter):'',
@@ -18711,7 +18726,9 @@ function readPageSource(source,name){
    const rotate=style.get('portConstraintRotation');
    if(rotate==='0'||rotate==='1')node.rotatePortConstraint=rotate==='1';
   }
-  for(const key of ['connectable','allowArrows']){
+  const containerStyle=style.get('container');
+  if(containerStyle==='0'||containerStyle==='1')node.isContainer=containerStyle==='1';
+  for(const key of ['connectable','allowArrows','dropTarget']){
    const value=style.get(key);
    if(value==='0'||value==='1')node[key]=value==='1';
   }
