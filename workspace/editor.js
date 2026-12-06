@@ -15614,6 +15614,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   }
   applyConnectionStroke(attributes,edge);
   const path=svg('path',attributes);
+  if(edge.shadow)path.style.filter=diagramShadow;
   if(!exportSelection&&edges.includes(edge)){
    visibleConnections.set(edge,[source,target]);
    if(selectedConnections.has(edge))path.classList.add('selected-connection');
@@ -15680,6 +15681,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(n.kind,style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth});
+ if(outline&&n.shadow)outline.style.filter=[outline.style.filter,diagramShadow].filter(Boolean).join(' ');
  const scrollThumb=outline?.querySelector('[data-scroll-travel]');
  if(scrollThumb&&!n.locked&&Number(scrollThumb.dataset.scrollTravel)>0){
   scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
@@ -15843,7 +15845,7 @@ let styleClipboard=null,defaultStyle={};
 function extractShapeStyle(node){
  const result={};
  for(const key of ['fill','stroke','gradientColor'])if(typeof node[key]==='string'&&/^#[0-9a-f]{6}$/i.test(node[key]))result[key]=node[key];
- for(const key of ['fillEnabled','lineEnabled','gradient'])if(typeof node[key]==='boolean')result[key]=node[key];
+ for(const key of ['fillEnabled','lineEnabled','gradient','shadow'])if(typeof node[key]==='boolean')result[key]=node[key];
  for(const [key,limit] of [['lineWidth',100],['opacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
  if(['South','North','East','West'].includes(node.gradientDirection))result.gradientDirection=node.gradientDirection;
  if(['Solid','Dashed','Dotted','Dash-Dot'].includes(node.pattern))result.pattern=node.pattern;
@@ -16327,7 +16329,30 @@ function applyConnectionStroke(attributes,edge){
  for(const key of arrowKeys)attributes[key]='url(#'+id+')';
 }
 
-function renderInspector(){syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
+const diagramShadow='drop-shadow(2px 3px 1px rgba(0,0,0,.4))';
+function shadowTargets(){
+ const current=pages[page],nodes=selectedShapes(),connections=selectedVisibleConnections();
+ if(!nodes.length&&!connections.length)return [defaultStyle];
+ return [...nodes.filter(node=>!connectionItemLocked(node,current)),...connections.filter(edge=>
+  !connectionItemLocked(edge,current)&&!visibleConnections.get(edge).some(node=>node&&connectionItemLocked(node,current)))];
+}
+function applyShadow(enabled){
+ const changes=shadowTargets().filter(item=>Boolean(item.shadow)!==enabled);
+ if(!changes.length)return;
+ checkpoint();
+ for(const item of changes)item.shadow=enabled;
+ render();
+}
+function toggleShadow(){applyShadow(!shadowTargets().every(item=>item.shadow));}
+function syncShadowControl(){
+ const tool=$('tools').querySelector('[data-toolbar-label="Shadow"]');
+ if(!tool)return;
+ const targets=shadowTargets(),enabled=targets.filter(item=>item.shadow).length;
+ tool.disabled=!targets.length;
+ tool.setAttribute('aria-pressed',String(enabled>0&&enabled<targets.length?'mixed':enabled>0));
+}
+
+function renderInspector(){syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
  const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style')panel.append(renderStyleSwatches(active));
@@ -16338,9 +16363,13 @@ function renderInspector(){syncToolbarColors();const remove=$('tools').querySele
  else if(!active)settings={Sketch:false};
  else if(tab==='Text')settings={Text:active.name,Font:['System','Arial','Georgia','Monospace'],Size:12,Bold:false,Italic:false,Underline:false,Strikethrough:false,Alignment:['Center','Left','Right'],Vertical:['Middle','Top','Bottom'],'Font Color':'#f8fafc','Background Color':'#0b1220','Border Color':'#0b1220','Word Wrap':true,'Formatted Text':false,'Writing Direction':['Automatic','Left to Right','Right to Left'],Top:0,Bottom:0,Left:0,Right:0};
  else if(tab==='Arrange')settings={Width:active.width??160,Height:active.height??64,'Constrain Proportions':active.aspectLocked??false,X:active.x,Y:active.y,Angle:active.angle??0,'Flip Horizontal':active.flipX??false,'Flip Vertical':active.flipY??false};
- else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:active.gradient??false,'Gradient Color':active.gradientColor||'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:false,Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
+ else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:active.gradient??false,'Gradient Color':active.gradientColor||'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:Boolean(active.shadow),Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
  if(!active&&tab==='Diagram'&&pageState.paper==='Custom')Object.assign(settings,{'Page Width (mm)':pageState.paperWidth??210,'Page Height (mm)':pageState.paperHeight??297});
  for(const [k,v] of Object.entries(settings)){const row=property(editorText(k),v);
+ if(active&&tab==='Style'&&k==='Shadow'){
+  const targets=shadowTargets(),count=targets.filter(item=>item.shadow).length;
+  row.lastChild.disabled=!targets.length;row.lastChild.checked=count>0&&count===targets.length;row.lastChild.indeterminate=count>0&&count<targets.length;
+ }
  if(Array.isArray(v))[...row.lastChild.options].forEach((option,index)=>{option.value=v[index];option.textContent=editorText(v[index]);});
  if(active&&tab==='Arrange'){
   const chosen=selectedShapes(),editable=chosen.filter(node=>!connectionItemLocked(node,pages[page]));
@@ -16364,6 +16393,7 @@ function renderInspector(){syncToolbarColors();const remove=$('tools').querySele
   checkpoint();pageState[pageFields[k]]=value;render();return;
  }
  if(!active&&typeof v==='boolean'&&toggles.has(k)!==e.target.checked)toggle(k);const key={'Fill':'fillEnabled','Fill Color':'fill','Line':'lineEnabled','Stroke Color':'stroke','Gradient':'gradient','Gradient Color':'gradientColor','Gradient Direction':'gradientDirection','Pattern':'pattern','Opacity':'opacity','Width':'lineWidth'}[k];
+ if(active&&tab==='Style'&&k==='Shadow'){applyShadow(e.target.checked);return;}
  if(active&&tab==='Style'&&key){const field=e.target;const value=field.type==='checkbox'?field.checked:field.type==='number'?field.valueAsNumber:field.value;if(typeof value==='number'&&(!Number.isFinite(value)||value<0||k==='Opacity'&&value>100)){field.value=v;return;}checkpoint();active[key]=value;render();}
  if(active&&tab==='Text'){
   const field=e.target;
@@ -17564,7 +17594,7 @@ function validateDiagram(file){
        return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
         id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
       })))||
-     page.edges.some(edge=>!edge||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>!edge||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
@@ -17680,14 +17710,14 @@ function makePageSource(state){
   const layer=layers.find(layer=>layer.id===(node.layerId??'background'));
   const {name,x,y,width,height,nodeId,...data}=node;
   const style=[xmlShapeStyles.get(node.kind),node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
-   node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:''].filter(Boolean).join(';');
+   node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':''].filter(Boolean).join(';');
   const host=node.tags?.length&&!node.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:ids.get(node),label:name,tags:node.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?name:undefined,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
   append(cell,'mxGeometry',{as:'geometry',x:x-(container?.x??0),y:y-(container?.y??0),width:width??160,height:height??64});
  }
  for(const [index,edge] of edges.entries()){
   const {from,to,freeTarget,...data}=edge;
-  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'',edge.type==='Line'?'endArrow=none':'endArrow=classic',edge.type==='Bidirectional Arrow'?'startArrow=classic':'',edge.stroke?'strokeColor='+edge.stroke:''].filter(Boolean).join(';');
+  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'',edge.type==='Line'?'endArrow=none':'endArrow=classic',edge.type==='Bidirectional Arrow'?'startArrow=classic':'',edge.stroke?'strokeColor='+edge.stroke:'',edge.shadow?'shadow=1':''].filter(Boolean).join(';');
   const host=edge.tags?.length&&!edge.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:'edge-'+index,tags:edge.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?'edge-'+index:undefined,edge:'1',parent:'1',source:from??undefined,target:to??undefined,style,drawSheetEdge:JSON.stringify(data)});
   const geometry=append(cell,'mxGeometry',{as:'geometry',relative:'1'});
@@ -17767,6 +17797,7 @@ function readPageSource(source,name){
   const node={fill:'#163a32',...data,kind:data&&(retained||!kind)?data.kind:kind,name:label,nodeId:shapeId.get(id),
    x:number(geometry,'x',0),y:number(geometry,'y',0),width:number(geometry,'width',160),height:number(geometry,'height',64)};
   if(fill==='none')node.fillEnabled=false;else if(color.test(fill)){node.fill=fill;if(node.fillEnabled===false)node.fillEnabled=true;}
+  if(style.has('shadow'))node.shadow=style.get('shadow')==='1';
   if(stroke==='none')node.lineEnabled=false;else if(color.test(stroke)){node.stroke=stroke;if(node.lineEnabled===false)node.lineEnabled=true;}
   if(tags)node.tags=tags;
   nodesById.set(id,node);parents.set(id,cell.getAttribute('parent'));
@@ -17797,7 +17828,7 @@ function readPageSource(source,name){
   const points=cell.querySelector('mxGeometry > Array[as="points"]');
   const waypoints=points?[...points.children].map(point=>[number(point,'x'),number(point,'y')]):data?.waypoints;
   const stroke=style.get('strokeColor');
-  edges.push({type,routing,...(validPaintColor(stroke)?{stroke}:{}),...data,from,to,...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
+  edges.push({type,routing,...(validPaintColor(stroke)?{stroke}:{}),...data,from,to,...(style.has('shadow')?{shadow:style.get('shadow')==='1'}:{}),...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
  }
  return {name,seed:false,...settings,nodes:[...nodesById.values()],edges,...(layers.length?{layers}:{} )};
 }
@@ -20279,7 +20310,7 @@ function connectionOption(name,key,options){
  field.lastChild.value=nextConnection[key];
  dialog(name,[field,button('OK',()=>{nextConnection[key]=field.lastChild.value;$('dialog').close();})]);
 }
-const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>openToolbarColor('fill')],['Line Color','╱',()=>openToolbarColor('stroke')],['Shadow','◫',()=>toggle('Shadow')],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',()=>dialog(editorText('Insert'),['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','CSV','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',freehandOptions],['Auto-Layout','⋮',layoutDialog],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
+const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>openToolbarColor('fill')],['Line Color','╱',()=>openToolbarColor('stroke')],['Shadow','◫',toggleShadow],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',()=>dialog(editorText('Insert'),['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','CSV','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',freehandOptions],['Auto-Layout','⋮',layoutDialog],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
 for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(handler===beginConnection)item.id='connect-shapes';if(handler===freehandOptions)item.id='freehand-tool';}
 document.addEventListener('keydown',event=>{
  if(event.code!=='Space'||event.target!==canvas&&event.target!==document.body||$('dialog').open)return;
