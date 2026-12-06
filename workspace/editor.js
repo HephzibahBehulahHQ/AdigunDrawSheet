@@ -15611,6 +15611,35 @@ function arrangeValue(node,label){
  const [key,fallback]=arrangeFields[label];
  return node[key]??fallback;
 }
+function captureGroupResize(node,current=pages[page]){
+ if(node.kind!=='Shape Group'||node.resizeChildren!==true)return null;
+ const contents=new Set([node]);
+ for(const parent of contents){
+  if(!parent.nodeId)continue;
+  for(const child of current.nodes){
+   if(child.containerId===parent.nodeId&&!connectionItemLocked(child,current))contents.add(child);
+  }
+ }
+ const ids=new Set([...contents].map(child=>child.nodeId).filter(Boolean));
+ const routes=(current.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to))
+  .map(edge=>({edge,sequencePoints:edge.sequencePoints,sequenceY:edge.sequenceY}));
+ contents.delete(node);
+ const children=[...contents].map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
+ return {node,x:node.x,y:node.y,width:node.width??160,height:node.height??64,children,routes};
+}
+function applyGroupResize(state){
+ if(!state)return;
+ const {node,x,y,width,height,children,routes}=state;
+ const sx=(node.width??160)/width,sy=(node.height??64)/height;
+ const mapX=value=>node.x+(value-x)*sx,mapY=value=>node.y+(value-y)*sy;
+ for(const {child,x,y,width=160,height=64} of children){
+  Object.assign(child,{x:mapX(x),y:mapY(y),width:width*sx,height:height*sy});
+ }
+ for(const {edge,sequencePoints,sequenceY} of routes){
+  if(sequencePoints)edge.sequencePoints=sequencePoints.map(([x,y])=>[mapX(x),mapY(y)]);
+  if(Number.isFinite(sequenceY))edge.sequenceY=mapY(sequenceY);
+ }
+}
 function applyArrangeValue(label,field){
  const current=pages[page],nodes=selectedShapes().filter(node=>!connectionItemLocked(node,current));
  const [key]=arrangeFields[label],next=field.type==='checkbox'?field.checked:field.valueAsNumber;
@@ -15634,7 +15663,8 @@ function applyArrangeValue(label,field){
   }
  }else{
   const size=key==='width'||key==='height';
-  const changes=nodes.filter(node=>arrangeValue(node,label)!==next).map(node=>{
+  if(nodes.every(node=>arrangeValue(node,label)===next))return;
+  const changes=(size?nodes:nodes.filter(node=>arrangeValue(node,label)!==next)).map(node=>{
    const buttons=mockupButtonBarButtons(node),minWidth=12*Math.max(1,buttons.length);
    const values={[key]:next};
    if(node.aspectLocked&&key==='width')values.height=(node.height??64)*next/(node.width??160);
@@ -15644,10 +15674,22 @@ function applyArrangeValue(label,field){
   if(!changes.length)return;
   if(size&&changes.some(({node,values,minWidth})=>(values.width!==undefined&&values.width<minWidth)||
    (values.height!==undefined&&values.height<minimumChoreographyHeight(node.kind)))){refresh(false);return;}
+  if(size){
+   const byId=new Map(current.nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
+   const depth=node=>{
+    const ancestors=new Set();
+    for(let id=node.containerId;id&&!ancestors.has(id);id=byId.get(id)?.containerId)ancestors.add(id);
+    return ancestors.size;
+   };
+   changes.sort((a,b)=>depth(a.node)-depth(b.node));
+  }
   checkpoint();
   for(const {node,buttons,values} of changes){
+   if(Object.entries(values).every(([key,value])=>node[key]===value))continue;
+   const groupResize=size?captureGroupResize(node,current):null;
    Object.assign(node,values);
    if(size)layoutMockupButtonBar(node,buttons);
+   applyGroupResize(groupResize);
   }
  }
  refresh(true);
@@ -15756,12 +15798,22 @@ function shapePropertyInspector(node){
   'Stroke Opacity':(node.lineEnabled===false?0:node.opacity??100)+'%',
   'Text Flow Padding':sides.map(side=>text[side]??0).join(' / '),
   Container:containerKinds.has(node.kind),
+  'Resize Children':node.kind==='Shape Group'?node.resizeChildren===true:undefined,
   Perimeter:['Ellipse','Circle'].includes(node.kind)?'Ellipse':undefined
  };
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
   const value=values[label],row=property(shapePropertyText(label),typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??'');
   row.dataset.property=label;
   const input=row.lastChild;
+  if(label==='Resize Children'&&node.kind==='Shape Group'){
+   const checkbox=property(shapePropertyText(label),value).lastChild;
+   checkbox.disabled=locked;input.replaceWith(checkbox);
+   checkbox.onchange=()=>{
+    if(connectionItemLocked(node,current))return;
+    checkpoint();node.resizeChildren=checkbox.checked;
+   };
+   return row;
+  }
   input.readOnly=label!=='Text Flow Padding'||locked;
   if(value===undefined)input.placeholder=shapePropertyText('Unavailable');
   if(!input.readOnly){
@@ -16137,7 +16189,7 @@ function connectTo(target,point){
  selected=nodes.indexOf(target);render();
 }
 function beginTransform(event,node,mode,hx=0,hy=0){
- if(event.button!==0||node.locked||connectionSource||freehand||spacePan)return;
+ if(event.button!==0||connectionItemLocked(node,pages[page])||connectionSource||freehand||spacePan)return;
  const origin=canvasPoint(event);if(!origin)return;
  event.stopPropagation();event.preventDefault();
  const width=node.width??160,height=node.height??64,angle=node.angle??0;
@@ -16153,7 +16205,10 @@ function beginTransform(event,node,mode,hx=0,hy=0){
  if(mode==='resize'&&(umlClassTemplates.has(node.kind)||node.kind===umlCompositeState))drag.classRows=pages[page].nodes
   .filter(child=>child.containerId===node.nodeId)
   .map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
- if(mode==='resize')drag.barButtons=mockupButtonBarButtons(node).map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
+ if(mode==='resize'){
+  drag.barButtons=mockupButtonBarButtons(node).map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
+  drag.groupResize=captureGroupResize(node);
+ }
  canvas.setPointerCapture(event.pointerId);
 }
 function resizeBounds(state,point,lockAspect){
@@ -16288,6 +16343,7 @@ canvas.onpointermove=e=>{
    if(drag.shape.kind===umlCompositeState)child.height=drag.shape.height-30;
   }
   if(drag.barButtons)layoutMockupButtonBar(drag.shape,drag.barButtons.map(({child})=>child));
+  applyGroupResize(drag.groupResize);
   render();return;
  }
  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
@@ -16343,7 +16399,11 @@ canvas.onpointercancel=e=>{
  else if(drag.moved&&drag.mode!=='pan'){
   Object.assign(drag.shape,drag.original||{x:drag.x,y:drag.y});
   if(drag.componentBadge){const {badge,x,y}=drag.componentBadge;Object.assign(badge,{x,y});}
-  for(const {child,...bounds} of [...(drag.barButtons??[]),...(drag.classRows??[])])Object.assign(child,bounds);
+  for(const {child,...bounds} of [...(drag.barButtons??[]),...(drag.classRows??[]),...(drag.groupResize?.children??[])])Object.assign(child,bounds);
+  for(const {edge,sequencePoints,sequenceY} of drag.groupResize?.routes??[]){
+   if(sequencePoints)edge.sequencePoints=sequencePoints;
+   if(Number.isFinite(sequenceY))edge.sequenceY=sequenceY;
+  }
   render();
  }
  drag=null;drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
