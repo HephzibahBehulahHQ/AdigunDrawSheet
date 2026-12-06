@@ -12197,6 +12197,8 @@ let shapeClipboard=null;
 let connectionSource=null;
 let spacePan=false;
 let tagFilter=null;
+const hiddenTagsByPage=new WeakMap();
+const hasVisibleTags=item=>!tagFilter||!item.tags?.length||item.tags.some(tag=>!tagFilter.has(tag));
 let freehand=null;
 const connectionTypes=['Line','Directional Arrow','Bidirectional Arrow','Link'];
 const routingTypes=['Straight','Orthogonal','Curved','Entity-Relation'];
@@ -12282,7 +12284,6 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
   const parent=newIds.get(copied.containerId);
   if(parent)copied.containerId=parent;else delete copied.containerId;
  }
- if(tagFilter&&copies.some(node=>!node.tags?.includes(tagFilter)))tagFilter=null;
  current.nodes.push(...copies);
  if(payload.edges.length){
   current.edges??=[];
@@ -14104,7 +14105,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
   const {transform,...template}=structuredClone(miscText[name]);
   attributes={...template,fillEnabled:false,lineEnabled:false,...attributes};
  }
- checkpoint();additionalSelection.clear();selectedConnections.clear();tagFilter=null;revealActiveLayer(pages[page]);
+ checkpoint();additionalSelection.clear();selectedConnections.clear();revealActiveLayer(pages[page]);
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
  nodes.push(node);
@@ -15376,7 +15377,7 @@ function containerFoldControl(node,sx,sy){
 function shapeVisible(node,documentPage=pages[page]){
  if(mindTemplateHidden(node,documentPage))return false;
  if(outerFoldedContainer(node,id=>documentPage.nodes.find(parent=>parent.nodeId===id)))return false;
- return layerVisible(node,documentPage)&&(!tagFilter||node.tags?.includes(tagFilter));
+ return layerVisible(node,documentPage)&&hasVisibleTags(node);
 }
 function sequenceHandleGroup(path,edge,source,target){
  const nodes=pages[page].nodes;
@@ -15495,6 +15496,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
  }
  for(const [source,target,edge={}] of links){
+  if(!hasVisibleTags(edge))continue;
   const [freeSource,freeTarget]=edge.sequenceFree??[];
   const selectedForExport=exportSelection?.directEdges?.has(edge);
   if(source?(!shapeVisible(source)||includedNodes&&!selectedForExport&&!includedNodes.has(source)):!freeSource)continue;
@@ -15592,7 +15594,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
  }
  const eraseTargets=[];
  for(const stroke of exportSelection?[]:strokes){
-  if(tagFilter||!layerVisible(stroke))continue;
+  if(!layerVisible(stroke))continue;
   const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
   const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
   drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
@@ -16972,7 +16974,7 @@ function renderPages(){
  }));
  setPagePickerOpen(false);
 }
-function switchPage(i){additionalSelection.clear();selectedConnections.clear();tagFilter=null;connectionSource=null;freehand=null;page=i;selected=null;tab='Diagram';renderPages();resetView();}
+function switchPage(i){additionalSelection.clear();selectedConnections.clear();connectionSource=null;freehand=null;page=i;tagFilter=hiddenTagsByPage.get(pages[page])??null;selected=null;tab='Diagram';renderPages();resetView();}
 $('addPage').onclick=()=>{let n=1;while(pages.some(p=>p.name==='Page-'+n))n++;checkpoint();pages.push({name:'Page-'+n,nodes:[],seed:false});switchPage(pages.length-1);};
 $('listPages').onclick=()=>setPagePickerOpen($('page-picker').hidden);
 for(const control of [$('page-picker'),$('page-dock')]){
@@ -17390,6 +17392,7 @@ function validateDiagram(file){
    ids.add(node.nodeId);
   }
   if(page.edges!==undefined&&(!Array.isArray(page.edges)||page.edges.length>10000||
+     page.edges.some(edge=>edge?.tags!==undefined&&(!Array.isArray(edge.tags)||edge.tags.length>30||edge.tags.some(tag=>typeof tag!=='string'||!tag.trim()||tag.length>60)))||
      page.edges.some(edge=>edge?.sequencePoints!==undefined&&(!Array.isArray(edge.sequencePoints)||edge.sequencePoints.length>32||edge.sequencePoints.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>edge?.sequencePins!==undefined&&(!Array.isArray(edge.sequencePins)||edge.sequencePins.length!==2||edge.sequencePins.some(pin=>pin!==null&&(!Number.isFinite(pin)||pin<0||pin>1))))||
      page.edges.some(edge=>edge?.sequenceSides!==undefined&&(!Array.isArray(edge.sequenceSides)||edge.sequenceSides.length!==2||edge.sequenceSides.some((side,index)=>side!==null&&((side!==-1&&side!==1)||edge.sequencePins?.[index]==null))))||
@@ -17519,13 +17522,15 @@ function makePageSource(state){
   const {name,x,y,width,height,nodeId,...data}=node;
   const style=[xmlShapeStyles.get(node.kind),node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
    node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:''].filter(Boolean).join(';');
-  const cell=append(root,'mxCell',{id:ids.get(node),value:name,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
+  const host=node.tags?.length&&!node.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:ids.get(node),label:name,tags:node.tags.join(' ')}):root;
+  const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?name:undefined,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
   append(cell,'mxGeometry',{as:'geometry',x:x-(container?.x??0),y:y-(container?.y??0),width:width??160,height:height??64});
  }
  for(const [index,edge] of edges.entries()){
   const {from,to,freeTarget,...data}=edge;
   const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'',edge.type==='Line'?'endArrow=none':'endArrow=classic',edge.type==='Bidirectional Arrow'?'startArrow=classic':''].filter(Boolean).join(';');
-  const cell=append(root,'mxCell',{id:'edge-'+index,edge:'1',parent:'1',source:from??undefined,target:to??undefined,style,drawSheetEdge:JSON.stringify(data)});
+  const host=edge.tags?.length&&!edge.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:'edge-'+index,tags:edge.tags.join(' ')}):root;
+  const cell=append(host,'mxCell',{id:host===root?'edge-'+index:undefined,edge:'1',parent:'1',source:from??undefined,target:to??undefined,style,drawSheetEdge:JSON.stringify(data)});
   const geometry=append(cell,'mxGeometry',{as:'geometry',relative:'1'});
   if(freeTarget)append(geometry,'mxPoint',{as:'targetPoint',x:freeTarget[0],y:freeTarget[1]});
   if(edge.waypoints?.length){
@@ -17549,7 +17554,8 @@ function readPageSource(source,name){
   if(cell.tagName!=='mxCell')throw Error('Unsupported XML element: '+wrapper.tagName+'.');
   const id=wrapped?wrapper.getAttribute('id')??cell.getAttribute('id'):cell.getAttribute('id');
   if(!id||cells.has(id))throw Error('XML cells must have unique identifiers.');
-  cells.set(id,{cell,value:wrapped?wrapper.getAttribute('label')??cell.getAttribute('value'):cell.getAttribute('value')});
+  const tags=wrapped&&wrapper.hasAttribute('tags')?[...new Set(wrapper.getAttribute('tags').trim().split(/\s+/).filter(Boolean))]:undefined;
+  cells.set(id,{cell,tags,value:wrapped?wrapper.getAttribute('label')??cell.getAttribute('value'):cell.getAttribute('value')});
  }
  const decode=(cell,name)=>{
   const raw=cell.getAttribute(name);
@@ -17587,7 +17593,7 @@ function readPageSource(source,name){
   layers.push({...previous,id:layerId,name:value||previous?.name||(!layers.length?'Background':'Layer '+layers.length),visible:cell.getAttribute('visible')!=='0'});
  }
  const nodesById=new Map(),parents=new Map();
- for(const [id,{cell,value}] of vertices){
+ for(const [id,{cell,value,tags}] of vertices){
   const geometry=cell.querySelector(':scope > mxGeometry');
   if(!geometry||geometry.getAttribute('relative')==='1')throw Error('Relative XML shape geometry is unsupported.');
   const data=decode(cell,'drawSheetNode'),style=styleOf(cell);
@@ -17603,6 +17609,7 @@ function readPageSource(source,name){
    x:number(geometry,'x',0),y:number(geometry,'y',0),width:number(geometry,'width',160),height:number(geometry,'height',64)};
   if(fill==='none')node.fillEnabled=false;else if(color.test(fill)){node.fill=fill;if(node.fillEnabled===false)node.fillEnabled=true;}
   if(stroke==='none')node.lineEnabled=false;else if(color.test(stroke)){node.stroke=stroke;if(node.lineEnabled===false)node.lineEnabled=true;}
+  if(tags)node.tags=tags;
   nodesById.set(id,node);parents.set(id,cell.getAttribute('parent'));
  }
  const placed=new Set();
@@ -17621,7 +17628,7 @@ function readPageSource(source,name){
   }
  }
  const edges=[];
- for(const {cell} of cells.values())if(cell.getAttribute('edge')==='1'){
+ for(const {cell,tags} of cells.values())if(cell.getAttribute('edge')==='1'){
   const from=shapeId.get(cell.getAttribute('source'))??null,to=shapeId.get(cell.getAttribute('target'))??null;
   const data=decode(cell,'drawSheetEdge'),style=styleOf(cell);
   const endpoint=cell.querySelector('mxGeometry > mxPoint[as="targetPoint"]');
@@ -17630,7 +17637,7 @@ function readPageSource(source,name){
   const routing=style.get('curved')==='1'?'Curved':style.get('edgeStyle')==='orthogonalEdgeStyle'?'Orthogonal':'Straight';
   const points=cell.querySelector('mxGeometry > Array[as="points"]');
   const waypoints=points?[...points.children].map(point=>[number(point,'x'),number(point,'y')]):data?.waypoints;
-  edges.push({type,routing,...data,from,to,...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
+  edges.push({type,routing,...data,from,to,...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
  }
  return {name,seed:false,...settings,nodes:[...nodesById.values()],edges,...(layers.length?{layers}:{} )};
 }
@@ -19581,30 +19588,67 @@ for(const name of toggles)actions[name]=()=>toggle(name);
 for(const name of general)actions[name]=()=>insert(name);
 for(const name of ['Dark','Light','Automatic'])actions[name]=()=>document.documentElement.classList.toggle('light',name==='Light'||(name==='Automatic'&&matchMedia('(prefers-color-scheme: light)').matches));
 function tagsPanel(){
- const current=pages[page],panel=make('div');
+ const current=pages[page],panel=make('div'),selection=[...selectedShapes(),...selectedVisibleConnections()];
+ const editable=selection.filter(item=>current.nodes.includes(item)?!connectionItemLocked(item,current):
+  !visibleConnections.get(item)?.some(node=>node&&connectionItemLocked(node,current)));
+ const status=make('p');status.setAttribute('role','status');
+ const entities=()=>[...current.nodes,...(current.edges??[])];
+ function rememberFilter(next){
+  tagFilter=next.size?next:null;
+  if(tagFilter)hiddenTagsByPage.set(current,tagFilter);else hiddenTagsByPage.delete(current);
+  const shapes=selectedShapes(),connections=selectedVisibleConnections().filter(hasVisibleTags);
+  selectShapes(shapes,connections);
+ }
  function refresh(){
   panel.replaceChildren();
-  const active=current.nodes[selected];
-  const tags=[...new Set(current.nodes.flatMap(node=>node.tags||[]))].sort((a,b)=>a.localeCompare(b));
-  const filter=make('select');filter.setAttribute('aria-label','Filter by tag');
-  const all=make('option','All Shapes');all.value='';filter.append(all);
-  for(const tag of tags){const option=make('option',tag);option.value=tag;filter.append(option);}
-  filter.value=tagFilter||'';
-  const row=make('label');row.className='property';row.append(make('span','Filter by tag'),filter);panel.append(row);
-  filter.onchange=()=>{
-   tagFilter=filter.value||null;
-   if(active&&!shapeVisible(active))selected=null;
-   render();refresh();
-  };
-  if(!active)return;
-  const input=make('input');input.placeholder='Tags separated by commas';input.setAttribute('aria-label','Shape tags');input.maxLength=2000;input.value=(active.tags||[]).join(', ');
-  const feedback=make('p');feedback.setAttribute('role','status');
-  const apply=button(editorText('Apply Tags'),()=>{
-   const next=[...new Set(input.value.split(',').map(tag=>tag.trim()).filter(Boolean))];
-   if(next.length>30||next.some(tag=>tag.length>60)){feedback.textContent='Use up to 30 tags of up to 60 characters.';return;}
-   if(JSON.stringify(next)!==JSON.stringify(active.tags||[])){checkpoint();active.tags=next;if(tagFilter&&!next.includes(tagFilter))tagFilter=null;render();refresh();}
+  const names=[...new Set(entities().flatMap(item=>item.tags??[]))].sort((a,b)=>a.localeCompare(b));
+  const show=button(editorText('Show all tags'),()=>{
+   rememberFilter(new Set());refresh();panel.querySelector('input,button')?.focus();
   });
-  panel.append(input,apply,feedback);
+  show.disabled=!tagFilter;
+  if(!names.length)panel.append(make('p',editorText('No tags on this page.')));
+  for(const name of names){
+   const row=property(name,tagFilter?.has(name)??false),check=row.lastChild;
+   check.setAttribute('aria-label','Hide tag '+name);
+   check.onchange=()=>{
+    const next=new Set(tagFilter);
+    if(check.checked)next.add(name);else next.delete(name);
+    rememberFilter(next);show.disabled=!tagFilter;
+   };
+   const select=button(editorText('Select'),()=>{
+    const nodes=current.nodes.filter(node=>node.tags?.includes(name)&&shapeVisible(node,current));
+    const edges=[...visibleConnections.keys()].filter(edge=>edge.tags?.includes(name));
+    $('dialog').close();selectShapes(nodes,edges);canvas.focus();
+   });
+   select.setAttribute('aria-label','Select tag '+name);
+   const line=make('div');Object.assign(line.style,{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto',gap:'8px',alignItems:'center'});
+   line.append(row,select);panel.append(line);
+  }
+  if(names.length)panel.append(show);
+  if(editable.length){
+   const field=property(editorText('Tags'),''),input=field.lastChild;
+   input.placeholder='Tags separated by spaces or commas';input.maxLength=2000;
+   const update=remove=>{
+    const incoming=[...new Set(input.value.trim().split(/[\s,]+/).filter(Boolean))];
+    if(!incoming.length)return;
+    const values=editable.map(item=>remove?(item.tags??[]).filter(tag=>!incoming.includes(tag)):
+     [...new Set([...(item.tags??[]),...incoming])]);
+    if(values.some(tags=>tags.length>30||tags.some(tag=>tag.length>60))){
+     status.textContent='Use up to 30 tags of up to 60 characters.';return;
+    }
+    if(!editable.some((item,index)=>JSON.stringify(item.tags??[])!==JSON.stringify(values[index])))return;
+    checkpoint();
+    for(const [index,item] of editable.entries()){
+     if(values[index].length)item.tags=values[index];else delete item.tags;
+    }
+    const selectedNodes=selectedShapes(),selectedEdges=selectedVisibleConnections().filter(hasVisibleTags);
+    selectShapes(selectedNodes,selectedEdges);
+    status.textContent=remove?'Tags removed.':'Tags added.';
+    refresh();panel.querySelector('input[type="text"]')?.focus();
+   };
+   panel.append(field,button(editorText('Add Tags'),()=>update(false)),button(editorText('Remove Tags'),()=>update(true)));
+  }else panel.append(make('p',editorText('Select shapes or connectors to add or remove tags.')));
+  panel.append(status);
  }
  refresh();dialog(editorText('Tags'),[panel]);
 }
