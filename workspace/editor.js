@@ -19790,6 +19790,48 @@ function outline(){
  controls.append(button(editorText('Zoom In'),()=>{changeZoom(zoom*1.2);update();}),button(editorText('Zoom Out'),()=>{changeZoom(zoom/1.2);update();}),button(editorText('Fit Window'),()=>{fitCanvas('Fit Window');update();}));
  update();dialog(editorText('Outline'),[mini,controls]);
 }
+function openUserManual(){
+ const sections=[
+  ['Shapes',[
+   'Open a category in Shapes, then click a shape to insert it or drag it to a specific point. Search Shapes filters the library by name. Double-click a shape label to edit it.',
+   'Select a shape to see its settings in Format. Use Edit → Edit Data for custom properties, or Edit → Edit Geometry to enter exact dimensions and coordinates.'
+  ]],
+  ['Connectors',[
+   'Select a shape and drag a connection arrow onto the target shape. Select the connection to edit its style or label. Set the connector type and routing in the toolbar before drawing a new connection.'
+  ]],
+  ['Pages',[
+   'Use + on the page bar to add a page, then click a page tab to switch. Use the toolbar zoom menu for a percentage, Fit Window, or Page Width. Use View → Layers to manage the layers on the current page.'
+  ]],
+  ['Save',[
+   'Use File → Save and confirm the name to keep a project in this browser. Use File → Save as to create a separate copy. Reopen a saved project through File → Open from → Browser.',
+   'A refresh or ordinary new workspace starts blank. Save before closing if you want to keep edits.'
+  ]],
+  ['Open from',[
+   'Use File → Open from → Device to replace the current diagram with an AdigunDrawSheet JSON file. Use File → Import from → Device to add the file’s pages to the current diagram.'
+  ]],
+  ['Export as',[
+   'Choose File → Export as → AdigunDrawSheet JSON for an editable file you can reopen. Use PNG or SVG for an image and PDF for a document.'
+  ]],
+  ['Share',[
+   'Use Share in the workspace header to create a snapshot link. Anyone with the link can open its contents. Later edits need a new link. If the diagram exceeds the link size limit, export JSON and share the file.'
+  ]]
+ ];
+ const topics=sections.map(([title,paragraphs])=>{
+  const topic=make('details');
+  topic.append(make('summary',editorText(title)),...paragraphs.map(text=>{
+   const paragraph=make('p',text);paragraph.lang='en';return paragraph;
+  }));
+  return topic;
+ });
+ const shortcuts=button(editorText('Keyboard Shortcuts'),()=>{
+  $('dialog').close();actions['Keyboard Shortcuts']();
+ });
+ const search=button(editorText('Search commands'),()=>{
+  $('dialog').close();commandSearch();
+ });
+ dialog(editorText('User Manual'),[...topics,shortcuts,search]);
+}
+
 function openQuickstart(){
  const instructions={
   en:[
@@ -19910,6 +19952,7 @@ Object.assign(actions,{
  Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':pageSetup,
  'Properties...':()=>dialog(editorText('Properties...'),[property(editorText('Name'),$('title').value),make('p','Pages: '+pages.length),make('p','Shapes: '+pages.reduce((n,p)=>n+p.nodes.length,0))]),
  Quickstart:openQuickstart,
+ 'User Manual':openUserManual,
  'About AdigunDrawSheet':()=>dialog(editorText('About AdigunDrawSheet'),[make('p','AdigunDrawSheet · HB Trading')])
 });
 let popup=null;
