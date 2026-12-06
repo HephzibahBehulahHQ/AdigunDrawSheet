@@ -18533,24 +18533,25 @@ function clearCanvas(){
 function blankDiagram(title='Untitled Diagram'){
  return {title,page:0,pages:[{name:'Page-1',nodes:[],seed:false}]};
 }
-function closeDiagram(){
- const reset=()=>replaceDocument(blankDiagram());
- if($('save').hidden){reset();return;}
- dialog(editorText('Close'),[make('p','Save changes before closing this diagram?'),
-  button(editorText('Save'),()=>{$('dialog').close();openSave(false,$('title').value,reset);}),
-  button(editorText('Discard changes'),()=>{$('dialog').close();reset();}),
+function withSavedChanges(title,proceed){
+ const finish=()=>{$('dialog').close();proceed();};
+ if($('save').hidden){finish();return;}
+ dialog(editorText(title),[make('p',editorText('Save your changes before continuing?')),
+  button(editorText('Save'),()=>openSave(false,$('title').value,proceed)),
+  button(editorText('Discard changes'),finish),
   button(editorText('Cancel'),()=>$('dialog').close())
  ]);
+}
+function closeDiagram(){
+ withSavedChanges('Close',()=>replaceDocument(blankDiagram()));
 }
 function newDiagram(){
  const name=property(editorText('Name'),'Untitled Diagram');
  const create=button(editorText('Create'),()=>{
   const title=name.lastChild.value.trim()||'Untitled Diagram';
-  if(!$('save').hidden&&!window.confirm('Create a new diagram and discard unsaved changes?'))return;
-  replaceDocument(blankDiagram(title));
-  $('dialog').close();
+  withSavedChanges('New diagram',()=>replaceDocument(blankDiagram(title)));
  });
- dialog(editorText('New...'), [name,create]);name.lastChild.focus();name.lastChild.select();
+ dialog(editorText('New...'),[name,create]);name.lastChild.focus();name.lastChild.select();
 }
 const xmlShapeStyles=new Map([
  ['Rectangle',''],['Rounded Rectangle','rounded=1'],['Text','text'],['Ellipse','ellipse'],['Circle','ellipse'],
@@ -18913,22 +18914,44 @@ function importPages(state){
  }
  checkpoint();const first=pages.length;pages.push(...state.pages);switchPage(first);
 }
+function readDeviceDiagram(source,fileName){
+  if(!source.trimStart().startsWith('<')){
+   let data;
+   try{data=JSON.parse(source);}catch{throw Error('Choose a native JSON or draw.io XML file.');}
+   return validateDiagram(data);
+  }
+  if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error('XML document types and entities are not supported.');
+  const documentXml=new DOMParser().parseFromString(source,'application/xml'),root=documentXml.documentElement;
+  if(documentXml.querySelector('parsererror'))throw Error('This draw.io XML file could not be read.');
+  let pageModels;
+  if(root.tagName==='mxGraphModel')pageModels=[['Page-1',root]];
+  else if(root.tagName==='mxfile'){
+   const diagrams=[...root.children];
+   if(!diagrams.length||diagrams.length>100||diagrams.some(item=>item.tagName!=='diagram'))throw Error('This draw.io file must contain 1 to 100 diagram pages.');
+   pageModels=diagrams.map((item,index)=>{
+    const model=item.firstElementChild;
+    if(item.children.length!==1||model.tagName!=='mxGraphModel')throw Error('Choose an uncompressed draw.io XML file.');
+    return [item.getAttribute('name')||'Page-'+(index+1),model];
+   });
+  }else throw Error('Choose a native JSON or draw.io XML file.');
+  const serializer=new XMLSerializer();
+  const imported=pageModels.map(([name,model])=>readPageSource(serializer.serializeToString(model),name));
+  const title=root.getAttribute('name')||fileName.replace(/\.(?:drawio|xml)$/i,'')||'Imported diagram';
+  return validateDiagram({format:diagramFormat,version:1,diagram:{title,page:0,pages:imported}});
+}
 function openFromDevice(append=false){
- const picker=make('input');picker.type='file';picker.accept='.json,application/json';picker.setAttribute('aria-label','Diagram file');
+ const picker=make('input');picker.type='file';picker.accept='.json,.drawio,.xml,application/json,text/xml,application/xml';picker.setAttribute('aria-label',editorText('Diagram file'));
  const message=make('p');message.setAttribute('role','status');
  const open=button(append?'Import':'Open',async()=>{
   const file=picker.files[0];if(!file)return;
   open.disabled=true;
   try{
    if(file.size>maxDiagramBytes)throw new Error('Choose a diagram under 2 MB.');
-   let data;try{data=JSON.parse(await file.text());}catch{throw new Error('The file is not valid JSON.');}
-   const state=validateDiagram(data);
-   if(append)importPages(state);
-   else{
-    if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
-    replaceDocument(state,null,true);
-   }
-   $('dialog').close();
+   const source=await file.text();
+   if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
+   const state=readDeviceDiagram(source,file.name);
+   if(append){importPages(state);$('dialog').close();}
+   else withSavedChanges('Open from Device',()=>replaceDocument(state,null,true));
   }catch(error){message.textContent=error.message;}finally{open.disabled=false;}
  });
  open.disabled=true;picker.onchange=()=>{open.disabled=!picker.files.length;message.textContent='';};
@@ -18938,8 +18961,7 @@ function openSaved(){
  let documents;
  try{documents=localDocuments();}catch{dialog(editorText('Open from Browser'),[make('p','Saved diagrams could not be read.')]);return;}
  const contents=documents.map(state=>button(state.title,()=>{
-  if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
-  replaceDocument(structuredClone(state),state.id);$('dialog').close();
+  withSavedChanges('Open from Browser',()=>replaceDocument(structuredClone(state),state.id));
  }));
  dialog(editorText('Open from Browser'),contents.length?contents:[make('p','No diagrams have been saved.')]);
 }
@@ -18988,8 +19010,7 @@ function openFromUrl(){
    if(destination.origin!==current.origin||canonical(destination.pathname)!==canonical(current.pathname))
     throw new Error('Enter a link to this AdigunDrawSheet workspace.');
    const state=decodeShare(destination.hash);
-   if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;
-   replaceDocument(state,null,true);$('dialog').close();
+   withSavedChanges('Open from URL',()=>replaceDocument(state,null,true));
   }catch(error){message.textContent=error.message;}
  })]);
  link.lastChild.focus();
