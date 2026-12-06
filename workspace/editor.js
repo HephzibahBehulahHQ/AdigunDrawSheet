@@ -18038,6 +18038,8 @@ function openKeyboardShortcuts(){
  dialog(editorText('Keyboard Shortcuts'),[...sections,canvasKeys]);
 }
 $('shortcuts').onclick=openKeyboardShortcuts;
+const documentTitleLimit=250;
+$('title').maxLength=documentTitleLimit;
 $('title').oninput=markDocumentDirty;
 $('save').onclick=()=>openSave();
 window.addEventListener('beforeunload',event=>{
@@ -18134,12 +18136,13 @@ async function documentStorage(mode,operation){
  });
 }
 function localDocuments(){return documentStorage('readonly',documents=>documents);}
-function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null){
+function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,heading=copy?'Save as...':'Save'){
  const name=property(editorText('Name'),suggestedTitle),message=make('p');
+ name.lastChild.maxLength=documentTitleLimit;
  message.setAttribute('role','status');
  const attempt=async asCopy=>{
   const title=name.lastChild.value.trim();
-  if(!title){message.textContent=editorText('Enter a diagram name.');return;}
+  if(!title||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');return;}
   const originalId=activeDocumentId,originalRevision=activeDocumentRevision,documentState=snapshot();
   const generation=documentGeneration,revisionAtStart=editRevision;
   const saveDialogOpen=()=>save.isConnected&&$('dialog').open;
@@ -18179,7 +18182,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null){
  };
  const save=button(editorText('Save'),()=>attempt(copy)),conflictCopy=button(editorText('Save a copy'),()=>attempt(true));
  conflictCopy.hidden=true;
- dialog(editorText(copy?'Save as...':'Save'),[name,message,save,conflictCopy]);
+ dialog(editorText(heading),[name,message,save,conflictCopy]);
  name.lastChild.focus();name.lastChild.select();
 }
 const diagramMime='application/json';
@@ -18631,8 +18634,31 @@ function withSavedChanges(title,proceed){
 function closeDiagram(){
  withSavedChanges('Close',()=>replaceDocument(blankDiagram()));
 }
+function renameDiagram(){
+ const original=$('title').value;
+ const row=property(editorText('Name'),original),name=row.lastChild;
+ name.maxLength=documentTitleLimit;
+ const status=make('p');status.setAttribute('role','status');
+ const apply=()=>{
+  const title=name.value.trim();
+  if(!title||title.length>documentTitleLimit){status.textContent=editorText('Enter a diagram name.');name.focus();return;}
+  if(title!==original){checkpoint();$('title').value=title;}
+  $('dialog').close();$('title').focus();
+ };
+ name.onkeydown=event=>{
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();apply();}
+ };
+ dialog(editorText('Rename...'),[row,status,button(editorText('Apply'),apply),button(editorText('Cancel'),()=>$('dialog').close())]);
+ name.focus();name.select();
+}
+function copyDiagram(){
+ const suffix=' Copy';
+ const title=$('title').value.slice(0,documentTitleLimit-suffix.length).replace(/[\uD800-\uDBFF]$/,'');
+ openSave(true,title+suffix,null,'Make a Copy...');
+}
 function newDiagram(){
  const name=property(editorText('Name'),'Untitled Diagram');
+ name.lastChild.maxLength=documentTitleLimit;
  const create=button(editorText('Create'),()=>{
   const title=name.lastChild.value.trim()||'Untitled Diagram';
   withSavedChanges('New diagram',()=>replaceDocument(blankDiagram(title)));
@@ -20419,7 +20445,7 @@ async function toggleFullscreen(){
  }
 }
 
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':renameDiagram,'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
