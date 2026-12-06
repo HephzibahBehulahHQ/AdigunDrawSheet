@@ -15846,6 +15846,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
    const members=groupMembers(n);for(const member of movingShapes(n))if(!member.locked){member.x+=movement[0]*step;member.y+=movement[1]*step;}
    selectShapes(members.filter(member=>member!==n).concat(n));drawing.querySelectorAll('.node')[i]?.focus();return;
   }
+  if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&n.link&&!freehand&&!connectionSource){e.preventDefault();openShapeLink(n);return;}
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.shiftKey);drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
  drawing.append(...legendSamples,...sequenceHandles,...eraseTargets);drawAlignmentGuides();
  renderInspector();
@@ -15871,10 +15872,85 @@ function shapeLink(value){
   return ['http:','https:'].includes(link.protocol)&&!link.username&&!link.password?link.href:null;
  }catch{return null;}
 }
+function validPageId(value){return typeof value==='string'&&/^page-[a-zA-Z0-9-]{1,80}$/.test(value);}
+function linkedPageId(link){
+ const id=typeof link==='string'&&link.startsWith('page:')?link.slice(5):null;
+ return validPageId(id)?id:null;
+}
+function newPageId(){return 'page-'+crypto.randomUUID();}
 function openShapeLink(node){
+ const id=linkedPageId(node.link);
+ if(id){
+  const index=pages.findIndex(item=>item.pageId===id);
+  if(index>=0){switchPage(index);canvas.focus({preventScroll:true});}
+  else{
+   const message=make('p','The linked page was deleted or is unavailable.');message.lang='en';
+   dialog(editorText('Link'),[message]);
+  }
+  return;
+ }
  const url=shapeLink(node.link);
  if(url)window.open(url,'_blank','noopener,noreferrer');
 }
+function shapeLinkDialog(node){
+ const current=pages[page];
+ if(node?connectionItemLocked(node,current):activeLayerLocked())return;
+ const targetId=linkedPageId(node?.link),destination=property(editorText('Page'),[]),picker=destination.lastChild;
+ const address=property(editorText('Link'),targetId?'':node?.link??''),input=address.lastChild;
+ const caption=node?null:property(editorText('Text'),'');
+ const status=make('p');status.setAttribute('role','status');
+ const web=make('option',editorText('Web address'));web.value='';picker.append(web);
+ for(const [index,item] of pages.entries()){
+  const option=make('option',item.name);option.value=String(index);picker.append(option);
+  if(targetId&&item.pageId===targetId)picker.value=option.value;
+ }
+ if(targetId&&picker.value===''){
+  const missing=make('option',editorText('Unavailable page'));missing.value='missing';picker.append(missing);picker.value='missing';
+ }
+ input.type='url';input.maxLength=2048;
+ if(caption)caption.lastChild.maxLength=1000;
+ const refresh=()=>{address.hidden=picker.value!=='';input.disabled=address.hidden;status.textContent='';input.removeAttribute('aria-invalid');};
+ picker.onchange=refresh;input.oninput=refresh;refresh();
+ const apply=button(editorText(node?'Apply':'Insert'),()=>{
+  if(current!==pages[page]||(node?connectionItemLocked(node,current):activeLayerLocked()))return;
+  const target=/^\d+$/.test(picker.value)?pages[Number(picker.value)]:null;
+  const id=target&&(target.pageId??newPageId());
+  const value=input.value.trim();
+  const link=id?'page:'+id:picker.value==='missing'?node.link:value?shapeLink(value):'';
+  if(link===null||!node&&!link){
+   status.textContent='Enter an HTTP or HTTPS address without credentials.';
+   input.setAttribute('aria-invalid','true');input.focus();return;
+  }
+  if(node){
+   if((node.link??'')!==link){
+    checkpoint();if(target)target.pageId=id;
+    if(link)node.link=link;else delete node.link;
+    render();
+   }
+   $('dialog').close();return;
+  }
+  let title=caption.lastChild.value.trim()||target?.name;
+  if(!title){
+   const url=new URL(link);
+   title=url.pathname.split('/').filter(Boolean).at(-1)||url.hostname;
+  }
+  const text={Size:12,Underline:true,'Font Color':'#0000ee'},size=measuredLabelSize({name:title,text});
+  const width=Math.max(100,size.width+4),height=Math.max(40,size.height);
+  $('dialog').close();
+  insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
+   name:title,link,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
+  });
+  if(target)target.pageId=id;
+  drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
+ });
+ for(const field of [input,caption?.lastChild].filter(Boolean))field.onkeydown=event=>{
+  if(event.key==='Enter'){event.preventDefault();apply.click();}
+ };
+ dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply]);
+ (input.disabled?picker:input).focus();
+}
+function insertLink(){shapeLinkDialog(null);}
+function editShapeLink(){const node=pages[page].nodes[selected];if(node)shapeLinkDialog(node);}
 function mockupButtonBarButtons(node){
  if(node.kind!==mockupButtonBarFrame||!node.nodeId)return [];
  return pages[page].nodes.filter(child=>child.containerId===node.nodeId).sort((a,b)=>a.x-b.x);
@@ -15914,50 +15990,6 @@ function editShapeGeometry(){
 function activeLayerLocked(){
  const current=pages[page];
  return diagramLayers(current).some(layer=>layer.id===(current.activeLayer??'background')&&layer.locked);
-}
-function insertLink(){
- if(activeLayerLocked())return;
- const address=property(editorText('Link'),''),caption=property(editorText('Text'),'');
- const input=address.lastChild,status=make('p');
- input.type='url';input.required=true;input.maxLength=2048;
- caption.lastChild.maxLength=1000;
- status.setAttribute('role','status');
- const apply=button(editorText('Insert'),()=>{
-  if(activeLayerLocked())return;
-  const url=shapeLink(input.value.trim());
-  if(!url||url.length>2048){
-   status.textContent='Enter an HTTP or HTTPS address without credentials.';
-   input.setAttribute('aria-invalid','true');input.focus();return;
-  }
-  const address=new URL(url);
-  const title=caption.lastChild.value.trim()||address.pathname.split('/').filter(Boolean).at(-1)||address.hostname;
-  const text={Size:12,Underline:true,'Font Color':'#0000ee'};
-  const size=measuredLabelSize({name:title,text});
-  const width=Math.max(100,size.width+4),height=Math.max(40,size.height);
-  $('dialog').close();
-  insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
-   name:title,link:url,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
-  });
-  const result=drawing.querySelectorAll('.node')[selected];
-  result?.focus({preventScroll:true});
- });
- input.oninput=()=>{status.textContent='';input.removeAttribute('aria-invalid');};
- for(const field of [input,caption.lastChild])field.onkeydown=event=>{
-  if(event.key==='Enter'){event.preventDefault();apply.click();}
- };
- dialog(editorText('Link'),[address,caption,status,apply]);input.focus();
-}
-function editShapeLink(){
- const node=pages[page].nodes[selected];if(!node)return;
- const row=property(editorText('Link'),node.link||''),input=row.lastChild,message=make('p');
- input.type='url';input.maxLength=2048;message.setAttribute('role','status');
- const apply=button(editorText('Apply'),()=>{
-  const value=input.value.trim(),url=value?shapeLink(value):'';
-  if(url===null){message.textContent='Enter an HTTP or HTTPS address without credentials.';return;}
-  if((node.link||'')!==url){checkpoint();if(url)node.link=url;else delete node.link;render();}
-  $('dialog').close();
- });
- dialog(editorText('Edit Link'),[row,message,apply]);input.focus();
 }
 function editShapeTooltip(){
  const node=pages[page].nodes[selected];if(!node)return;
@@ -16483,7 +16515,7 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
   }
  }
  if(active&&tab==='Style'){panel.append(button('Edit Style...',editShapeStyle));
- if(shapeLink(active.link))panel.append(button(editorText('Open Link'),()=>openShapeLink(active)));
+ if(linkedPageId(active.link)||shapeLink(active.link))panel.append(button(editorText('Open Link'),()=>openShapeLink(active)));
  const copy=button(editorText('Copy Style'),()=>useShapeStyle('copy')),paste=button(editorText('Paste Style'),()=>useShapeStyle('paste')),asDefault=button(editorText('Set as Default Style'),()=>useShapeStyle('default'));
  paste.disabled=!styleClipboard;panel.append(copy,paste,asDefault);
  const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
@@ -17188,6 +17220,10 @@ function switchPage(index,previous=pages[page]){
 }
 function pageCopy(source){
  const copy=structuredClone(source);
+ if(copy.pageId){
+  copy.pageId=newPageId();
+  for(const node of copy.nodes)if(linkedPageId(node.link)===source.pageId)node.link='page:'+copy.pageId;
+ }
  const names=new Set(pages.map(item=>item.name));
  const base=(source.name+' Copy').slice(0,250);
  copy.name=base;
@@ -17740,6 +17776,7 @@ function validateDiagram(file){
   if((page.activeLayer!==undefined&&!layerIds.has(page.activeLayer))||
      [...page.nodes,...(Array.isArray(page.strokes)?page.strokes:[])].some(item=>item?.layerId!==undefined&&!layerIds.has(item.layerId)))
     throw new Error('A page refers to an unknown layer.');
+  if(page.pageId!==undefined&&(!validPageId(page.pageId)||source.pages.some(other=>other!==page&&other?.pageId===page.pageId)))throw new Error('Invalid or duplicate page ID.');
   if(page.foldingEnabled!==undefined&&typeof page.foldingEnabled!=='boolean')throw new Error('A page has invalid folding settings.');
   if(page.mathEnabled!==undefined&&typeof page.mathEnabled!=='boolean')throw new Error('A page has invalid math settings.');
   if((page.backgroundImage!==undefined&&!diagramImage(page.backgroundImage))||['background','gridColor'].some(key=>page[key]!==undefined&&!color.test(page[key]))||
@@ -17754,7 +17791,7 @@ function validateDiagram(file){
       (node.groupId!==undefined&&(typeof node.groupId!=='string'||!/^group-[0-9]+$/.test(node.groupId)))||
       (node.image!==undefined&&!diagramImage(node.image)&&node.image!==libraryImageEntries.get(node.kind)?.image)||
       (node.tags!==undefined&&(!Array.isArray(node.tags)||node.tags.length>30||node.tags.some(tag=>typeof tag!=='string'||!tag.trim()||tag.length>60)))||
-      (node.link!==undefined&&!shapeLink(node.link))||
+      (node.link!==undefined&&!linkedPageId(node.link)&&!shapeLink(node.link))||
       (node.tooltip!==undefined&&(typeof node.tooltip!=='string'||node.tooltip.length>1000))||
       (node.data!==undefined&&(!Array.isArray(node.data)||node.data.length>Math.max(40,atlassianDatePickers.get(node.kind)?.parts.length??0)||node.data.some(entry=>!Array.isArray(entry)||entry.length!==2||
         typeof entry[0]!=='string'||!entry[0].trim()||entry[0].length>100||typeof entry[1]!=='string'||entry[1].length>1000)||
@@ -17999,8 +18036,14 @@ function editDiagramSource(){
 function importPages(state){
  const count=pages.reduce((sum,p)=>sum+p.nodes.length,0)+state.pages.reduce((sum,p)=>sum+p.nodes.length,0);
  if(pages.length+state.pages.length>100||count>5000)throw new Error('Import would exceed 100 pages or 5,000 shapes.');
- const used=new Set(pages.map(p=>p.name));
+ const used=new Set(pages.map(p=>p.name)),pageIds=new Map();
+ const remap=id=>{if(!pageIds.has(id))pageIds.set(id,newPageId());return pageIds.get(id);};
  for(const next of state.pages){
+  if(next.pageId)next.pageId=remap(next.pageId);
+  for(const node of next.nodes){
+   const id=linkedPageId(node.link);
+   if(id)node.link='page:'+remap(id);
+  }
   const name=next.name;
   let suffix=2;while(used.has(next.name)){next.name=name+' ('+suffix+')';suffix++;}
   used.add(next.name);
@@ -20633,7 +20676,7 @@ function insertQuickShape(kind){
 }
 function openQuickInsert(){
  if(activeLayerLocked())return;
- const entries=[...quickShapes.keys(),'Image','Template','Mermaid','CSV','From Text'];
+ const entries=[...quickShapes.keys(),'Link','Image','Template','Mermaid','CSV','From Text'];
  const choices=entries.map(label=>button(editorText(label),()=>{
   if(!menuCommandAvailable(label,'Insert'))return;
   $('dialog').close();menuCommand(label,'Insert')();
