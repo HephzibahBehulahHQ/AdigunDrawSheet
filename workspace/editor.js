@@ -15548,6 +15548,42 @@ function editShapeGeometry(){
  dialog('Edit Geometry',[...fields.map(({row})=>row),apply]);
  if(!node.locked){fields[0].input.focus();fields[0].input.select();}
 }
+function linkInsertionLocked(){
+ const current=pages[page];
+ return diagramLayers(current).some(layer=>layer.id===(current.activeLayer??'background')&&layer.locked);
+}
+function insertLink(){
+ if(linkInsertionLocked())return;
+ const address=property('Link',''),caption=property('Text','');
+ const input=address.lastChild,status=make('p');
+ input.type='url';input.required=true;input.maxLength=2048;
+ caption.lastChild.maxLength=1000;
+ status.setAttribute('role','status');
+ const apply=button('Insert',()=>{
+  if(linkInsertionLocked())return;
+  const url=shapeLink(input.value.trim());
+  if(!url||url.length>2048){
+   status.textContent='Enter an HTTP or HTTPS address without credentials.';
+   input.setAttribute('aria-invalid','true');input.focus();return;
+  }
+  const address=new URL(url);
+  const title=caption.lastChild.value.trim()||address.pathname.split('/').filter(Boolean).at(-1)||address.hostname;
+  const text={Size:12,Underline:true,'Font Color':'#0000ee'};
+  const size=measuredLabelSize({name:title,text});
+  const width=Math.max(100,size.width+4),height=Math.max(40,size.height);
+  $('dialog').close();
+  insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
+   name:title,link:url,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
+  });
+  const result=drawing.querySelectorAll('.node')[selected];
+  result?.focus({preventScroll:true});
+ });
+ input.oninput=()=>{status.textContent='';input.removeAttribute('aria-invalid');};
+ for(const field of [input,caption.lastChild])field.onkeydown=event=>{
+  if(event.key==='Enter'){event.preventDefault();apply.click();}
+ };
+ dialog('Link',[address,caption,status,apply]);input.focus();
+}
 function editShapeLink(){
  const node=pages[page].nodes[selected];if(!node)return;
  const row=property('Link',node.link||''),input=row.lastChild,message=make('p');
@@ -17308,7 +17344,7 @@ Object.assign(actions,{
  'To Front':()=>reorderSelection('To Front'),'To Back':()=>reorderSelection('To Back'),
  'Bring Forward':()=>reorderSelection('Bring Forward'),'Send Backward':()=>reorderSelection('Send Backward'),
  'Navigation / Home':navigationHome,'Navigation / Enter Group':enterGroup,'Navigation / Exit Group':exitGroup,
- 'Remove from Group':removeFromGroup,
+ 'Remove from Group':removeFromGroup,'Insert / Link':insertLink,
  'Flip Horizontal':()=>editSelection(n=>n.flipX=!n.flipX),'Flip Vertical':()=>editSelection(n=>n.flipY=!n.flipY),
  'Rotate 90°':()=>editSelection(n=>n.angle=((n.angle??0)+90)%360),
  Autosize:autosizeSelection
@@ -17448,7 +17484,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&item==='Link'&&linkInsertionLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
