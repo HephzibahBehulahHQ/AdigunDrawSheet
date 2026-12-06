@@ -12103,18 +12103,35 @@ function nextGroupId(nodes){
  let index=1;while(used.has('group-'+index))index++;
  return 'group-'+index;
 }
+const groupControlWords={
+ 'Group':['Gruppieren','Kó jọ sínú ẹgbẹ́','Group'],
+ 'Ungroup':['Gruppierung aufheben','Tú ẹgbẹ́ ká','Ungroup'],
+};
+function groupControlLabel(label){const index=['de','yo','pcm'].indexOf($('locale').value);return groupControlWords[label]?.[index]??label;}
+function groupingMembers(){
+ const chosen=selectedShapes();if(chosen.length<2)return [];
+ const selectedNodes=new Set(chosen);
+ const groupIds=new Set(chosen.map(node=>node.groupId).filter(Boolean));
+ const members=pages[page].nodes.filter(node=>selectedNodes.has(node)||groupIds.has(node.groupId));
+ if(members.some(node=>connectionItemLocked(node,pages[page]))||members.every(node=>node.groupId&&node.groupId===members[0].groupId))return [];
+ return members;
+}
 function groupSelection(){
- const chosen=selectedShapes();if(chosen.length<2)return;
- const members=[...new Set(chosen.flatMap(groupMembers))];
- if(members.every(node=>node.groupId&&node.groupId===members[0].groupId))return;
+ const members=groupingMembers();if(!members.length)return;
  const groupId=nextGroupId(pages[page].nodes);
  checkpoint();for(const node of members)node.groupId=groupId;
- selectShapes(members);
+ selectShapes(members.filter(node=>shapeVisible(node)));
+}
+function ungroupingMembers(chosen=selectedShapes()){
+ const ids=new Set(chosen.map(node=>node.groupId).filter(Boolean));
+ if(!ids.size)return [];
+ const members=pages[page].nodes.filter(node=>ids.has(node.groupId));
+ return members.some(node=>connectionItemLocked(node,pages[page]))?[]:members;
 }
 function ungroupSelection(){
- const chosen=selectedShapes(),ids=new Set(chosen.map(node=>node.groupId).filter(Boolean));
- if(!ids.size)return;
- checkpoint();for(const node of pages[page].nodes)if(ids.has(node.groupId))delete node.groupId;
+ const chosen=selectedShapes(),members=ungroupingMembers(chosen);
+ if(!members.length)return;
+ checkpoint();for(const node of members)delete node.groupId;
  selectShapes(chosen);
 }
 function deleteShape(){
@@ -15681,6 +15698,15 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  if(active&&tab==='Arrange'){
   panel.append(button('Edit Geometry',editShapeGeometry));
   for(const name of ['To Front','To Back','Bring Forward','Send Backward','Autosize'])panel.append(button(name,actions[name]));
+  for(const name of ['Group','Ungroup']){
+   const control=button(groupControlLabel(name),()=>{
+    actions[name]();
+    tab='Arrange';renderInspector();
+    const next=panel.querySelector(`[data-group-action="${name==='Group'?'Ungroup':'Group'}"]:not(:disabled)`);
+    (next??$('tabs').querySelector('.current'))?.focus({preventScroll:true});
+   });
+   control.dataset.groupAction=name;control.disabled=!(name==='Group'?groupingMembers():ungroupingMembers()).length;panel.append(control);
+  }
  }
  if(active&&tab==='Style'){panel.append(button('Edit Style...',editShapeStyle));
  if(shapeLink(active.link))panel.append(button('Open Link',()=>openShapeLink(active)));
