@@ -18395,7 +18395,120 @@ function layoutRanks(documentPage,nodes){
  remaining.forEach((node,index)=>rank.set(node,tail+index));
  return nodes.map(node=>rank.get(node));
 }
+function flowGraph(count,links){
+ const outgoing=Array.from({length:count},()=>[]),incoming=Array.from({length:count},()=>[]);
+ for(const [from,to] of links){outgoing[from].push(to);incoming[to].push(from);}
+ const visited=new Set(),order=[];
+ // Finish outgoing walks first, then walk reversed edges to collect cycles.
+ for(let index=0;index<count;index++){
+  const stack=[[index,false]];
+  while(stack.length){
+   const [node,finished]=stack.pop();
+   if(finished){order.push(node);continue;}
+   if(visited.has(node))continue;
+   visited.add(node);stack.push([node,true]);
+   for(const to of outgoing[node])if(!visited.has(to))stack.push([to,false]);
+  }
+ }
+ const component=Array(count).fill(-1);
+ let size=0;
+ for(const index of order.reverse()){
+  if(component[index]!==-1)continue;
+  const stack=[index];component[index]=size;
+  while(stack.length)for(const from of incoming[stack.pop()]){
+   if(component[from]!==-1)continue;
+   component[from]=size;stack.push(from);
+  }
+  size++;
+ }
+ const dependents=Array.from({length:size},()=>new Set()),degree=Array(size).fill(0),rank=Array(size).fill(0);
+ for(const [from,to] of links){
+  const a=component[from],b=component[to];
+  if(a===b||dependents[a].has(b))continue;
+  dependents[a].add(b);degree[b]++;
+ }
+ const queue=degree.flatMap((degree,index)=>degree===0?[index]:[]);
+ for(const from of queue)for(const to of dependents[from]){
+  rank[to]=Math.max(rank[to],rank[from]+1);
+  if(--degree[to]===0)queue.push(to);
+ }
+ const placed=new Set(),groups=[];
+ for(let index=0;index<count;index++){
+  if(placed.has(index))continue;
+  const group=[index];placed.add(index);
+  for(const node of group)for(const other of [...outgoing[node],...incoming[node]]){
+   if(!placed.has(other)){placed.add(other);group.push(other);}
+  }
+  groups.push(group.sort((a,b)=>a-b));
+ }
+ return {ranks:component.map(index=>rank[index]),groups};
+}
+function flowLayout(kind){
+ const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
+ const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
+ if(selectedContainer&&connectionItemLocked(selectedContainer,current))return;
+ const containerId=selectedContainer?.nodeId,editing=activeEditingGroup();
+ if(selectedContainer&&!containerId)return;
+ const roots=nodes.filter(node=>shapeVisible(node,current)&&node.containerId===containerId&&(!editing||node.groupId===editing));
+ const units=[],seen=new Set();
+ const box=node=>{const [x,,right]=alignmentAnchors(node).x,[y,,bottom]=alignmentAnchors(node).y;return {x,y,right,bottom};};
+ for(const root of roots){
+  if(seen.has(root))continue;
+  const members=movingShapes(root);
+  for(const member of members)seen.add(member);
+  if(members.some(member=>connectionItemLocked(member,current)))continue;
+  const bounds=members.filter(node=>shapeVisible(node,current)).map(box);
+  const x=Math.min(...bounds.map(bound=>bound.x)),y=Math.min(...bounds.map(bound=>bound.y));
+  const width=Math.max(...bounds.map(bound=>bound.right))-x,height=Math.max(...bounds.map(bound=>bound.bottom))-y;
+  units.push({members,x,y,width,height});
+ }
+ if(units.length<2)return;
+ const owner=new Map(),moving=new Set();
+ units.forEach(({members},index)=>{
+  for(const node of members){moving.add(node);if(node.nodeId)owner.set(node.nodeId,index);}
+ });
+ const links=(current.edges??[]).map(edge=>[owner.get(edge.from),owner.get(edge.to)])
+  .filter(([a,b])=>a!==undefined&&b!==undefined&&a!==b);
+ const {ranks,groups}=flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
+ const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
+ const fixed=visible.filter(node=>node.containerId===containerId).map(box);
+ const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
+ const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
+ const positions=new Map();
+ let crossOffset=0;
+ for(const group of groups){
+  let span=0;
+  const lanes=new Map();
+  for(const index of group){
+   const rank=ranks[index],unit=units[index];
+   let lane=lanes.get(rank)??0,x,y;
+   do{
+    x=left+(horizontal?rank:crossOffset+lane)*dx;
+    y=top+(horizontal?crossOffset+lane:rank)*dy;
+    if(!fixed.some(bound=>x<bound.right+12&&x+unit.width+12>bound.x&&y<bound.bottom+12&&y+unit.height+12>bound.y))break;
+    lane++;
+   }while(true);
+   lanes.set(rank,lane+1);span=Math.max(span,lane+1);
+   positions.set(index,[x-unit.x,y-unit.y]);
+  }
+  crossOffset+=span;
+ }
+ if([...positions.values()].every(([x,y])=>!x&&!y))return;
+ checkpoint();
+ for(const [index,[x,y]] of positions){
+  for(const node of units[index].members){node.x+=x;node.y+=y;}
+ }
+ for(const edge of current.edges??[]){
+  const index=owner.get(edge.from);
+  if(index===undefined||index!==owner.get(edge.to))continue;
+  const [x,y]=positions.get(index);
+  if(edge.sequencePoints)edge.sequencePoints=edge.sequencePoints.map(([px,py])=>[px+x,py+y]);
+  if(Number.isFinite(edge.sequenceY))edge.sequenceY+=y;
+ }
+ render();
+}
 function applyLayout(kind){
+ if(kind==='Horizontal Flow'||kind==='Vertical Flow'){flowLayout(kind);return;}
  const current=pages[page],nodes=current.nodes.filter(node=>!node.locked&&shapeVisible(node,current));
  if(nodes.length<2)return;
  const dx=Math.max(...nodes.map(node=>node.width??160))+55,dy=Math.max(...nodes.map(node=>node.height??64))+50;
