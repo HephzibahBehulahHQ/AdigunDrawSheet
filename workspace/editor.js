@@ -9752,7 +9752,7 @@ function geometry(kind,style,chamfer,data,dimensions){
  if(shape==='Shape Group')return svg('rect',{width:160,height:64,...style});
  if(shape==='Shape Group Triangle')return svg('path',{d:'M0 0L160 32L0 64Z',...style});
  if(shape==='Cylinder'){
-  const cap=Math.min(32,960/(dimensions?.height??80));
+  const cap=Math.min(32,64*(dimensions?.cylinderDepth??15)/(dimensions?.height??80));
   const shapeGroup=svg('g',{});
   shapeGroup.append(
    svg('path',{d:`M0 ${cap}A80 ${cap} 0 0 1 160 ${cap}V${64-cap}A80 ${cap} 0 0 1 0 ${64-cap}Z`,...style}),
@@ -9894,7 +9894,7 @@ function geometry(kind,style,chamfer,data,dimensions){
  }
  if(shape==='Square')return svg('rect',{width:160,height:64,...style});
  if(shape==='Rounded Rectangle'&&dimensions){
-  const {width,height}=dimensions,radius=Math.min(width,height)*.15;
+  const {width,height,cornerRadius=15}=dimensions,radius=Math.min(width,height)*cornerRadius/100;
   return svg('rect',{width:160,height:64,rx:160*radius/width,ry:64*radius/height,...style});
  }
  return svg('rect',{width:160,height:64,rx:shape==='Rectangle'?0:9,...style});
@@ -14161,6 +14161,7 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  checkpoint();additionalSelection.clear();selectedConnections.clear();revealActiveLayer(pages[page]);
  const {nodes,activeLayer}=pages[page],layerId=activeLayer||'background';
  const node={kind:name,fill:'#163a32',...structuredClone(defaultStyle),...attributes,layerId,name:attributes.name??(Object.hasOwn(miscOutlines,name)||name==='Waypoint'?'':name),x,y};
+ ensureNodeId(node,nodes);
  nodes.push(node);
  if(aws17Group?.badge){
   const [id,dx,dy,width,height]=aws17Group.badge,kind='AWS17 / Groups: '+id,badge=aws17GroupBadges.get(kind);
@@ -15810,7 +15811,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)/1.5).join(' '):dash[n.pattern]||'none';
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
- const outline=geometry(paintedShapeKind(n),style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth,sketch:n.sketch});
+ const outline=geometry(paintedShapeKind(n),style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth,sketch:n.sketch,cornerRadius:n.cornerRadius,cylinderDepth:n.cylinderDepth});
  if(outline&&n.shadow)outline.style.filter=[outline.style.filter,diagramShadow].filter(Boolean).join(' ');
  const scrollThumb=outline?.querySelector('[data-scroll-travel]');
  if(scrollThumb&&!n.locked&&Number(scrollThumb.dataset.scrollTravel)>0){
@@ -16464,8 +16465,23 @@ function shapePropertyInspector(node){
  const details=make('details');details.dataset.shapeProperties='';
  details.append(make('summary',shapePropertyText('Property / Value')));
  const search=property(shapePropertyText('Search'),'');search.lastChild.type='search';
+ const limits=node.kind==='Cylinder'?
+  {Size:{key:'cylinderDepth',value:Math.min(node.cylinderDepth??15,(node.height??80)/2),min:1,max:(node.height??80)/2}}:
+  node.kind==='Rounded Rectangle'?{'Arc Size':{key:'cornerRadius',value:node.cornerRadius??15,min:0,max:50}}:{};
+ const commit=(label,apply)=>{
+  if(connectionItemLocked(node,current))return;
+  const query=search.lastChild.value;
+  checkpoint();apply();render();
+  const restored=$('properties').querySelector('[data-shape-properties]');
+  if(!restored)return;
+  restored.open=true;
+  const filter=restored.querySelector('input[type="search"]');
+  filter.value=query;filter.dispatchEvent(new Event('input'));
+  const row=restored.querySelector('[data-property="'+label+'"]');
+  (row&&!row.hidden?row.lastChild:filter).focus({preventScroll:true});
+ };
  const values={
-  ID:node.nodeId,Shape:node.kind,Size:(node.width??160)+' × '+(node.height??64),
+  ID:ensureNodeId(node,current.nodes),Shape:node.kind,Size:(node.width??160)+' × '+(node.height??64),
   'Fill Opacity':(node.fillEnabled===false?0:node.opacity??100)+'%',
   'Stroke Opacity':(node.lineEnabled===false?0:node.opacity??100)+'%',
   'Text Flow Padding':sides.map(side=>text[side]??0).join(' / '),
@@ -16474,9 +16490,18 @@ function shapePropertyInspector(node){
   Perimeter:['Ellipse','Circle'].includes(node.kind)?'Ellipse':undefined
  };
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
-  const value=values[label],row=property(shapePropertyText(label),typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??'');
+  const limit=limits[label],value=limit?.value??values[label],row=property(shapePropertyText(label),typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??'');
   row.dataset.property=label;
   const input=row.lastChild;
+  if(limit){
+   Object.assign(input,{disabled:locked,required:true,min:limit.min,max:limit.max,step:'any'});
+   input.onchange=()=>{
+    if(!input.reportValidity()||input.valueAsNumber===limit.value)return;
+    const value=input.valueAsNumber;
+    commit(label,()=>{node[limit.key]=value;});
+   };
+   return row;
+  }
   if(label==='Resize Children'&&node.kind==='Shape Group'){
    const checkbox=property(shapePropertyText(label),value).lastChild;
    checkbox.disabled=locked;input.replaceWith(checkbox);
@@ -16496,16 +16521,10 @@ function shapePropertyInspector(node){
     const valid=next.length===4&&next.every(part=>Number.isFinite(part)&&part>=0);
     input.setCustomValidity(valid?'':input.title);
     if(!input.reportValidity()||connectionItemLocked(node,current)||next.join(' / ')===value)return;
-    checkpoint();node.text??={};
-    sides.forEach((side,index)=>{node.text[side]=next[index];});
-    const query=search.lastChild.value;
-    render();
-    const restored=$('properties').querySelector('[data-shape-properties]');
-    if(!restored)return;
-    restored.open=true;
-    const filter=restored.querySelector('input[type="search"]');
-    filter.value=query;filter.dispatchEvent(new Event('input'));
-    restored.querySelector('[data-property="Text Flow Padding"] input').focus({preventScroll:true});
+    commit(label,()=>{
+     node.text??={};
+     sides.forEach((side,index)=>{node.text[side]=next[index];});
+    });
    };
   }
   return row;
@@ -18190,7 +18209,9 @@ function validateDiagram(file){
   total+=page.nodes.length;
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
-   if(typeof node?.name!=='string'||node.name.length>10000||(node.inlineLabel!==undefined&&(!supportsInlineLabel(node)||!Array.isArray(node.inlineLabel)||node.inlineLabel.length>200||
+   if(typeof node?.name!=='string'||node.name.length>10000||
+      node.cornerRadius!==undefined&&(!Number.isFinite(node.cornerRadius)||node.cornerRadius<0||node.cornerRadius>50)||
+      node.cylinderDepth!==undefined&&(!Number.isFinite(node.cylinderDepth)||node.cylinderDepth<=0)||(node.inlineLabel!==undefined&&(!supportsInlineLabel(node)||!Array.isArray(node.inlineLabel)||node.inlineLabel.length>200||
        node.inlineLabel.some(run=>!run||!Number.isInteger(run.start)||!Number.isInteger(run.end)||run.start<0||run.end<=run.start||run.end>node.name.length||!Object.hasOwn(inlineLabelStyles,run.style))))||typeof node.kind!=='string'||node.kind.length>250||
       !Number.isFinite(node.x)||!Number.isFinite(node.y)||!color.test(node.fill)||
       (node.groupId!==undefined&&(typeof node.groupId!=='string'||!/^group-[0-9]+$/.test(node.groupId)))||
@@ -18337,6 +18358,8 @@ function makePageSource(state){
   const caption=rich?drawioRichLabel(name,node.inlineLabel):name;
   const style=[xmlShapeStyles.get(paintedShapeKind(node)),node.glass?'glass=1':'',node.sketch?'sketch=1':'',node.perimeterSpacing?'perimeterSpacing='+node.perimeterSpacing:'',node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
    node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':'',
+   node.kind==='Rounded Rectangle'&&Number.isFinite(node.cornerRadius)?'arcSize='+node.cornerRadius:'',
+   node.kind==='Cylinder'&&Number.isFinite(node.cylinderDepth)?'size='+Math.min(node.cylinderDepth,(node.height??80)/2):'',
    Number.isFinite(node.angle)?'rotation='+node.angle:'',
    typeof node.flipX==='boolean'?'flipH='+(node.flipX?1:0):'',typeof node.flipY==='boolean'?'flipV='+(node.flipY?1:0):'',
    rich?'html=1':'',drawioWritingDirections.has(node.text?.['Writing Direction'])?'textDirection='+drawioWritingDirections.get(node.text['Writing Direction']):''].filter(Boolean).join(';');
@@ -18431,6 +18454,9 @@ function readPageSource(source,name){
   if(rich&&supportsInlineLabel(node)){if(rich.inlineLabel.length)node.inlineLabel=rich.inlineLabel;else delete node.inlineLabel;}
   const writingDirection=[...drawioWritingDirections].find(([,value])=>value===style.get('textDirection'))?.[0];
   if(writingDirection)node.text={...node.text,'Writing Direction':writingDirection};
+  const arc=style.get('arcSize')?.trim(),depth=style.get('size')?.trim();
+  if(node.kind==='Rounded Rectangle'&&style.get('absoluteArcSize')!=='1'&&arc&&Number(arc)>=0&&Number(arc)<=50)node.cornerRadius=Number(arc);
+  if(node.kind==='Cylinder'&&depth&&Number(depth)>=1&&Number.isFinite(Number(depth)))node.cylinderDepth=Math.min(Number(depth),node.height/2);
   const rotation=style.get('rotation')?.trim();
   if(rotation&&Number.isFinite(Number(rotation)))node.angle=Number(rotation);
   for(const [key,property] of [['flipH','flipX'],['flipV','flipY']]){
