@@ -18187,6 +18187,7 @@ function downloadBlob(data,type,extension,title=$('title').value){
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
+ 'Crop to diagram':['Auf Diagramm zuschneiden','Gé dé ààlà àwòrán','Crop reach diagram'],
  'Page range':['Seitenbereich','Ààlà ojú ìwé','Page range'],
  'From page':['Von Seite','Láti ojú ìwé','Start page'],
  'To page':['Bis Seite','Dé ojú ìwé','End page'],
@@ -18288,6 +18289,7 @@ function exportOptions(initialFormat){
  const pdfSelection=new Option(editorText('Selection only'),'selection');
  const pdfRange=new Option(copyImageText('Page range'),'range');
  const from=property(copyImageText('From page'),page+1),to=property(copyImageText('To page'),pages.length);
+ const crop=property(copyImageText('Crop to diagram'),false);
  const rangeStatus=make('p');
  rangeStatus.setAttribute('role','status');
  for(const field of [from,to])Object.assign(field.lastChild,{min:1,max:pages.length,step:1,required:true});
@@ -18308,8 +18310,9 @@ function exportOptions(initialFormat){
   rangeStatus.hidden=!invalidRange;
   rangeStatus.textContent=invalidRange?copyImageText('Enter a valid page range.'):'';
   scale.hidden=kind!=='PNG'&&kind!=='JPEG';
-  padding.hidden=scale.hidden&&kind!=='SVG';
-  selection.hidden=padding.hidden||!hasSelection;
+  crop.hidden=kind!=='PDF';
+  padding.hidden=scale.hidden&&kind!=='SVG'&&(crop.hidden||!crop.lastChild.checked);
+  selection.hidden=kind==='PDF'||padding.hidden||!hasSelection;
   transparent.hidden=kind!=='PNG'&&kind!=='SVG';
   download.disabled=invalidRange||[padding,scale].some(field=>!field.hidden&&!field.lastChild.validity.valid);
  };
@@ -18326,15 +18329,16 @@ function exportOptions(initialFormat){
   else if(kind==='PDF'){
    const mode=scope.lastChild.value;
    const range=mode==='range'?[from.lastChild.valueAsNumber-1,to.lastChild.valueAsNumber-1]:null;
-   downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range);
+   downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range,
+    crop.lastChild.checked?options.padding:null);
   }
   else actions['Export as / '+kind]();
  });
  format.lastChild.onchange=()=>{scope.lastChild.selectedIndex=format.lastChild.value==='PDF'?1:0;update();};
  if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
- scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
+ crop.lastChild.onchange=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
- dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,from,to,rangeStatus,download]);
+ dialog(editorText('Export'),[format,padding,scale,transparent,selection,scope,from,to,rangeStatus,crop,download]);
 }
 function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
@@ -18469,10 +18473,11 @@ function pdfWithJpeg(images){
  object(1,'<< /Type /Catalog /Pages 2 0 R >>');
  const pageRefs=images.map((_,index)=>3+index*3+' 0 R');
  object(2,'<< /Type /Pages /Kids ['+pageRefs.join(' ')+'] /Count '+images.length+' >>');
- for(const [index,{bytes,width,height,pageWidth,pageHeight}] of images.entries()){
+ for(const [index,{bytes,width,height,pageWidth,pageHeight,cropped}] of images.entries()){
   const pageId=3+index*3,imageId=pageId+1,paintId=pageId+2;
-  const margin=Math.min(24,pageWidth/10,pageHeight/10),ratio=Math.min((pageWidth-2*margin)/width,(pageHeight-2*margin)/height);
-  const w=width*ratio,h=height*ratio;
+  const margin=cropped?0:Math.min(24,pageWidth/10,pageHeight/10);
+  const ratio=Math.min((pageWidth-2*margin)/width,(pageHeight-2*margin)/height);
+  const w=cropped?pageWidth:width*ratio,h=cropped?pageHeight:height*ratio;
   const matrix=[w,0,0,h,(pageWidth-w)/2,(pageHeight-h)/2].map(value=>value.toFixed(3)).join(' ');
   const paint=encoder.encode('q\n'+matrix+' cm\n/Artwork Do\nQ');
   object(pageId,'<< /Type /Page /Parent 2 0 R /MediaBox [0 0 '+pageWidth.toFixed(3)+' '+pageHeight.toFixed(3)+'] /Resources << /XObject << /Artwork '+imageId+' 0 R >> >> /Contents '+paintId+' 0 R >>');
@@ -18485,22 +18490,34 @@ function pdfWithJpeg(images){
  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(allPages=false,selectionOnly=false,range=null){
+async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null){
  try{
   const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
+  const cropped=cropPadding!==null;
+  const capturePage=()=>{
+   const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24});
+   let paper=pdfPaperDimensions();
+   if(cropped){
+    const image=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
+    paper={width:Number(image.getAttribute('width')),height:Number(image.getAttribute('height'))};
+    if(!Number.isFinite(paper.width)||!Number.isFinite(paper.height)||paper.width<=0||paper.height<=0)
+     throw new Error('Invalid diagram dimensions');
+   }
+   artwork.push({svg,paper});
+  };
   if(allPages||range){
    const [first,last]=range??[0,pages.length-1];
    const filter=tagFilter;tagFilter=null;selected=null;
    try{
     for(page=first;page<=last;page++){
-     render();artwork.push({svg:buildStandaloneSvg(),paper:pdfPaperDimensions()});
+     render();capturePage();
     }
    }finally{page=originalPage;selected=originalSelected;tagFilter=filter;render();}
-  }else artwork.push({svg:buildStandaloneSvg({selectionOnly}),paper:pdfPaperDimensions()});
+  }else capturePage();
   const images=[];
   for(const entry of artwork){
    const raster=await renderRaster(undefined,entry.svg),jpg=await encodeRaster(raster,'image/jpeg');
-   images.push({bytes:new Uint8Array(await jpg.arrayBuffer()),width:raster.width,height:raster.height,
+   images.push({bytes:new Uint8Array(await jpg.arrayBuffer()),width:raster.width,height:raster.height,cropped,
     pageWidth:entry.paper.width*points,pageHeight:entry.paper.height*points});
   }
   downloadBlob(pdfWithJpeg(images),'application/pdf','.pdf',title);
