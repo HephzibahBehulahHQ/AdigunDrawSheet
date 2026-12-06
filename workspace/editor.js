@@ -14408,6 +14408,13 @@ function drawMathLabel(text,label,size,availableWidth){
  return group;
 }
 
+const drawioWritingDirections=new Map([['Automatic','auto'],['Left to Right','ltr'],['Right to Left','rtl']]);
+function labelWritingDirection(label,mode){
+ if(mode==='Right to Left')return 'rtl';
+ if(mode==='Left to Right')return 'ltr';
+ const firstLetter=label.match(/\p{Letter}/u)?.[0]??'';
+ return /[\p{Script=Arabic}\p{Script=Hebrew}\p{Script=Syriac}\p{Script=Thaana}\p{Script=Nko}\p{Script=Adlam}]/u.test(firstLetter)?'rtl':'ltr';
+}
 function shapeLabel(node,sx,sy,preview=false){
  const cardCell=gcpZoneCells.get(node.kind);
  if(cardCell?.divider){
@@ -14489,7 +14496,10 @@ function shapeLabel(node,sx,sy,preview=false){
  const x=node.kind===umlFrame?80-width/2+Math.min(width,Math.max(10,Number(new Map(node.data).get('Heading width'))||60))/2:node.kind==='UML: Boundary Object'?80+width/12:lane&&!lane.top?80-width/2+Math.min(width,lane.headerSize)/2:outside?80+outside*(width/2+(sapLogoCaption?0:node.kind===atlassianCheckboxOff?12:4)):align==='Left'?80-width/2+(androidSectionHeaders.has(node.kind)||node.kind===atlassianBreadcrumb?2:8)+(fmt.Left??0):align==='Right'?80+width/2-8-(fmt.Right??0):80+((fmt.Left??0)-(fmt.Right??0))/2;
  const y=node.kind===umlFrame?32-height/2+Math.min(height,Math.max(15,Number(new Map(node.data).get('Heading height'))||30))/2+size/3:umlLifelineTemplates.has(node.kind)?32-height/2+Math.min(height,40)/2+size/3:node.kind===umlCompositeState?32-height/2+15+size/3:node.kind==='UML: Control Object'?32+height/16+size/3:vectorLabelPlacement==='upperRight'?32-height/2+9:vectorLabelPlacement==='lowerLeft'?32+height/2+10:vectorLabelPlacement==='top'?32-height/2-4:umlClassTemplates.has(node.kind)?32-height/2+Math.min(height,26)/2+size/3:node.kind==='DFD: Entity'?32-height/2+Math.min(height,20)/2+size/3:lane?.top?32-height/2+Math.min(height,lane.headerSize)/2+size/3:['Vertical Container','Advanced Container'].includes(node.kind)?32-height/2+Math.min(height,40)/2+size/3:(node.kind==='Actor'||veeam3d.has(node.kind)||veeamStorage.has(node.kind)||veeamStates.has(node.kind)||veeamSoftware.has(node.kind)||veeamProducts.has(node.kind)||veeamGeneral.has(node.kind)||veeamFeatures.has(node.kind)||veeamDataCenter.has(node.kind)||(openStackBlue.has(node.kind)||openStackGrey.has(node.kind)||openStackGreen.has(node.kind)||openStackRed.has(node.kind))||gcpZoneCells.get(node.kind)?.style.verticalLabelPosition==='bottom'||androidNavigationStencils.has(node.kind)||androidProgress.has(node.kind)||umlInterfaceSymbols.has(node.kind)||tab?.type==='swatch'||miscImages[node.kind]?.outside||libraryImageEntries.get(node.kind)?.captionBelow||(networkVectorStencils.has(node.kind)&&(vectorLabelPlacement===undefined||vectorLabelPlacement==="bottom")))?32+height/2+size:vertical==='Middle'&&['Class','Interface','Package','Lifeline','Frame'].includes(node.kind)?32-height*.31:vertical==='Top'?32-height/2+size+(fmt.Top??0):vertical==='Bottom'?32+height/2-6-(fmt.Bottom??0):32+size/3+((fmt.Top??0)-(fmt.Bottom??0))/2;
  const group=svg('g',{class:'shape-label',transform:`translate(80 32) scale(${1/sx} ${1/sy}) translate(-80 -32)`});
- const label=svg('text',{x,y,'text-anchor':outside<0?'end':outside>0?'start':{Left:'start',Right:'end',Center:'middle'}[align],'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction:fmt['Writing Direction']==='Right to Left'?'rtl':'ltr'});
+ const direction=labelWritingDirection(node.name,fmt['Writing Direction']);
+ const leftAnchor=direction==='rtl'?'end':'start',rightAnchor=direction==='rtl'?'start':'end';
+ const anchor=outside<0?rightAnchor:outside>0?leftAnchor:{Left:leftAnchor,Right:rightAnchor,Center:'middle'}[align];
+ const label=svg('text',{x,y,'text-anchor':anchor,'font-size':size,'font-family':fmt.Font==='System'||!fmt.Font?'system-ui':fmt.Font,'font-weight':fmt.Bold?'700':'400','font-style':fmt.Italic?'italic':'normal','text-decoration':[fmt.Underline?'underline':'',fmt.Strikethrough?'line-through':''].join(' '),direction,'unicode-bidi':'isolate'});
  if(node.kind==='ER: Weak Key Attribute'&&fmt.Underline)label.style.textDecorationStyle='dashed';
  if(fmt['Font Color'])label.style.fill=fmt['Font Color'];
  else if((basicStencils.has(node.kind)||arrowStencils.has(node.kind)||flowchartStencils.has(node.kind))&&node.fillEnabled!==false&&node.fill?.toLowerCase()==='#ffffff')label.style.fill='#000000';
@@ -14869,7 +14879,7 @@ function editLabel(index){
   if(androidSelection.has(node.kind))editAndroidSelection(node);else editTable(node);
   return;
  }
- const input=make('textarea');input.setAttribute('aria-label','Text');input.rows=3;input.value=node.name;
+ const input=make('textarea');input.setAttribute('aria-label','Text');input.rows=3;input.value=node.name;input.dir=drawioWritingDirections.get(node.text?.['Writing Direction'])??'auto';
  const apply=()=>{
   if(input.value!==node.name){
    checkpoint();node.name=input.value;
@@ -18154,7 +18164,8 @@ function makePageSource(state){
   const layer=layers.find(layer=>layer.id===(node.layerId??'background'));
   const {name,x,y,width,height,nodeId,...data}=node;
   const style=[xmlShapeStyles.get(paintedShapeKind(node)),node.glass?'glass=1':'',node.sketch?'sketch=1':'',node.perimeterSpacing?'perimeterSpacing='+node.perimeterSpacing:'',node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
-   node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':''].filter(Boolean).join(';');
+   node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':'',
+   drawioWritingDirections.has(node.text?.['Writing Direction'])?'textDirection='+drawioWritingDirections.get(node.text['Writing Direction']):''].filter(Boolean).join(';');
   const host=node.tags?.length&&!node.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:ids.get(node),label:name,tags:node.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?name:undefined,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
   append(cell,'mxGeometry',{as:'geometry',x:x-(container?.x??0),y:y-(container?.y??0),width:width??160,height:height??64});
@@ -18241,6 +18252,8 @@ function readPageSource(source,name){
   const node={fill:'#163a32',...data,kind:data&&(retained||!kind)?data.kind:kind,name:label,nodeId:shapeId.get(id),
    x:number(geometry,'x',0),y:number(geometry,'y',0),width:number(geometry,'width',160),height:number(geometry,'height',64)};
   if(fill==='none')node.fillEnabled=false;else if(color.test(fill)){node.fill=fill;if(node.fillEnabled===false)node.fillEnabled=true;}
+  const writingDirection=[...drawioWritingDirections].find(([,value])=>value===style.get('textDirection'))?.[0];
+  if(writingDirection)node.text={...node.text,'Writing Direction':writingDirection};
   if(style.has('perimeterSpacing'))node.perimeterSpacing=Number(style.get('perimeterSpacing'));
   if(style.has('shadow'))node.shadow=style.get('shadow')==='1';
   if(style.has('glass'))node.glass=style.get('glass')==='1';
