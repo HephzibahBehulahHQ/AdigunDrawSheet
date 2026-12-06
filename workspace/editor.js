@@ -19790,6 +19790,46 @@ function outline(){
  controls.append(button(editorText('Zoom In'),()=>{changeZoom(zoom*1.2);update();}),button(editorText('Zoom Out'),()=>{changeZoom(zoom/1.2);update();}),button(editorText('Fit Window'),()=>{fitCanvas('Fit Window');update();}));
  update();dialog(editorText('Outline'),[mini,controls]);
 }
+function openQuickstart(){
+ const instructions={
+  en:[
+   'Open General in Shapes and drag a shape onto the canvas. Double-click its label to edit it.',
+   'Select a shape and drag a connection arrow onto a second shape. Select either shape or the connector to adjust its properties in Format.',
+   'Use + on the page bar to add a page, or choose a zoom level from the toolbar.',
+   'Use File → Save to keep the project in this browser. Reopen it with File → Open from → Browser. Refreshing opens a blank canvas.'
+  ],
+  de:[
+   'Öffne Allgemein unter Formen und ziehe eine Form auf die Zeichenfläche. Doppelklicke auf ihre Beschriftung, um sie zu bearbeiten.',
+   'Wähle eine Form und ziehe einen Verbindungspfeil auf eine zweite Form. Wähle eine Form oder die Verbindung aus, um ihre Eigenschaften unter Format zu ändern.',
+   'Füge mit + in der Seitenleiste eine Seite hinzu oder wähle eine Zoomstufe in der Werkzeugleiste.',
+   'Speichere das Projekt mit Datei → Speichern in diesem Browser. Öffne es erneut über Datei → Öffnen von → Browser. Beim Neuladen erscheint eine leere Zeichenfläche.'
+  ],
+  yo:[
+   'Ṣí General lábẹ́ Àwọn àpẹrẹ, kí o sì fa àpẹrẹ kan sí ojú àwòrán. Tẹ orúkọ rẹ̀ lẹ́ẹ̀mejì láti ṣàtúnṣe rẹ̀.',
+   'Yan àpẹrẹ kan, kí o sì fa ọfà àsopọ̀ rẹ̀ sí àpẹrẹ kejì. Yan àpẹrẹ tàbí àsopọ̀ láti yí àwọn ohun-ìní rẹ̀ padà ní Format.',
+   'Tẹ + lórí ọ̀pá ojú ìwé láti fi ojú ìwé kún un, tàbí yan ìwọ̀n ìfihàn lórí ọ̀pá irinṣẹ́.',
+   'Lo Fáìlì → Save láti fi iṣẹ́ pamọ́ sínú aṣàwákiri yìí. Lo Fáìlì → Open from → Browser láti tún ṣí i. Tí o bá tún ojú ìwé náà ṣe, ojú àwòrán òfìfo ni yóò hàn.'
+  ],
+  pcm:[
+   'Open General for Shapes and drag one shape enter the canvas. Double-click the label if you wan edit am.',
+   'Select one shape and drag the connection arrow reach another shape. Select any of the shapes or the connector to change the properties for Format.',
+   'Use + for the page bar to add page, or choose zoom level for the toolbar.',
+   'Use File → Save to keep the project for this browser. Open am again with File → Open from → Browser. If you refresh, the canvas go start empty.'
+  ]
+ };
+ const steps=make('ol');
+ steps.append(...(instructions[$('locale').value]??instructions.en).map(text=>make('li',text)));
+ const browse=button(editorText('Search Shapes'),()=>{
+  $('dialog').close();
+  if(!toggles.has('Shapes'))toggle('Shapes');
+  actions['Search Shapes']();
+ });
+ const shortcuts=button(editorText('Keyboard Shortcuts'),()=>{
+  $('dialog').close();actions['Keyboard Shortcuts']();
+ });
+ dialog(editorText('Quickstart'),[steps,browse,shortcuts]);
+}
+
 function commandSearch(){
  const input=make('input');input.type='search';input.placeholder=editorText('Search commands');input.setAttribute('aria-label',input.placeholder);
  const results=make('div');results.className='command-results';
@@ -19869,7 +19909,7 @@ function pageSetup(){
 Object.assign(actions,{
  Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':pageSetup,
  'Properties...':()=>dialog(editorText('Properties...'),[property(editorText('Name'),$('title').value),make('p','Pages: '+pages.length),make('p','Shapes: '+pages.reduce((n,p)=>n+p.nodes.length,0))]),
- Quickstart:()=>dialog(editorText('Quickstart'),[make('p','Choose a shape from the sidebar to place it on the canvas. Select a shape to adjust its style in Format.'),make('p','Use the page bar to add or switch pages, and the zoom controls to navigate.')]),
+ Quickstart:openQuickstart,
  'About AdigunDrawSheet':()=>dialog(editorText('About AdigunDrawSheet'),[make('p','AdigunDrawSheet · HB Trading')])
 });
 let popup=null;
