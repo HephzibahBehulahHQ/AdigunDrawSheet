@@ -15247,6 +15247,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
    freeTarget?umlSequenceFree(freeTarget):umlSequenceTerminal(target,nodes),edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides):
    connectorPath(source,target,routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
   const attributes={class:'diagram-connector',d,fill:'none',stroke:'#8da4b9','stroke-width':2};
+  if(edge.paletteKind===crossFlowBend&&source&&target)attributes.d=crossFlowBendPath(source,target)??d;
   if(type==='Directional Arrow'||type==='Bidirectional Arrow')attributes['marker-end']='url(#arrow)';
   if(type==='Bidirectional Arrow')attributes['marker-start']='url(#arrow)';
   if(type==='Link')attributes['stroke-dasharray']='6 4';
@@ -15371,7 +15372,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
   scrollThumb.onpointerdown=e=>beginMockupScroll(e,n,scrollThumb);
  }
- if(n.kind===kanbanBoardKind||n.kind===kanbanColumnKind||n.kind===kanbanCardKind)drawKanbanShape(n,g,sx,sy);
+ if(n.kind===crossFlowFrame||n.kind===crossFlowLane||n.kind===crossFlowPhase)drawCrossFlowContainer(n,g,sx,sy);
+ else if(n.kind===kanbanBoardKind||n.kind===kanbanColumnKind||n.kind===kanbanCardKind)drawKanbanShape(n,g,sx,sy);
  else if(n.kind===templateErTable||n.kind===templateErRow)drawTemplateErShape(n,g,sx,sy);
  else if(n.kind===templatePool||n.kind===templateLane)renderTemplateSwimlane(n,g,sx,sy);
  else if(n.kind===orgChartRoleKind&&n.image)renderOrgChartRole(n,g,sx,sy);
@@ -17526,12 +17528,75 @@ function insertKanbanBoard(){
  });
  $('dialog').close();selectShapes(inserted);
 }
+// Adapted from draw.io templates/basic/cross.xml at 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+const crossFlowFrame='Cross-Functional Flowchart: Frame',crossFlowLane='Cross-Functional Flowchart: Lane';
+const crossFlowPhase='Cross-Functional Flowchart: Phase',crossFlowBend='Cross-Functional Flowchart: Orthogonal bend';
+for(const kind of [crossFlowFrame,crossFlowLane,crossFlowPhase])containerKinds.add(kind);
+attachablePaletteConnectors[crossFlowBend]='Directional Arrow';
+paletteRelationshipEdges.set(crossFlowBend,{style:{endArrow:'classic',endFill:'1'},labels:[],routing:'Orthogonal',
+ type:'Directional Arrow',color:'#8da4b9',weight:2});
+function drawCrossFlowContainer(node,group,sx,sy){
+ const width=node.width,height=node.height,actor=node.kind===crossFlowLane;
+ const frame=svg('g',{class:'cross-flow-container',transform:'scale('+1/Math.abs(sx)+' '+1/Math.abs(sy)+')'});
+ const stroke=node.lineEnabled===false?'none':node.stroke??'var(--text, #000000)',lineWidth=node.lineWidth??1;
+ frame.append(svg('rect',{width,height,fill:'transparent',stroke,'stroke-width':lineWidth}));
+ if(node.name){
+  const x=actor?20:width/2,y=actor?height/2:20,text=node.text??{};
+  const separator=actor?'M40 0V'+height:'M0 40H'+width;
+  frame.append(svg('path',{d:separator,stroke,'stroke-width':lineWidth}));
+  const label=svg('text',{x,y,transform:actor?'rotate(-90 '+x+' '+y+')':undefined,
+   fill:text['Font Color']??'var(--text, #000000)','text-anchor':'middle','dominant-baseline':'central',
+   'font-size':text.Size??12,'font-weight':text.Bold===false?'400':'700'});
+  label.textContent=node.name;frame.append(label);
+ }
+ group.append(frame);
+}
+function crossFlowBendPath(source,target){
+ const x1=source.x+source.width,y1=source.y+source.height/2;
+ const x2=target.x,y2=target.y+target.height/2;
+ const bend=x1+(source.kind==='Document'?20:10);
+ return x2>bend?'M'+x1+' '+y1+'H'+bend+'V'+y2+'H'+x2:null;
+}
+function insertCrossFunctionalFlowchart(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const dx=pan.x+viewportWidth()/2/zoom-335,dy=pan.y+viewportHeight()/2/zoom-150;
+ const inserted=[];
+ function add(kind,name,x,y,width,height,containerId){
+  const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',lineWidth:1,
+   ...(containerId?{containerId}:{}),text:{Size:12}};
+  if(![crossFlowFrame,crossFlowLane,crossFlowPhase].includes(kind)){
+   node.stroke='#000000';node.text['Font Color']='#000000';
+  }
+  ensureNodeId(node,current.nodes);current.nodes.push(node);inserted.push(node);return node.nodeId;
+ }
+ checkpoint();revealActiveLayer(current);
+ const frame=add(crossFlowFrame,'PERK UP WITH A LATTE',0,0,670,300);
+ const lanes=[add(crossFlowLane,'Customer',0,40,670,180,frame),add(crossFlowLane,'Barista',0,220,670,80,frame)];
+ const phaseColumns=[[40,130,'Feel tired'],[170,370,'Make transaction'],[540,130,'Feel perky']];
+ const phases=lanes.map((lane,index)=>phaseColumns.map(([x,width,name])=>
+  add(crossFlowPhase,index?'':name,x,index?220:40,width,index?80:180,lane)));
+ const steps=[
+  [0,0,'Rounded Rectangle','Start',60,100,40],[0,0,'Rectangle','Find barista',60,160,40],
+  [0,1,'Rectangle','Request latte',190,160,40],[0,1,'Rectangle','Buy latte',320,160,40],
+  [0,2,'Rectangle','Drink latte',560,100,40],[0,2,'Rounded Rectangle','End',560,160,40],
+  [1,0,'Rectangle','Greet customer',60,240,40],[1,1,'Rectangle','Accept\npayment',320,240,40],
+  [1,1,'Document','Write details\non cup',190,230,60],[1,1,'Process','Make latte',430,240,40]
+ ].map(([lane,phase,kind,name,x,y,height])=>add(kind,name,x,y,90,height,phases[lane][phase]));
+ current.edges??=[];
+ for(const [from,to,bend] of [[1,6],[0,1],[4,5],[7,9],[6,2,true],[2,8],[8,3,true],[3,7],[9,4,true]]){
+  current.edges.push({from:steps[from],to:steps[to],routing:'Orthogonal',type:'Directional Arrow',
+   ...(bend?{paletteKind:crossFlowBend}:{})});
+ }
+ $('dialog').close();selectShapes(inserted);
+}
 function insertTemplateDialog(){
  if(activeLayerLocked())return;
  const classes=button('Class Diagram',insertClassDiagram);
  dialog('Template',[classes,button('Flowchart',insertLampFlowchart),button('Org Chart',insertOrgChart),
   button('Swimlane Diagram',insertSwimlaneDiagram),button('Entity Relationship Diagram',insertEntityRelationshipDiagram),
-  button('Sequence Diagram',insertSequenceDiagram),button('Simple Kanban Board',insertKanbanBoard)]);classes.focus();
+  button('Sequence Diagram',insertSequenceDiagram),button('Simple Kanban Board',insertKanbanBoard),
+  button('Cross-Functional Flowchart',insertCrossFunctionalFlowchart)]);classes.focus();
 }
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
