@@ -12100,6 +12100,9 @@ function snapRackEquipment(node,parent,nodes,centerY){
  return true;
 }
 function setShapeContainer(node,point){
+ if(node.kind===kanbanCardKind){
+  moveKanbanCard(node,point?.x??node.x+node.width/2,point?.y??node.y+node.height/2);return;
+ }
  if(node.kind===umlDestruction||umlActivationKinds.has(node.kind)){
   const nodes=pages[page].nodes,centerX=point?.x??node.x+node.width/2,centerY=point?.y??node.y+node.height/2;
   const target=nodes.filter(candidate=>umlLifelineTemplates.has(candidate.kind)&&(candidate.layerId||'background')===(node.layerId||'background')&&
@@ -15368,7 +15371,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
   scrollThumb.onpointerdown=e=>beginMockupScroll(e,n,scrollThumb);
  }
- if(n.kind===templateErTable||n.kind===templateErRow)drawTemplateErShape(n,g,sx,sy);
+ if(n.kind===kanbanBoardKind||n.kind===kanbanColumnKind||n.kind===kanbanCardKind)drawKanbanShape(n,g,sx,sy);
+ else if(n.kind===templateErTable||n.kind===templateErRow)drawTemplateErShape(n,g,sx,sy);
  else if(n.kind===templatePool||n.kind===templateLane)renderTemplateSwimlane(n,g,sx,sy);
  else if(n.kind===orgChartRoleKind&&n.image)renderOrgChartRole(n,g,sx,sy);
  else if(n.image){
@@ -16436,7 +16440,7 @@ canvas.onpointermove=e=>{
  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
  const point=canvasPoint(e);if(!point)return;
  if(!drag.moved){
-  drag.before=snapshot();drag.moved=true;canvas.setPointerCapture(e.pointerId);
+  drag.before=snapshot();drag.kanbanContainer=drag.shape.containerId;drag.moved=true;canvas.setPointerCapture(e.pointerId);
   const members=groupMembers(drag.shape);
   drag.members=movingShapes(drag.shape).filter(node=>!node.locked).map(node=>({node,x:node.x,y:node.y}));
   selectShapes(members.filter(node=>node!==drag.shape).concat(drag.shape));
@@ -16465,7 +16469,10 @@ canvas.onpointerup=e=>{
  }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
   if(drag.mode==='shape')setShapeContainer(drag.shape);
-  checkpoint(drag.before);
+  if(drag.shape?.kind===kanbanCardKind){
+   if(drag.shape.x!==drag.x||drag.shape.y!==drag.y||drag.shape.containerId!==drag.kanbanContainer)checkpoint(drag.before);
+   render();
+  }else checkpoint(drag.before);
  }
  drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());
  const finished=drag;
@@ -17435,12 +17442,96 @@ function insertSequenceDiagram(){
  }
  $('dialog').close();selectShapes(inserted);
 }
+// Adapted from draw.io templates/basic/kanban.xml at 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+const kanbanBoardKind='Simple Kanban Board: Board',kanbanColumnKind='Simple Kanban Board: Column';
+const kanbanCardKind='Simple Kanban Board: Card';
+containerKinds.add(kanbanBoardKind);containerKinds.add(kanbanColumnKind);
+const kanbanColumns=[
+ ['TO DO','New','#a0522d',[1,2,3]],
+ ['DOING','In progress','#006600',[4,5]],
+ ['DONE','Completed','#1ba1e2',[6,7,8]]
+];
+function drawKanbanShape(node,group,sx,sy){
+ const width=node.width,height=node.height;
+ const part=svg('g',{class:'kanban-shape',transform:'scale('+1/Math.abs(sx)+' '+1/Math.abs(sy)+')'});
+ const stroke=node.lineEnabled===false?'none':node.stroke??'#000000';
+ const fill=node.fillEnabled===false?'none':node.fill;
+ const kind=node.kind;
+ if(kind===kanbanBoardKind){
+  part.append(svg('rect',{width,height,fill,stroke,'stroke-width':node.lineWidth??2}));
+ }else if(kind===kanbanColumnKind){
+  part.append(svg('rect',{width,height,fill,stroke:'none'}));
+ }else{
+  const columns=pages[page].nodes;
+  const column=columns.find(item=>item.nodeId===node.containerId&&item.kind===kanbanColumnKind);
+  part.append(svg('rect',{width,height,rx:Math.min(width,height)*.09,fill:column?.fill??fill,
+   stroke,'stroke-width':node.lineWidth??2}));
+  const status=column&&new Map(column.data).get('Status');
+  if(status){
+   const note=svg('text',{class:'kanban-status',x:width/2,y:height/2+15,fill:'#ffffff',
+    'text-anchor':'middle','font-size':10,'font-style':'italic'});
+   note.textContent=status;part.append(note);
+  }
+ }
+ if(node.name){
+  const column=kind===kanbanColumnKind,card=kind===kanbanCardKind,text=node.text??{};
+  const label=svg('text',{x:width/2,y:column?-6:card?height/2-3:18,'text-anchor':'middle',
+   fill:text['Font Color']??(card?'#ffffff':'#000000'),'font-size':text.Size??(card?12:16),
+   'font-family':text.Font??'Permanent Marker, system-ui','font-weight':card?'700':'400'});
+  label.textContent=node.name;part.append(label);
+ }
+ group.append(part);
+}
+function moveKanbanCard(node,centerX,centerY){
+ const current=pages[page],nodes=current.nodes;
+ const source=nodes.find(item=>item.nodeId===node.containerId&&item.kind===kanbanColumnKind);
+ const target=nodes.find(item=>item.kind===kanbanColumnKind&&item.layerId===node.layerId&&shapeVisible(item)&&pointInsideContainer(item,centerX,centerY));
+ const cards=column=>nodes.filter(item=>item!==node&&item.kind===kanbanCardKind&&item.containerId===column?.nodeId).sort((a,b)=>a.y-b.y);
+ const board=target&&nodes.find(item=>item.nodeId===target.containerId&&item.kind===kanbanBoardKind);
+ const candidates=board?nodes.filter(item=>item.kind===kanbanColumnKind&&item.containerId===board.nodeId):[];
+ const boardHeight=target?Math.max(target.height,42+(cards(target).length+1)*100-20):0;
+ const affected=[source,target,...cards(source),...cards(target),...(target&&boardHeight>target.height?[board,...candidates]:[])].filter(Boolean);
+ if(!target||affected.some(item=>connectionItemLocked(item,current))){
+  if(drag?.shape===node){node.x=drag.x;node.y=drag.y;}
+  return;
+ }
+ const list=cards(target),index=list.findIndex(item=>centerY<item.y+item.height/2);
+ list.splice(index<0?list.length:index,0,node);
+ node.containerId=target.nodeId;
+ const layout=(column,items)=>{
+  for(const [index,card] of items.entries()){card.x=column.x+20;card.y=column.y+21+index*100;}
+ };
+ if(source&&source!==target)layout(source,cards(source));
+ layout(target,list);
+ if(board&&boardHeight>target.height){
+  for(const column of candidates)column.height=boardHeight;
+  board.height=boardHeight+28;
+ }
+}
+function insertKanbanBoard(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const x=pan.x+viewportWidth()/2/zoom-270,y=pan.y+viewportHeight()/2/zoom-220;
+ const inserted=[];
+ function add(kind,name,left,top,width,height,fill,containerId,data){
+  const node={kind,name,x:x+left,y:y+top,width,height,fill,stroke:'#000000',lineWidth:2,layerId,
+   ...(containerId?{containerId}:{}),...(data?{data}:{})};
+  ensureNodeId(node,current.nodes);current.nodes.push(node);inserted.push(node);return node.nodeId;
+ }
+ checkpoint();revealActiveLayer(current);
+ const board=add(kanbanBoardKind,'',0,0,540,440,'#ffffff');
+ kanbanColumns.forEach(([name,status,fill,cards],column)=>{
+  const lane=add(kanbanColumnKind,name,column*180,28,180,412,fill,board,[['Status',status]]);
+  cards.forEach((card,index)=>add(kanbanCardKind,'Task '+card,column*180+20,49+index*100,140,80,fill,lane));
+ });
+ $('dialog').close();selectShapes(inserted);
+}
 function insertTemplateDialog(){
  if(activeLayerLocked())return;
  const classes=button('Class Diagram',insertClassDiagram);
  dialog('Template',[classes,button('Flowchart',insertLampFlowchart),button('Org Chart',insertOrgChart),
   button('Swimlane Diagram',insertSwimlaneDiagram),button('Entity Relationship Diagram',insertEntityRelationshipDiagram),
-  button('Sequence Diagram',insertSequenceDiagram)]);classes.focus();
+  button('Sequence Diagram',insertSequenceDiagram),button('Simple Kanban Board',insertKanbanBoard)]);classes.focus();
 }
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
