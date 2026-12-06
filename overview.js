@@ -2,8 +2,45 @@ const overview = document.querySelector('#overview');
 const studio = document.querySelector('#studio');
 const frames = document.querySelector('#frames');
 const direct = document.querySelector('#direct');
+const localePreference='adigundrawsheet.locale';
+const frameTitles = {
+  en: { blank: 'AdigunDrawSheet editor', architecture: 'Request path diagram', workflow: 'Review workflow diagram' },
+  de: { blank: 'AdigunDrawSheet-Editor', architecture: 'Diagramm zum Anfrageweg', workflow: 'Diagramm zum Freigabeablauf' },
+  yo: { blank: 'Olóòtú AdigunDrawSheet', architecture: 'Àwòrán ipa ọ̀nà ìbéèrè', workflow: 'Àwòrán ìlànà àyẹ̀wò' },
+  pcm: { blank: 'AdigunDrawSheet editor', architecture: 'Diagram for request path', workflow: 'Diagram for review workflow' },
+};
+const navigationLabels = {
+  en: ['Diagram Studio', 'Launch Studio', '← Back to Overview', 'Open workspace directly'],
+  de: ['Diagrammstudio', 'Studio starten', '← Zurück zur Übersicht', 'Arbeitsbereich direkt öffnen'],
+  yo: ['Ilé iṣẹ́ àwòrán', 'Ṣí ilé iṣẹ́', '← Padà sí àkótán', 'Ṣí ààyè iṣẹ́ tààrà'],
+  pcm: ['Diagram Studio', 'Open Studio', '← Go back to overview', 'Open workspace direct'],
+};
+
+function getOverviewLocale() {
+  let locale = 'en';
+  try {
+    locale = localStorage.getItem(localePreference) || locale;
+  } catch {
+    // The overview also works when storage is disabled.
+  }
+  return Object.hasOwn(navigationLabels, locale) ? locale : 'en';
+}
+
+
 let activeFrame = null;
 let displayedHash = null;
+function updateNavigation() {
+  const locale = getOverviewLocale();
+  const [name, launch, returnLabel, directLabel] = navigationLabels[locale];
+  document.documentElement.lang = locale;
+  studio.setAttribute('aria-label', name);
+  document.querySelector('#studio-nav-label').textContent = name;
+  document.querySelector('#studio-launch-label').textContent = launch;
+  document.querySelector('#back').textContent = returnLabel;
+  direct.textContent = directLabel;
+  if(activeFrame)activeFrame.title=frameTitles[locale][activeFrame.dataset.preset];
+}
+
 const presets = {
   architecture: {
     title: 'Request path',
@@ -22,7 +59,7 @@ const presets = {
 };
 
 function workspaceUrl(key) {
-  const url = new URL('workspace/?v=f002eb6566f0', location.href);
+  const url = new URL('workspace/?v=735902614edd', location.href);
   if (!Object.hasOwn(presets, key)) return url;
   const preset = presets[key];
   const nodes = preset.labels.map((name, index) => {
@@ -59,7 +96,8 @@ function route() {
   const key = match[1];
   if (key) history.replaceState(null, '', location.pathname + location.search + displayedHash);
   const frame = document.createElement('iframe');
-  frame.title = Object.hasOwn(presets, key) ? presets[key].title + ' diagram' : 'AdigunDrawSheet editor';
+  frame.dataset.preset=Object.hasOwn(presets,key)?key:'blank';
+  frame.title=frameTitles[getOverviewLocale()][frame.dataset.preset];
   frame.src = workspaceUrl(key).href;
   activeFrame = frame;
   frames.append(frame);
@@ -79,12 +117,75 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 const trace = document.querySelector('#trace');
 const tracePlay = document.querySelector('#trace-play');
 const traceExplanation = document.querySelector('#trace-explanation');
-const traceSteps = [
+const englishTraceSteps = [
   'The client sends a request for data.',
   'The API gateway routes the request to the right service.',
   'The service handles the request and asks the database for the records it needs.',
   'The database returns matching records to the service, which can now answer the client.',
 ];
+const copySelectors = [
+  '.brand small', '.eyebrow', '.hero h1 span', '.hero h1 em', '.intro',
+  'figcaption span:first-child', '.signal', '#trace-next', '.preview > a', '#guide-title',
+  '.cards article:nth-child(1) h3', '.cards article:nth-child(1) p', '.cards article:nth-child(1) a',
+  '.cards article:nth-child(2) h3', '.cards article:nth-child(2) p', '.cards article:nth-child(2) a',
+  '.cards article:nth-child(3) h3', '.cards article:nth-child(3) p', '.cards article:nth-child(3) a',
+];
+const copyElements = copySelectors.map(selector => document.querySelector(selector));
+const overviewCopy = {
+  en: {
+    page: copyElements.map(element => element.textContent),
+    description: document.querySelector('meta[name="description"]').content,
+    image: trace.getAttribute('aria-label'),
+    controls: ['Pause trace', 'Play trace'],
+    steps: englishTraceSteps,
+    nodes: presets.architecture.labels,
+  },
+  de: {
+    page: [
+      'Von HB Trading', 'DIAGRAMMSTUDIO', 'Sieh, wie deine', 'Systeme funktionieren.',
+      'Verfolge eine API-Anfrage, entwirre eine Freigabeschleife oder skizziere dein eigenes System. Erstelle und bearbeite das ganze Diagramm im Browser.',
+      'Verfolge eine Anfrage', 'Architektur-Sandbox', 'Nächster Schritt →', 'Diese Architektur im Studio öffnen →', 'Von der Skizze zur Systemübersicht',
+      'So funktioniert die Wegführung', 'Formen sind Knoten und Verbindungen sind Kanten. Eine rechtwinklige Kante folgt ihren Endpunkten, wenn du einen Knoten verschiebst. Zieh das Gateway nach unten und probier es aus.', 'Den Anfrageweg erkunden →',
+      'Verfolge die Entscheidungen', 'Verwende eine Raute für eine Frage und gib jeder Antwort einen eigenen Pfad. Verschiebe einen Zweig und ändere seine Beschriftung.', 'Den Freigabeablauf ausprobieren →',
+      'Platz zum Zeichnen', 'Zoome über die Werkzeugleiste, wähle eine Form für die Formatoptionen oder blende die Seitenleiste aus. Speichere eine Kopie im Browser.', 'Mit einer leeren Zeichenfläche beginnen →',
+    ],
+    description: 'Erstelle Diagramme für Systeme, Abläufe und Entscheidungen in AdigunDrawSheet.',
+    image: 'Anfrageweg vom Client über das API-Gateway und den Dienst zur Datenbank',
+    controls: ['Ablauf pausieren', 'Ablauf abspielen'],
+    steps: ['Der Client fragt Daten an.', 'Das API-Gateway leitet die Anfrage an den zuständigen Dienst weiter.', 'Der Dienst verarbeitet die Anfrage und fragt die nötigen Datensätze ab.', 'Die Datenbank liefert passende Datensätze, sodass der Dienst dem Client antworten kann.'],
+    nodes: ['Client', 'API-Gateway', 'Dienst', 'Datenbank'],
+  },
+  yo: {
+    page: [
+      'Láti ọ̀dọ̀ HB Trading', 'ILÉ IṢẸ́ ÀWÒRÁN', 'Wo bí', 'àwọn ètò rẹ ṣe ń ṣiṣẹ́.',
+      'Tẹ̀lé ìbéèrè kan nípasẹ̀ API, ṣàlàyé ìlànà ìfọwọ́sí, tàbí ya àwòrán ètò tirẹ. Ṣẹ̀dá àwòrán náà kí o sì ṣàtúnṣe rẹ nínú aṣàwákiri rẹ.',
+      'Tẹ̀lé ìbéèrè kan', 'Ààyè ìdánwò ètò', 'Ìgbésẹ̀ tó kàn →', 'Ṣí àwòrán ètò yìí ní ilé iṣẹ́ →', 'Láti àwòrán àkọ́kọ́ sí àwòrán ètò',
+      'Wo bí ìsopọ̀ ṣe ń ṣiṣẹ́', 'Àwọn àpẹrẹ ni àwọn kókó. Àwọn ìlà ló so wọ́n pọ̀. Ìlà onígun ọ̀tún máa ń tẹ̀lé ibi tí ó so mọ́ bí o bá gbé àpẹrẹ kan. Fa ẹnu-ọ̀nà API sí ìsàlẹ̀ láti dán an wò.', 'Ṣàyẹ̀wò ipa ọ̀nà ìbéèrè →',
+      'Tẹ̀lé àwọn ìpinnu', 'Lo àpẹrẹ dáyámọ́ńdì fún ìbéèrè kí o sì fún ìdáhùn kọ̀ọ̀kan ní ipa ọ̀nà tirẹ. Gbé ẹ̀ka kan kí o sì yí àkọlé rẹ̀ padà.', 'Dán ìlànà àyẹ̀wò wò →',
+      'Ṣe ààyè fún yíya', 'Lo ọ̀pá irinṣẹ́ láti sún mọ́ àwòrán, yan àpẹrẹ fún àṣàyàn ìgúnrégé, tàbí fi àtòjọ ẹ̀gbẹ́ pamọ́. Lo ìfipamọ́ láti pa ẹ̀dà mọ́ nínú aṣàwákiri.', 'Bẹ̀rẹ̀ pẹ̀lú ààyè òfìfo →',
+    ],
+    description: 'Ya àwòrán àwọn ètò, ìlànà iṣẹ́ àti ìpinnu nínú AdigunDrawSheet.',
+    image: 'Ipa ọ̀nà ìbéèrè láti ọ̀dọ̀ oníbàárà, nípasẹ̀ ẹnu-ọ̀nà API àti iṣẹ́, sí ibi ìpamọ́ dátà',
+    controls: ['Dá ìtẹ̀lé dúró', 'Tẹ̀síwájú'],
+    steps: ['Oníbàárà fi ìbéèrè ránṣẹ́ fún dátà.', 'Ẹnu-ọ̀nà API fi ìbéèrè ránṣẹ́ sí iṣẹ́ tó yẹ.', 'Iṣẹ́ náà ṣe ìbéèrè náà ó sì béèrè fún àkọsílẹ̀ tó nílò.', 'Ibi ìpamọ́ dátà dá àwọn àkọsílẹ̀ tó bá mu padà kí iṣẹ́ náà lè dá oníbàárà lóhùn.'],
+    nodes: ['Oníbàárà', 'Ẹnu-ọ̀nà API', 'Iṣẹ́', 'Ìpamọ́ dátà'],
+  },
+  pcm: {
+    page: [
+      'Na HB Trading make am', 'DIAGRAM STUDIO', 'See how', 'your systems dey work.',
+      'Follow one request through API, see where approval dey loop, or sketch your own system. You fit build and edit the whole diagram for your browser.',
+      'Follow one request', 'Place to try architecture', 'Next step →', 'Open this architecture for Studio →', 'From rough sketch to system map',
+      'See how connections dey move', 'Shapes na nodes and the lines wey join dem na edges. One right-angle edge go follow the shapes wey e join when you move one. Drag the gateway go down try am.', 'Follow the request path →',
+      'Follow the decisions', 'Use diamond for question and give each answer im own path. Move one branch and change wetin you write for am to see wetin happen.', 'Try the review workflow →',
+      'Make space to draw', 'Use the toolbar take zoom, select shape to see Format controls, or hide the sidebar to get more space. Use Save to keep one copy for your browser.', 'Start with blank canvas →',
+    ],
+    description: 'Draw maps for systems, workflows and decisions inside AdigunDrawSheet.',
+    image: 'Request path from client through API gateway and service reach database',
+    controls: ['Pause the trace', 'Play the trace'],
+    steps: ['The client send request for data.', 'The API gateway send the request go the correct service.', 'The service handle the request and ask the database for the records wey e need.', 'The database return records wey match so the service fit answer the client.'],
+    nodes: ['Client', 'API gateway', 'Service', 'Database'],
+  },
+};
 const traceNodes = presets.architecture.labels.map((label, index) => {
   const x = 74 + index * 137;
   const outline = index === 3
@@ -103,19 +204,34 @@ let traceStep = 0;
 let tracePlaying = !reducedMotion.matches;
 let traceTimer;
 
+let currentCopy;
+
+function updateOverviewCopy() {
+  const locale = getOverviewLocale();
+  currentCopy = overviewCopy[locale];
+  document.title = 'AdigunDrawSheet · ' + navigationLabels[locale][0];
+  document.querySelector('meta[name="description"]').content = currentCopy.description;
+  copyElements.forEach((element, index) => { element.textContent = currentCopy.page[index]; });
+  trace.setAttribute('aria-label', currentCopy.image);
+  traceNodeElements.forEach((node, index) => { node.querySelector('text').textContent = currentCopy.nodes[index]; });
+  document.querySelector('#trace-announcement').textContent = '';
+  showTraceStep();
+  scheduleTrace();
+}
+
 function showTraceStep(announce = false) {
   traceNodeElements.forEach((node, index) => node.classList.toggle('active', index === traceStep));
   traceEdgeElements.forEach((edge, index) => edge.classList.toggle('active', index + 1 === traceStep));
-  traceExplanation.textContent = traceSteps[traceStep];
-  if (announce) document.querySelector('#trace-announcement').textContent = traceSteps[traceStep];
+  traceExplanation.textContent = currentCopy.steps[traceStep];
+  if (announce) document.querySelector('#trace-announcement').textContent = currentCopy.steps[traceStep];
 }
 
 function scheduleTrace() {
   clearInterval(traceTimer);
-  tracePlay.textContent = tracePlaying ? 'Pause trace' : 'Play trace';
+  tracePlay.textContent = currentCopy.controls[tracePlaying ? 0 : 1];
   if (!tracePlaying || overview.hidden || document.hidden) return;
   traceTimer = setInterval(() => {
-    traceStep = (traceStep + 1) % traceSteps.length;
+    traceStep = (traceStep + 1) % currentCopy.steps.length;
     showTraceStep();
   }, 3600);
 }
@@ -126,7 +242,7 @@ tracePlay.addEventListener('click', () => {
 });
 document.querySelector('#trace-next').addEventListener('click', () => {
   tracePlaying = false;
-  traceStep = (traceStep + 1) % traceSteps.length;
+  traceStep = (traceStep + 1) % currentCopy.steps.length;
   showTraceStep(true);
   scheduleTrace();
 });
@@ -136,8 +252,11 @@ reducedMotion.addEventListener('change', () => {
 });
 document.addEventListener('visibilitychange', scheduleTrace);
 window.addEventListener('hashchange', scheduleTrace);
-showTraceStep();
-scheduleTrace();
+updateNavigation();
+updateOverviewCopy();
+window.addEventListener('storage',event=>{
+ if(event.storageArea===localStorage&&(event.key===localePreference||event.key===null)){updateNavigation();updateOverviewCopy();}
+});
 if (context) {
   const stars = Array.from({ length: 100 }, () => [Math.random(), Math.random(), Math.random()]);
   function paint(time) {

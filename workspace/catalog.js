@@ -200,7 +200,6 @@ const catalog = {
       "Mathematical Typesetting",
       "Copy on Connect",
       "Collapse/Expand",
-      "Autosave",
       "Edit Diagram",
       "Tags",
       "Configuration",
