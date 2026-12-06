@@ -15047,7 +15047,56 @@ function sysmlContinuationPoints(width,height){
   ...(width>2*height?[[.25,0],[.75,0],[.25,1],[.75,1]]:height>2*width?[[0,.25],[0,.75],[1,.25],[1,.75]]:[]),
   [dx,dy],[1-dx,dy],[dx,1-dy],[1-dx,1-dy]];
 }
+function generalPolygonPerimeter(kind,width,x,y){
+ const inset=40/width,hexInset=Math.min(1,inset),parallelogramInset=Math.min(2,inset);
+ const vertices={
+  Diamond:[[0,-1],[1,0],[0,1],[-1,0]],
+  Triangle:[[-1,-1],[1,0],[-1,1]],
+  Hexagon:[[-1+hexInset,-1],[1-hexInset,-1],[1,0],[1-hexInset,1],[-1+hexInset,1],[-1,0]],
+  Parallelogram:[[-1,1],[-1+parallelogramInset,-1],[1,-1],[1-parallelogramInset,1]]
+ }[kind];
+ if(!vertices)return null;
+ let nearest=Infinity;
+ for(const [index,[a,b]] of vertices.entries()){
+  const [c,d]=vertices[(index+1)%vertices.length],dx=c-a,dy=d-b;
+  const cross=x*dy-y*dx;
+  if(Math.abs(cross)<1e-12)continue;
+  const scale=(a*dy-b*dx)/cross,position=(a*y-b*x)/cross;
+  if(scale>=0&&position>=0&&position<=1)nearest=Math.min(nearest,scale);
+ }
+ return Number.isFinite(nearest)?nearest:null;
+}
+function radialPerimeterPoint(node,toward,kind){
+  const aw=(node.width??160)/2,ah=(node.height??64)/2,ax=node.x+aw,ay=node.y+ah;
+  const tx=toward.x+(toward.width??160)/2-ax,ty=toward.y+(toward.height??64)/2-ay;
+  const rotation=(node.angle??0)*Math.PI/180,ac=Math.cos(rotation),as=Math.sin(rotation);
+  const lx=tx*ac+ty*as,ly=-tx*as+ty*ac;
+  const radius=kind==='Ellipse'||kind==='Circle'
+   ?Math.hypot(lx/aw,ly/ah):Math.max(Math.abs(lx)/aw,Math.abs(ly)/ah);
+  const polygon=generalPolygonPerimeter(kind,aw*2,lx/aw*(node.flipX?-1:1),ly/ah*(node.flipY?-1:1));
+  const scale=polygon??1/(radius||1);
+  return [ax+tx*scale,ay+ty*scale];
+}
+function constrainedAnchor(node,target){
+ const constraint=portConstraints.get(node.portConstraint);
+ if(!constraint||!constraintKinds.has(node.kind)||node.image||node.table)return null;
+ const width=node.width??160,height=node.height??64,cx=node.x+width/2,cy=node.y+height/2;
+ const angle=(node.rotatePortConstraint?(node.angle??0):0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+ const dx=target.x+(target.width??160)/2-cx,dy=target.y+(target.height??64)/2-cy;
+ let direction,best=-Infinity;
+ for(const side of constraint.sides){
+  const [x,y]=portDirections[side],vx=x*cos-y*sin,vy=x*sin+y*cos;
+  const score=vx*dx+vy*dy;
+  if(score>best){direction=[vx,vy];best=score;}
+ }
+ const [vx,vy]=direction;
+ const [x,y]=radialPerimeterPoint(node,{x:cx+vx,y:cy+vy,width:0,height:0},node.kind);
+ const spacing=expandedConnectionBounds(node).spacing;
+ return [x+vx*spacing,y+vy*spacing];
+}
 function closestLibraryAnchor(node,target){
+ const constrained=constrainedAnchor(node,target);
+ if(constrained)return constrained;
  if(node.kind===uml25PortBall||node.kind===uml25PortSocket)return [node.x+node.width*(node.kind===uml25PortBall?1/6:7/24),node.y+node.height/2];
  if(node.kind===uml25BranchedDependency)return [node.x+node.width/2,node.y+node.height/2];
  if(node.kind===uml25MessageDot){
@@ -15363,7 +15412,8 @@ function connectorWaypointPath(source,target,points){
  const attach=(node,point)=>{
   const fallback=waypointPerimeterPoint(node,point);
   if(!fallback)return null;
-  if(expandedConnectionBounds(node).spacing)return fallback;
+  if(expandedConnectionBounds(node).spacing)
+   return constrainedAnchor(node,{x:point[0],y:point[1],width:0,height:0})??fallback;
   return closestLibraryAnchor(node,{x:point[0],y:point[1],width:0,height:0})??fallback;
  };
 
@@ -15430,8 +15480,8 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
  const horizontal=paletteKind==='Horizontal Elbow'||(paletteKind!=='Vertical Elbow'&&Math.abs(dx)>=Math.abs(dy));
  const sourceBounds=expandedConnectionBounds(source),targetBounds=expandedConnectionBounds(target);
- const start=sourceBounds.spacing?null:closestLibraryAnchor(source,target);
- const end=targetBounds.spacing?null:closestLibraryAnchor(target,source);
+ const start=sourceBounds.spacing?constrainedAnchor(source,target):closestLibraryAnchor(source,target);
+ const end=targetBounds.spacing?constrainedAnchor(target,source):closestLibraryAnchor(target,source);
  if(!horizontal){
   const forward=dy>=0;
   const [x1,y1]=start??[sourceBounds.cx,forward?sourceBounds.bottom:sourceBounds.top];
@@ -16512,6 +16562,11 @@ function shapePropertyText(label){
 const textOverflowKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Text','Cylinder','Diamond']);
 const textFlowKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Diamond']);
 const textFlowShapes=new Map([['Disabled',null],['Automatic',null],['Ellipse','ellipse'],['Diamond','rhombus']]);
+const constraintKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Diamond','Triangle','Hexagon','Parallelogram']);
+const portDirections={North:[0,-1],East:[1,0],South:[0,1],West:[-1,0]};
+const portConstraints=new Map(Object.keys(portDirections).map(side=>[side,{native:side.toLowerCase(),sides:[side]}]));
+portConstraints.set('North / South',{native:'northsouth',sides:['North','South']});
+portConstraints.set('East / West',{native:'eastwest',sides:['East','West']});
 const singleArrowDirections=new Map([['East','Arrow Right'],['West','Arrow Left'],['North','Arrow Up'],['South','Arrow Down']]);
 const doubleArrowDirections=new Map([['East','Double Arrow'],['South','Double Arrow Vertical']]);
 function shapePropertyInspector(node){
@@ -16536,6 +16591,9 @@ function shapePropertyInspector(node){
  const arrowDirections=advancedPrimitives[node.kind]?.twoHeads?doubleArrowDirections:singleArrowDirections;
  const direction=[...arrowDirections].find(([,kind])=>kind===node.kind)?.[0];
  const canHideLabel=textOverflowKinds.has(node.kind)||Boolean(direction);
+ const canConstrain=constraintKinds.has(node.kind)&&!node.image&&!node.table;
+ if(canConstrain)choices.Constraint={key:'portConstraint',value:node.portConstraint??'None',options:['None',...portConstraints.keys()],
+  decode:value=>value==='None'?undefined:value};
  if(direction)choices.Direction={key:'kind',value:direction,options:[...arrowDirections.keys()],decode:value=>arrowDirections.get(value)};
  if(textOverflowKinds.has(node.kind))choices['Text Overflow']={key:'textOverflow',value:node.textOverflow??'Visible',options:['Visible','Hidden']};
  if(textFlowKinds.has(node.kind))choices['Text Flow Shape']={key:'textFlowShape',value:node.textFlowShape??'Disabled',options:[...textFlowShapes.keys()]};
@@ -16560,14 +16618,14 @@ function shapePropertyInspector(node){
  };
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
   const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
-  const toggle=label==='Hide Label'&&canHideLabel;
-  const row=property(shapePropertyText(label),toggle?node.hideLabel===true:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
+  const toggleKey=label==='Hide Label'&&canHideLabel?'hideLabel':label==='Rotate Constraint'&&canConstrain?'rotatePortConstraint':null;
+  const row=property(shapePropertyText(label),toggleKey?node[toggleKey]===true:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
   const input=row.lastChild;
-  if(toggle){
+  if(toggleKey){
    input.disabled=locked;
    input.onchange=()=>{
-    if(input.checked!==(node.hideLabel===true))commit(label,()=>{node.hideLabel=input.checked;});
+    if(input.checked!==(node[toggleKey]===true))commit(label,()=>{node[toggleKey]=input.checked;});
    };
    return row;
   }
@@ -18297,6 +18355,8 @@ function validateDiagram(file){
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
    if(typeof node?.name!=='string'||node.name.length>10000||
+      node.portConstraint!==undefined&&!portConstraints.has(node.portConstraint)||
+      node.rotatePortConstraint!==undefined&&typeof node.rotatePortConstraint!=='boolean'||
       node.hideLabel!==undefined&&typeof node.hideLabel!=='boolean'||
       node.textOverflow!==undefined&&!['Visible','Hidden'].includes(node.textOverflow)||
       node.textFlowShape!==undefined&&!textFlowShapes.has(node.textFlowShape)||
@@ -18455,6 +18515,8 @@ function makePageSource(state){
    node.kind==='Rounded Rectangle'&&Number.isFinite(node.cornerRadius)?'arcSize='+node.cornerRadius:'',
    node.kind==='Cylinder'&&Number.isFinite(node.cylinderDepth)?'size='+Math.min(node.cylinderDepth,(node.height??80)/2):'',
    ...['opacity','fillOpacity','strokeOpacity'].filter(key=>Number.isFinite(node[key])).map(key=>key+'='+node[key]),
+   portConstraints.has(node.portConstraint)?'portConstraint='+portConstraints.get(node.portConstraint).native:'',
+   typeof node.rotatePortConstraint==='boolean'?'portConstraintRotation='+(node.rotatePortConstraint?1:0):'',
    typeof node.hideLabel==='boolean'?'noLabel='+(node.hideLabel?1:0):'',
    textOverflowKinds.has(node.kind)&&['Visible','Hidden'].includes(node.textOverflow)?'overflow='+node.textOverflow.toLowerCase():'',
    textFlowKinds.has(node.kind)&&node.textFlowShape&&textFlowShapes.has(node.textFlowShape)?'shapeInside='+(node.textFlowShape==='Disabled'?0:1):'',
@@ -18563,6 +18625,14 @@ function readPageSource(source,name){
   for(const key of ['opacity','fillOpacity','strokeOpacity']){
    const raw=style.get(key)?.trim(),value=Number(raw);
    if(raw&&Number.isFinite(value)&&value>=0&&value<=100)node[key]=value;
+  }
+  if(constraintKinds.has(node.kind)){
+   const rawConstraint=style.get('portConstraint')?.toLowerCase().replace(/\s+/g,'');
+   const constraint=[...portConstraints].find(([,option])=>option.native===rawConstraint)?.[0];
+   if(constraint)node.portConstraint=constraint;
+   else if(rawConstraint==='none')delete node.portConstraint;
+   const rotate=style.get('portConstraintRotation');
+   if(rotate==='0'||rotate==='1')node.rotatePortConstraint=rotate==='1';
   }
   const hiddenLabel=style.get('noLabel');
   if(hiddenLabel==='1'||hiddenLabel==='0')node.hideLabel=hiddenLabel==='1';
