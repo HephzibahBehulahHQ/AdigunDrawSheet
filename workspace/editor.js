@@ -17168,6 +17168,7 @@ function renderPages(){
  active.title=pages[page].name;
  $('pages').replaceChildren(active);
  $('listPages').textContent=pages.length+' ▾';
+ $('addPage').disabled=pages.length>=100;
  $('listPages').setAttribute('aria-label','Open pages ('+pages.length+')');
  $('page-picker').replaceChildren(...pages.map((p,i)=>{
   const item=button(p.name,()=>{switchPage(i);$('listPages').focus();});
@@ -17176,9 +17177,81 @@ function renderPages(){
  }));
  setPagePickerOpen(false);
 }
-function switchPage(i){additionalSelection.clear();selectedConnections.clear();connectionSource=null;freehand=null;page=i;tagFilter=hiddenTagsByPage.get(pages[page])??null;selected=null;tab='Diagram';renderPages();resetView();}
+const pageViewports=new WeakMap();
+function switchPage(index,previous=pages[page]){
+ if(previous)pageViewports.set(previous,{zoom,pan:{...pan}});
+ additionalSelection.clear();selectedConnections.clear();connectionSource=null;freehand=null;editingGroup=null;
+ page=index;tagFilter=hiddenTagsByPage.get(pages[page])??null;selected=null;tab='Diagram';
+ renderPages();
+ const view=pageViewports.get(pages[page]);
+ if(view){pan={...view.pan};changeZoom(view.zoom,null);}else resetView();
+}
+function pageCopy(source){
+ const copy=structuredClone(source);
+ const names=new Set(pages.map(item=>item.name));
+ const base=(source.name+' Copy').slice(0,250);
+ copy.name=base;
+ for(let sequence=2;names.has(copy.name);sequence++){
+  const suffix=' ('+sequence+')';copy.name=base.slice(0,250-suffix.length)+suffix;
+ }
+ const nodes=new Set(pages.flatMap(item=>item.nodes.map(node=>node.nodeId)));
+ const groups=new Set(pages.flatMap(item=>item.nodes.map(node=>node.groupId)));
+ const nodeIds=new Map(),groupIds=new Map();
+ let nextNode=1,nextGroup=1;
+ for(const node of copy.nodes){
+  if(node.nodeId){
+   while(nodes.has('shape-'+nextNode))nextNode++;
+   nodeIds.set(node.nodeId,'shape-'+nextNode++);
+  }
+  if(node.groupId&&!groupIds.has(node.groupId)){
+   while(groups.has('group-'+nextGroup))nextGroup++;
+   groupIds.set(node.groupId,'group-'+nextGroup++);
+  }
+ }
+ for(const node of copy.nodes){
+  if(node.nodeId)node.nodeId=nodeIds.get(node.nodeId);
+  if(node.containerId)node.containerId=nodeIds.get(node.containerId);
+  if(node.groupId)node.groupId=groupIds.get(node.groupId);
+ }
+ for(const edge of copy.edges??[]){
+  if(edge.from!=null)edge.from=nodeIds.get(edge.from);
+  if(edge.to!=null)edge.to=nodeIds.get(edge.to);
+ }
+ return copy;
+}
+function openPageOptions(){
+ const current=pages[page];
+ const rename=property(editorText('Name'),current.name);rename.lastChild.maxLength=250;
+ const action=(name,handler,unavailable=false)=>{
+  const control=button(editorText(name),()=>{$('dialog').close();handler();});
+  control.disabled=unavailable;return control;
+ };
+ const move=direction=>{
+  const index=page+direction;
+  return action(direction<0?'Move Left':'Move Right',()=>{
+   checkpoint();[pages[page],pages[index]]=[pages[index],pages[page]];switchPage(index,current);
+  },index<0||index>=pages.length);
+ };
+ const duplicate=action('Duplicate',()=>{
+  const copy=pageCopy(current);checkpoint();pages.splice(page+1,0,copy);switchPage(page+1,current);
+ },pages.length>=100||pages.reduce((total,item)=>total+item.nodes.length,0)+current.nodes.length>5000);
+ const remove=action('Delete',()=>{
+  checkpoint();pages.splice(page,1);switchPage(Math.min(page,pages.length-1),null);
+ },pages.length===1);
+ const help=action('Help',()=>{
+  const guidance=make('p','Use + to add a page and the page count to switch pages. Each page keeps its own zoom and position while the document is open. Use Page options to rename, duplicate, delete, or move the current page.');
+  guidance.lang='en';dialog(editorText('Page options'),[guidance]);
+ });
+ dialog(editorText('Page options'),[rename,action('Rename',()=>{
+  const name=rename.lastChild.value.trim();
+  if(name&&name!==current.name){checkpoint();current.name=name;renderPages();}
+ }),duplicate,remove,move(-1),move(1),help]);
+}
 $('addPage').onclick=()=>{let n=1;while(pages.some(p=>p.name==='Page-'+n))n++;checkpoint();pages.push({name:'Page-'+n,nodes:[],seed:false});switchPage(pages.length-1);};
-$('listPages').onclick=()=>setPagePickerOpen($('page-picker').hidden);
+$('listPages').onclick=()=>{
+ const open=$('page-picker').hidden;setPagePickerOpen(open);
+ if(open)$('page-picker').querySelector('[aria-current="page"]')?.focus();
+};
 for(const control of [$('page-picker'),$('page-dock')]){
  control.addEventListener('pointerleave',event=>{
   if(event.pointerType==='touch'||$('page-picker').hidden)return;
@@ -17190,13 +17263,20 @@ document.addEventListener('pointerdown',event=>{
  if(!$('page-dock').contains(event.target))setPagePickerOpen(false);
 });
 $('page-dock').addEventListener('keydown',event=>{
- if(event.key==='Escape'&&!$('page-picker').hidden){
+ const picker=$('page-picker');
+ if(picker.hidden&&event.target===$('listPages')&&['ArrowDown','ArrowUp'].includes(event.key)){event.preventDefault();$('listPages').click();return;}
+ if(!picker.hidden&&picker.contains(event.target)&&['ArrowDown','ArrowUp','Home','End'].includes(event.key)){
+  const choices=[...picker.querySelectorAll('button')],index=choices.indexOf(event.target);
+  const step={ArrowDown:(index+1)%choices.length,ArrowUp:(index+choices.length-1)%choices.length,Home:0,End:choices.length-1};
+  event.preventDefault();choices[step[event.key]].focus();return;
+ }
+ if(event.key==='Escape'&&!picker.hidden){
   event.stopPropagation();
   setPagePickerOpen(false);
   $('listPages').focus();
  }
 });
-$('pageOptions').onclick=()=>{const rename=property(editorText('Name'),pages[page].name);const action=(name,fn)=>button(name,()=>{$('dialog').close();fn();});dialog(editorText('Page options'),[rename,action('Rename',()=>{checkpoint();pages[page].name=rename.lastChild.value.trim()||pages[page].name;renderPages();}),action('Duplicate',()=>{checkpoint();const p=structuredClone(pages[page]);p.name+=' Copy';pages.splice(page+1,0,p);switchPage(page+1);}),action('Delete',()=>{if(pages.length>1){checkpoint();pages.splice(page,1);switchPage(Math.min(page,pages.length-1));}}),...[-1,1].map(d=>action(d<0?'Move Left':'Move Right',()=>{const to=page+d;if(to>=0&&to<pages.length){checkpoint();[pages[page],pages[to]]=[pages[to],pages[page]];switchPage(to);}}))]);};
+$('pageOptions').onclick=openPageOptions;
 const shortcutGroups=[
  ['File',[
   ['Save','Ctrl+S'],['Save as...','Ctrl+Shift+S'],['Print...','Ctrl+P']
