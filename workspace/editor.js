@@ -19021,10 +19021,92 @@ function importPages(state){
    if(id)node.link='page:'+remap(id);
   }
   const name=next.name;
-  let suffix=2;while(used.has(next.name)){next.name=name+' ('+suffix+')';suffix++;}
+  let suffix=2;
+  while(used.has(next.name)){
+   const ending=' ('+suffix+')';
+   suffix++;next.name=name.slice(0,250-ending.length)+ending;
+  }
   used.add(next.name);
  }
  checkpoint();const first=pages.length;pages.push(...state.pages);switchPage(first);
+}
+function remapPageShapeReferences(target,nodeIds,groupIds){
+ for(const node of target.nodes){
+  if(node.nodeId)node.nodeId=nodeIds.get(node.nodeId);
+  if(node.containerId)node.containerId=nodeIds.get(node.containerId);
+  if(node.groupId)node.groupId=groupIds.get(node.groupId);
+ }
+ for(const edge of target.edges??[]){
+  if(edge.from!==null)edge.from=nodeIds.get(edge.from);
+  if(edge.to!==null)edge.to=nodeIds.get(edge.to);
+ }
+}
+function mergeImportedPage(source,destinationIndex){
+ const destination=pages[destinationIndex];
+ if(pages.reduce((total,item)=>total+item.nodes.length,0)+source.nodes.length>5000)throw new Error(editorText('Import would exceed 5,000 shapes.'));
+ if(source.nodes.some(node=>linkedPageId(node.link)&&linkedPageId(node.link)!==source.pageId))
+  throw Error(editorText('Import as new pages to preserve links to other pages.'));
+ const destinationId=destination.pageId??(source.pageId?newPageId():undefined);
+ const incoming=structuredClone(source),layers=[...diagramLayers(destination)],layerIds=new Map();
+ const layerNames=new Set(layers.map(layer=>layer.name));
+ let layerNumber=1;
+ for(const layer of diagramLayers(incoming)){
+  if(layer.id==='background'&&!layer.locked&&layer.visible&&!layers[0].locked&&layers[0].visible){layerIds.set(layer.id,'background');continue;}
+  while(layers.some(item=>item.id==='layer-'+layerNumber))layerNumber++;
+  const id='layer-'+layerNumber++;
+  let name=layer.name,suffix=2;
+  while(layerNames.has(name)){
+   const ending=` (${suffix++})`;name=layer.name.slice(0,100-ending.length)+ending;
+  }
+  layerNames.add(name);layerIds.set(layer.id,id);layers.push({...layer,id,name});
+ }
+ const nodeIds=new Map(),groupIds=new Map();
+ const occupiedNodes=new Set(destination.nodes.map(node=>node.nodeId));
+ const occupiedGroups=new Set(destination.nodes.map(node=>node.groupId));
+ const allocate=(values,prefix)=>{
+  let index=1;while(values.has(prefix+index))index++;
+  const id=prefix+index;values.add(id);return id;
+ };
+ for(const node of incoming.nodes){
+  if(node.nodeId)nodeIds.set(node.nodeId,allocate(occupiedNodes,'shape-'));
+  if(node.groupId&&!groupIds.has(node.groupId))groupIds.set(node.groupId,allocate(occupiedGroups,'group-'));
+ }
+ remapPageShapeReferences(incoming,nodeIds,groupIds);
+ const edges=incoming.edges??[];
+ const seedNodes=new Map();
+ for(const node of incoming.nodes){
+  node.layerId=layerIds.get(node.layerId??'background');
+  if(linkedPageId(node.link))node.link='page:'+destinationId;
+  if(incoming.seed&&node.seedKey){node.nodeId??=allocate(occupiedNodes,'shape-');seedNodes.set(node.seedKey,node.nodeId);}
+  delete node.seedKey;
+ }
+ for(const [from,to] of [['gateway','service'],['service','database']]){
+  if(seedNodes.has(from)&&seedNodes.has(to))edges.push({from:seedNodes.get(from),to:seedNodes.get(to),type:'Directional Arrow',routing:'Orthogonal'});
+ }
+ const strokes=(incoming.strokes??[]).map(stroke=>({...stroke,layerId:layerIds.get(stroke.layerId??'background')}));
+ const merged={...destination,...(destinationId?{pageId:destinationId}:{}),layers,nodes:[...destination.nodes,...incoming.nodes],edges:[...(destination.edges??[]),...edges],strokes:[...(destination.strokes??[]),...strokes]};
+ validateDiagram({format:diagramFormat,version:1,diagram:{...snapshot(),pages:pages.map((item,index)=>index===destinationIndex?merged:item)}});
+ checkpoint();pages[destinationIndex]=merged;switchPage(destinationIndex);selectShapes(incoming.nodes.filter(node=>shapeVisible(node,merged)));
+}
+function previewDeviceImport(state){
+ const summary=make('ul');
+ for(const item of state.pages){
+  const shapes=item.nodes.length,connectors=item.edges?.length??0;
+  summary.append(make('li',`${item.name} · ${shapes} ${editorText(shapes===1?'shape':'shapes')} · ${connectors} ${editorText(connectors===1?'connector':'connectors')}`));
+ }
+ const pageChoice=(label,items,index)=>{
+  const field=make('label',label),select=make('select');
+  items.forEach((item,i)=>{const option=make('option',item.name);option.value=String(i);option.selected=i===index;select.append(option);});
+  field.append(select);return {field,select};
+ };
+ const from=pageChoice(editorText('Source page'),state.pages,state.page??0),to=pageChoice(editorText('Destination page'),pages,page);
+ const status=make('p');status.setAttribute('role','status');
+ const confirm=(label,commit)=>button(editorText(label),()=>{
+  try{commit();$('dialog').close();}catch(error){status.textContent=error.message;}
+ });
+ dialog(editorText('Import preview'),[summary,confirm('Add as new pages',()=>importPages(structuredClone(state))),from.field,to.field,
+  confirm('Merge into destination',()=>mergeImportedPage(state.pages[Number(from.select.value)],Number(to.select.value))),button(editorText('Cancel'),()=>$('dialog').close()),status]);
+ from.select.focus();
 }
 async function inflateDrawioPage(payload,budget){
  if(typeof DecompressionStream==='undefined')throw new Error(editorText('This browser cannot decompress draw.io files.'));
@@ -19085,7 +19167,7 @@ async function readDeviceDiagram(source,fileName){
 function openFromDevice(append=false){
  const picker=make('input');picker.type='file';picker.accept='.json,.drawio,.xml,application/json,text/xml,application/xml';picker.setAttribute('aria-label',editorText('Diagram file'));
  const message=make('p');message.setAttribute('role','status');
- const open=button(append?'Import':'Open',async()=>{
+ const open=button(editorText(append?'Preview':'Open'),async()=>{
   const file=picker.files[0];if(!file)return;
   open.disabled=true;
   try{
@@ -19095,7 +19177,7 @@ function openFromDevice(append=false){
    if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
    const state=await readDeviceDiagram(source,file.name);
    if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
-   if(append){importPages(state);$('dialog').close();}
+   if(append)previewDeviceImport(state);
    else withSavedChanges('Open from Device',()=>replaceDocument(state,null,true));
   }catch(error){message.textContent=error.message;}finally{open.disabled=false;}
  });
