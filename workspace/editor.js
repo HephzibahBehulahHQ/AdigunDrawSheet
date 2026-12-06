@@ -14204,6 +14204,153 @@ function insert(name,x=350,y=180,attributes={},dropPoint=null){
  if(dropPoint)setShapeContainer(node,dropPoint);
  selected=nodes.length-1;tab='Style';render();
 }
+let mathEngine,mathRequest,mathRefresh=false,mathLoadFailed=false;
+const mathFragments=new Map();
+const mathSyntax=()=>/(?<!\\)(?:\$\$([\s\S]+?)\$\$|\\\(([\s\S]+?)\\\)|`([^`\n]+)`)/g;
+const hasMathLabel=text=>typeof text==='string'&&mathSyntax().test(text);
+function loadMathEngine(){
+ if(!mathRequest){
+  mathRequest=new Promise((resolve,reject)=>{
+   window.DrawioMathJax={
+    loader:{load:['output/svg','input/tex','input/asciimath','ui/safe']},
+    startup:{typeset:false},
+    output:{font:'mathjax-tex'},
+    svg:{fontCache:'none'},
+    options:{safeOptions:{allow:{URLs:'none',classes:'none',cssIDs:'none',styles:'none'}}},
+    tex:{maxBuffer:8192,maxMacros:1000,packages:{'[-]':['noundefined','noerrors']}}
+   };
+   const script=make('script');
+   script.src='mathjax-pinned.js?v=335bd61e5213';
+   script.onload=async()=>{
+    try{
+     const engine=window.DrawioMathJax;
+     await engine.startup.promise;
+     if(typeof engine.tex2svg!=='function'||typeof engine.asciimath2svg!=='function')throw Error('Math typesetting did not initialize.');
+     mathEngine=engine;resolve(engine);
+    }catch(error){script.remove();reject(error);}
+   };
+   script.onerror=()=>{script.remove();reject(Error('Could not load mathematical typesetting.'));};
+   document.head.append(script);
+  }).catch(error=>{mathRequest=null;throw error;});
+ }
+ return mathRequest;
+}
+function prepareMathRendering(){
+ if(mathRefresh||mathLoadFailed)return;
+ mathRefresh=true;
+ loadMathEngine().then(()=>{if(pages[page].mathEnabled)render();}).catch(()=>{mathLoadFailed=true;})
+  .finally(()=>{mathRefresh=false;});
+}
+function toggleMathTypesetting(){
+ const target=pages[page];
+ if(target.mathEnabled){checkpoint();delete target.mathEnabled;render();return;}
+ mathLoadFailed=false;
+ checkpoint();target.mathEnabled=true;render();
+}
+const mathTags=new Set(['svg','g','path','rect','line','polygon','polyline','circle','ellipse','text','tspan']);
+const mathAttributes=new Set(['viewBox','width','height','transform','x','y','x1','y1','x2','y2','cx','cy','r','rx','ry','d','points','fill','stroke','stroke-width','stroke-linecap','stroke-linejoin','fill-rule','opacity','font-family','font-size','text-anchor']);
+function safeMathSvg(input){
+ if(!mathTags.has(input.localName)||input.namespaceURI!=='http://www.w3.org/2000/svg')return null;
+ const result=svg(input.localName,{});
+ for(const {name,value} of input.attributes){
+  if(mathAttributes.has(name)&&!/url\s*\(/i.test(value))result.setAttribute(name,value);
+ }
+ for(const child of input.childNodes){
+  if(child.nodeType===Node.TEXT_NODE)result.append(child.textContent);
+  else if(child.nodeType===Node.ELEMENT_NODE){
+   const nested=safeMathSvg(child);
+   if(nested)result.append(nested);
+  }
+ }
+ return result;
+}
+function mathFragment(source,ascii,display){
+ if(source.length>2000)return null;
+ const token=JSON.stringify([source,ascii,display]);
+ if(mathFragments.has(token))return mathFragments.get(token);
+ let fragment=null;
+ try{
+  const converted=(ascii?mathEngine.asciimath2svg:mathEngine.tex2svg)(source,{display});
+  const generated=converted.querySelector('svg');
+  const box=generated?.getAttribute('viewBox')?.split(/\s+/).map(Number);
+  if(box?.length===4&&box.every(Number.isFinite)&&box[2]>0&&box[3]>0&&!generated.querySelector('[data-mml-node="merror"]'))
+   fragment={svg:safeMathSvg(generated),box};
+ }catch{}
+ if(mathFragments.size>=256)mathFragments.delete(mathFragments.keys().next().value);
+ mathFragments.set(token,fragment);
+ return fragment;
+}
+function drawMathLabel(text,label,size,availableWidth){
+ if(!mathEngine||!hasMathLabel(text))return null;
+ const rows=[[]];
+ const addText=value=>{
+  const parts=value.split('\n');
+  parts.forEach((part,index)=>{
+   if(index)rows.push([]);
+   if(part)rows.at(-1).push({text:part});
+  });
+ };
+ let offset=0,rendered=false;
+ for(const match of text.matchAll(mathSyntax())){
+  addText(text.slice(offset,match.index));offset=match.index+match[0].length;
+  const display=match[1]!==undefined,ascii=match[3]!==undefined;
+  const fragment=mathFragment(match[1]??match[2]??match[3],ascii,display);
+  if(!fragment?.svg){addText(match[0]);continue;}
+  if(display&&rows.at(-1).length)rows.push([]);
+  rows.at(-1).push({fragment});rendered=true;
+  if(display)rows.push([]);
+ }
+ addText(text.slice(offset));
+ if(!rendered)return null;
+ if(!rows.at(-1).length)rows.pop();
+ const group=svg('g',{class:'math-label',role:'img','aria-label':text});
+ if(label.hasAttribute('transform'))group.setAttribute('transform',label.getAttribute('transform'));
+ const font=label.getAttribute('font-family')||'system-ui',fill=label.style.fill||label.getAttribute('fill')||'var(--text)';
+ group.setAttribute('color',fill);
+ const measure=make('canvas').getContext('2d');
+ measure.font=(label.getAttribute('font-style')||'normal')+' '+(label.getAttribute('font-weight')||'400')+' '+size+'px '+font;
+ const scale=size/1000;
+ const lineMetrics=rows.map(row=>{
+  let ascent=size,descent=size*.22,width=0;
+  for(const piece of row){
+   if(piece.fragment){
+    const [,y,w,h]=piece.fragment.box;
+    ascent=Math.max(ascent,-y*scale);descent=Math.max(descent,(y+h)*scale);piece.width=w*scale;
+   }else piece.width=measure.measureText(piece.text).width;
+   width+=piece.width;
+  }
+  return {ascent,descent,width,row};
+ });
+ const x=Number(label.getAttribute('x')),y=Number(label.getAttribute('y'));
+ const anchor=label.getAttribute('text-anchor');
+ const total=lineMetrics.reduce((height,line)=>height+line.ascent+line.descent,0);
+ const max=Math.max(...lineMetrics.map(line=>line.width),1);
+ const fit=Math.min(1,Math.max(1,availableWidth-12)/max);
+ const layout=svg('g',{transform:'translate('+x+' '+y+') scale('+fit+')'});
+ group.append(layout);
+ let top=-total/2-size*.33;
+ for(const {row,ascent,descent,width} of lineMetrics){
+  let x=anchor==='start'?0:anchor==='end'?-width:-width/2;
+  const baseline=top+ascent;
+  for(const piece of row){
+   if(piece.fragment){
+    const [,by,w,h]=piece.fragment.box;
+    const equation=piece.fragment.svg.cloneNode(true);
+    for(const [key,value] of Object.entries({x,y:baseline+by*scale,width:w*scale,height:h*scale}))equation.setAttribute(key,value);
+    layout.append(equation);
+   }else{
+    const segment=label.cloneNode(false);
+    segment.removeAttribute('transform');
+    segment.setAttribute('x',x);segment.setAttribute('y',baseline);segment.setAttribute('text-anchor','start');
+    segment.setAttribute('xml:space','preserve');segment.textContent=piece.text;layout.append(segment);
+   }
+   x+=piece.width;
+  }
+  top+=ascent+descent;
+ }
+ return group;
+}
+
 function shapeLabel(node,sx,sy,preview=false){
  const cardCell=gcpZoneCells.get(node.kind);
  if(cardCell?.divider){
@@ -14354,7 +14501,9 @@ function shapeLabel(node,sx,sy,preview=false){
   const left=align==='Left'?x-4:align==='Right'?x-length+4:x-length/2;
   group.append(svg('rect',{x:left,y:y-size,width:length,height:lines.length*size*1.18+4,rx:3,fill:fmt['Background Color']||'none',stroke:fmt['Border Color']||'none'}));
  }
- group.append(label);return group;
+ const math=!preview&&label.style.display!=='none'&&pages[page].mathEnabled?
+  drawMathLabel(node.name,label,size,width):null;
+ group.append(math??label);return group;
 }
 function wrapLabel(line,max){
  if(line.length<=max)return [line];
@@ -14432,7 +14581,8 @@ function drawTable(node,style){
    const part=svg('tspan',{x,dy:index?size*1.2:0});
    part.textContent=line.length>limit?line.slice(0,limit-1)+'…':line;text.append(part);
   });
-  table.append(text);
+  const math=pages[page].mathEnabled?drawMathLabel(cells[index],text,size,textWidth):null;
+  table.append(math??text);
  }
  return table;
 }
@@ -15278,7 +15428,7 @@ function sequenceHandleGroup(path,edge,source,target){
  }
  return group;
 }
-function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
+function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
  if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',...pageBox(),rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
@@ -16273,8 +16423,10 @@ function drawGeneralConnectorDetails(path,edge){
    text.setAttribute('font-family','Comic Sans MS, system-ui');
    text.setAttribute('transform','rotate('+mind.rotation+' '+text.getAttribute('x')+' '+text.getAttribute('y')+')');
   }
-  setConnectorCaption(text,edge.labels?.[index]??name);
-  overlay.append(text);
+  const caption=edge.labels?.[index]??name;
+  setConnectorCaption(text,caption);
+  const math=pages[page].mathEnabled?drawMathLabel(caption,text,Number(text.getAttribute("font-size")),180):null;
+  overlay.append(math??text);
  }
  drawing.append(overlay);
 }
@@ -17112,6 +17264,7 @@ function validateDiagram(file){
   if((page.activeLayer!==undefined&&!layerIds.has(page.activeLayer))||
      [...page.nodes,...(Array.isArray(page.strokes)?page.strokes:[])].some(item=>item?.layerId!==undefined&&!layerIds.has(item.layerId)))
     throw new Error('A page refers to an unknown layer.');
+  if(page.mathEnabled!==undefined&&typeof page.mathEnabled!=='boolean')throw new Error('A page has invalid math settings.');
   if((page.backgroundImage!==undefined&&!diagramImage(page.backgroundImage))||['background','gridColor'].some(key=>page[key]!==undefined&&!color.test(page[key]))||
     (page.gridSize!==undefined&&(!Number.isFinite(page.gridSize)||page.gridSize<2||page.gridSize>200))||
     ['paperWidth','paperHeight'].some(key=>page[key]!==undefined&&(!Number.isFinite(page[key])||page[key]<25||page[key]>2000)))
@@ -19226,6 +19379,7 @@ function closePopup(restoreFocus=false){
  if(restoreFocus)trigger.focus();
 }
 for(const name of Object.keys(workspaceThemes))actions['Theme / '+name]=()=>setWorkspaceTheme(name);
+actions['Mathematical Typesetting']=toggleMathTypesetting;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
@@ -19233,6 +19387,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(parent==='Language')b.setAttribute('aria-pressed',String(item===$('locale').selectedOptions[0]?.textContent));
  if(parent==='Theme')b.setAttribute('aria-pressed',String(item===workspaceTheme));
  if(parent==='Appearance')b.setAttribute('aria-pressed',String(item===$('appearance').value));
+ if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
 for(const [index,[name,list]] of Object.entries(catalog.menus).entries()){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.id='editor-menu-'+index;trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
