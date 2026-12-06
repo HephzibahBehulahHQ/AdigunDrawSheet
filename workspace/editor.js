@@ -11984,14 +11984,14 @@ function syncHistoryControls(){
  }
 }
 function checkpoint(state=snapshot()){
- past.push(state);future.length=0;$('save').hidden=false;syncHistoryControls();
+ past.push(state);future.length=0;markDocumentDirty();syncHistoryControls();
 }
 function applyHistoryStep(from,to){
  if(!from.length)return;
  to.push(snapshot());
  const next=from.pop();
  restore(next,next.page!==page);
- $('save').hidden=false;
+ markDocumentDirty();
  syncHistoryControls();
 }
 function restore(state,resetViewport=true){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
@@ -18038,7 +18038,7 @@ function openKeyboardShortcuts(){
  dialog(editorText('Keyboard Shortcuts'),[...sections,canvasKeys]);
 }
 $('shortcuts').onclick=openKeyboardShortcuts;
-$('title').oninput=()=>$('save').hidden=false;
+$('title').oninput=markDocumentDirty;
 $('save').onclick=()=>openSave();
 window.addEventListener('beforeunload',event=>{
  if($('save').hidden)return;
@@ -18070,6 +18070,28 @@ function clearLegacyRecoveryDrafts(){
  }catch{}
 }
 clearLegacyRecoveryDrafts();
+let documentDatabase,editRevision=0;
+function openDocumentDatabase(){
+ if(!documentDatabase)documentDatabase=new Promise((resolve,reject)=>{
+  const request=indexedDB.open('adigundrawsheet-recovery',2);
+  request.onupgradeneeded=()=>{
+   const database=request.result;
+   if(!database.objectStoreNames.contains('drafts'))database.createObjectStore('drafts');
+   if(!database.objectStoreNames.contains('documents'))database.createObjectStore('documents',{keyPath:'id'});
+  };
+  request.onsuccess=()=>{
+   const database=request.result;
+   database.onversionchange=()=>{database.close();documentDatabase=undefined;};
+   resolve(database);
+  };
+  request.onerror=()=>reject(request.error);
+  request.onblocked=()=>reject(new Error('Draft storage is blocked.'));
+ }).catch(error=>{documentDatabase=undefined;throw error;});
+ return documentDatabase;
+}
+function markDocumentDirty(){
+ $('save').hidden=false;editRevision++;
+}
 const storageKey='adigundrawsheet.documents.v1';
 const recentStorageKey='adigundrawsheet.recent.v1';
 function recentState(){
@@ -18084,31 +18106,80 @@ function recordRecentDocument(id){
   localStorage.setItem(recentStorageKey,JSON.stringify(recent));
  }catch{}
 }
-let activeDocumentId=null;
-function localDocuments(){
+let activeDocumentId=null,activeDocumentRevision=null,documentGeneration=0;
+const savedRevision=document=>document?(document.revision??JSON.stringify(document)):null;
+function legacyLocalDocuments(){
  const value=JSON.parse(localStorage.getItem(storageKey)||'[]');
  if(!Array.isArray(value)||value.some(item=>!item||typeof item.id!=='string'||typeof item.title!=='string'||!Array.isArray(item.pages)||!item.pages[item.page]||item.pages.some(page=>!Array.isArray(page.nodes))))throw new Error('Invalid saved document list.');
  return value;
 }
+async function documentStorage(mode,operation){
+ const database=await openDocumentDatabase();
+ let legacy=[];
+ try{legacy=legacyLocalDocuments();}catch{}
+ return new Promise((resolve,reject)=>{
+  const transaction=database.transaction('documents',mode),store=transaction.objectStore('documents');
+  let result,failure;
+  const request=store.getAll();
+  request.onsuccess=()=>{
+   try{
+    const current=request.result,known=new Set(current.map(item=>item.id));
+    const inherited=legacy.filter(item=>typeof item?.id==='string'&&!known.has(item.id));
+    const documents=[...current.sort((a,b)=>(b.savedAt??0)-(a.savedAt??0)),...inherited];
+    result=operation(documents,store);
+   }catch(error){failure=error;transaction.abort();}
+  };
+  transaction.oncomplete=()=>resolve(result);
+  transaction.onabort=()=>reject(failure??transaction.error??new Error('Document storage failed.'));
+ });
+}
+function localDocuments(){return documentStorage('readonly',documents=>documents);}
 function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null){
  const name=property(editorText('Name'),suggestedTitle),message=make('p');
  message.setAttribute('role','status');
- const save=button(editorText('Save'),()=>{
+ const attempt=async asCopy=>{
   const title=name.lastChild.value.trim();
-  if(!title){message.textContent='Enter a diagram name.';return;}
+  if(!title){message.textContent=editorText('Enter a diagram name.');return;}
+  const originalId=activeDocumentId,originalRevision=activeDocumentRevision,documentState=snapshot();
+  const generation=documentGeneration,revisionAtStart=editRevision;
+  const saveDialogOpen=()=>save.isConnected&&$('dialog').open;
+  save.disabled=true;conflictCopy.disabled=true;
   try{
-   const documents=localDocuments();
-   const id=copy||!activeDocumentId?(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)):activeDocumentId;
-   const state={...snapshot(),title,id};
-   localStorage.setItem(storageKey,JSON.stringify([state,...documents.filter(item=>item.id!==id)]));
-   activeDocumentId=id;recordRecentDocument(id);
+   const state=await documentStorage('readwrite',(documents,store)=>{
+    if(!saveDialogOpen()||generation!==documentGeneration)return undefined;
+    const id=asCopy||!originalId?(globalThis.crypto?.randomUUID?.()||Date.now().toString(36)+'-'+Math.random().toString(36).slice(2)):originalId;
+    const existing=documents.find(item=>item.id===id);
+    if(!asCopy&&originalId&&(!existing||savedRevision(existing)!==originalRevision))return null;
+    const revision=globalThis.crypto?.randomUUID?.()??`${Date.now()}-${Math.random()}`;
+    const state={...documentState,title,id,revision,savedAt:Date.now()};
+    store.put(state);
+    return state;
+   });
+   if(state===undefined)return;
+   if(!state){
+    if(!saveDialogOpen()||generation!==documentGeneration)return;
+    message.textContent=editorText('Another tab changed this saved diagram. Save a copy to keep your edits.');
+    conflictCopy.hidden=false;conflictCopy.focus();return;
+   }
+   recordRecentDocument(state.id);
+   if(generation!==documentGeneration)return;
+   activeDocumentId=state.id;activeDocumentRevision=state.revision;
+   if(editRevision!==revisionAtStart){
+    markDocumentDirty();
+    if(saveDialogOpen())message.textContent=editorText('Saved an earlier version. Save again to include your latest changes.');
+    return;
+   }
    $('title').value=title;
    $('save').hidden=true;
+   if(!saveDialogOpen())return;
    $('dialog').close();
-  }catch{message.textContent='The browser could not save this diagram.';return;}
+  }catch{message.textContent=editorText('The browser could not save this diagram.');return;}
+  finally{save.disabled=false;conflictCopy.disabled=false;}
   afterSave?.();
- });
- dialog(copy?'Save as...':'Save',[name,message,save]);
+ };
+ const save=button(editorText('Save'),()=>attempt(copy)),conflictCopy=button(editorText('Save a copy'),()=>attempt(true));
+ conflictCopy.hidden=true;
+ dialog(editorText(copy?'Save as...':'Save'),[name,message,save,conflictCopy]);
  name.lastChild.focus();name.lastChild.select();
 }
 const diagramMime='application/json';
@@ -18532,7 +18603,11 @@ function validateDiagram(file){
  return {title:source.title,pages:source.pages,page:source.page,defaultStyle:extractShapeStyle(source.defaultStyle||{})};
 }
 function replaceDocument(state,id=null,dirty=false){
- restore(state);activeDocumentId=id;past.length=0;future.length=0;$('save').hidden=!dirty;syncHistoryControls();
+ documentGeneration++;
+ restore(state);activeDocumentId=id;activeDocumentRevision=id?savedRevision(state):null;
+ past.length=0;future.length=0;$('save').hidden=!dirty;
+ if(dirty)markDocumentDirty();
+ syncHistoryControls();
 }
 function clearCanvas(){
  additionalSelection.clear();tagFilter=null;
@@ -19003,44 +19078,55 @@ function openFromDevice(append=false){
  dialog(append?'Import from Device':'Open from Device',[picker,message,open]);picker.focus();
 }
 function openLocalDocument(state,title){
- withSavedChanges(title,()=>{
-  replaceDocument(structuredClone(state),state.id);
-  recordRecentDocument(state.id);
+ withSavedChanges(title,async()=>{
+  const generation=documentGeneration,revision=editRevision;
+  try{
+   const latest=(await localDocuments()).find(item=>item.id===state.id);
+   if(generation!==documentGeneration||revision!==editRevision||$('dialog').open)return;
+   if(!latest)throw Error('This saved diagram is no longer available.');
+   replaceDocument(structuredClone(latest),latest.id);
+   recordRecentDocument(latest.id);
+  }catch(error){
+   if(generation===documentGeneration&&revision===editRevision&&!$('dialog').open)
+    dialog(editorText(title),[make('p',editorText(error.message))]);
+  }
  });
 }
-function openSaved(){
- let documents;
- try{documents=localDocuments();}catch{dialog(editorText('Open from Browser'),[make('p','Saved diagrams could not be read.')]);return;}
- const contents=documents.map(state=>button(state.title,()=>{
-  openLocalDocument(state,'Open from Browser');
- }));
- dialog(editorText('Open from Browser'),contents.length?contents:[make('p','No diagrams have been saved.')]);
+async function openSaved(){
+ const list=make('div'),status=make('p');status.setAttribute('role','status');
+ dialog(editorText('Open from Browser'),[list,status]);
+ try{
+  const documents=await localDocuments();
+  if(!list.isConnected||!$('dialog').open)return;
+  list.append(...(documents.length?documents.map(state=>button(state.title,()=>openLocalDocument(state,'Open from Browser'))):
+   [make('p',editorText('No diagrams have been saved.'))]));
+ }catch{status.textContent=editorText('Saved diagrams could not be read.');}
 }
-
 function openRecent(){
  const list=make('div'),status=make('p');status.setAttribute('role','status');
- function refresh(){
+ async function refresh(){
   try{
-   const documents=localDocuments(),recent=recentState(),byId=new Map(documents.map(item=>[item.id,item]));
+   const documents=await localDocuments(),recent=recentState(),byId=new Map(documents.map(item=>[item.id,item]));
+   if(!list.isConnected||!$('dialog').open)return;
    const ids=[...new Set([...recent.order,...byId.keys()])].filter(id=>byId.has(id)&&!recent.hidden.includes(id));
    list.replaceChildren();
    if(!ids.length)list.append(make('p',editorText('No recent diagrams.')));
    for(const id of ids){
     const state=byId.get(id),row=make('div');row.className='property';
-    row.append(button(state.title,()=>openLocalDocument(state,'Open Recent')),button(`Remove ${state.title} from recent diagrams`,()=>{
+    row.append(button(state.title,()=>openLocalDocument(state,'Open Recent')),button(`Remove ${state.title} from recent diagrams`,async()=>{
      try{
       const updated=recentState();
       updated.hidden=[...new Set([...updated.hidden,id])];
       updated.order=updated.order.filter(item=>item!==id);
       localStorage.setItem(recentStorageKey,JSON.stringify(updated));
-      refresh();list.querySelector('button')?.focus();status.textContent=editorText('Removed from recent diagrams.');
+      await refresh();list.querySelector('button')?.focus();status.textContent=editorText('Removed from recent diagrams.');
      }catch{status.textContent=editorText('Recent diagrams could not be updated.');}
     },'Remove'));
     list.append(row);
    }
   }catch{status.textContent=editorText('Recent diagrams could not be read.');}
  }
- refresh();dialog(editorText('Open Recent'),[list,status]);
+ dialog(editorText('Open Recent'),[list,status]);refresh();
 }
 
 const sharePrefix='#diagram=';
