@@ -15812,6 +15812,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(paintedShapeKind(n),style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth,sketch:n.sketch,cornerRadius:n.cornerRadius,cylinderDepth:n.cylinderDepth});
+ if(n.fillOpacity!==undefined)outline?.setAttribute('fill-opacity',n.fillOpacity/100);
+ if(n.strokeOpacity!==undefined)outline?.setAttribute('stroke-opacity',n.strokeOpacity/100);
  if(outline&&n.shadow)outline.style.filter=[outline.style.filter,diagramShadow].filter(Boolean).join(' ');
  const scrollThumb=outline?.querySelector('[data-scroll-travel]');
  if(scrollThumb&&!n.locked&&Number(scrollThumb.dataset.scrollTravel)>0){
@@ -15978,7 +15980,7 @@ function extractShapeStyle(node){
  const result={};
  for(const key of ['fill','stroke','gradientColor'])if(typeof node[key]==='string'&&/^#[0-9a-f]{6}$/i.test(node[key]))result[key]=node[key];
  for(const key of ['fillEnabled','lineEnabled','gradient','shadow','rounded','glass','sketch'])if(typeof node[key]==='boolean')result[key]=node[key];
- for(const [key,limit] of [['lineWidth',100],['perimeterSpacing',100],['opacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
+ for(const [key,limit] of [['lineWidth',100],['perimeterSpacing',100],['opacity',100],['fillOpacity',100],['strokeOpacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
  if(['South','North','East','West'].includes(node.gradientDirection))result.gradientDirection=node.gradientDirection;
  if(['Solid','Dashed','Dotted','Dash-Dot'].includes(node.pattern))result.pattern=node.pattern;
  return result;
@@ -16207,7 +16209,7 @@ function drawShapeGlass(group,outline,node,index){
  gradient.append(svg('stop',{offset:0,'stop-color':'#ffffff','stop-opacity':.9}),svg('stop',{offset:1,'stop-color':'#ffffff','stop-opacity':.1}));
  const defs=svg('defs',{});defs.append(gradient);
  const d=`M${rx} 0Q0 0 0 ${ry}V25.6Q80 44.8 160 25.6V${ry}Q160 0 ${160-rx} 0Z`;
- group.append(defs,svg('path',{class:'shape-glass',d,fill:'url(#'+id+')',opacity:(node.opacity??100)/100,'pointer-events':'none'}));
+ group.append(defs,svg('path',{class:'shape-glass',d,fill:'url(#'+id+')',opacity:(node.opacity??100)*(node.fillOpacity??100)/10000,'pointer-events':'none'}));
 }
 const shapeStyleFields=[
  ['Fill','fillEnabled',true],['Fill Color','fill','#163a32'],['Gradient','gradient',false],['Gradient Color','gradientColor','#0b1220'],
@@ -16468,6 +16470,13 @@ function shapePropertyInspector(node){
  const limits=node.kind==='Cylinder'?
   {Size:{key:'cylinderDepth',value:Math.min(node.cylinderDepth??15,(node.height??80)/2),min:1,max:(node.height??80)/2}}:
   node.kind==='Rounded Rectangle'?{'Arc Size':{key:'cornerRadius',value:node.cornerRadius??15,min:0,max:50}}:{};
+ if(!node.image&&!node.table&&!libraryImageEntries.has(node.kind)&&
+    ![mindTemplateFrame,mindTemplateRoot,mindTemplatePoint,subnetTemplateKind,subnetDeviceKind,
+      crossFlowFrame,crossFlowLane,crossFlowPhase,kanbanBoardKind,kanbanColumnKind,kanbanCardKind,
+      templateErTable,templateErRow,templatePool,templateLane].includes(node.kind)){
+  for(const [label,key] of [['Fill Opacity','fillOpacity'],['Stroke Opacity','strokeOpacity']])
+   limits[label]={key,value:node[key]??100,min:0,max:100};
+ }
  const commit=(label,apply)=>{
   if(connectionItemLocked(node,current))return;
   const query=search.lastChild.value;
@@ -16482,8 +16491,6 @@ function shapePropertyInspector(node){
  };
  const values={
   ID:ensureNodeId(node,current.nodes),Shape:node.kind,Size:(node.width??160)+' × '+(node.height??64),
-  'Fill Opacity':(node.fillEnabled===false?0:node.opacity??100)+'%',
-  'Stroke Opacity':(node.lineEnabled===false?0:node.opacity??100)+'%',
   'Text Flow Padding':sides.map(side=>text[side]??0).join(' / '),
   Container:containerKinds.has(node.kind),
   'Resize Children':node.kind==='Shape Group'?node.resizeChildren===true:undefined,
@@ -18210,6 +18217,7 @@ function validateDiagram(file){
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
    if(typeof node?.name!=='string'||node.name.length>10000||
+      ['fillOpacity','strokeOpacity'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<0||node[key]>100))||
       node.cornerRadius!==undefined&&(!Number.isFinite(node.cornerRadius)||node.cornerRadius<0||node.cornerRadius>50)||
       node.cylinderDepth!==undefined&&(!Number.isFinite(node.cylinderDepth)||node.cylinderDepth<=0)||(node.inlineLabel!==undefined&&(!supportsInlineLabel(node)||!Array.isArray(node.inlineLabel)||node.inlineLabel.length>200||
        node.inlineLabel.some(run=>!run||!Number.isInteger(run.start)||!Number.isInteger(run.end)||run.start<0||run.end<=run.start||run.end>node.name.length||!Object.hasOwn(inlineLabelStyles,run.style))))||typeof node.kind!=='string'||node.kind.length>250||
@@ -18360,6 +18368,7 @@ function makePageSource(state){
    node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':'',
    node.kind==='Rounded Rectangle'&&Number.isFinite(node.cornerRadius)?'arcSize='+node.cornerRadius:'',
    node.kind==='Cylinder'&&Number.isFinite(node.cylinderDepth)?'size='+Math.min(node.cylinderDepth,(node.height??80)/2):'',
+   ...['opacity','fillOpacity','strokeOpacity'].filter(key=>Number.isFinite(node[key])).map(key=>key+'='+node[key]),
    Number.isFinite(node.angle)?'rotation='+node.angle:'',
    typeof node.flipX==='boolean'?'flipH='+(node.flipX?1:0):'',typeof node.flipY==='boolean'?'flipV='+(node.flipY?1:0):'',
    rich?'html=1':'',drawioWritingDirections.has(node.text?.['Writing Direction'])?'textDirection='+drawioWritingDirections.get(node.text['Writing Direction']):''].filter(Boolean).join(';');
@@ -18457,6 +18466,10 @@ function readPageSource(source,name){
   const arc=style.get('arcSize')?.trim(),depth=style.get('size')?.trim();
   if(node.kind==='Rounded Rectangle'&&style.get('absoluteArcSize')!=='1'&&arc&&Number(arc)>=0&&Number(arc)<=50)node.cornerRadius=Number(arc);
   if(node.kind==='Cylinder'&&depth&&Number(depth)>=1&&Number.isFinite(Number(depth)))node.cylinderDepth=Math.min(Number(depth),node.height/2);
+  for(const key of ['opacity','fillOpacity','strokeOpacity']){
+   const raw=style.get(key)?.trim(),value=Number(raw);
+   if(raw&&Number.isFinite(value)&&value>=0&&value<=100)node[key]=value;
+  }
   const rotation=style.get('rotation')?.trim();
   if(rotation&&Number.isFinite(Number(rotation)))node.angle=Number(rotation);
   for(const [key,property] of [['flipH','flipX'],['flipV','flipY']]){
