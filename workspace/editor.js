@@ -17150,10 +17150,83 @@ function insertLampFlowchart(){
  }
  $('dialog').close();selectShapes(nodes);
 }
+// Adapted from draw.io templates/basic/classes.xml, 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+const classDiagram=[
+ {name:"Person",x:220,y:120,width:160,height:138,italic:true,rows:[
+   ["Name",26,26],
+   ["Phone Number",52,26],
+   ["Email Address",78,26],
+   ["",104,8,"line"],
+   ["Purchase Parking Pass",112,26]
+ ]},
+ {name:"Student",x:120,y:360,width:160,height:138,rows:[
+   ["Student Number",26,26],
+   ["Average Mark",52,26],
+   ["",78,8,"line"],
+   ["Is Eligible To Enroll",86,26,"underline"],
+   ["Get Seminars Taken",112,26]
+ ]},
+ {name:"Professor",x:330,y:360,width:160,height:70,rows:[
+   ["Salary",26,26],
+   ["",52,8,"line"]
+ ]},
+ {name:"Address",x:508,y:120,width:160,height:216,rows:[
+   ["Street",26,26],
+   ["City",52,26],
+   ["State",78,26],
+   ["Postal Code",104,26],
+   ["Country",130,26],
+   ["",156,8,"line"],
+   ["Validate",164,26],
+   ["Output As Label",190,26]
+ ]}
+];
+const classTemplateRelationships=[
+ ['Class Diagram: Generalization',{endArrow:'block',endSize:'10',endFill:'0'},[]],
+ ['Class Diagram: Association',{endArrow:'open',endSize:'8',endFill:'1'},[
+  {value:'0..1',x:-1,dx:8,dy:12,anchor:'start'},
+  {value:'1',x:1,dx:-8,dy:12,anchor:'end'},
+  {value:'lives at',x:0,dx:0,dy:-7,anchor:'middle'}
+ ]]
+];
+for(const [kind,style,labels] of classTemplateRelationships){
+ attachablePaletteConnectors[kind]='Line';
+ paletteRelationshipEdges.set(kind,{style,labels,routing:'Orthogonal',type:'Line',color:'#000000',weight:1});
+}
+function insertClassDiagram(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const dx=pan.x+viewportWidth()/2/zoom-394,dy=pan.y+viewportHeight()/2/zoom-309;
+ checkpoint();revealActiveLayer(current);
+ const inserted=[];
+ function add(node){
+  Object.assign(node,{layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1});
+  ensureNodeId(node,current.nodes);
+  current.nodes.push(node);inserted.push(node);
+  return node.nodeId;
+ }
+ const classIds=classDiagram.map(({name,x,y,width,height,italic,rows})=>{
+  const classX=x+dx,classY=y+dy,text={Size:12,'Font Color':'#000000',Bold:false,Italic:italic===true};
+  const containerId=add({kind:umlClass,name,x:classX,y:classY,width,height,text});
+  for(const [name,top,height,style] of rows){
+   const kind=style==='line'?'Horizontal Line':'Textbox';
+   add({kind,name,x:classX,y:classY+top,width,height,containerId,fillEnabled:false,lineEnabled:style==='line',
+    text:{Size:12,'Font Color':'#000000',Alignment:'Left',Left:4,Underline:style==='underline'}});
+  }
+  return containerId;
+ });
+ current.edges??=[];
+ for(const [from,to,association] of [[1,0,false],[2,0,false],[0,3,true]]){
+  const [paletteKind,,labels]=classTemplateRelationships[association?1:0];
+  current.edges.push({from:classIds[from],to:classIds[to],type:'Line',routing:'Orthogonal',paletteKind,
+   ...(labels.length?{labels:labels.map(({value})=>value)}:{})});
+ }
+ $('dialog').close();selectShapes(inserted);
+}
 function insertTemplateDialog(){
  if(activeLayerLocked())return;
- const choice=button('Flowchart',insertLampFlowchart);
- dialog('Template',[choice]);choice.focus();
+ const classes=button('Class Diagram',insertClassDiagram);
+ dialog('Template',[classes,button('Flowchart',insertLampFlowchart)]);classes.focus();
 }
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
