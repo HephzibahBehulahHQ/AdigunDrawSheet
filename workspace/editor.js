@@ -15659,6 +15659,19 @@ function outerFoldedContainer(node,find){
  }
  return outer;
 }
+function supportsContainerFold(node){
+ return standardFoldKinds.has(node.kind)||node.isContainer===true||node.containerExpandedSize!==undefined;
+}
+function applyContainerFold(node,collapse){
+ const axis=node.kind==='Horizontal Container'?'width':'height';
+ if(collapse){
+  node.containerExpandedSize=node[axis]??(axis==='width'?160:64);
+  node[axis]=Math.min(40,node.containerExpandedSize);
+ }else{
+  node[axis]=node.containerExpandedSize;
+  delete node.containerExpandedSize;
+ }
+}
 function containerFoldControl(node,sx,sy){
  const collapsed=node.containerExpandedSize!==undefined;
  const label=editorText(collapsed?'Expand container':'Collapse container');
@@ -15670,10 +15683,7 @@ function containerFoldControl(node,sx,sy){
  const toggle=event=>{
   event.preventDefault();event.stopPropagation();
   if(!foldingEnabled()||connectionItemLocked(node,pages[page]))return;
-  const axis=node.kind==='Horizontal Container'?'width':'height';
-  checkpoint();
-  if(collapsed){node[axis]=node.containerExpandedSize;delete node.containerExpandedSize;}
-  else{node.containerExpandedSize=node[axis]??(axis==='width'?160:64);node[axis]=Math.min(40,node.containerExpandedSize);}
+  checkpoint();applyContainerFold(node,!collapsed);
   selectShapes([node]);
   drawing.querySelector('.node[aria-pressed="true"] .container-fold-toggle')?.focus({preventScroll:true});
  };
@@ -15996,7 +16006,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   control.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')toggle(event);};
   g.append(control);
  }
- if(foldingEnabled()&&standardFoldKinds.has(n.kind)&&!connectionItemLocked(n,pages[page])&&
+ if(foldingEnabled()&&supportsContainerFold(n)&&(n.collapsible!==false||n.containerExpandedSize!==undefined)&&!connectionItemLocked(n,pages[page])&&
     (n.containerExpandedSize!==undefined||n.nodeId&&nodes.some(child=>child.containerId===n.nodeId)))
   g.append(containerFoldControl(n,sx,sy));
  if(additionalSelection.has(n))g.append(svg('rect',{class:'selection-handles',x:-5,y:-5,width:170,height:74,fill:'none',stroke:'#22c55e','stroke-dasharray':'5 3','pointer-events':'none'}));
@@ -16432,7 +16442,7 @@ function arrangeValue(node,label){
  return node[key]??fallback;
 }
 function captureGroupResize(node,current=pages[page]){
- if(node.kind!=='Shape Group'||node.resizeChildren!==true)return null;
+ if(!isShapeContainer(node)||node.resizeChildren!==true||node.containerExpandedSize!==undefined)return null;
  const contents=new Set([node]);
  for(const parent of contents){
   if(!parent.nodeId)continue;
@@ -16668,25 +16678,37 @@ function shapePropertyInspector(node){
   ID:ensureNodeId(node,current.nodes),Shape:node.kind,Size:(node.width??160)+' × '+(node.height??64),
   'Text Flow Padding':sides.map(side=>text[side]??0).join(' / '),
   Container:isShapeContainer(node),
-  'Resize Children':node.kind==='Shape Group'?node.resizeChildren===true:undefined,
   Perimeter:['Ellipse','Circle'].includes(node.kind)?'Ellipse':undefined
  };
  const canSetFixedDash=supportsFixedDash(node);
  const canSetDropTarget=isShapeContainer(node)||umlLifelineTemplates.has(node.kind);
+ const canFold=supportsContainerFold(node),collapsed=node.containerExpandedSize!==undefined;
+ const hasChildren=Boolean(node.nodeId&&current.nodes.some(child=>child.containerId===node.nodeId));
  const canSetContainer=!node.image&&!node.table&&["Rectangle","Rounded Rectangle","Square"].includes(node.kind);
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
+  if(canFold&&(label==='Expand'||label==='Contract')){
+   const expand=label==='Expand',row=make('div');row.className='property';row.dataset.property=label;
+   const control=button(shapePropertyText(label),()=>commit(expand?'Contract':'Expand',()=>applyContainerFold(node,!expand)));
+   control.disabled=locked||!foldingEnabled()||(expand?!collapsed:collapsed||!hasChildren||node.collapsible===false);
+   row.append(make('span',shapePropertyText(label)),control);
+   return row;
+  }
   const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
   const toggleKey=label==='Hide Label'&&canHideLabel?'hideLabel':
    label==='Rotate Constraint'&&canConstrain?'rotatePortConstraint':
-   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':label==='Fixed Dash'&&canSetFixedDash?'fixedDash':label==='Drop Target'&&canSetDropTarget?'dropTarget':label==='Container'&&canSetContainer?'isContainer':null;
-  const toggleValue=['connectable','allowArrows','fixedDash','dropTarget'].includes(toggleKey)?node[toggleKey]!==false:node[toggleKey]===true;
+   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':label==='Fixed Dash'&&canSetFixedDash?'fixedDash':label==='Drop Target'&&canSetDropTarget?'dropTarget':label==='Container'&&canSetContainer?'isContainer':
+   label==='Collapsible'&&canFold?'collapsible':label==='Resize Children'&&isShapeContainer(node)?'resizeChildren':null;
+  const toggleValue=['connectable','allowArrows','fixedDash','dropTarget','collapsible'].includes(toggleKey)?node[toggleKey]!==false:node[toggleKey]===true;
   const row=property(shapePropertyText(label),toggleKey?toggleValue:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
   const input=row.lastChild;
   if(toggleKey){
    input.disabled=locked;
    input.onchange=()=>{
-    if(input.checked!==toggleValue)commit(label,()=>{node[toggleKey]=input.checked;});
+    if(input.checked!==toggleValue)commit(label,()=>{
+     node[toggleKey]=input.checked;
+     if(toggleKey==='collapsible'&&!input.checked&&collapsed)applyContainerFold(node,false);
+    });
    };
    return row;
   }
@@ -16705,15 +16727,6 @@ function shapePropertyInspector(node){
     if(!input.reportValidity()||input.valueAsNumber===limit.value)return;
     const value=input.valueAsNumber;
     commit(label,()=>{node[limit.key]=value;});
-   };
-   return row;
-  }
-  if(label==='Resize Children'&&node.kind==='Shape Group'){
-   const checkbox=property(shapePropertyText(label),value).lastChild;
-   checkbox.disabled=locked;input.replaceWith(checkbox);
-   checkbox.onchange=()=>{
-    if(connectionItemLocked(node,current))return;
-    checkpoint();node.resizeChildren=checkbox.checked;
    };
    return row;
   }
@@ -18435,7 +18448,7 @@ function validateDiagram(file){
    if(typeof node?.name!=='string'||node.name.length>10000||
       node.portConstraint!==undefined&&!portConstraints.has(node.portConstraint)||
       node.rotatePortConstraint!==undefined&&typeof node.rotatePortConstraint!=='boolean'||
-      ['connectable','allowArrows','fixedDash','dropTarget','isContainer'].some(key=>node[key]!==undefined&&typeof node[key]!=='boolean')||
+      ['connectable','allowArrows','fixedDash','dropTarget','isContainer','collapsible','resizeChildren'].some(key=>node[key]!==undefined&&typeof node[key]!=='boolean')||
       node.hideLabel!==undefined&&typeof node.hideLabel!=='boolean'||
       node.textOverflow!==undefined&&!['Visible','Hidden'].includes(node.textOverflow)||
       node.textFlowShape!==undefined&&!textFlowShapes.has(node.textFlowShape)||
@@ -18460,7 +18473,7 @@ function validateDiagram(file){
       (node.mindTemplateCollapsed!==undefined&&(typeof node.mindTemplateCollapsed!=='boolean'||![mindTemplateRoot,mindTemplatePoint].includes(node.kind)))||
       (node.subnetExpandedBounds!==undefined&&(node.kind!==subnetTemplateKind||!Array.isArray(node.subnetExpandedBounds)||
        node.subnetExpandedBounds.length!==2||node.subnetExpandedBounds.some(value=>!Number.isFinite(value)||value<12)))||
-      (node.containerExpandedSize!==undefined&&(!standardFoldKinds.has(node.kind)||!Number.isFinite(node.containerExpandedSize)||node.containerExpandedSize<12))||
+      (node.containerExpandedSize!==undefined&&((!standardFoldKinds.has(node.kind)&&node.isContainer!==true)||!Number.isFinite(node.containerExpandedSize)||node.containerExpandedSize<12))||
       (node.umlExpandedHeight!==undefined&&(!umlClassTemplates.has(node.kind)||!Number.isFinite(node.umlExpandedHeight)||node.umlExpandedHeight<26))||
       (node.chamfer!==undefined&&(!Number.isFinite(node.chamfer)||node.chamfer<0||node.chamfer>160))||
       ['width','height'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<(key==='width'&&(umlInterfaceSymbols.get(node.kind)?.width===10||umlActivationKinds.has(node.kind))?10:key==='height'&&(node.kind==='Horizontal Line'||node.kind==='UML: Divider'||node.kind===umlForkJoin)?8:key==='width'&&mockupMisc.get(node.kind)?.type==='Pin'||key==='height'&&node.kind==='Mockup Misc: Status Indicator'?10:Math.min(12,networkVectorStencils.get(node.kind)?.[key]??gcpZoneCells.get(node.kind)?.[key]??uml25Entries.get(node.kind)?.[key]??12))))||
@@ -18596,6 +18609,8 @@ function makePageSource(state){
    ...['opacity','fillOpacity','strokeOpacity'].filter(key=>Number.isFinite(node[key])).map(key=>key+'='+node[key]),
    portConstraints.has(node.portConstraint)?'portConstraint='+portConstraints.get(node.portConstraint).native:'',
    typeof node.rotatePortConstraint==='boolean'?'portConstraintRotation='+(node.rotatePortConstraint?1:0):'',
+   typeof node.collapsible==='boolean'?'collapsible='+Number(node.collapsible):'',
+   typeof node.resizeChildren==='boolean'?'recursiveResize='+Number(node.resizeChildren):'',
    node.isContainer===false?'container=0':isShapeContainer(node)?'container=1':'',
    ...['connectable','allowArrows','dropTarget'].filter(key=>typeof node[key]==='boolean').map(key=>key+'='+Number(node[key])),
    supportsFixedDash(node)?'dashed=1;dashPattern='+drawioDashPatterns[node.pattern]+';fixDash='+Number(node.fixedDash!==false):node.pattern==='Solid'?'dashed=0':'',
@@ -18612,8 +18627,13 @@ function makePageSource(state){
    typeof node.flipX==='boolean'?'flipH='+(node.flipX?1:0):'',typeof node.flipY==='boolean'?'flipV='+(node.flipY?1:0):'',
    rich?'html=1':'',drawioWritingDirections.has(node.text?.['Writing Direction'])?'textDirection='+drawioWritingDirections.get(node.text['Writing Direction']):''].filter(Boolean).join(';');
   const host=node.tags?.length&&!node.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:ids.get(node),label:caption,tags:node.tags.join(' ')}):root;
-  const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?caption:undefined,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
-  append(cell,'mxGeometry',{as:'geometry',x:x-(container?.x??0),y:y-(container?.y??0),width:width??160,height:height??64});
+  const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?caption:undefined,vertex:'1',collapsed:node.containerExpandedSize!==undefined?'1':undefined,style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
+  const geometry=append(cell,'mxGeometry',{as:'geometry',x:x-(container?.x??0),y:y-(container?.y??0),width:width??160,height:height??64});
+  if(node.containerExpandedSize!==undefined){
+   const horizontal=node.kind==='Horizontal Container';
+   append(geometry,'mxRectangle',{as:'alternateBounds',x:x-(container?.x??0),y:y-(container?.y??0),
+    width:horizontal?node.containerExpandedSize:width??160,height:horizontal?height??64:node.containerExpandedSize});
+  }
  }
  for(const [index,edge] of edges.entries()){
   const {from,to,freeTarget,...data}=edge;
@@ -18728,6 +18748,16 @@ function readPageSource(source,name){
   }
   const containerStyle=style.get('container');
   if(containerStyle==='0'||containerStyle==='1')node.isContainer=containerStyle==='1';
+  for(const [key,property] of [['collapsible','collapsible'],['recursiveResize','resizeChildren']]){
+   const value=style.get(key);
+   if(value==='0'||value==='1')node[property]=value==='1';
+  }
+  if(cell.getAttribute('collapsed')==='1'&&supportsContainerFold(node)){
+   const alternate=geometry.querySelector(':scope > mxRectangle[as="alternateBounds"]');
+   const axis=node.kind==='Horizontal Container'?'width':'height';
+   const raw=alternate?.getAttribute(axis),expanded=Number(raw);
+   if(raw?.trim()&&Number.isFinite(expanded)&&expanded>=12)node.containerExpandedSize=expanded;
+  }
   for(const key of ['connectable','allowArrows','dropTarget']){
    const value=style.get(key);
    if(value==='0'||value==='1')node[key]=value==='1';
