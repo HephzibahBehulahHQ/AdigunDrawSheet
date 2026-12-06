@@ -12204,7 +12204,7 @@ const nextConnection={type:'Directional Arrow',routing:'Orthogonal'};
 function selectionPayload(){
  const nodes=[...new Set(selectedShapes().flatMap(movingShapes))],ids=new Set(nodes.map(node=>node.nodeId).filter(Boolean));
  const edges=(pages[page].edges||[]).filter(edge=>(ids.has(edge.from)||edge.sequenceFree?.[0])&&
-  (ids.has(edge.to)||edge.sequenceFree?.[1])&&(ids.has(edge.from)||ids.has(edge.to)));
+  (ids.has(edge.to)||edge.sequenceFree?.[1]||edge.freeTarget)&&(ids.has(edge.from)||ids.has(edge.to)));
  return {nodes,edges};
 }
 function selectedVisibleConnections(){
@@ -12248,7 +12248,7 @@ function duplicateShape(){
  const payload=editableClipboardSelection();
  if(payload.nodes.length||payload.attached?.length)placeShapeCopies(payload);
 }
-function placeShapeCopies(payload){
+function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
  const current=pages[page],ids=new Set(current.nodes.map(node=>node.nodeId)),newIds=new Map();
  const attached=payload.attached??[];
  if(attached.length&&(payload.sourcePage!==current||attached.some(edge=>
@@ -12274,7 +12274,7 @@ function placeShapeCopies(payload){
    while(ids.has('shape-'+next))next++;
    copied.nodeId='shape-'+next;ids.add(copied.nodeId);newIds.set(node.nodeId,copied.nodeId);
   }
-  copied.x+=24;copied.y+=24;
+  copied.x+=dx;copied.y+=dy;
   if(!layerIds.has(copied.layerId||'background')||!layerVisible(copied)){copied.layerId=current.activeLayer||'background';revealActiveLayer(current);}
   return copied;
  });
@@ -12287,12 +12287,15 @@ function placeShapeCopies(payload){
  if(payload.edges.length){
   current.edges??=[];
   current.edges.push(...payload.edges.map(edge=>({...edge,from:edge.from===null?null:newIds.get(edge.from),to:edge.to===null?null:newIds.get(edge.to),
-   ...(edge.sequenceFree?{sequenceFree:edge.sequenceFree.map(point=>point&&point.map(value=>value+24))}:{}),
-   ...(edge.sequenceY===undefined?{}:{sequenceY:edge.sequenceY+24}),
-   ...(edge.sequencePoints?{sequencePoints:edge.sequencePoints.map(([x,y])=>[x+24,y+24])}:{})})));
+   ...(edge.sequenceFree?{sequenceFree:edge.sequenceFree.map(point=>point&&[point[0]+dx,point[1]+dy])}:{}),
+   ...(edge.freeTarget?{freeTarget:[edge.freeTarget[0]+dx,edge.freeTarget[1]+dy]}:{}),
+   ...(edge.waypoints?{waypoints:edge.waypoints.map(([x,y])=>[x+dx,y+dy])}:{}),
+   ...(edge.sequenceY===undefined?{}:{sequenceY:edge.sequenceY+dy}),
+   ...(edge.sequencePoints?{sequencePoints:edge.sequencePoints.map(([x,y])=>[x+dx,y+dy])}:{})})));
  }
  const copiedConnections=structuredClone(attached);
  if(copiedConnections.length)(current.edges??=[]).push(...copiedConnections);
+ afterPlace?.(copies);
  selectShapes(copies,copiedConnections);
 }
 const hiddenLibraries=new Set();
@@ -15457,12 +15460,12 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   const [freeSource,freeTarget]=edge.sequenceFree??[];
   const selectedForExport=exportSelection?.directEdges?.has(edge);
   if(source?(!shapeVisible(source)||includedNodes&&!selectedForExport&&!includedNodes.has(source)):!freeSource)continue;
-  if(target?(!shapeVisible(target)||includedNodes&&!selectedForExport&&!includedNodes.has(target)):!freeTarget)continue;
+  if(target?(!shapeVisible(target)||includedNodes&&!selectedForExport&&!includedNodes.has(target)):!freeTarget&&!edge.freeTarget)continue;
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
   const d=freeSource||freeTarget?umlSequencePath(freeSource?umlSequenceFree(freeSource):umlSequenceTerminal(source,nodes),
    freeTarget?umlSequenceFree(freeTarget):umlSequenceTerminal(target,nodes),edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides):
    (routing==='Orthogonal'&&source?.nodeId===edge.from&&target?.nodeId===edge.to&&edge.waypoints?.length?connectorWaypointPath(source,target,edge.waypoints):null)??
-   connectorPath(source,target,routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
+   connectorPath(source,target??{kind:'Waypoint',x:edge.freeTarget[0],y:edge.freeTarget[1],width:0,height:0},routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
   if(source?.mindTemplateCollapsed&&mindTemplateStyles.has(edge.paletteKind))continue;
   const attributes={class:'diagram-connector',d,fill:'none',stroke:'#8da4b9','stroke-width':2};
   if(mindTemplateStyles.has(edge.paletteKind)&&source&&target)attributes.d=mindTemplatePath(source,target);
@@ -15528,12 +15531,12 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   if(edge.relation===templateErRelation&&source?.kind===templateErRow&&target?.kind===templateErRow)
    path.setAttribute('d',templateErPath(source,target));
   if(relation)decorateRelationEdge(drawing,path,relation);
-  if(edge.from&&edge.to||edge.sequenceFree){
+  if(edge.from&&edge.to||edge.sequenceFree||edge.freeTarget){
    path.setAttribute('role','button');
    path.setAttribute('tabindex','0');
    path.setAttribute('aria-label','Edit connector endpoints');
    path.style.cursor='pointer';
-   const edit=event=>{event.preventDefault();event.stopPropagation();editConnectorEndpoints(edge);};
+   const edit=event=>{event.preventDefault();event.stopPropagation();if(edge.freeTarget)editDanglingConnection(edge);else editConnectorEndpoints(edge);};
    path.onclick=edit;
    path.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')edit(event);};
   }
@@ -15569,7 +15572,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
  const cx=(n.width??160)/2,cy=(n.height??64)/2;
  const transform=`translate(${n.x+cx} ${n.y+cy}) rotate(${n.angle??0}) scale(${sx} ${sy}) translate(-80 -32)`;
- const g=svg('g',{class:'node',transform,tabindex:0,role:'button','aria-label':n.name||n.kind,'aria-pressed':String(selected===i||additionalSelection.has(n))});
+ const g=svg('g',{class:'node','data-node-index':i,transform,tabindex:0,role:'button','aria-label':n.name||n.kind,'aria-pressed':String(selected===i||additionalSelection.has(n))});
  let fill=n.fill;
  if(n.gradient&&n.fillEnabled!==false){
   const directions={South:[0,0,0,1],North:[0,1,0,0],East:[0,0,1,0],West:[1,0,0,0]};
@@ -15690,7 +15693,29 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
 
  const selectedBar=nodes[selected];
  const insideSelectedBar=selectedBar?.kind===mockupButtonBarFrame&&selectedBar.nodeId===n.containerId;
- if(toggles.has('Connection Arrows')&&!insideSelectedBar){const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});for(const d of ['M75 -14l5 -8 5 8Z','M75 79l5 8 5 -8Z','M-14 27l-8 5 8 5Z','M174 27l8 5-8 5Z'])arrows.append(svg('path',{d}));g.append(arrows);}
+ if(toggles.has('Connection Arrows')&&!insideSelectedBar&&!connectionSource&&!freehand&&canStartConnection(n)){
+  const arrows=svg('g',{class:'hover-arrows',fill:'#22c55e'});
+  for(const [d,name] of [['M75 -14l5 -8 5 8Z','Connect above'],['M75 79l5 8 5 -8Z','Connect below'],['M-14 27l-8 5 8 5Z','Connect left'],['M174 27l8 5-8 5Z','Connect right']]){
+   const arrow=svg('path',{d,role:'button','aria-label':editorText(name)});
+   if(selected===i)arrow.setAttribute('tabindex','0');
+   arrow.onpointerdown=event=>{
+    if(event.button!==0||event.altKey||drag||spacePan)return;
+    const origin=canvasPoint(event);if(!origin)return;
+    event.stopPropagation();
+    drag={mode:'connectionArrow',id:event.pointerId,shape:n,documentPage:pages[page],origin,startX:event.clientX,startY:event.clientY};
+   };
+   const activate=event=>{
+    event.preventDefault();event.stopPropagation();
+    if(drag?.mode==='connectionArrow'&&(drag.moved||drag.cancelled))return;
+    connectionSource=n;selectShapes([n]);
+    drawing.querySelector('.node[data-node-index="'+i+'"]')?.focus({preventScroll:true});
+   };
+   arrow.onclick=activate;
+   arrow.onkeydown=event=>{if(event.key==='Enter'||event.key===' ')activate(event);};
+   arrows.append(arrow);
+  }
+  g.append(arrows);
+ }
  g.onpointerdown=e=>{
   if(e.button!==0||e.altKey||e.ctrlKey||e.metaKey||n.locked||connectionSource||freehand||spacePan)return;
   const origin=canvasPoint(e);
@@ -16373,6 +16398,76 @@ canvas.ondrop=e=>{
  const point=canvasPoint(e);
  if(point)insertLibraryShape(name,point);
 };
+const copyOnConnectKey='adigundrawsheet.copy-on-connect';
+let copyOnConnectOverride;
+try{
+ const saved=localStorage.getItem(copyOnConnectKey);
+ if(saved==='true'||saved==='false')copyOnConnectOverride=saved==='true';
+}catch{}
+function copyOnConnectEnabled(){return copyOnConnectOverride??workspaceTheme==='Sketch';}
+function toggleCopyOnConnect(){
+ copyOnConnectOverride=!copyOnConnectEnabled();
+ try{localStorage.setItem(copyOnConnectKey,String(copyOnConnectOverride));}catch{}
+}
+function canStartConnection(node,current=pages[page]){
+ return Boolean(node&&node.connectable!==false&&node.kind!=='Waypoint'&&shapeVisible(node,current)&&!connectionItemLocked(node,current));
+}
+function finishConnectionArrow({shape,documentPage},event){
+ if(pages[page]!==documentPage||!documentPage.nodes.includes(shape)||!canStartConnection(shape,documentPage))return;
+ const hits=document.elementsFromPoint(event.clientX,event.clientY);
+ const element=hits.map(hit=>hit.closest('.node[data-node-index]')).find(Boolean);
+ const point=canvasPoint(event);
+ if(element){
+  const target=documentPage.nodes[Number(element.dataset.nodeIndex)];
+  if(canStartConnection(target,documentPage)){connectionSource=shape;connectTo(target,point);}
+  return;
+ }
+ if(!point||!hits.includes(canvas)||activeLayerLocked())return;
+ const {nodes}=documentPage;
+ if(copyOnConnectEnabled()&&!event.ctrlKey&&!event.metaKey){
+  const copies=movingShapes(shape).filter(node=>!connectionItemLocked(node,documentPage));
+  const ids=new Set(copies.map(node=>node.nodeId).filter(Boolean));
+  const edges=(documentPage.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to));
+  const dx=point.x-shape.x-(shape.width??160)/2,dy=point.y-shape.y-(shape.height??64)/2;
+  placeShapeCopies({nodes:copies,edges},{x:dx,y:dy},placed=>{
+   const copy=placed[copies.indexOf(shape)];
+   (documentPage.edges??=[]).push({from:ensureNodeId(shape,nodes),to:ensureNodeId(copy,nodes),...nextConnection});
+  });
+  return;
+ }
+ checkpoint();
+ (documentPage.edges??=[]).push({from:ensureNodeId(shape,nodes),to:null,freeTarget:[point.x,point.y],...nextConnection});
+ selectShapes([shape]);
+}
+function editDanglingConnection(edge){
+ const current=pages[page],source=current.nodes.find(node=>node.nodeId===edge.from);
+ if(!canStartConnection(source,current))return;
+ const nodes=current.nodes.filter(node=>node!==source&&canStartConnection(node,current));
+ const target=property(editorText('Target'),[editorText('Unattached'),...nodes.map(node=>node.name||node.kind)]);
+ const menu=target.lastChild;
+ [...menu.options].forEach((option,index)=>option.value=String(index-1));
+ const x=property('X',edge.freeTarget[0]),y=property('Y',edge.freeTarget[1]);
+ for(const input of [x.lastChild,y.lastChild])Object.assign(input,{step:'any',required:true});
+ const update=()=>{x.hidden=y.hidden=menu.value!=='-1';};
+ menu.onchange=update;
+ const apply=button(editorText('Apply'),()=>{
+  if(pages[page]!==current||!current.edges.includes(edge))return;
+  const chosen=nodes[Number(menu.value)];
+  if(!chosen&&![x.lastChild,y.lastChild].every(input=>input.reportValidity()))return;
+  if(chosen||edge.freeTarget[0]!==x.lastChild.valueAsNumber||edge.freeTarget[1]!==y.lastChild.valueAsNumber){
+   checkpoint();
+   if(chosen){edge.to=ensureNodeId(chosen,current.nodes);delete edge.freeTarget;}
+   else edge.freeTarget=[x.lastChild.valueAsNumber,y.lastChild.valueAsNumber];
+  }
+  $('dialog').close();render();
+ });
+ const remove=button(editorText('Delete connector'),()=>{
+  if(pages[page]!==current||!current.edges.includes(edge))return;
+  checkpoint();current.edges=current.edges.filter(item=>item!==edge);$('dialog').close();render();
+ });
+ dialog(editorText('Connector endpoints'),[target,x,y,apply,remove]);
+}
+
 function beginConnection(){
  freehand=null;const source=pages[page].nodes[selected];
  if(!source)return;
@@ -16641,6 +16736,15 @@ canvas.onpointerdown=e=>{
 };
 canvas.onpointermove=e=>{
  if(!drag||e.pointerId!==drag.id)return;
+ if(drag.mode==='connectionArrow'){
+  if(drag.cancelled||!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
+  const point=canvasPoint(e);if(!point)return;
+  if(!drag.moved){canvas.setPointerCapture(e.pointerId);drag.moved=true;}
+  drawing.querySelector('.connection-preview')?.remove();
+  drawing.append(svg('line',{class:'connection-preview',x1:drag.origin.x,y1:drag.origin.y,x2:point.x,y2:point.y,
+   stroke:'var(--green)','stroke-width':2,'stroke-dasharray':'5 3','pointer-events':'none'}));
+  return;
+ }
  if(drag.mode==='sequenceHandle'){
   const point=canvasPoint(e);if(!point)return;
   const dx=point.x-drag.origin.x,dy=point.y-drag.origin.y;
@@ -16718,6 +16822,13 @@ canvas.onpointermove=e=>{
 };
 canvas.onpointerup=e=>{
  if(!drag||drag.id!==e.pointerId)return;
+ if(drag.mode==='connectionArrow'){
+  const finished=drag;
+  drawing.querySelector('.connection-preview')?.remove();
+  if(finished.moved&&!finished.cancelled)finishConnectionArrow(finished,e);
+  setTimeout(()=>{if(drag===finished)drag=null;},0);
+  return;
+ }
  if(drag.mode==='marquee'&&drag.moved){
   const {origin,target,extend}=drag;
   const minX=Math.min(origin.x,target.x),maxX=Math.max(origin.x,target.x),minY=Math.min(origin.y,target.y),maxY=Math.max(origin.y,target.y);
@@ -16753,6 +16864,7 @@ function discardFreehandStroke({documentPage,layer,wasHidden,stroke}){
 }
 canvas.onpointercancel=e=>{
  if(!drag||drag.id!==e.pointerId)return;
+ if(drag.mode==='connectionArrow'){drag=null;drawing.querySelector('.connection-preview')?.remove();return;}
  if(drag.mode==='sequenceHandle'){
   const {edge,from,to,sequenceFree,sequencePins,sequenceSides,sequenceY,sequencePoints}=drag;drag=null;
   Object.assign(edge,{from,to});
@@ -17242,13 +17354,14 @@ function validateDiagram(file){
      page.edges.some(edge=>edge?.sequenceSides!==undefined&&(!Array.isArray(edge.sequenceSides)||edge.sequenceSides.length!==2||edge.sequenceSides.some((side,index)=>side!==null&&((side!==-1&&side!==1)||edge.sequencePins?.[index]==null))))||
      page.edges.some(edge=>edge?.waypoints!==undefined&&(!Array.isArray(edge.waypoints)||edge.waypoints.length>32||edge.waypoints.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
      page.edges.some(edge=>edge?.workzoneBends!==undefined&&(!Array.isArray(edge.workzoneBends)||edge.workzoneBends.length>32||edge.workzoneBends.some(point=>!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite))))||
+     page.edges.some(edge=>edge?.freeTarget!==undefined&&(edge.to!==null||!ids.has(edge.from)||edge.sequenceFree||edge.paletteKind||edge.relation||!Array.isArray(edge.freeTarget)||edge.freeTarget.length!==2||!edge.freeTarget.every(Number.isFinite)))||
      page.edges.some(edge=>edge?.sequenceFree!==undefined&&(!canDetachSequence(edge)||!Array.isArray(edge.sequenceFree)||edge.sequenceFree.length!==2||!edge.sequenceFree.some(Boolean)||
       edge.sequenceFree.some((point,index)=>{
        const id=index?edge.to:edge.from;
        return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
         id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
       })))||
-     page.edges.some(edge=>!edge||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>!edge||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
@@ -19380,6 +19493,7 @@ function closePopup(restoreFocus=false){
 }
 for(const name of Object.keys(workspaceThemes))actions['Theme / '+name]=()=>setWorkspaceTheme(name);
 actions['Mathematical Typesetting']=toggleMathTypesetting;
+actions['Copy on Connect']=toggleCopyOnConnect;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
@@ -19387,6 +19501,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(parent==='Language')b.setAttribute('aria-pressed',String(item===$('locale').selectedOptions[0]?.textContent));
  if(parent==='Theme')b.setAttribute('aria-pressed',String(item===workspaceTheme));
  if(parent==='Appearance')b.setAttribute('aria-pressed',String(item===$('appearance').value));
+ if(item==='Copy on Connect')b.setAttribute('aria-pressed',String(copyOnConnectEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
@@ -19412,6 +19527,7 @@ function menuKeys(event){
  const key=event.key,active=document.activeElement;
  if(key==='Escape'&&freehand&&!$('dialog').open){freehand=null;render();}
  if(key==='Escape'&&connectionSource){connectionSource=null;render();}
+ if(key==='Escape'&&drag?.mode==='connectionArrow'){drag.cancelled=true;drawing.querySelector('.connection-preview')?.remove();}
  const top=active?.parentElement;
  if(top?.parentElement===$('menus')&&active===top.firstElementChild){
   if(key==='ArrowLeft'||key==='ArrowRight'){event.preventDefault();moveTopMenu(top,key==='ArrowLeft'?-1:1,Boolean(popup));return;}
