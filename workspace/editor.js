@@ -11971,7 +11971,7 @@ let pages=[{name:'Page-1',nodes:[],seed:false}], page=0, selected=null, tab='Dia
 const past=[], future=[];
 const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value,defaultStyle:structuredClone(defaultStyle)});
 function checkpoint(state=snapshot()){past.push(state);future.length=0;$('save').hidden=false;}
-function restore(state){additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
+function restore(state){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();resetView();}
 function applyHistoryStep(from,to){if(from.length){to.push(snapshot());restore(from.pop());$('save').hidden=false;}}
 const additionalSelection=new Set();
 const horizontalFreeConnectors=new Set(['Link Connector','Connector with Label','Connector with Labels','Connector with Symbol']);
@@ -11988,6 +11988,7 @@ function selectedShapes(){
  return nodes.filter((node,index)=>(index===selected||additionalSelection.has(node))&&shapeVisible(node));
 }
 function selectShapes(shapes,connections=[]){
+ if(editingGroup&&(!shapes.length||!shapes.every(node=>node.groupId===activeEditingGroup())))editingGroup=null;
  selectedConnections.clear();
  for(const edge of connections)selectedConnections.add(edge);
  const nodes=pages[page].nodes;
@@ -11995,8 +11996,26 @@ function selectShapes(shapes,connections=[]){
  for(const shape of shapes.slice(0,-1))additionalSelection.add(shape);
  tab=shapes.length?'Style':'Diagram';render();
 }
+let editingGroup=null;
+function activeEditingGroup(){return editingGroup?.page===pages[page]?editingGroup.id:null;}
+function canEnterGroup(){
+ const current=pages[page],node=current.nodes[selected];
+ return Boolean(node?.groupId&&node.groupId!==activeEditingGroup()&&shapeVisible(node)&&!connectionItemLocked(node,current));
+}
+function enterGroup(){
+ if(!canEnterGroup())return;
+ const current=pages[page],node=current.nodes[selected];
+ editingGroup={page:current,id:node.groupId};
+ selectShapes([node]);
+}
+function exitGroup(){
+ const id=activeEditingGroup();
+ if(!id)return;
+ editingGroup=null;
+ selectShapes(pages[page].nodes.filter(node=>node.groupId===id&&shapeVisible(node)));
+}
 function groupMembers(node){
- return node.groupId?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
+ return node.groupId&&node.groupId!==activeEditingGroup()?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
 }
 const containerKinds=new Set(['DFD: Entity',...Array.from(rackGeneral).filter(([,entry])=>entry.sourceStyle.container==='1').map(([kind])=>kind),'Shape Group','UML 2.5: Diagram','Container','Vertical Container','Horizontal Container','Advanced Container','Process Bar',...Array.from(mockupContainers).filter(([,t])=>['group','BrowserWindow','Window','horizontal','vertical'].includes(t.type)).map(([key])=>key)]);
 for(const [kind,template] of uml25Entries)if(template.container)containerKinds.add(kind);
@@ -15907,7 +15926,9 @@ function renderInspector(){const active=pages[page].nodes[selected], tabs=active
  }
  if(active&&tab==='Arrange'){
   panel.append(button('Edit Geometry',editShapeGeometry));
-  for(const name of ['To Front','To Back','Bring Forward','Send Backward'])panel.append(button(name,actions[name]));
+  for(const name of stackingCommands){
+   const control=button(name,actions[name]);control.disabled=!stackingTarget(name);panel.append(control);
+  }
   const autosize=button('Autosize',actions.Autosize);
   autosize.disabled=!selectedShapes().some(canAutosizeLabel);
   panel.append(autosize);
@@ -17221,12 +17242,43 @@ function layoutDialog(){
 }
 for(const kind of layoutChoices)actions['Layout / '+kind]=()=>applyLayout(kind);
 function editSelection(change){const node=pages[page].nodes[selected];if(!node||node.locked)return;checkpoint();change(node);render();}
-function reorderSelection(target){
- const nodes=pages[page].nodes;
- if(!nodes[selected]||nodes[selected].locked)return;
- const to=Math.max(0,Math.min(nodes.length-1,target));
- if(selected===to)return;
- checkpoint();nodes.splice(to,0,nodes.splice(selected,1)[0]);selected=to;render();
+function stackingTarget(command){
+ const current=pages[page],nodes=current.nodes,node=nodes[selected];
+ if(!node||connectionItemLocked(node,current)||!shapeVisible(node))return null;
+ const insideGroup=Boolean(node.groupId&&node.groupId===activeEditingGroup()),peers=[];
+ for(const [index,other] of nodes.entries()){
+  if((other.layerId??'background')===(node.layerId??'background')&&
+   other.containerId===node.containerId&&(!insideGroup||other.groupId===node.groupId))peers.push(index);
+ }
+ const entries=peers.map(index=>nodes[index]),unitFor=other=>insideGroup?other:other.groupId??other;
+ const units=new Map();
+ for(const entry of entries){
+  const key=unitFor(entry);
+  if(!units.has(key))units.set(key,[]);
+  units.get(key).push(entry);
+ }
+ const orderedUnits=[...new Set(entries.map(unitFor).reverse())].reverse().map(key=>units.get(key));
+ const moving=units.get(unitFor(node)),from=orderedUnits.indexOf(moving);
+ if(!moving||moving.some(member=>connectionItemLocked(member,current)))return null;
+ const movingSet=new Set(moving),remaining=entries.filter(entry=>!movingSet.has(entry));
+ let position;
+ if(command==='To Front')position=remaining.length;
+ else if(command==='To Back')position=0;
+ else{
+  const forward=command==='Bring Forward',anchor=orderedUnits[from+(forward?1:-1)];
+  if(!anchor)return null;
+  position=forward?remaining.indexOf(anchor.at(-1))+1:remaining.indexOf(anchor[0]);
+ }
+ remaining.splice(position,0,...moving);
+ return remaining.some((entry,index)=>entry!==entries[index])?{peers,ordered:remaining,node}:null;
+}
+function reorderSelection(command){
+ const target=stackingTarget(command);
+ if(!target)return;
+ const {peers,ordered,node}=target,nodes=pages[page].nodes;
+ checkpoint();
+ peers.forEach((index,position)=>{nodes[index]=ordered[position];});
+ selected=nodes.indexOf(node);render();
 }
 function lockSelection(){
  const node=pages[page].nodes[selected];if(!node)return;
@@ -17234,8 +17286,9 @@ function lockSelection(){
 }
 Object.assign(actions,{
  'Lock/Unlock':lockSelection,
- 'To Front':()=>reorderSelection(pages[page].nodes.length-1),'To Back':()=>reorderSelection(0),
- 'Bring Forward':()=>reorderSelection(selected+1),'Send Backward':()=>reorderSelection(selected-1),
+ 'To Front':()=>reorderSelection('To Front'),'To Back':()=>reorderSelection('To Back'),
+ 'Bring Forward':()=>reorderSelection('Bring Forward'),'Send Backward':()=>reorderSelection('Send Backward'),
+ 'Navigation / Enter Group':enterGroup,'Navigation / Exit Group':exitGroup,
  'Flip Horizontal':()=>editSelection(n=>n.flipX=!n.flipX),'Flip Vertical':()=>editSelection(n=>n.flipY=!n.flipY),
  'Rotate 90°':()=>editSelection(n=>n.angle=((n.angle??0)+90)%360),
  Autosize:autosizeSelection
@@ -17373,7 +17426,10 @@ function closePopup(restoreFocus=false){
  popup.remove();popup=null;
  if(restoreFocus)trigger.focus();
 }
-function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run;if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
+const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
+function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
+ parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
+ if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
 for(const [index,[name,list]] of Object.entries(catalog.menus).entries()){const host=make('div');const trigger=button(name,()=>openPopup(host,list));trigger.id='editor-menu-'+index;trigger.setAttribute('aria-expanded','false');host.append(trigger);$('menus').append(host);}
 document.addEventListener('click',e=>{if(!e.target.closest('#menus,.popup'))closePopup();});
