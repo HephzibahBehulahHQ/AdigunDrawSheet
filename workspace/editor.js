@@ -18914,7 +18914,32 @@ function importPages(state){
  }
  checkpoint();const first=pages.length;pages.push(...state.pages);switchPage(first);
 }
-function readDeviceDiagram(source,fileName){
+async function inflateDrawioPage(payload,budget){
+ if(typeof DecompressionStream==='undefined')throw new Error(editorText('This browser cannot decompress draw.io files.'));
+ const decoder=new TextDecoder('utf-8',{fatal:true});
+ let reader;
+ try{
+  const compressed=Uint8Array.from(atob(payload),character=>character.charCodeAt(0));
+  reader=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+ }catch{throw new Error(editorText('Invalid compressed draw.io data or unsupported browser compression.'));}
+ let encoded='';
+ try{
+  while(true){
+   const {done,value}=await reader.read();
+   if(done)break;
+   budget.remaining-=value.byteLength;
+   if(budget.remaining<0)throw new Error(editorText('Decompressed XML exceeds 2 MB.'));
+   encoded+=decoder.decode(value,{stream:true});
+  }
+  return decodeURIComponent(encoded+decoder.decode());
+ }catch(error){
+  if(budget.remaining<0)throw error;
+  throw new Error(editorText('Invalid compressed draw.io data.'));
+ }finally{
+  await reader.cancel().catch(()=>{});reader.releaseLock();
+ }
+}
+async function readDeviceDiagram(source,fileName){
   if(!source.trimStart().startsWith('<')){
    let data;
    try{data=JSON.parse(source);}catch{throw Error('Choose a native JSON or draw.io XML file.');}
@@ -18923,19 +18948,25 @@ function readDeviceDiagram(source,fileName){
   if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error('XML document types and entities are not supported.');
   const documentXml=new DOMParser().parseFromString(source,'application/xml'),root=documentXml.documentElement;
   if(documentXml.querySelector('parsererror'))throw Error('This draw.io XML file could not be read.');
-  let pageModels;
-  if(root.tagName==='mxGraphModel')pageModels=[['Page-1',root]];
+  const serializer=new XMLSerializer(),budget={remaining:maxDiagramBytes};
+  const imported=[];
+  if(root.tagName==='mxGraphModel')imported.push(readPageSource(source,'Page-1'));
   else if(root.tagName==='mxfile'){
    const diagrams=[...root.children];
    if(!diagrams.length||diagrams.length>100||diagrams.some(item=>item.tagName!=='diagram'))throw Error('This draw.io file must contain 1 to 100 diagram pages.');
-   pageModels=diagrams.map((item,index)=>{
-    const model=item.firstElementChild;
-    if(item.children.length!==1||model.tagName!=='mxGraphModel')throw Error('Choose an uncompressed draw.io XML file.');
-    return [item.getAttribute('name')||'Page-'+(index+1),model];
-   });
+   for(const [index,item] of diagrams.entries()){
+    const model=item.firstElementChild,name=item.getAttribute('name')||'Page-'+(index+1);
+    let source;
+    if(item.children.length===1&&model.tagName==='mxGraphModel'){
+     source=serializer.serializeToString(model);
+     budget.remaining-=new TextEncoder().encode(source).byteLength;
+     if(budget.remaining<0)throw Error('Diagram XML exceeds 2 MB.');
+    }else if(!item.children.length&&item.textContent.trim()){
+     source=await inflateDrawioPage(item.textContent.trim(),budget);
+    }else throw Error('This draw.io page has no supported diagram data.');
+    imported.push(readPageSource(source,name));
+   }
   }else throw Error('Choose a native JSON or draw.io XML file.');
-  const serializer=new XMLSerializer();
-  const imported=pageModels.map(([name,model])=>readPageSource(serializer.serializeToString(model),name));
   const title=root.getAttribute('name')||fileName.replace(/\.(?:drawio|xml)$/i,'')||'Imported diagram';
   return validateDiagram({format:diagramFormat,version:1,diagram:{title,page:0,pages:imported}});
 }
@@ -18949,7 +18980,8 @@ function openFromDevice(append=false){
    if(file.size>maxDiagramBytes)throw new Error('Choose a diagram under 2 MB.');
    const source=await file.text();
    if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
-   const state=readDeviceDiagram(source,file.name);
+   const state=await readDeviceDiagram(source,file.name);
+   if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
    if(append){importPages(state);$('dialog').close();}
    else withSavedChanges('Open from Device',()=>replaceDocument(state,null,true));
   }catch(error){message.textContent=error.message;}finally{open.disabled=false;}
@@ -19019,7 +19051,7 @@ function consumeSharedDiagram(){
  if(!location.hash.startsWith(sharePrefix))return;
  const fragment=location.hash;
  historyForLocation();
- try{const state=decodeShare(fragment);if(!$('save').hidden&&!window.confirm('Open this diagram and discard unsaved changes?'))return;replaceDocument(state,null,true);}
+ try{const state=decodeShare(fragment);withSavedChanges('Open from URL',()=>replaceDocument(state,null,true));}
  catch(error){dialog(editorText('Open from URL'),[make('p',error.message)]);}
 }
 function historyForLocation(){
