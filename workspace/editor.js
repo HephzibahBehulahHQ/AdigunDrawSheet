@@ -17898,25 +17898,98 @@ function parseDiagramText(value){
  }
  return {labels,links};
 }
-function insertDiagramText(value){
- const {labels,links}=parseDiagramText(value),current=pages[page];
+function insertDiagramText(value){insertParsedDiagram(parseDiagramText(value));}
+function insertParsedDiagram({labels,links,kinds,direction}){
+ const current=pages[page];
+ if(direction&&activeLayerLocked())throw new Error('Unlock the active layer before inserting a diagram.');
  if(current.nodes.length+labels.length>5000)throw new Error('This page would have too many shapes.');
- const bounds=diagramBounds(),x=current.nodes.length?bounds.x+bounds.width+80:100;
+ const bounds=direction?null:diagramBounds();
+ const x=direction?pan.x+32/zoom:current.nodes.length?bounds.x+bounds.width+80:100;
+ const y=direction?pan.y+32/zoom:100;
  const used=new Set(current.nodes.map(node=>node.nodeId)),layerId=current.activeLayer||'background';
  let index=1;
- const nodes=labels.map(name=>{
+ const nodes=labels.map((name,i)=>{
   while(used.has('shape-'+index))index++;
   const nodeId='shape-'+index;used.add(nodeId);
-  return {kind:'Rounded Rectangle',fill:'#163a32',...structuredClone(defaultStyle),nodeId,layerId,name,x:0,y:0};
+  const kind=kinds?.[i]??'Rounded Rectangle';
+  return {kind,fill:'#163a32',...structuredClone(defaultStyle),nodeId,layerId,name,x:0,y:0,
+   ...(direction?{width:generalPrimitives[kind]?.width??160,height:generalPrimitives[kind]?.height??64}:{})};
  });
- const edges=links.map(([from,to])=>({from:nodes[from].nodeId,to:nodes[to].nodeId,type:'Directional Arrow',routing:'Orthogonal'}));
- const ranks=layoutRanks({edges},nodes),lanes=new Map();
+ const edges=links.map(([from,to,label])=>({from:nodes[from].nodeId,to:nodes[to].nodeId,type:'Directional Arrow',routing:'Orthogonal',
+  ...(label?{paletteKind:mermaidLabeledArrow,labels:[label]}:{})}));
+ const ranks=layoutRanks({edges},nodes),lanes=new Map(),maxRank=Math.max(...ranks);
+ const horizontal=direction==='LR'||direction==='RL';
  for(const [i,node] of nodes.entries()){
   const rank=ranks[i],lane=lanes.get(rank)||0;lanes.set(rank,lane+1);
-  node.x=x+lane*200;node.y=100+rank*108;
+  const forwardRank=direction==='BT'||direction==='RL'?maxRank-rank:rank;
+  node.x=x+(horizontal?forwardRank:lane)*200;node.y=y+(horizontal?lane:forwardRank)*108;
  }
  checkpoint();tagFilter=null;revealActiveLayer(current);current.nodes.push(...nodes);current.edges??=[];current.edges.push(...edges);
- selectShapes(nodes);fitCanvas('Fit Window');
+ selectShapes(nodes);if(!direction)fitCanvas('Fit Window');
+}
+const mermaidLabeledArrow='Mermaid: Labeled arrow';
+attachablePaletteConnectors[mermaidLabeledArrow]='Directional Arrow';
+paletteRelationshipEdges.set(mermaidLabeledArrow,{style:{endArrow:'classic',endFill:'1'},labels:[{value:'Label',x:0,dx:0,dy:-6,anchor:'middle'}],
+ routing:'Orthogonal',type:'Directional Arrow',color:'#8da4b9',weight:2});
+function parseMermaidFlowchart(source){
+ const labels=[],kinds=[],links=[],ids=new Map();
+ let direction;
+ for(const [index,raw] of source.split(/\r?\n/).entries()){
+  let line=raw.trim();
+  if(!line||line.startsWith('%%'))continue;
+  const fail=message=>{throw new Error('Line '+(index+1)+': '+message);};
+  if(!direction){
+   const header=line.match(/^(?:flowchart|graph)\s+(TD|TB|BT|LR|RL)\s*;?$/);
+   if(!header)fail('Start with flowchart TD, TB, BT, LR or RL.');
+   direction=header[1];continue;
+  }
+  line=line.replace(/;$/,'').trimEnd();
+  let previous,edgeLabel;
+  while(line){
+   const match=line.match(/^([A-Za-z_][\w-]*?)(?=\s|\[|\(|\{|-->|$)(?:\[\(([^()]*)\)\]|\(\(([^()]*)\)\)|\[([^\[\]]*)\]|\(([^()]*)\)|\{([^{}]*)\})?/);
+   if(!match)fail('Expected a node ID or a supported node shape.');
+   const [token,id,cylinder,circle,box,rounded,diamond]=match;
+   if(['end','subgraph','click','classDef','class','style','linkStyle','direction'].includes(id))fail('Unsupported flowchart statement.');
+   let label=cylinder??circle??box??rounded??diamond;
+   if(label?.startsWith('"')&&label.endsWith('"'))label=label.slice(1,-1);
+   if(label!==undefined&&(!label.trim()||label.length>200))fail('Use labels with 1 to 200 characters.');
+   if(!ids.has(id)){ids.set(id,labels.length);labels.push(id);kinds.push('Rounded Rectangle');}
+   const node=ids.get(id);
+   if(label!==undefined){
+    labels[node]=label;
+    kinds[node]=cylinder!==undefined?'Cylinder':circle!==undefined?'Circle':box!==undefined?'Rectangle':diamond!==undefined?'Diamond':'Rounded Rectangle';
+   }
+   if(previous===node)fail('Self-connections are unsupported.');
+   if(previous!==undefined)links.push([previous,node,edgeLabel]);
+   if(labels.length>100||links.length>300)fail('Use up to 100 nodes and 300 connections.');
+   line=line.slice(token.length).trimStart();
+   if(!line)break;
+   if(!line.startsWith('-->'))fail('Expected --> between nodes.');
+   previous=node;edgeLabel=undefined;line=line.slice(3).trimStart();
+   if(line.startsWith('|')){
+    const end=line.indexOf('|',1);
+    if(end<0)fail('Close the connection label with |.');
+    edgeLabel=line.slice(1,end).trim().replace(/^"(.*)"$/,'$1');
+    if(!edgeLabel||edgeLabel.length>200)fail('Use connection labels with 1 to 200 characters.');
+    line=line.slice(end+1).trimStart();
+   }
+   if(!line)fail('Expected a target after -->.');
+  }
+ }
+ if(!labels.length)throw new Error('Enter a flowchart with at least one node.');
+ return {labels,kinds,links,direction};
+}
+function mermaidDialog(){
+ if(activeLayerLocked())return;
+ const input=make('textarea');input.setAttribute('aria-label','Mermaid source');input.rows=8;input.maxLength=18000;
+ input.placeholder='flowchart LR\n  A[Start] --> B{Review}\n  B -->|Approved| C(Finish)';
+ const status=make('p');status.setAttribute('role','status');
+ const insertButton=button('Insert',()=>{
+  try{const parsed=parseMermaidFlowchart(input.value);insertParsedDiagram(parsed);$('dialog').close();}
+  catch(error){status.textContent=error.message;input.focus();}
+ });
+ dialog('Mermaid',[make('p','Flowcharts support --> arrows, |branch labels|, rectangles, rounded rectangles, diamonds, circles and cylinders.'),input,status,insertButton]);
+ input.focus();
 }
 function fromTextDialog(){
  const text=make('textarea');text.setAttribute('aria-label','Diagram text');text.rows=7;text.maxLength=18000;text.placeholder='Start -> Review -> Finish';
@@ -17977,7 +18050,7 @@ function csvDialog(){
  })]);
  input.focus();
 }
-const actions={'Copy as Image':copyAsImage,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
@@ -18249,7 +18322,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template'].includes(item)&&activeLayerLocked()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
