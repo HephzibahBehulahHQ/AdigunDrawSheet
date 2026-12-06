@@ -18184,6 +18184,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null){
 }
 const diagramMime='application/json';
 const maxDiagramBytes=2_000_000;
+const maxNativeDiagramBytes=16_000_000;
 const diagramFormat='AdigunDrawSheet';
 function downloadBlob(data,type,extension,title=$('title').value){
  const blob=data instanceof Blob?data:new Blob([data],{type});
@@ -18191,10 +18192,7 @@ function downloadBlob(data,type,extension,title=$('title').value){
  link.href=url;link.download=(title.trim().replace(/[^\p{Letter}\p{Number} ._-]/gu,'-').slice(0,90)||'diagram')+extension;
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-function downloadDiagram(){
- const data=JSON.stringify({format:diagramFormat,version:1,diagram:snapshot()},null,2);
- downloadBlob(data,diagramMime,'.adigundrawsheet.json');
-}
+function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
  'Paste attached connectors on their original page with both endpoint shapes present.':['Füge verbundene Linien auf ihrer ursprünglichen Seite ein, solange beide Endpunktformen vorhanden sind.','Lẹ̀ àwọn àsopọ̀ mọ́ ojú ìwé wọn nígbà tí ìrísí ìpẹ̀kun méjèèjì bá wà.','Paste attached connectors for their original page when both endpoint shapes still dey there.'],
  'Copy as Image':['Als Bild kopieren','Ṣe ẹ̀dà bí àwòrán','Copy as image'],
@@ -19065,8 +19063,9 @@ function openFromDevice(append=false){
   const file=picker.files[0];if(!file)return;
   open.disabled=true;
   try{
-   if(file.size>maxDiagramBytes)throw new Error('Choose a diagram under 2 MB.');
+   if(file.size>maxNativeDiagramBytes)throw new Error('Choose a diagram under 16 MB.');
    const source=await file.text();
+   if(source.trimStart().startsWith('<')&&file.size>maxDiagramBytes)throw new Error('Choose a draw.io XML file under 2 MB.');
    if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
    const state=await readDeviceDiagram(source,file.name);
    if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
@@ -19129,61 +19128,112 @@ function openRecent(){
  dialog(editorText('Open Recent'),[list,status]);refresh();
 }
 
+function downloadDiagramSnapshot(state){
+ const data=JSON.stringify({format:diagramFormat,version:1,diagram:state},null,2);
+ downloadBlob(data,diagramMime,'.adigundrawsheet.json',state.title);
+}
 const sharePrefix='#diagram=';
 const shareLimit=24000;
-function encodedDiagram(state){
- const bytes=new TextEncoder().encode(JSON.stringify({format:diagramFormat,version:1,diagram:state}));
- if(bytes.length>18000)throw new Error('This diagram is too large for a link. Download it as JSON instead.');
+const shareByteLimit=2_000_000;
+async function encodedDiagram(state){
+ let bytes=new TextEncoder().encode(JSON.stringify({format:diagramFormat,version:1,diagram:state}));
+ const tooLarge=()=>new Error(editorText('This diagram is too large for a link. Download it as JSON instead.'));
+ if(bytes.length>shareByteLimit)throw tooLarge();
+ let tag='';
+ if(typeof CompressionStream!=='undefined'){
+  try{
+   const stream=new Blob([bytes]).stream().pipeThrough(new CompressionStream('gzip'));
+   const compressed=new Uint8Array(await new Response(stream).arrayBuffer());
+   if(compressed.length+1<bytes.length){bytes=compressed;tag='z.';}
+  }catch{}
+ }
+ if(Math.ceil(bytes.length*4/3)+tag.length>shareLimit)throw tooLarge();
  const payload=btoa(String.fromCharCode(...bytes)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'');
- return sharePrefix+payload;
+ return sharePrefix+tag+payload;
 }
-function decodeShare(hash){
- if(!hash.startsWith(sharePrefix)||hash.length>shareLimit+sharePrefix.length)throw new Error('This is not a supported diagram link.');
- const payload=hash.slice(sharePrefix.length);
- if(!/^[A-Za-z0-9_-]+$/.test(payload))throw new Error('This is not a supported diagram link.');
+async function decodeShare(hash){
+ if(!hash.startsWith(sharePrefix)||hash.length>shareLimit+sharePrefix.length)throw new Error(editorText('This is not a supported diagram link.'));
+ const encoded=hash.slice(sharePrefix.length),compressed=encoded.startsWith('z.');
+ const payload=compressed?encoded.slice(2):encoded;
+ if(!/^[A-Za-z0-9_-]+$/.test(payload))throw new Error(editorText('This is not a supported diagram link.'));
  let doc;
  try{
   const base=atob(payload.replaceAll('-','+').replaceAll('_','/'));
-  doc=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(base,x=>x.charCodeAt(0))));
- }catch{throw new Error('This diagram link could not be read.');}
+  const bytes=Uint8Array.from(base,x=>x.charCodeAt(0));
+  const decoder=new TextDecoder('utf-8',{fatal:true});
+  let json='';
+  if(compressed){
+   const reader=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip')).getReader();
+   let remaining=shareByteLimit;
+   try{
+    while(true){
+     const {value,done}=await reader.read();
+     if(done)break;
+     remaining-=value.byteLength;
+     if(remaining<0)throw new Error('Shared diagram exceeds the size limit.');
+     json+=decoder.decode(value,{stream:true});
+    }
+    json+=decoder.decode();
+   }finally{
+    await reader.cancel().catch(()=>{});reader.releaseLock();
+   }
+  }else json=decoder.decode(bytes);
+  doc=JSON.parse(json);
+ }catch{throw new Error(editorText('This diagram link could not be read.'));}
  return validateDiagram(doc);
 }
-function shareDiagram(){
+async function shareDiagram(){
+ const state=snapshot();
  const link=property(editorText('Link'),''), status=make('p');status.setAttribute('role','status');
- const info=make('p','Anyone with the link can open this diagram snapshot.');
+ const info=make('p',editorText('Anyone with the link can open this diagram snapshot.'));
  const copy=button(editorText('Copy Link'),async()=>{
-  try{await navigator.clipboard.writeText(link.lastChild.value);status.textContent='Link copied.';}
-  catch{link.lastChild.focus();link.lastChild.select();status.textContent='Select and copy the link.';}
+  try{await navigator.clipboard.writeText(link.lastChild.value);status.textContent=editorText('Link copied.');}
+  catch{link.lastChild.focus();link.lastChild.select();status.textContent=editorText('Select and copy the link.');}
  });
+ copy.disabled=true;link.lastChild.disabled=true;
+ dialog(editorText('Share'),[info,link,status,copy,button(editorText('Download JSON'),()=>downloadDiagramSnapshot(state))]);
  try{
   const destination=new URL(location.href);
-  if(!['http:','https:'].includes(destination.protocol))throw new Error('Use the web workspace to create a share link, or download the diagram as JSON.');
-  destination.search='';destination.hash=encodedDiagram(snapshot());
+  if(!['http:','https:'].includes(destination.protocol))throw new Error(editorText('Use the web workspace to create a share link, or download the diagram as JSON.'));
+  destination.search='';destination.hash=await encodedDiagram(state);
   link.lastChild.value=destination.href;link.lastChild.readOnly=true;
+  copy.disabled=false;link.lastChild.disabled=false;
  }catch(error){status.textContent=error.message;copy.disabled=true;link.lastChild.disabled=true;}
- dialog(editorText('Share'),[info,link,status,copy]);
 }
 function openFromUrl(){
  const link=property(editorText('Link'),''),message=make('p');message.setAttribute('role','status');
  link.lastChild.maxLength=shareLimit+2048;
- dialog(editorText('Open from URL'),[link,message,button(editorText('Open'),()=>{
+ const open=button(editorText('Open'),async()=>{
+  if(open.disabled)return;
+  open.disabled=true;
+  const pending=()=>open.isConnected&&$('dialog').open;
   try{
-   const current=new URL(location.href),destination=new URL(link.lastChild.value.trim(),current);
+   const current=new URL(location.href),value=link.lastChild.value.trim();
+   let destination;
+   try{if(value)destination=new URL(value,current);}catch{}
    const canonical=path=>path.replace(/index\.html$/,'').replace(/\/$/,'');
-   if(destination.origin!==current.origin||canonical(destination.pathname)!==canonical(current.pathname))
-    throw new Error('Enter a link to this AdigunDrawSheet workspace.');
-   const state=decodeShare(destination.hash);
+   if(!destination||destination.origin!==current.origin||canonical(destination.pathname)!==canonical(current.pathname))
+    throw new Error(editorText('Enter a link to this AdigunDrawSheet workspace.'));
+   const state=await decodeShare(destination.hash);
+   if(!pending()||link.lastChild.value.trim()!==value)return;
    withSavedChanges('Open from URL',()=>replaceDocument(state,null,true));
-  }catch(error){message.textContent=error.message;}
- })]);
+  }catch(error){if(pending())message.textContent=error.message;}
+  finally{open.disabled=false;}
+ });
+ dialog(editorText('Open from URL'),[link,message,open]);
  link.lastChild.focus();
 }
-function consumeSharedDiagram(){
+async function consumeSharedDiagram(){
  if(!location.hash.startsWith(sharePrefix))return;
- const fragment=location.hash;
+ const fragment=location.hash,generation=documentGeneration;
  historyForLocation();
- try{const state=decodeShare(fragment);withSavedChanges('Open from URL',()=>replaceDocument(state,null,true));}
- catch(error){dialog(editorText('Open from URL'),[make('p',error.message)]);}
+ try{
+  const state=await decodeShare(fragment);
+  if(generation!==documentGeneration)return;
+  withSavedChanges('Open from URL',()=>replaceDocument(state,null,true));
+ }catch(error){
+  if(generation===documentGeneration&&!$('dialog').open)dialog(editorText('Open from URL'),[make('p',error.message)]);
+ }
 }
 function historyForLocation(){
  try{window.history.replaceState(null,'',location.pathname+location.search);}catch{}
