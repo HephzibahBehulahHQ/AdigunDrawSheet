@@ -19826,6 +19826,18 @@ function outline(){
  controls.append(button(editorText('Zoom In'),()=>{changeZoom(zoom*1.2);update();}),button(editorText('Zoom Out'),()=>{changeZoom(zoom/1.2);update();}),button(editorText('Fit Window'),()=>{fitCanvas('Fit Window');update();}));
  update();dialog(editorText('Outline'),[mini,controls]);
 }
+const editorBuild=document.currentScript?.src?new URL(document.currentScript.src).searchParams.get('v'):null;
+function openAboutDrawSheet(){
+ const name=make('p','AdigunDrawSheet · HB Trading');
+ const details=make('dl');details.lang='en';
+ details.append(make('dt','Edition'),make('dd','Web workspace'),make('dt','Editor build'),
+  make('dd',/^[0-9a-f]{12}$/.test(editorBuild??'')?editorBuild:'Unversioned build'));
+ const support=button(editorText('Support'),()=>{
+  $('dialog').close();actions.Support();
+ });
+ dialog(editorText('About AdigunDrawSheet'),[name,details,support]);
+}
+
 function openHelpSupport(){
  const article=make('div');article.lang='en';
  const topics=[
@@ -20010,7 +20022,7 @@ Object.assign(actions,{
  Quickstart:openQuickstart,
  'User Manual':openUserManual,
  Support:openHelpSupport,
- 'About AdigunDrawSheet':()=>dialog(editorText('About AdigunDrawSheet'),[make('p','AdigunDrawSheet · HB Trading')])
+ 'About AdigunDrawSheet':openAboutDrawSheet
 });
 let popup=null;
 function closePopup(restoreFocus=false){
