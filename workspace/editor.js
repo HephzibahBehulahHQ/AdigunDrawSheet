@@ -16967,9 +16967,28 @@ function fitCanvas(mode){
  const next=Math.min(4,Math.max(.25,desired));
  pan={x:bounds.x+bounds.width/2-viewportWidth()/2/next,y:mode==='Page Width'?bounds.y-margin:bounds.y+bounds.height/2-viewportHeight()/2/next};
  changeZoom(next,null);
- document.querySelector('#tools select').value=mode;
 }
-function changeZoom(value,anchor={x:pan.x+viewportWidth()/2/zoom,y:pan.y+viewportHeight()/2/zoom}){const next=Math.min(4,Math.max(.25,value));if(anchor)pan=zoomFromAnchor(pan,anchor,zoom,next);zoom=next;const label=Math.round(100*zoom)+'%';$('zoom').textContent=label;const picker=document.querySelector('#tools select');if(picker&&[...picker.options].some(o=>o.value===label))picker.value=label;render();}
+function syncZoomDisplay(){
+ const percentage=Math.round(100*zoom)+'%';
+ $('zoom').textContent=percentage;
+ const picker=$('zoom-picker');
+ if(!picker)return;
+ const previous=picker.querySelector('[data-current-zoom]');
+ previous?.remove();
+ if(![...picker.options].some(option=>option.value===percentage)){
+  const option=make('option',percentage);
+  option.dataset.currentZoom='';
+  picker.prepend(option);
+ }
+ picker.value=percentage;
+}
+function changeZoom(value,anchor={x:pan.x+viewportWidth()/2/zoom,y:pan.y+viewportHeight()/2/zoom}){
+ const next=Math.min(4,Math.max(.25,value));
+ if(anchor)pan=zoomFromAnchor(pan,anchor,zoom,next);
+ zoom=next;
+ syncZoomDisplay();
+ render();
+}
 function setPagePickerOpen(open){
  $('page-picker').hidden=!open;
  $('listPages').setAttribute('aria-expanded',String(open));
@@ -20155,7 +20174,7 @@ canvasVisibilityButton.onclick=()=>{
 canvasStage.append(canvasVisibilityButton);
 syncCanvasVisibilityLabel();
 control('Shapes','◧',()=>toggle('Shapes'));
-const zoomList=make('select');zoomList.setAttribute('aria-label','Zoom');for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));zoomList.value='100%';zoomList.onchange=()=>{const value=zoomList.value;if(value.endsWith('%'))changeZoom(parseInt(value,10)/100);else fitCanvas(value);};$('tools').append(zoomList);
+const zoomList=make('select');zoomList.id='zoom-picker';zoomList.setAttribute('aria-label','Zoom');for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));zoomList.value='100%';zoomList.onchange=()=>{const value=zoomList.value;if(value.endsWith('%'))changeZoom(parseInt(value,10)/100);else fitCanvas(value);};$('tools').append(zoomList);
 const zoomText=make('span','100%');zoomText.id='zoom';zoomText.hidden=true;$('tools').append(zoomText);
 function connectionOption(name,key,options){
  const field=property(name,options);
