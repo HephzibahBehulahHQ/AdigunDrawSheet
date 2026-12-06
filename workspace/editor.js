@@ -14561,7 +14561,7 @@ function shapeLabel(node,sx,sy,preview=false){
   if(start<0){part.textContent=line;return;}
   appendInlineLabel(part,line,start,runs);labelOffset=start+line.length;
  };
- const flowed=node.textFlowShape&&node.textFlowShape!=='Disabled'&&node.textOverflow!=='Hidden'&&fmt['Word Wrap']!==false?
+ const flowed=node.textFlowShape&&node.textFlowShape!=='Disabled'&&fmt['Word Wrap']!==false?
   shapeFlowLines(node,label,width,height,size,vertical,align):null;
  if(flowed){
   for(const {text,x,y} of flowed){
@@ -14616,7 +14616,54 @@ function shapeLabel(node,sx,sy,preview=false){
  }
  const math=!preview&&label.style.display!=='none'&&pages[page].mathEnabled?
   drawMathLabel(node.name,label,size,width):null;
- group.append(math??label);return group;
+ group.append(math??label);
+ if(node.textOverflow==='Hidden'){
+  const left=80-width/2,top=32-height/2;
+  const viewport=svg('svg',{x:left,y:top,width,height,viewBox:`${left} ${top} ${width} ${height}`,overflow:'hidden'});
+  viewport.append(...group.childNodes);group.append(viewport);
+ }
+ return group;
+}
+function shapeFlowLines(node,label,width,height,size,vertical,alignment){
+ const inferred=node.kind==='Circle'?'Ellipse':node.kind;
+ const mode=node.textFlowShape==='Automatic'?(['Ellipse','Diamond'].includes(inferred)?inferred:'Rectangle'):node.textFlowShape;
+ if(!['Ellipse','Diamond','Rectangle'].includes(mode)||width<=0||height<=0||size<=0)return null;
+ const padding=node.textFlowPadding??2,lineHeight=size*1.18;
+ const measure=make('canvas').getContext('2d');
+ measure.font=[label.getAttribute('font-style'),label.getAttribute('font-weight'),size+'px',label.getAttribute('font-family')].join(' ');
+ const paragraphs=node.name.split('\n').map(line=>line.trim().split(/\s+/));
+ const layout=start=>{
+  const lines=[];
+  let paragraph=0,word=0;
+  for(let row=0,top=start;row<10000&&top+size<=height-padding&&paragraph<paragraphs.length;row++,top+=lineHeight){
+   const tau=Math.max(Math.abs(top-height/2),Math.abs(top+size-height/2))/(height/2);
+   const half=width/2*(mode==='Ellipse'?Math.sqrt(Math.max(0,1-tau*tau)):mode==='Diamond'?1-tau:1)-padding;
+   const words=paragraphs[paragraph];
+   let text='',next=word;
+   for(;next<words.length;next++){
+    const candidate=text?text+' '+words[next]:words[next];
+    if(measure.measureText(candidate).width>half*2)break;
+    text=candidate;
+   }
+   if(next===word)continue;
+   const x=alignment==='Left'?80-half:alignment==='Right'?80+half:80;
+   lines.push({text,x,y:32-height/2+top+size});
+   if(next===words.length){paragraph++;word=0;}else word=next;
+  }
+  return {lines,paragraph,word,complete:paragraph===paragraphs.length};
+ };
+ const first=layout(padding);
+ if(!first.complete){
+  const capacity=Math.max(1,Math.floor((width-2*padding)/(size*.58)));
+  const overflow=paragraphs.slice(first.paragraph).flatMap((words,index)=>wrapLabel(words.slice(index===0?first.word:0).join(' '),capacity));
+  const x=alignment==='Left'?80-width/2+padding:alignment==='Right'?80+width/2-padding:80;
+  for(const [index,text] of overflow.entries())first.lines.push({text,x,y:32+height/2+(index+1)*lineHeight});
+  return first.lines;
+ }
+ if(!first.lines.length||vertical==='Top')return first.lines;
+ const last=first.lines.at(-1),space=Math.max(0,32+height/2-padding-last.y);
+ const aligned=layout(padding+space*(vertical==='Bottom'?1:.5));
+ return aligned.complete?aligned.lines:first.lines;
 }
 function wrapLabel(line,max){
  if(line.length<=max)return [line];
@@ -16461,6 +16508,9 @@ function shapePropertyText(label){
  const index=['de','yo','pcm'].indexOf($('locale').value);
  return shapePropertyWords[label]?.[index]??label;
 }
+const textOverflowKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Text','Cylinder','Diamond']);
+const textFlowKinds=new Set(['Rectangle','Rounded Rectangle','Ellipse','Circle','Diamond']);
+const textFlowShapes=new Map([['Disabled',null],['Automatic',null],['Ellipse','ellipse'],['Diamond','rhombus']]);
 function shapePropertyInspector(node){
  const current=pages[page],locked=connectionItemLocked(node,current),text=node.text??{};
  const sides=['Top','Right','Bottom','Left'];
@@ -16477,6 +16527,11 @@ function shapePropertyInspector(node){
   for(const [label,key] of [['Fill Opacity','fillOpacity'],['Stroke Opacity','strokeOpacity']])
    limits[label]={key,value:node[key]??100,min:0,max:100};
  }
+ const flowEnabled=textFlowKinds.has(node.kind)&&Boolean(node.textFlowShape)&&node.textFlowShape!=='Disabled';
+ if(flowEnabled)limits['Text Flow Padding']={key:'textFlowPadding',value:node.textFlowPadding??2,min:0,max:10000};
+ const choices={};
+ if(textOverflowKinds.has(node.kind))choices['Text Overflow']={key:'textOverflow',value:node.textOverflow??'Visible',options:['Visible','Hidden']};
+ if(textFlowKinds.has(node.kind))choices['Text Flow Shape']={key:'textFlowShape',value:node.textFlowShape??'Disabled',options:[...textFlowShapes.keys()]};
  const commit=(label,apply)=>{
   if(connectionItemLocked(node,current))return;
   const query=search.lastChild.value;
@@ -16497,9 +16552,19 @@ function shapePropertyInspector(node){
   Perimeter:['Ellipse','Circle'].includes(node.kind)?'Ellipse':undefined
  };
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
-  const limit=limits[label],value=limit?.value??values[label],row=property(shapePropertyText(label),typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??'');
+  const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
+  const row=property(shapePropertyText(label),choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
   const input=row.lastChild;
+  if(choice){
+   [...input.options].forEach((option,index)=>{option.value=choice.options[index];option.textContent=editorText(option.value);});
+   input.value=choice.value;input.disabled=locked;
+   input.onchange=()=>{
+    if(input.value===choice.value||!choice.options.includes(input.value))return;
+    commit(label,()=>{node[choice.key]=input.value;});
+   };
+   return row;
+  }
   if(limit){
    Object.assign(input,{disabled:locked,required:true,min:limit.min,max:limit.max,step:'any'});
    input.onchange=()=>{
@@ -18217,6 +18282,9 @@ function validateDiagram(file){
   if(total>5000)throw new Error('This diagram has too many shapes.');
   for(const node of page.nodes){
    if(typeof node?.name!=='string'||node.name.length>10000||
+      node.textOverflow!==undefined&&!['Visible','Hidden'].includes(node.textOverflow)||
+      node.textFlowShape!==undefined&&!textFlowShapes.has(node.textFlowShape)||
+      node.textFlowPadding!==undefined&&(!Number.isFinite(node.textFlowPadding)||node.textFlowPadding<0||node.textFlowPadding>10000)||
       ['fillOpacity','strokeOpacity'].some(key=>node[key]!==undefined&&(!Number.isFinite(node[key])||node[key]<0||node[key]>100))||
       node.cornerRadius!==undefined&&(!Number.isFinite(node.cornerRadius)||node.cornerRadius<0||node.cornerRadius>50)||
       node.cylinderDepth!==undefined&&(!Number.isFinite(node.cylinderDepth)||node.cylinderDepth<=0)||(node.inlineLabel!==undefined&&(!supportsInlineLabel(node)||!Array.isArray(node.inlineLabel)||node.inlineLabel.length>200||
@@ -18369,6 +18437,10 @@ function makePageSource(state){
    node.kind==='Rounded Rectangle'&&Number.isFinite(node.cornerRadius)?'arcSize='+node.cornerRadius:'',
    node.kind==='Cylinder'&&Number.isFinite(node.cylinderDepth)?'size='+Math.min(node.cylinderDepth,(node.height??80)/2):'',
    ...['opacity','fillOpacity','strokeOpacity'].filter(key=>Number.isFinite(node[key])).map(key=>key+'='+node[key]),
+   textOverflowKinds.has(node.kind)&&['Visible','Hidden'].includes(node.textOverflow)?'overflow='+node.textOverflow.toLowerCase():'',
+   textFlowKinds.has(node.kind)&&node.textFlowShape&&textFlowShapes.has(node.textFlowShape)?'shapeInside='+(node.textFlowShape==='Disabled'?0:1):'',
+   textFlowShapes.get(node.textFlowShape)?'shapeInsideShape='+textFlowShapes.get(node.textFlowShape):'',
+   Number.isFinite(node.textFlowPadding)?'shapeInsidePadding='+node.textFlowPadding:'',
    Number.isFinite(node.angle)?'rotation='+node.angle:'',
    typeof node.flipX==='boolean'?'flipH='+(node.flipX?1:0):'',typeof node.flipY==='boolean'?'flipV='+(node.flipY?1:0):'',
    rich?'html=1':'',drawioWritingDirections.has(node.text?.['Writing Direction'])?'textDirection='+drawioWritingDirections.get(node.text['Writing Direction']):''].filter(Boolean).join(';');
@@ -18469,6 +18541,14 @@ function readPageSource(source,name){
   for(const key of ['opacity','fillOpacity','strokeOpacity']){
    const raw=style.get(key)?.trim(),value=Number(raw);
    if(raw&&Number.isFinite(value)&&value>=0&&value<=100)node[key]=value;
+  }
+  const overflow=style.get('overflow'),flowMode=style.get('shapeInside'),flowShape=style.get('shapeInsideShape');
+  if(textOverflowKinds.has(node.kind)&&(overflow==='hidden'||overflow==='visible'))node.textOverflow=overflow==='hidden'?'Hidden':'Visible';
+  if(textFlowKinds.has(node.kind)){
+   if(flowMode==='0')node.textFlowShape='Disabled';
+   if(flowMode==='1')node.textFlowShape=flowShape?[...textFlowShapes].find(([,value])=>value===flowShape)?.[0]??'Automatic':'Automatic';
+   const rawPadding=style.get('shapeInsidePadding')?.trim(),padding=Number(rawPadding);
+   if(rawPadding&&Number.isFinite(padding)&&padding>=0&&padding<=10000)node.textFlowPadding=padding;
   }
   const rotation=style.get('rotation')?.trim();
   if(rotation&&Number.isFinite(Number(rotation)))node.angle=Number(rotation);
