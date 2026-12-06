@@ -12346,7 +12346,7 @@ const workspaceThemes={
  Sketch:['Grid','Guides','Connection Arrows','Format Panel']
 };
 const workspaceThemeKey='adigundrawsheet.workspace-theme';
-let workspaceTheme='Classic';
+let workspaceTheme='Classic',lastNonSketchTheme='Classic';
 function updateWorkspaceToggle(){
  const options=$('workspace-control-options');
  const trigger=options.querySelector('[data-workspace-toggle]');
@@ -12381,6 +12381,7 @@ function syncWorkspacePanels(active=pages[page].nodes[selected]){
 
 function setWorkspaceTheme(name,persist=true){
  const next=Object.hasOwn(workspaceThemes,name)?name:'Classic';
+ if(next!=='Sketch')lastNonSketchTheme=next;
  workspaceTheme=next;document.body.dataset.workspaceTheme=next;
  for(const option of workspaceThemes.Classic){
   if(workspaceThemes[next].includes(option))toggles.add(option);
@@ -16441,7 +16442,7 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
  const pageFields={'Grid Size':'gridSize','Grid Color':'gridColor','Background':'background','Paper Size':'paper','Orientation':'orientation','Page Width (mm)':'paperWidth','Page Height (mm)':'paperHeight'};
  let settings;
  if(!active&&tab==='Diagram')settings={Grid:toggles.has('Grid'),'Grid Size':pageState.gridSize??20,'Grid Color':pageState.gridColor||'#24384b','Page View':toggles.has('Page View'),Background:pageState.background||getComputedStyle(document.documentElement).getPropertyValue('--canvas').trim()||'#0d1727','Connection Arrows':toggles.has('Connection Arrows'),'Connection Points':toggles.has('Connection Points'),Guides:toggles.has('Guides'),'Paper Size':['A4','A3','Letter','Legal','Custom'],Orientation:['Portrait','Landscape']};
- else if(!active)settings={Sketch:false};
+ else if(!active)settings={Theme:Object.keys(workspaceThemes),Sketch:workspaceTheme==='Sketch'};
  else if(tab==='Text')settings={Text:active.name,Font:['System','Arial','Georgia','Monospace'],Size:12,Bold:false,Italic:false,Underline:false,Strikethrough:false,Alignment:['Center','Left','Right'],Vertical:['Middle','Top','Bottom'],'Font Color':'#f8fafc','Background Color':'#0b1220','Border Color':'#0b1220','Word Wrap':true,'Formatted Text':false,'Writing Direction':['Automatic','Left to Right','Right to Left'],Top:0,Bottom:0,Left:0,Right:0};
  else if(tab==='Arrange')settings={Width:active.width??160,Height:active.height??64,'Constrain Proportions':active.aspectLocked??false,X:active.x,Y:active.y,Angle:active.angle??0,'Flip Horizontal':active.flipX??false,'Flip Vertical':active.flipY??false};
  else settings={Fill:active.fillEnabled??true,'Fill Color':active.fill,Gradient:active.gradient??false,'Gradient Color':active.gradientColor||'#0b1220','Gradient Direction':['South','North','East','West'],Line:active.lineEnabled??true,'Stroke Color':active.stroke||'#7890a8',Pattern:['Solid','Dashed','Dotted','Dash-Dot'],Width:active.lineWidth??1,Perimeter:0,Opacity:active.opacity??100,Rounded:false,Glass:false,Shadow:Boolean(active.shadow),Sketch:false,'Line Start':['None','Arrow'],'Line End':['None','Arrow'],Waypoints:['Straight','Orthogonal','Curved'],'Line Jumps':['None','Arc','Gap','Sharp']};
@@ -16462,16 +16463,25 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
    else{input.value='';input.placeholder='Mixed values';}
   }
  }
+ if(!active&&tab==='Style'&&k==='Theme')row.lastChild.value=workspaceTheme;
  if(!active&&tab==='Diagram'){
   if(Array.isArray(v))row.lastChild.value=pageState[pageFields[k]]||v[0];
+  if(row.lastChild.type==='number'){
+   const [min,max]=k==='Grid Size'?[2,200]:[25,2000];
+   Object.assign(row.lastChild,{min,max,step:'any',required:true});
+  }
  }if(active&&tab==='Style'&&k==='Gradient Direction')row.lastChild.value=active.gradientDirection||'South';if(active&&tab==='Style'&&k==='Pattern')row.lastChild.value=active.pattern||'Solid';if(active&&tab==='Text'&&active.text?.[k]!==undefined){const field=row.lastChild;if(field.type==='checkbox')field.checked=active.text[k];else field.value=active.text[k];}row.lastChild.onchange=e=>{
+ if(!active&&tab==='Style'&&k==='Theme'){setWorkspaceTheme(e.target.value);return;}
+ if(!active&&tab==='Style'&&k==='Sketch'){setWorkspaceTheme(e.target.checked?'Sketch':lastNonSketchTheme);return;}
  if(!active&&tab==='Diagram'&&pageFields[k]){
   const field=e.target, value=field.type==='number'?field.valueAsNumber:field.value;
   if(field.type==='number'){
    const [min,max]=k==='Grid Size'?[2,200]:[25,2000];
    if(!Number.isFinite(value)||value<min||value>max){field.value=v;return;}
   }
-  checkpoint();pageState[pageFields[k]]=value;render();return;
+  const key=pageFields[k];
+  if(value===(pageState[key]??(Array.isArray(v)?v[0]:v)))return;
+  checkpoint();pageState[key]=value;render();return;
  }
  if(!active&&typeof v==='boolean'&&toggles.has(k)!==e.target.checked)toggle(k);const key={'Fill':'fillEnabled','Fill Color':'fill','Line':'lineEnabled','Stroke Color':'stroke','Gradient':'gradient','Gradient Color':'gradientColor','Gradient Direction':'gradientDirection','Pattern':'pattern','Opacity':'opacity','Width':'lineWidth'}[k];
  if(active&&tab==='Style'&&k==='Shadow'){applyShadow(e.target.checked);return;}
@@ -16491,8 +16501,8 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
  };
  panel.append(row);}
  if(!active&&tab==='Diagram'){
-  const controls=make('div');controls.className='property';controls.append(make('span','Background Image'));
-  controls.append(button(pageState.backgroundImage?'Replace Image':'Choose Image',choosePageImage));
+  const controls=make('div');controls.className='property';controls.append(make('span',editorText('Background Image')));
+  controls.append(button(editorText(pageState.backgroundImage?'Replace Image':'Choose Image'),choosePageImage));
   if(pageState.backgroundImage)controls.append(button(editorText('Remove Image'),()=>{checkpoint();delete pageState.backgroundImage;render();}));
   panel.append(controls);
  }
@@ -20413,17 +20423,38 @@ function scratchpad(){
  const list=make('div');list.className='scratch-list';list.append(...entries);
  dialog(editorText('Scratchpad'),[add,list]);
 }
-function pageSetup(){
- const pageData=pages[page];
- const paper=property(editorText('Paper Size'),['A4','A3','Letter','Legal','Custom']), orientation=property(editorText('Orientation'),['Portrait','Landscape']);
- paper.lastChild.value=pageData.paper||'A4';orientation.lastChild.value=pageData.orientation||'Portrait';
- dialog(editorText('Page Setup...'),[paper,orientation,button(editorText('Apply'),()=>{
-  checkpoint();pageData.paper=paper.lastChild.value;pageData.orientation=orientation.lastChild.value;
-  $('dialog').close();render();
- })]);
+function openPageSetup(){
+ const current=pages[page];
+ const paper=property(editorText('Paper Size'),['A4','A3','Letter','Legal','Custom']);
+ const orientation=property(editorText('Orientation'),['Portrait','Landscape']);
+ const width=property(editorText('Page Width (mm)'),current.paperWidth??210);
+ const height=property(editorText('Page Height (mm)'),current.paperHeight??297);
+ for(const [row,value] of [[paper,current.paper??'A4'],[orientation,current.orientation??'Portrait']]){
+  for(const option of row.lastChild.options){option.value=option.textContent;option.textContent=editorText(option.value);}
+  row.lastChild.value=value;
+ }
+ for(const row of [width,height])Object.assign(row.lastChild,{min:'25',max:'2000',step:'any',required:true});
+ const refresh=()=>{
+  const custom=paper.lastChild.value==='Custom';
+  for(const row of [width,height]){row.hidden=!custom;row.lastChild.disabled=!custom;}
+ };
+ paper.lastChild.onchange=refresh;refresh();
+ const apply=button(editorText('Apply'),()=>{
+  const settings={paper:paper.lastChild.value,orientation:orientation.lastChild.value};
+  if(settings.paper==='Custom'){
+   if(!width.lastChild.reportValidity()||!height.lastChild.reportValidity())return;
+   settings.paperWidth=width.lastChild.valueAsNumber;settings.paperHeight=height.lastChild.valueAsNumber;
+  }
+  const defaults={paper:'A4',orientation:'Portrait',paperWidth:210,paperHeight:297};
+  if(Object.entries(settings).some(([key,value])=>(current[key]??defaults[key])!==value)){
+   checkpoint();Object.assign(current,settings);render();
+  }
+  $('dialog').close();
+ });
+ dialog(editorText('Page Setup...'),[paper,orientation,width,height,apply]);
 }
 Object.assign(actions,{
- Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':pageSetup,
+ Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':openPageSetup,
  'Properties...':()=>dialog(editorText('Properties...'),[property(editorText('Name'),$('title').value),make('p','Pages: '+pages.length),make('p','Shapes: '+pages.reduce((n,p)=>n+p.nodes.length,0))]),
  Quickstart:openQuickstart,
  'User Manual':openUserManual,
