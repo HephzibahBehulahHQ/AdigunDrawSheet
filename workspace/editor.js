@@ -15090,13 +15090,40 @@ function constrainedAnchor(node,target){
   if(score>best){direction=[vx,vy];best=score;}
  }
  const [vx,vy]=direction;
- const [x,y]=radialPerimeterPoint(node,{x:cx+vx,y:cy+vy,width:0,height:0},node.kind);
+ const [x,y]=radialPerimeterPoint(node,{x:cx+vx,y:cy+vy,width:0,height:0},node.connectionPerimeter??node.kind);
  const spacing=expandedConnectionBounds(node).spacing;
  return [x+vx*spacing,y+vy*spacing];
 }
-function closestLibraryAnchor(node,target){
+function standardConnectionPoints(node){
+  const width=node.width??160,height=node.height??64,cx=node.x+width/2,cy=node.y+height/2;
+  const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const perimeter=node.connectionPerimeter??node.kind;
+  return sysmlActivityPerimeter.map(([x,y])=>{
+   const dx=(x-.5)*width,dy=(y-.5)*height;
+   return radialPerimeterPoint(node,{x:cx+dx*cos-dy*sin,y:cy+dx*sin+dy*cos,width:0,height:0},perimeter);
+  });
+}
+function fixedOrStyledAnchor(node,target){
+ if(node.fixedEntry){
+  const w=node.width??160,h=node.height??64,a=(node.angle??0)*Math.PI/180;
+  const dx=(node.fixedEntry[0]-.5)*w*(node.flipX?-1:1),dy=(node.fixedEntry[1]-.5)*h*(node.flipY?-1:1);
+  return [node.x+w/2+dx*Math.cos(a)-dy*Math.sin(a),node.y+h/2+dx*Math.sin(a)+dy*Math.cos(a)];
+ }
  const constrained=constrainedAnchor(node,target);
  if(constrained)return constrained;
+ if(!constraintKinds.has(node.kind)||(!node.snapToPoint&&!drawioPerimeters.has(node.connectionPerimeter)))return null;
+ const perimeter=node.connectionPerimeter??node.kind;
+ const floating=radialPerimeterPoint(node,target,perimeter);
+ const anchor=node.snapToPoint?standardConnectionPoints(node).reduce((nearest,point)=>
+  Math.hypot(point[0]-floating[0],point[1]-floating[1])<Math.hypot(nearest[0]-floating[0],nearest[1]-floating[1])?point:nearest
+ ):floating;
+ const spacing=expandedConnectionBounds(node).spacing,dx=anchor[0]-node.x-(node.width??160)/2,dy=anchor[1]-node.y-(node.height??64)/2;
+ const distance=Math.hypot(dx,dy);
+ return distance?[anchor[0]+dx*spacing/distance,anchor[1]+dy*spacing/distance]:anchor;
+}
+function closestLibraryAnchor(node,target){
+ const styled=fixedOrStyledAnchor(node,target);
+ if(styled)return styled;
  if(node.kind===uml25PortBall||node.kind===uml25PortSocket)return [node.x+node.width*(node.kind===uml25PortBall?1/6:7/24),node.y+node.height/2];
  if(node.kind===uml25BranchedDependency)return [node.x+node.width/2,node.y+node.height/2];
  if(node.kind===uml25MessageDot){
@@ -15413,7 +15440,7 @@ function connectorWaypointPath(source,target,points){
   const fallback=waypointPerimeterPoint(node,point);
   if(!fallback)return null;
   if(expandedConnectionBounds(node).spacing)
-   return constrainedAnchor(node,{x:point[0],y:point[1],width:0,height:0})??fallback;
+   return fixedOrStyledAnchor(node,{x:point[0],y:point[1],width:0,height:0})??fallback;
   return closestLibraryAnchor(node,{x:point[0],y:point[1],width:0,height:0})??fallback;
  };
 
@@ -15480,8 +15507,8 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
  const dx=target.x+tw/2-source.x-sw/2,dy=target.y+th/2-source.y-sh/2;
  const horizontal=paletteKind==='Horizontal Elbow'||(paletteKind!=='Vertical Elbow'&&Math.abs(dx)>=Math.abs(dy));
  const sourceBounds=expandedConnectionBounds(source),targetBounds=expandedConnectionBounds(target);
- const start=sourceBounds.spacing?constrainedAnchor(source,target):closestLibraryAnchor(source,target);
- const end=targetBounds.spacing?constrainedAnchor(target,source):closestLibraryAnchor(target,source);
+ const start=sourceBounds.spacing?fixedOrStyledAnchor(source,target):closestLibraryAnchor(source,target);
+ const end=targetBounds.spacing?fixedOrStyledAnchor(target,source):closestLibraryAnchor(target,source);
  if(!horizontal){
   const forward=dy>=0;
   const [x1,y1]=start??[sourceBounds.cx,forward?sourceBounds.bottom:sourceBounds.top];
@@ -15771,10 +15798,11 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   if(source?(!shapeVisible(source)||includedNodes&&!selectedForExport&&!includedNodes.has(source)):!freeSource)continue;
   if(target?(!shapeVisible(target)||includedNodes&&!selectedForExport&&!includedNodes.has(target)):!freeTarget&&!edge.freeTarget)continue;
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
+  const attachedTarget=target?.nodeId===edge.to&&edge.targetOutline?{...target,fixedEntry:edge.targetOutline}:target;
   const d=freeSource||freeTarget?umlSequencePath(freeSource?umlSequenceFree(freeSource):umlSequenceTerminal(source,nodes),
    freeTarget?umlSequenceFree(freeTarget):umlSequenceTerminal(target,nodes),edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides):
-   (routing==='Orthogonal'&&source?.nodeId===edge.from&&target?.nodeId===edge.to&&edge.waypoints?.length?connectorWaypointPath(source,target,edge.waypoints):null)??
-   connectorPath(source,target??{kind:'Waypoint',x:edge.freeTarget[0],y:edge.freeTarget[1],width:0,height:0},routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
+   (routing==='Orthogonal'&&source?.nodeId===edge.from&&target?.nodeId===edge.to&&edge.waypoints?.length?connectorWaypointPath(source,attachedTarget,edge.waypoints):null)??
+   connectorPath(source,attachedTarget??{kind:'Waypoint',x:edge.freeTarget[0],y:edge.freeTarget[1],width:0,height:0},routing,edge.paletteKind,edge.sequenceY,edge.sequencePoints,edge.sequencePins,edge.sequenceSides);
   if(source?.mindTemplateCollapsed&&mindTemplateStyles.has(edge.paletteKind))continue;
   const attributes={class:'diagram-connector',d,fill:'none',stroke:'#8da4b9','stroke-width':2};
   if(mindTemplateStyles.has(edge.paletteKind)&&source&&target)attributes.d=mindTemplatePath(source,target);
@@ -16048,8 +16076,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   const origin=canvasPoint(e);
   if(origin)drag={mode:'shape',id:e.pointerId,shape:n,index:i,origin,x:n.x,y:n.y,startX:e.clientX,startY:e.clientY};
  };
- const choose=(extend=false,point)=>{
-  if(connectionSource){connectTo(n,point);return;}
+ const choose=(extend=false,point,outlineRequested=false)=>{
+  if(connectionSource){connectTo(n,point,outlineRequested);return;}
   const members=groupMembers(n).filter(node=>node!==n).concat(n);
   if(!extend){selectShapes(members);return;}
   const group=selectedShapes();selectShapes(group.includes(n)?group.filter(node=>!members.includes(node)):[...new Set([...group,...members])]);
@@ -16060,7 +16088,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
    if(parent){selectShapes([parent]);return;}
   }
   if((e.ctrlKey||e.metaKey)&&n.link&&!freehand&&!connectionSource){openShapeLink(n);return;}
-  if(!freehand&&(connectionSource||selected!==i||e.shiftKey||additionalSelection.size))choose(e.shiftKey,connectionSource?canvasPoint(e):undefined);
+  if(!freehand&&(connectionSource||selected!==i||e.shiftKey||additionalSelection.size))choose(e.shiftKey,connectionSource?canvasPoint(e):undefined,e.altKey);
  };g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!n.locked){
@@ -16567,6 +16595,8 @@ const portDirections={North:[0,-1],East:[1,0],South:[0,1],West:[-1,0]};
 const portConstraints=new Map(Object.keys(portDirections).map(side=>[side,{native:side.toLowerCase(),sides:[side]}]));
 portConstraints.set('North / South',{native:'northsouth',sides:['North','South']});
 portConstraints.set('East / West',{native:'eastwest',sides:['East','West']});
+const drawioPerimeters=new Map([['Rectangle','rectanglePerimeter'],['Ellipse','ellipsePerimeter'],['Diamond','rhombusPerimeter']]);
+const outlineConnectModes=new Map([['Default','1'],['Always','2'],['Never','3']]);
 const singleArrowDirections=new Map([['East','Arrow Right'],['West','Arrow Left'],['North','Arrow Up'],['South','Arrow Down']]);
 const doubleArrowDirections=new Map([['East','Double Arrow'],['South','Double Arrow Vertical']]);
 function shapePropertyInspector(node){
@@ -16593,6 +16623,11 @@ function shapePropertyInspector(node){
  const canHideLabel=textOverflowKinds.has(node.kind)||Boolean(direction);
  const canSetConnectability=node.kind!=='Waypoint'&&!editableFreeConnectors.has(node.kind);
  const canConstrain=constraintKinds.has(node.kind)&&!node.image&&!node.table;
+ if(canConstrain){
+  choices['Outline Connect']={key:'outlineConnect',value:node.outlineConnect??'Default',options:[...outlineConnectModes.keys()]};
+  choices.Perimeter={key:'connectionPerimeter',value:node.connectionPerimeter??'Automatic',options:['Automatic',...drawioPerimeters.keys()],
+   decode:value=>value==='Automatic'?undefined:value};
+ }
  if(canConstrain)choices.Constraint={key:'portConstraint',value:node.portConstraint??'None',options:['None',...portConstraints.keys()],
   decode:value=>value==='None'?undefined:value};
  if(direction)choices.Direction={key:'kind',value:direction,options:[...arrowDirections.keys()],decode:value=>arrowDirections.get(value)};
@@ -16621,7 +16656,7 @@ function shapePropertyInspector(node){
   const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
   const toggleKey=label==='Hide Label'&&canHideLabel?'hideLabel':
    label==='Rotate Constraint'&&canConstrain?'rotatePortConstraint':
-   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':null;
+   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':null;
   const toggleValue=toggleKey==='connectable'||toggleKey==='allowArrows'?node[toggleKey]!==false:node[toggleKey]===true;
   const row=property(shapePropertyText(label),toggleKey?toggleValue:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
@@ -17408,7 +17443,8 @@ function editConnectorEndpoints(edge){
   if((source?.nodeId??null)!==edge.from||(target?.nodeId??null)!==edge.to||changed||sequenceY!==edge.sequenceY||
    JSON.stringify(sequencePoints)!==JSON.stringify(edge.sequencePoints??[])||JSON.stringify(waypoints)!==JSON.stringify(edge.waypoints??[])||
    JSON.stringify(pins)!==JSON.stringify(edge.sequencePins??[null,null])){
-   checkpoint();edge.from=source?ensureNodeId(source,documentPage.nodes):null;edge.to=target?ensureNodeId(target,documentPage.nodes):null;
+   checkpoint();if((target?.nodeId??null)!==edge.to)delete edge.targetOutline;
+   edge.from=source?ensureNodeId(source,documentPage.nodes):null;edge.to=target?ensureNodeId(target,documentPage.nodes):null;
    if(edge.sequenceFree){
     if(source&&target)delete edge.sequenceFree;
     else edge.sequenceFree=edge.sequenceFree.map((point,index)=>[source,target][index]?null:point);
@@ -17447,7 +17483,7 @@ function editConnectorEndpoints(edge){
  })]:[];
  dialog(editorText('Connector endpoints'),[from.field,to.field,...labels,heightField,...pinFields,pointField,save,...remove,button(editorText('Cancel'),()=>$('dialog').close())]);
 }
-function connectTo(target,point){
+function connectTo(target,point,outlineRequested=false){
  const documentPage=pages[page],nodes=documentPage.nodes;
  if(!nodes.includes(target)||!canStartConnection(target,documentPage))return;
  const pending=connectionSource;
@@ -17463,11 +17499,20 @@ function connectTo(target,point){
  const sequence=umlSequenceTerminal(source,nodes)&&umlSequenceTerminal(target,nodes);
  if(source===target&&!sequence){render();return;}
  const sequenceY=sequence&&Number.isFinite(point?.y)?Math.round(point.y*100)/100:undefined;
+ let targetOutline;
+ const outlineEnabled=target.outlineConnect==='Always'||(outlineRequested&&target.outlineConnect!=='Never');
+ if(point&&source!==target&&!sequence&&!style.paletteKind&&!style.relation&&constraintKinds.has(target.kind)&&outlineEnabled){
+  const width=target.width??160,height=target.height??64,cx=target.x+width/2,cy=target.y+height/2;
+  const angle=(target.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
+  const [x,y]=radialPerimeterPoint(target,{...point,width:0,height:0},target.connectionPerimeter??target.kind);
+  const dx=x-cx,dy=y-cy,clamp=value=>Math.max(0,Math.min(1,value));
+  targetOutline=[clamp(.5+(dx*cos+dy*sin)/width*(target.flipX?-1:1)),clamp(.5+(-dx*sin+dy*cos)/height*(target.flipY?-1:1))];
+ }
  if(documentPage.edges?.some(edge=>source.nodeId===edge.from&&target.nodeId===edge.to&&edge.relation===style.relation&&edge.paletteKind===style.paletteKind&&(!sequence||edge.sequenceY===sequenceY))){render();return;}
  checkpoint();
  documentPage.edges??=[];
  documentPage.edges.push({from:ensureNodeId(source,nodes),to:ensureNodeId(target,nodes),...style,
-  ...(sequenceY===undefined?{}:{sequenceY})});
+  ...(sequenceY===undefined?{}:{sequenceY}),...(targetOutline?{targetOutline}:{})});
  selected=nodes.indexOf(target);render();
 }
 function beginTransform(event,node,mode,hx=0,hy=0){
@@ -18339,7 +18384,7 @@ function validateDiagram(file){
        return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
         id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
       })))||
-     page.edges.some(edge=>!edge||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>!edge||edge.targetOutline!==undefined&&(!Array.isArray(edge.targetOutline)||edge.targetOutline.length!==2||edge.targetOutline.some(value=>!Number.isFinite(value)||value<0||value>1))||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
@@ -18530,6 +18575,9 @@ function makePageSource(state){
    portConstraints.has(node.portConstraint)?'portConstraint='+portConstraints.get(node.portConstraint).native:'',
    typeof node.rotatePortConstraint==='boolean'?'portConstraintRotation='+(node.rotatePortConstraint?1:0):'',
    ...['connectable','allowArrows'].filter(key=>typeof node[key]==='boolean').map(key=>key+'='+Number(node[key])),
+   drawioPerimeters.has(node.connectionPerimeter)?'perimeter='+drawioPerimeters.get(node.connectionPerimeter):'',
+   outlineConnectModes.has(node.outlineConnect)?'outlineConnect='+outlineConnectModes.get(node.outlineConnect):'',
+   typeof node.snapToPoint==='boolean'?'snapToPoint='+Number(node.snapToPoint):'',
    typeof node.hideLabel==='boolean'?'noLabel='+(node.hideLabel?1:0):'',
    textOverflowKinds.has(node.kind)&&['Visible','Hidden'].includes(node.textOverflow)?'overflow='+node.textOverflow.toLowerCase():'',
    textFlowKinds.has(node.kind)&&node.textFlowShape&&textFlowShapes.has(node.textFlowShape)?'shapeInside='+(node.textFlowShape==='Disabled'?0:1):'',
@@ -18544,7 +18592,7 @@ function makePageSource(state){
  }
  for(const [index,edge] of edges.entries()){
   const {from,to,freeTarget,...data}=edge;
-  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'','endArrow='+(edge.endArrow??inheritedConnectorMarker(edge,'endArrow')),'startArrow='+(edge.startArrow??inheritedConnectorMarker(edge,'startArrow')),edge.stroke?'strokeColor='+edge.stroke:'',edge.shadow?'shadow=1':'',edge.lineJump?'jumpStyle='+jumpStyleValues.get(edge.lineJump):''].filter(Boolean).join(';');
+  const style=[edge.routing==='Orthogonal'?'edgeStyle=orthogonalEdgeStyle':edge.routing==='Curved'?'curved=1':'','endArrow='+(edge.endArrow??inheritedConnectorMarker(edge,'endArrow')),'startArrow='+(edge.startArrow??inheritedConnectorMarker(edge,'startArrow')),edge.stroke?'strokeColor='+edge.stroke:'',edge.shadow?'shadow=1':'',edge.lineJump?'jumpStyle='+jumpStyleValues.get(edge.lineJump):'',...(edge.targetOutline?['entryX='+edge.targetOutline[0],'entryY='+edge.targetOutline[1],'entryPerimeter=0']:[])].filter(Boolean).join(';');
   const host=edge.tags?.length&&!edge.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:'edge-'+index,tags:edge.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?'edge-'+index:undefined,edge:'1',parent:'1',source:from??undefined,target:to??undefined,style,drawSheetEdge:JSON.stringify(data)});
   const geometry=append(cell,'mxGeometry',{as:'geometry',relative:'1'});
@@ -18644,6 +18692,12 @@ function readPageSource(source,name){
    const constraint=[...portConstraints].find(([,option])=>option.native===rawConstraint)?.[0];
    if(constraint)node.portConstraint=constraint;
    else if(rawConstraint==='none')delete node.portConstraint;
+   const perimeter=[...drawioPerimeters].find(([,value])=>value===style.get('perimeter'))?.[0];
+   if(perimeter)node.connectionPerimeter=perimeter;
+   const outlineMode=[...outlineConnectModes].find(([,value])=>value===style.get('outlineConnect'))?.[0];
+   if(outlineMode)node.outlineConnect=outlineMode;
+   const snap=style.get('snapToPoint');
+   if(snap==='0'||snap==='1')node.snapToPoint=snap==='1';
    const rotate=style.get('portConstraintRotation');
    if(rotate==='0'||rotate==='1')node.rotatePortConstraint=rotate==='1';
   }
@@ -18703,7 +18757,10 @@ function readPageSource(source,name){
   const stroke=style.get('strokeColor');
   const lineJump=[...jumpStyleValues].find(([,value])=>value===style.get('jumpStyle'))?.[0];
   const markers=Object.fromEntries(['startArrow','endArrow'].flatMap(key=>{const value=style.get(key);return !data&&connectorMarkerShapes.has(value)?[[key,value]]:[];}));
-  edges.push({type,routing,...(!data&&lineJump?{lineJump}:{}),...markers,...(validPaintColor(stroke)?{stroke}:{}),...data,from,to,...(style.has('shadow')?{shadow:style.get('shadow')==='1'}:{}),...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
+  const rawEntry=['entryX','entryY'].map(key=>style.get(key));
+  const entry=rawEntry.map(Number);
+  const targetOutline=style.get('entryPerimeter')==='0'&&rawEntry.every(value=>value?.trim())&&entry.every(value=>Number.isFinite(value)&&value>=0&&value<=1)?entry:undefined;
+  edges.push({type,routing,...(!data&&lineJump?{lineJump}:{}),...markers,...(validPaintColor(stroke)?{stroke}:{}),...data,from,to,...(targetOutline?{targetOutline}:{}),...(style.has('shadow')?{shadow:style.get('shadow')==='1'}:{}),...(tags?{tags}:{}),...(waypoints?{waypoints}:{}),...(endpoint&&!to?{freeTarget:[number(endpoint,'x'),number(endpoint,'y')]}:{})});
  }
  return {name,seed:false,...settings,nodes:[...nodesById.values()],edges,...(layers.length?{layers}:{} )};
 }
