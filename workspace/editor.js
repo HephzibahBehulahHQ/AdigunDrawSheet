@@ -15931,10 +15931,12 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   gradient.append(svg('stop',{offset:0,'stop-color':n.fill}),svg('stop',{offset:1,'stop-color':n.gradientColor||'#0b1220'}));
   const defs=svg('defs',{});defs.append(gradient);g.append(defs);fill='url(#'+id+')';
  }
- const dash={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
+ const normalDash=Object.hasOwn(drawioDashPatterns,n.pattern)?drawioDashPatterns[n.pattern]:null;
+ const dash=normalDash&&n.fixedDash===false&&supportsFixedDash(n)?
+  normalDash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)).join(' '):normalDash;
  const sapArea=sapAreaShapes.get(n.kind);
  const strokeDash=n.kind===uml25CollaborationEllipse&&n.pattern==='Dashed'?'10 10':
-  n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)/1.5).join(' '):dash[n.pattern]||'none';
+  n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)/1.5).join(' '):dash||'none';
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
  if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
  const outline=geometry(paintedShapeKind(n),style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth,sketch:n.sketch,cornerRadius:n.cornerRadius,cylinderDepth:n.cylinderDepth});
@@ -16105,7 +16107,7 @@ let styleClipboard=null,defaultStyle={};
 function extractShapeStyle(node){
  const result={};
  for(const key of ['fill','stroke','gradientColor'])if(typeof node[key]==='string'&&/^#[0-9a-f]{6}$/i.test(node[key]))result[key]=node[key];
- for(const key of ['fillEnabled','lineEnabled','gradient','shadow','rounded','glass','sketch'])if(typeof node[key]==='boolean')result[key]=node[key];
+ for(const key of ['fillEnabled','lineEnabled','gradient','shadow','rounded','glass','sketch','fixedDash'])if(typeof node[key]==='boolean')result[key]=node[key];
  for(const [key,limit] of [['lineWidth',100],['perimeterSpacing',100],['opacity',100],['fillOpacity',100],['strokeOpacity',100]])if(Number.isFinite(node[key])&&node[key]>=0&&node[key]<=limit)result[key]=node[key];
  if(['South','North','East','West'].includes(node.gradientDirection))result.gradientDirection=node.gradientDirection;
  if(['Solid','Dashed','Dotted','Dash-Dot'].includes(node.pattern))result.pattern=node.pattern;
@@ -16599,6 +16601,11 @@ const drawioPerimeters=new Map([['Rectangle','rectanglePerimeter'],['Ellipse','e
 const outlineConnectModes=new Map([['Default','1'],['Always','2'],['Never','3']]);
 const singleArrowDirections=new Map([['East','Arrow Right'],['West','Arrow Left'],['North','Arrow Up'],['South','Arrow Down']]);
 const doubleArrowDirections=new Map([['East','Double Arrow'],['South','Double Arrow Vertical']]);
+const drawioDashPatterns={Dashed:'8 5',Dotted:'2 4','Dash-Dot':'9 4 2 4'};
+function supportsFixedDash(node){
+ return Object.hasOwn(drawioDashPatterns,node.pattern)&&!node.image&&!node.table&&!libraryImageEntries.has(node.kind)&&
+  !editableFreeConnectors.has(node.kind)&&!sapAreaShapes.has(node.kind)&&node.kind!==uml25CollaborationEllipse;
+}
 function shapePropertyInspector(node){
  const current=pages[page],locked=connectionItemLocked(node,current),text=node.text??{};
  const sides=['Top','Right','Bottom','Left'];
@@ -16652,12 +16659,13 @@ function shapePropertyInspector(node){
   'Resize Children':node.kind==='Shape Group'?node.resizeChildren===true:undefined,
   Perimeter:['Ellipse','Circle'].includes(node.kind)?'Ellipse':undefined
  };
+ const canSetFixedDash=supportsFixedDash(node);
  const rows=catalog.fields.filter(label=>label!=='Search').map(label=>{
   const choice=choices[label],limit=limits[label],value=limit?.value??values[label];
   const toggleKey=label==='Hide Label'&&canHideLabel?'hideLabel':
    label==='Rotate Constraint'&&canConstrain?'rotatePortConstraint':
-   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':null;
-  const toggleValue=toggleKey==='connectable'||toggleKey==='allowArrows'?node[toggleKey]!==false:node[toggleKey]===true;
+   label==='Connectable'&&canSetConnectability?'connectable':label==='Allow Arrows'&&canSetConnectability?'allowArrows':label==='Snap to Point'&&canConstrain?'snapToPoint':label==='Fixed Dash'&&canSetFixedDash?'fixedDash':null;
+  const toggleValue=['connectable','allowArrows','fixedDash'].includes(toggleKey)?node[toggleKey]!==false:node[toggleKey]===true;
   const row=property(shapePropertyText(label),toggleKey?toggleValue:choice?.options??(typeof value==='boolean'?shapePropertyText(value?'Yes':'No'):value??''));
   row.dataset.property=label;
   const input=row.lastChild;
@@ -18413,7 +18421,7 @@ function validateDiagram(file){
    if(typeof node?.name!=='string'||node.name.length>10000||
       node.portConstraint!==undefined&&!portConstraints.has(node.portConstraint)||
       node.rotatePortConstraint!==undefined&&typeof node.rotatePortConstraint!=='boolean'||
-      ['connectable','allowArrows'].some(key=>node[key]!==undefined&&typeof node[key]!=='boolean')||
+      ['connectable','allowArrows','fixedDash'].some(key=>node[key]!==undefined&&typeof node[key]!=='boolean')||
       node.hideLabel!==undefined&&typeof node.hideLabel!=='boolean'||
       node.textOverflow!==undefined&&!['Visible','Hidden'].includes(node.textOverflow)||
       node.textFlowShape!==undefined&&!textFlowShapes.has(node.textFlowShape)||
@@ -18575,6 +18583,8 @@ function makePageSource(state){
    portConstraints.has(node.portConstraint)?'portConstraint='+portConstraints.get(node.portConstraint).native:'',
    typeof node.rotatePortConstraint==='boolean'?'portConstraintRotation='+(node.rotatePortConstraint?1:0):'',
    ...['connectable','allowArrows'].filter(key=>typeof node[key]==='boolean').map(key=>key+'='+Number(node[key])),
+   supportsFixedDash(node)?'dashed=1;dashPattern='+drawioDashPatterns[node.pattern]+';fixDash='+Number(node.fixedDash!==false):node.pattern==='Solid'?'dashed=0':'',
+   Number.isFinite(node.lineWidth)?'strokeWidth='+node.lineWidth:'',
    drawioPerimeters.has(node.connectionPerimeter)?'perimeter='+drawioPerimeters.get(node.connectionPerimeter):'',
    outlineConnectModes.has(node.outlineConnect)?'outlineConnect='+outlineConnectModes.get(node.outlineConnect):'',
    typeof node.snapToPoint==='boolean'?'snapToPoint='+Number(node.snapToPoint):'',
@@ -18705,6 +18715,14 @@ function readPageSource(source,name){
    const value=style.get(key);
    if(value==='0'||value==='1')node[key]=value==='1';
   }
+  if(style.get('dashed')==='0')node.pattern='Solid';
+  if(style.get('dashed')==='1'){
+   const pattern=style.get('dashPattern')?.trim().replace(/\s+/g,' ');
+   node.pattern=Object.keys(drawioDashPatterns).find(key=>drawioDashPatterns[key]===pattern)??'Dashed';
+   if(supportsFixedDash(node))node.fixedDash=style.get('fixDash')==='1';
+  }
+  const rawWidth=style.get('strokeWidth')?.trim(),lineWidth=Number(rawWidth);
+  if(rawWidth&&Number.isFinite(lineWidth)&&lineWidth>=0&&lineWidth<=100)node.lineWidth=lineWidth;
   const hiddenLabel=style.get('noLabel');
   if(hiddenLabel==='1'||hiddenLabel==='0')node.hideLabel=hiddenLabel==='1';
   const overflow=style.get('overflow'),flowMode=style.get('shapeInside'),flowShape=style.get('shapeInsideShape');
