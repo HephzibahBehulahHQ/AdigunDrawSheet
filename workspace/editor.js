@@ -16656,6 +16656,28 @@ window.addEventListener('beforeunload',event=>{
  event.preventDefault();
  event.returnValue='';
 });
+function clearLegacyRecoveryDrafts(){
+ try{
+  localStorage.removeItem('adigundrawsheet.autosave.v1');
+  for(const suffix of ['', '.architecture', '.workflow']){
+   sessionStorage.removeItem('adigundrawsheet.draft-id'+suffix);
+   sessionStorage.removeItem('adigundrawsheet.active-document'+suffix);
+  }
+ }catch{}
+ try{
+  const open=indexedDB.open('adigundrawsheet-recovery');
+  // An absent database has no drafts. Abort its creation.
+  open.onupgradeneeded=()=>open.transaction.abort();
+  open.onsuccess=()=>{
+   const db=open.result;
+   try{
+    if(db.objectStoreNames.contains('drafts'))
+     db.transaction('drafts','readwrite').objectStore('drafts').clear();
+   }finally{db.close();}
+  };
+ }catch{}
+}
+clearLegacyRecoveryDrafts();
 const storageKey='adigundrawsheet.documents.v1';
 let activeDocumentId=null;
 function localDocuments(){
