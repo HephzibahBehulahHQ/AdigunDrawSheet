@@ -18187,12 +18187,15 @@ function downloadBlob(data,type,extension,title=$('title').value){
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
+ 'Sheets across':['Blätter quer','Ìwé léraléra ní fífẹ̀','Sheets across'],
+ 'Sheets down':['Blätter nach unten','Ìwé léraléra ní gíga','Sheets down'],
+ 'Use at most 100 sheets per diagram page.':['Verwende höchstens 100 Blätter pro Diagrammseite.','Má lo ju ìwé ọgọ́rùn-ún lọ fún ojú ìwé àwòrán kan.','Use no pass 100 sheets for one diagram page.'],
+ 'These settings would create more than 100 PDF pages.':['Mit diesen Einstellungen entstehen mehr als 100 PDF-Seiten.','Ètò yìí yóò dá ju ojú ìwé PDF ọgọ́rùn-ún lọ.','These settings go create more than 100 PDF pages.'],
  'Include editable copy (all pages)':['Bearbeitbare Kopie aller Seiten einbetten','Fi ẹ̀dà gbogbo ojú ìwé tí a lè ṣàtúnṣe sínú rẹ̀','Add copy wey person fit edit (all pages)'],
  'This diagram is too large to embed in a PDF.':['Dieses Diagramm ist zu groß zum Einbetten in eine PDF-Datei.','Àwòrán yìí tóbi jù láti fi sínú PDF.','This diagram too big to put inside PDF.'],
  'This PDF does not contain a readable DrawSheet diagram.':['Diese PDF-Datei enthält kein lesbares DrawSheet-Diagramm.','PDF yìí kò ní àwòrán DrawSheet tí a lè kà.','This PDF no get DrawSheet diagram wey fit open.'],
  'Fit to page':['An Seite anpassen','Mú bá ojú ìwé mu','Fit am to page'],
  'Zoom (%)':['Zoom (%)','Ìwọ̀n sísúnmọ́ (%)','Zoom (%)'],
- 'The zoom would create more than 100 PDF pages.':['Mit diesem Zoom entstehen mehr als 100 PDF-Seiten.','Ìwọ̀n sísúnmọ́ yìí yóò dá ju ojú ìwé PDF ọgọ́rùn-ún lọ.','This zoom go create more than 100 PDF pages.'],
  'Crop to diagram':['Auf Diagramm zuschneiden','Gé dé ààlà àwòrán','Crop reach diagram'],
  'Page range':['Seitenbereich','Ààlà ojú ìwé','Page range'],
  'From page':['Von Seite','Láti ojú ìwé','Start page'],
@@ -18311,7 +18314,11 @@ function exportOptions(initialFormat){
  const from=property(copyImageText('From page'),page+1),to=property(copyImageText('To page'),pages.length);
  const crop=property(copyImageText('Crop to diagram'),false);
  const fit=property(copyImageText('Fit to page'),true),pdfZoom=property(copyImageText('Zoom (%)'),100);
+ const across=property(copyImageText('Sheets across'),1),down=property(copyImageText('Sheets down'),1);
+ const fitStatus=make('p');
+ fitStatus.setAttribute('role','status');
  Object.assign(pdfZoom.lastChild,{min:10,max:400,step:1,required:true});
+ for(const field of [across,down])Object.assign(field.lastChild,{min:1,max:100,step:1,required:true});
  const rangeStatus=make('p');
  rangeStatus.setAttribute('role','status');
  for(const field of [from,to])Object.assign(field.lastChild,{min:1,max:pages.length,step:1,required:true});
@@ -18335,11 +18342,15 @@ function exportOptions(initialFormat){
   crop.hidden=kind!=='PDF';
   fit.hidden=crop.hidden||crop.lastChild.checked;
   pdfZoom.hidden=crop.hidden||(!crop.lastChild.checked&&fit.lastChild.checked);
+  across.hidden=down.hidden=fit.hidden||!fit.lastChild.checked;
+  const tooManySheets=!across.hidden&&across.lastChild.valueAsNumber*down.lastChild.valueAsNumber>100;
+  fitStatus.hidden=!tooManySheets;
+  fitStatus.textContent=tooManySheets?copyImageText('Use at most 100 sheets per diagram page.'):'';
   padding.hidden=scale.hidden&&kind!=='SVG'&&(crop.hidden||!crop.lastChild.checked);
   selection.hidden=kind==='PDF'||padding.hidden||!hasSelection;
   editableCopy.hidden=grid.hidden=kind!=='PDF';
   transparent.hidden=kind!=='PNG'&&kind!=='SVG'&&kind!=='PDF';
-  download.disabled=invalidRange||[padding,scale,pdfZoom].some(field=>!field.hidden&&!field.lastChild.validity.valid);
+  download.disabled=invalidRange||tooManySheets||[padding,scale,pdfZoom,across,down].some(field=>!field.hidden&&!field.lastChild.validity.valid);
  };
  const download=button(editorText('Download'),()=>{
   if(download.disabled)return;
@@ -18356,15 +18367,16 @@ function exportOptions(initialFormat){
    const range=mode==='range'?[from.lastChild.valueAsNumber-1,to.lastChild.valueAsNumber-1]:null;
    downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range,
     crop.lastChild.checked?options.padding:null,pdfZoom.hidden?null:pdfZoom.lastChild.valueAsNumber/100,
-    {transparent:options.transparent,grid:grid.lastChild.checked,includeCopy:editableCopy.lastChild.checked});
+    {transparent:options.transparent,grid:grid.lastChild.checked,includeCopy:editableCopy.lastChild.checked,
+     across:across.hidden?1:across.lastChild.valueAsNumber,down:down.hidden?1:down.lastChild.valueAsNumber});
   }
   else actions['Export as / '+kind]();
  });
  format.lastChild.onchange=()=>{scope.lastChild.selectedIndex=format.lastChild.value==='PDF'?1:0;update();};
  if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
- fit.lastChild.onchange=crop.lastChild.onchange=pdfZoom.lastChild.oninput=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
+ across.lastChild.oninput=down.lastChild.oninput=fit.lastChild.onchange=crop.lastChild.onchange=pdfZoom.lastChild.oninput=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
- dialog(editorText('Export'),[format,padding,scale,transparent,grid,selection,scope,from,to,rangeStatus,crop,fit,pdfZoom,editableCopy,download]);
+ dialog(editorText('Export'),[format,padding,scale,transparent,grid,selection,scope,from,to,rangeStatus,crop,fit,across,down,fitStatus,pdfZoom,editableCopy,download]);
 }
 function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
@@ -18554,18 +18566,18 @@ function pdfWithImages(images,attachment){
  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false,includeCopy=false}={}){
+async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false,includeCopy=false,across=1,down=1}={}){
  try{
   const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
   const attachment=includeCopy?new TextEncoder().encode(serializeDiagram(snapshot())):null;
   if(attachment&&attachment.length>maxNativeDiagramBytes)
    throw new StandaloneImageError(copyImageText('This diagram is too large to embed in a PDF.'));
-  const cropped=cropPadding!==null;
+  const cropped=cropPadding!==null,multiFit=!cropped&&(across>1||down>1);
   const capturePage=()=>{
    const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24,transparent,grid});
    const paper=pdfPaperDimensions();
    let pageWidth=paper.width*points,pageHeight=paper.height*points,tiles=[null];
-   if(cropped||zoomFactor!==null){
+   if(cropped||zoomFactor!==null||multiFit){
     const image=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
     const width=Number(image.getAttribute('width'))*points*(zoomFactor??1);
     const height=Number(image.getAttribute('height'))*points*(zoomFactor??1);
@@ -18575,10 +18587,13 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
     else{
      const margin=Math.min(24,pageWidth/10,pageHeight/10);
      const printableWidth=pageWidth-2*margin,printableHeight=pageHeight-2*margin;
-     const columns=Math.ceil(width/printableWidth),rows=Math.ceil(height/printableHeight);
-     if(columns*rows>100)throw new StandaloneImageError(copyImageText('The zoom would create more than 100 PDF pages.'));
+     const scale=multiFit?Math.min(printableWidth*across/width,printableHeight*down/height):1;
+     const fittedWidth=width*scale,fittedHeight=height*scale;
+     const columns=Math.max(1,Math.ceil(fittedWidth/printableWidth-1e-9));
+     const rows=Math.max(1,Math.ceil(fittedHeight/printableHeight-1e-9));
+     if(columns*rows>100)throw new StandaloneImageError(copyImageText('These settings would create more than 100 PDF pages.'));
      tiles=Array.from({length:rows*columns},(_,index)=>({
-      width,height,x:(index%columns)*printableWidth,y:Math.floor(index/columns)*printableHeight
+      width:fittedWidth,height:fittedHeight,x:(index%columns)*printableWidth,y:Math.floor(index/columns)*printableHeight
      }));
     }
    }
@@ -18593,8 +18608,8 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
     }
    }finally{page=originalPage;selected=originalSelected;tagFilter=filter;render();}
   }else capturePage();
-  if(zoomFactor!==null&&artwork.reduce((count,entry)=>count+entry.tiles.length,0)>100)
-   throw new StandaloneImageError(copyImageText('The zoom would create more than 100 PDF pages.'));
+  if((zoomFactor!==null||multiFit)&&artwork.reduce((count,entry)=>count+entry.tiles.length,0)>100)
+   throw new StandaloneImageError(copyImageText('These settings would create more than 100 PDF pages.'));
   const images=[];
   for(const entry of artwork){
    const raster=await renderRaster(undefined,entry.svg),encoded=await encodePdfArtwork(raster,transparent);
