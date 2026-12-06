@@ -17413,30 +17413,33 @@ function templateErPath(from,to){
  return 'M'+fromRight+' '+fromY+'H'+outside+'V'+toY+'H'+toRight;
 }
 function insertEntityRelationshipDiagram(){
- if(activeLayerLocked())return;
+ return insertErTables(entityRelationshipTables,[[2,0,0,1],[0,0,1,1]],
+  pan.x+viewportWidth()/2/zoom-410,pan.y+viewportHeight()/2/zoom-265);
+}
+function insertErTables(tables,links,dx,dy){
+ if(activeLayerLocked())throw new Error('Unlock the active layer before inserting tables.');
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-410,dy=pan.y+viewportHeight()/2/zoom-265;
  const inserted=[];
  function add(kind,name,x,y,width,height,options={}){
   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,...options};
   ensureNodeId(node,current.nodes);current.nodes.push(node);inserted.push(node);return node.nodeId;
  }
  checkpoint();revealActiveLayer(current);
- const rows=entityRelationshipTables.map(({name,x,y,height,rows})=>{
-  const table=add(templateErTable,name,x,y,250,height);
+ const rows=tables.map(({name,x,y,width=250,height,rows})=>{
+  const table=add(templateErTable,name,x,y,width,height),keyWidth=rows.some(([key])=>key==='PK/FK')?50:30;
   return rows.map(([key,label],index)=>{
-   const top=y+30+index*30,primary=key==='PK';
-   const row=add(templateErRow,'',x,top,250,30,{containerId:table,lineEnabled:primary,fillEnabled:false});
+   const top=y+30+index*30,primary=key.startsWith('PK');
+   const row=add(templateErRow,'',x,top,width,30,{containerId:table,lineEnabled:primary,fillEnabled:false});
    const options={containerId:row,fillEnabled:false,lineEnabled:false};
-   add('Textbox',key,x,top,30,30,{...options,text:{Size:12,Bold:primary,'Font Color':'#000000'}});
-   add('Textbox',label,x+30,top,220,30,{...options,text:{Size:12,Bold:primary,Underline:primary,
+   add('Textbox',key,x,top,keyWidth,30,{...options,text:{Size:12,Bold:primary,'Font Color':'#000000'}});
+   add('Textbox',label,x+keyWidth,top,width-keyWidth,30,{...options,text:{Size:12,Bold:primary,Underline:primary,
     'Font Color':'#000000',Alignment:'Left',Left:6,'Word Wrap':false}});
    return row;
   });
  });
  current.edges??=[];
- for(const [from,to] of [[rows[2][0],rows[0][1]],[rows[0][0],rows[1][1]]]){
-  current.edges.push({from,to,type:'Line',routing:'Entity-Relation',relation:templateErRelation});
+ for(const [fromTable,fromRow,toTable,toRow] of links){
+  current.edges.push({from:rows[fromTable][fromRow],to:rows[toTable][toRow],type:'Line',routing:'Entity-Relation',relation:templateErRelation});
  }
  $('dialog').close();selectShapes(inserted);
 }
@@ -17991,6 +17994,126 @@ function mermaidDialog(){
  dialog('Mermaid',[make('p','Flowcharts support --> arrows, |branch labels|, rectangles, rounded rectangles, diamonds, circles and cylinders.'),input,status,insertButton]);
  input.focus();
 }
+function sqlMessage(message,values={}){
+ return message.replace(/\{(\w+)\}/g,(token,key)=>values[key]??token);
+}
+function parseSqlSchema(source){
+ const tokens=[...source.matchAll(/--[^\n]*|\/\*[\s\S]*?\*\/|"(?:""|[^"])*"|'(?:''|[^'])*'|`(?:``|[^`])*`|\[[^\]]*\]|[\w$]+|[^\s]/g)]
+  .filter(([value])=>!value.startsWith('--')&&!value.startsWith('/*'));
+ const tables=new Map(),references=[];
+ let cursor=0;
+ const peek=word=>tokens[cursor]?.[0].toUpperCase()===word;
+ const take=word=>{if(!peek(word))return false;cursor++;return true;};
+ const fail=(message,token=tokens[cursor])=>{
+  const line=source.slice(0,token?.index??source.length).split('\n').length;
+  throw new Error(sqlMessage('Line {line}: {message}',{line,message}));
+ };
+ const expect=word=>{if(!take(word))fail(sqlMessage('Expected {word}.',{word}));};
+ const identifier=token=>{
+  const value=token?.[0]??'';
+  if(/^[A-Za-z_][\w$]*$/.test(value))return value;
+  if(/^(?:".+"|`.+`|\[.+\])$/s.test(value))return value.slice(1,-1).replace(/""/g,'"').replace(/``/g,'`');
+  fail(sqlMessage('Expected an identifier.'),token);
+ };
+ function reference(table,clause,at,local){
+  const target=identifier(clause[at+1]);
+  if(clause[at+2]?.[0]!=='('||clause[at+4]?.[0]!==')')fail(sqlMessage('Use REFERENCES table(column) with one column.'),clause[at]);
+  references.push({table,target,local,column:identifier(clause[at+3]),token:clause[at]});
+ }
+ while(cursor<tokens.length){
+  if(take(';'))continue;
+  expect('CREATE');expect('TABLE');
+  if(take('IF')){expect('NOT');expect('EXISTS');}
+  const start=tokens[cursor],name=identifier(tokens[cursor++]),key=name.toLowerCase();
+  if(tables.has(key))fail(sqlMessage('Duplicate table {name}.',{name}),start);
+  if(name.length>200||tables.size>=100)fail(sqlMessage('Use up to 100 tables with names of up to 200 characters.'),start);
+  const table={name,index:tables.size,cells:[],columns:new Set(),primary:new Set()};tables.set(key,table);
+  expect('(');
+  do{
+   const clause=[];let depth=0;
+   while(cursor<tokens.length&&(depth||(!peek(',')&&!peek(')')))){
+    const token=tokens[cursor++];
+    if(token[0]==='(')depth++;else if(token[0]===')')depth--;
+    clause.push(token);
+   }
+   if(!clause.length)fail(sqlMessage('Expected a column or table constraint.'));
+   const words=clause.map(([value])=>value.toUpperCase());
+   const first=words[0]==='CONSTRAINT'?2:0;
+   const ref=words.indexOf('REFERENCES');
+   if(words[first]==='FOREIGN'){
+    if(ref!==first+5||words[first+1]!=='KEY'||words[first+2]!=='('||words[first+4]!==')')fail(sqlMessage('Use FOREIGN KEY (column) REFERENCES table(column).'),clause[first]);
+    reference(table,clause,ref,identifier(clause[first+3]));
+   }else if(words[first]==='PRIMARY'){
+    if(words[first+1]!=='KEY'||words[first+2]!=='('||words.at(-1)!==')'||clause.length<first+5)fail('Expected PRIMARY KEY (column).',clause[first]);
+    for(let i=first+3;i<clause.length-1;i+=2){
+     table.primary.add(identifier(clause[i]).toLowerCase());
+     if(i+1<clause.length-1&&words[i+1]!==',')fail('Expected a comma between primary-key columns.',clause[i+1]);
+    }
+   }else if(!['UNIQUE','CHECK'].includes(words[first])){
+    if(first||clause.length<2||!/^\w/.test(clause[1][0]))fail(sqlMessage('Expected a column name followed by a data type.'),clause[0]);
+    const column=identifier(clause[0]).toLowerCase();
+    if(table.columns.has(column))fail(sqlMessage('Duplicate column name.'),clause[0]);
+    table.columns.add(column);
+    const cell=source.slice(clause[0].index,clause.at(-1).index+clause.at(-1)[0].length).replace(/\s+/g,' ');
+    if(cell.length>200||table.cells.length>=8)fail(sqlMessage('Use up to eight columns with definitions of up to 200 characters.'),clause[0]);
+    table.cells.push({column,definition:cell});
+    if(words.some((word,i)=>word==='PRIMARY'&&words[i+1]==='KEY'))table.primary.add(column);
+    if(ref>=0)reference(table,clause,ref,column);
+   }
+  }while(take(','));
+  expect(')');
+  for(const column of table.primary){
+   if(!table.columns.has(column))fail('Unknown primary-key column '+column+'.',start);
+  }
+  if(!table.cells.length)fail(sqlMessage('A table needs at least one column.'),start);
+  if(cursor<tokens.length)expect(';');
+ }
+ if(!tables.size)throw new Error(sqlMessage('Enter at least one CREATE TABLE statement.'));
+ const links=[],linked=new Set(),pending=new Map();
+ for(const {table,target,local,column,token} of references){
+  if(!table.columns.has(local.toLowerCase()))fail('Unknown source column '+table.name+'.'+local+'.',token);
+  const parent=tables.get(target.toLowerCase());
+  if(!parent?.columns.has(column.toLowerCase()))fail('Unknown reference '+target+'.'+column+'.',token);
+  const from=parent.cells.findIndex(cell=>cell.column===column.toLowerCase());
+  const to=table.cells.findIndex(cell=>cell.column===local.toLowerCase());
+  if(parent===table&&from===to)fail('A column cannot reference itself in this importer.',token);
+  const key=[parent.index,from,table.index,to].join(':');
+  if(!linked.has(key))links.push([parent.index,from,table.index,to]);
+  linked.add(key);
+  if(links.length>300)fail('Use up to 300 foreign-key connections.',token);
+  if(!pending.has(table))pending.set(table,new Set());
+  pending.get(table).add(local.toLowerCase());
+ }
+ const entries=[...tables.values()];
+ const measure=make('canvas').getContext('2d');measure.font='bold 12px system-ui';
+ const widths=entries.map(table=>Math.max(250,Math.ceil(Math.max(measure.measureText(table.name).width,
+  ...table.cells.map(cell=>measure.measureText(cell.definition).width)))+76));
+ const columnWidth=Math.max(...widths)+80;
+ const rowHeight=Math.max(...entries.map(table=>table.cells.length))*30+100;
+ return {tables:entries.map((table,index)=>({
+  name:table.name,x:index%3*columnWidth,y:Math.floor(index/3)*rowHeight,width:widths[index],height:40+table.cells.length*30,
+  rows:table.cells.map(({column,definition})=>{
+   const primary=table.primary.has(column),foreign=pending.get(table)?.has(column);
+   return [primary?(foreign?'PK/FK':'PK'):foreign?'FK':'',definition];
+  })
+ })),links};
+}
+
+function sqlSchemaDialog(){
+ if(activeLayerLocked())return;
+ const input=make('textarea');input.setAttribute('aria-label','SQL schema');input.rows=9;input.maxLength=18000;
+ input.placeholder='CREATE TABLE customers (id INT PRIMARY KEY);\nCREATE TABLE orders (id INT PRIMARY KEY, customer_id INT REFERENCES customers(id));';
+ const status=make('p');status.setAttribute('role','status');
+ const insertButton=button('Insert',()=>{
+  try{
+   const {tables,links}=parseSqlSchema(input.value);
+   if(pages[page].nodes.length+tables.reduce((sum,table)=>sum+1+table.rows.length*3,0)>5000)throw new Error('This page would have too many shapes.');
+   insertErTables(tables,links,pan.x+32/zoom,pan.y+32/zoom);
+  }catch(error){status.textContent=error.message;input.focus();}
+ });
+ dialog('SQL',[make('p','Enter CREATE TABLE statements with column definitions and single-column foreign keys.'),input,status,insertButton]);
+ input.focus();
+}
 function fromTextDialog(){
  const text=make('textarea');text.setAttribute('aria-label','Diagram text');text.rows=7;text.maxLength=18000;text.placeholder='Start -> Review -> Finish';
  const status=make('p');status.setAttribute('role','status');
@@ -18050,7 +18173,7 @@ function csvDialog(){
  })]);
  input.focus();
 }
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
@@ -18322,7 +18445,7 @@ function closePopup(restoreFocus=false){
 }
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');d.append(make('summary',item[0]+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=actions[parent+' / '+item]||actions[item];const b=button(item,run?()=>{closePopup(true);run();}:null);b.disabled=!run||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid'].includes(item)&&activeLayerLocked()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup());
  if(toggles.has(item))b.prepend('✓ ');if(shortcutMap[item])b.append('   '+shortcutMap[item]);return b;}
 function openPopup(host,list){const wasOpen=popup?.parentElement===host;closePopup(wasOpen);if(wasOpen)return;popup=make('div');popup.className='popup';popup.id='editor-menu-popup';popup.setAttribute('aria-labelledby',host.firstElementChild.id);popup.append(...list.map(item=>entry(item)));host.append(popup);host.firstElementChild.setAttribute('aria-expanded','true');host.firstElementChild.setAttribute('aria-controls',popup.id);popup.querySelector('button:not(:disabled),summary')?.focus();}
