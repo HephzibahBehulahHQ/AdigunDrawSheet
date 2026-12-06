@@ -16352,7 +16352,7 @@ function syncShadowControl(){
  tool.setAttribute('aria-pressed',String(enabled>0&&enabled<targets.length?'mixed':enabled>0));
 }
 
-function renderInspector(){const tableTool=$('tools').querySelector('[data-toolbar-label="Table"]');if(tableTool)tableTool.disabled=activeLayerLocked();const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked();syncConnectionOptions();syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
+function renderInspector(){const layoutTool=$('tools').querySelector('[data-toolbar-label="Auto-Layout"]');if(layoutTool)layoutTool.disabled=!layoutAvailable();const tableTool=$('tools').querySelector('[data-toolbar-label="Table"]');if(tableTool)tableTool.disabled=activeLayerLocked();const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked();syncConnectionOptions();syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
  const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style')panel.append(renderStyleSwatches(active));
@@ -19450,20 +19450,37 @@ function orgChartPositions(units,links,{type,level,gap,stackLevel}){
  return positions;
 }
 
-async function scopedLayout(kind,options){
+function layoutScope(){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
- if(selectedContainer&&connectionItemLocked(selectedContainer,current))return;
+ if(selectedContainer&&(!selectedContainer.nodeId||connectionItemLocked(selectedContainer,current)))return null;
  const containerId=selectedContainer?.nodeId,editing=activeEditingGroup();
- if(selectedContainer&&!containerId)return;
- const roots=nodes.filter(node=>shapeVisible(node,current)&&node.containerId===containerId&&(!editing||node.groupId===editing));
- const units=[],seen=new Set();
- const box=node=>{const [x,,right]=alignmentAnchors(node).x,[y,,bottom]=alignmentAnchors(node).y;return {x,y,right,bottom};};
- for(const root of roots){
-  if(seen.has(root))continue;
+ return {current,nodes,selectedNodes,selectedContainer,containerId,editing};
+}
+function* movableLayoutGroups({current,nodes,containerId,editing}){
+ const seen=new Set();
+ for(const root of nodes){
+  if(seen.has(root)||root.containerId!==containerId||editing&&root.groupId!==editing||!shapeVisible(root,current))continue;
   const members=movingShapes(root);
   for(const member of members)seen.add(member);
   if(members.some(member=>connectionItemLocked(member,current)))continue;
+  yield members;
+ }
+}
+function layoutAvailable(scope=layoutScope()){
+ if(!scope)return false;
+ const groups=movableLayoutGroups(scope);
+ return !groups.next().done&&!groups.next().done;
+}
+
+async function scopedLayout(kind,options){
+ const scope=layoutScope();
+ if(!scope)return;
+ const {current,nodes,selectedNodes,selectedContainer,containerId}=scope;
+ const units=[];
+ const box=node=>{const [x,,right]=alignmentAnchors(node).x,[y,,bottom]=alignmentAnchors(node).y;return {x,y,right,bottom};};
+ for(const members of movableLayoutGroups(scope)){
+
   const bounds=members.filter(node=>shapeVisible(node,current)).map(box);
   const x=Math.min(...bounds.map(bound=>bound.x)),y=Math.min(...bounds.map(bound=>bound.y));
   const width=Math.max(...bounds.map(bound=>bound.right))-x,height=Math.max(...bounds.map(bound=>bound.bottom))-y;
@@ -19520,7 +19537,7 @@ async function scopedLayout(kind,options){
   for(const [index,[x,y]] of placed)positions.set(index,[left+x+shift-units[index].x,top+y-units[index].y]);
   for(const [index,edge] of routedEdges.entries()){
    const [from,to]=links[index];
-   if(edge.paletteKind||edge.relation||edge.sequenceFree||edge.sequencePoints||
+   if(connectionItemLocked(edge,current)||edge.paletteKind||edge.relation||edge.sequenceFree||edge.sequencePoints||
       units[from].members.length!==1||units[to].members.length!==1)continue;
    if(circle){
     if(edge.routing!=='Straight')straightEdges.push(edge);
@@ -19571,7 +19588,7 @@ async function scopedLayout(kind,options){
  }
  for(const edge of current.edges??[]){
   const index=owner.get(edge.from);
-  if(index===undefined||index!==owner.get(edge.to))continue;
+  if(index===undefined||index!==owner.get(edge.to)||connectionItemLocked(edge,current))continue;
   const [x,y]=positions.get(index);
   if(edge.sequencePoints)edge.sequencePoints=edge.sequencePoints.map(([px,py])=>[px+x,py+y]);
   if(Number.isFinite(edge.sequenceY))edge.sequenceY+=y;
@@ -19743,9 +19760,17 @@ function requestLayout(kind){
  else applyLayout(kind);
 }
 function layoutDialog(){
+ const scope=layoutScope();
+ if(!layoutAvailable(scope))return;
  const layout=property(editorText('Layout'),layoutChoices);
- dialog(editorText('Auto-Layout'),[layout,button(editorText('Apply'),()=>{$('dialog').close();requestLayout(layout.lastChild.value);})]);
+ for(const option of layout.lastChild.options){option.value=option.textContent;option.textContent=editorText(option.value);}
+ const scopeLabel=make('p',scope.selectedContainer?scope.selectedContainer.name:editorText(currentLayoutName(scope)));
+ dialog(editorText('Auto-Layout'),[scopeLabel,layout,button(editorText('Apply'),()=>{
+  if(!layoutAvailable())return;
+  $('dialog').close();requestLayout(layout.lastChild.value);
+ })]);
 }
+function currentLayoutName(scope){return scope.editing?'Group':pages[page].name;}
 for(const kind of layoutChoices)actions['Layout / '+kind]=()=>requestLayout(kind);
 function editSelection(change){const node=pages[page].nodes[selected];if(!node||node.locked)return;checkpoint();change(node);render();}
 function stackingTarget(command){
