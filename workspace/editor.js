@@ -16352,7 +16352,7 @@ function syncShadowControl(){
  tool.setAttribute('aria-pressed',String(enabled>0&&enabled<targets.length?'mixed':enabled>0));
 }
 
-function renderInspector(){syncConnectionOptions();syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
+function renderInspector(){const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked();syncConnectionOptions();syncShadowControl();syncToolbarColors();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
  const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style')panel.append(renderStyleSwatches(active));
@@ -20202,7 +20202,7 @@ actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
 function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Delete'&&!deleteAvailable()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected])||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
+ item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
  if(parent==='Language')b.setAttribute('aria-pressed',String(item===$('locale').selectedOptions[0]?.textContent));
@@ -20353,7 +20353,25 @@ function connectionOption(name,key,options){
  dialog(label,[field,apply]);
 }
 
-const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>openToolbarColor('fill')],['Line Color','╱',()=>openToolbarColor('stroke')],['Shadow','◫',toggleShadow],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',()=>dialog(editorText('Insert'),['Rectangle','Ellipse','Rhombus','Text','Image','Template','Mermaid','CSV','From Text'].map(k=>button(k,actions[k]?()=>{$('dialog').close();actions[k]();}:null)).map(b=>{b.disabled=!b.onclick;return b;}))],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',freehandOptions],['Auto-Layout','⋮',layoutDialog],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
+const quickShapes=new Map([['Rectangle','Rectangle'],['Ellipse','Ellipse'],['Rhombus','Diamond'],['Text','Text']]);
+function insertQuickShape(kind){
+ if(activeLayerLocked())return;
+ const x=pan.x+Math.max(16/zoom,(viewportWidth()/zoom-160)/2);
+ const y=pan.y+Math.max(16/zoom,(viewportHeight()/zoom-64)/2);
+ insert(kind,x,y);
+}
+function openQuickInsert(){
+ if(activeLayerLocked())return;
+ const entries=[...quickShapes.keys(),'Image','Template','Mermaid','CSV','From Text'];
+ const choices=entries.map(label=>button(editorText(label),()=>{
+  if(!menuCommandAvailable(label,'Insert'))return;
+  $('dialog').close();menuCommand(label,'Insert')();
+ }));
+ dialog(editorText('Insert'),choices);
+}
+for(const [label,kind] of quickShapes)actions[label]=()=>insertQuickShape(kind);
+
+const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>openToolbarColor('fill')],['Line Color','╱',()=>openToolbarColor('stroke')],['Shadow','◫',toggleShadow],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',openQuickInsert],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',freehandOptions],['Auto-Layout','⋮',layoutDialog],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
 for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(handler===beginConnection)item.id='connect-shapes';if(handler===freehandOptions)item.id='freehand-tool';}
 document.addEventListener('keydown',event=>{
  if(event.code!=='Space'||event.target!==canvas&&event.target!==document.body||$('dialog').open)return;
