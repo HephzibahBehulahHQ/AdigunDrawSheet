@@ -19127,7 +19127,30 @@ function csvDialog(){
  })]);
  input.focus();
 }
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:()=>{if(document.fullscreenElement)document.exitFullscreen();else document.documentElement.requestFullscreen().catch(()=>{});}};
+function fullscreenAvailable(){
+ return Boolean(document.fullscreenElement||document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+}
+function syncFullscreenControl(){
+ const tool=$('tools').querySelector('[data-toolbar-label="Fullscreen"]');
+ if(!tool)return;
+ tool.disabled=!fullscreenAvailable();
+ tool.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
+}
+async function toggleFullscreen(){
+ if(!fullscreenAvailable())return;
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else await document.documentElement.requestFullscreen();
+ }catch{
+  syncFullscreenControl();
+  if(!$('dialog').open){
+   const message=make('p','The browser could not switch fullscreen mode.');message.lang='en';
+   dialog(editorText('Fullscreen'),[message]);
+  }
+ }
+}
+
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':()=>openSave(true,$('title').value+' Copy'),'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':downloadSvg,'Export as / PDF':downloadPdf,'Export as / HTML':downloadHtml,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>downloadRaster('image/png','.png'),'Export as / JPEG':()=>downloadRaster('image/jpeg','.jpg'),'Open Recent':openSaved,'Share...':()=>$('share').click(),'Rename...':()=>$('title').focus(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
@@ -20251,10 +20274,11 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Delete'&&!deleteAvailable()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected])||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected])||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
+ if(item==='Fullscreen')b.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
  if(parent==='Language')b.setAttribute('aria-pressed',String(item===$('locale').selectedOptions[0]?.textContent));
  if(parent==='Theme')b.setAttribute('aria-pressed',String(item===workspaceTheme));
  if(parent==='Appearance')b.setAttribute('aria-pressed',String(item===$('appearance').value));
@@ -20508,6 +20532,8 @@ document.addEventListener('keydown',e=>{
  if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))actions[command]();}
 });
 syncHistoryControls();
+syncFullscreenControl();
+document.addEventListener('fullscreenchange',syncFullscreenControl);
 renderLibraries();renderPages();render();consumeSharedDiagram();
 window.addEventListener('hashchange',consumeSharedDiagram);
 

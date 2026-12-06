@@ -67,7 +67,7 @@ const presets = {
 };
 
 function workspaceUrl(key) {
-  const url = new URL('workspace/?v=a0b9538865ae', location.href);
+  const url = new URL('workspace/?v=acd823b190f8', location.href);
   if (!Object.hasOwn(presets, key)) return url;
   const preset = presets[key];
   const nodes = preset.labels.map((name, index) => {
@@ -104,6 +104,7 @@ function route() {
   const key = match[1];
   if (key) history.replaceState(null, '', location.pathname + location.search + displayedHash);
   const frame = document.createElement('iframe');
+  frame.allowFullscreen = true;
   frame.dataset.preset=Object.hasOwn(presets,key)?key:'blank';
   frame.title=frameTitles[getOverviewLocale()][frame.dataset.preset];
   frame.src = workspaceUrl(key).href;
