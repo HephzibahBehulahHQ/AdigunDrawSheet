@@ -17587,13 +17587,16 @@ window.addEventListener('beforeunload',event=>{
  event.returnValue='';
 });
 function clearLegacyRecoveryDrafts(){
- try{
-  localStorage.removeItem('adigundrawsheet.autosave.v1');
-  for(const suffix of ['', '.architecture', '.workflow']){
-   sessionStorage.removeItem('adigundrawsheet.draft-id'+suffix);
-   sessionStorage.removeItem('adigundrawsheet.active-document'+suffix);
-  }
- }catch{}
+ // Read keys before deleting so adjacent entries are not skipped.
+ for(const area of ['localStorage','sessionStorage']){
+  try{
+   const storage=window[area],keys=Object.keys(storage);
+   for(const key of keys){
+    if(/^adigundrawsheet\.(?:autosave\.v1|draft-id|active-document)(?:\.|$)/.test(key))
+     storage.removeItem(key);
+   }
+  }catch{}
+ }
  try{
   const open=indexedDB.open('adigundrawsheet-recovery');
   // An absent database has no drafts. Abort its creation.
