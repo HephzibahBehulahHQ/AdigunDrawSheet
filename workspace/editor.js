@@ -15366,7 +15366,8 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
   scrollThumb.onpointerdown=e=>beginMockupScroll(e,n,scrollThumb);
  }
- if(n.kind===orgChartRoleKind&&n.image)renderOrgChartRole(n,g,sx,sy);
+ if(n.kind===templatePool||n.kind===templateLane)renderTemplateSwimlane(n,g,sx,sy);
+ else if(n.kind===orgChartRoleKind&&n.image)renderOrgChartRole(n,g,sx,sy);
  else if(n.image){
   const asset=libraryImageEntries.get(n.kind);
   if(asset?.sapIcon){
@@ -17279,10 +17280,61 @@ function insertOrgChart(){
  for(const role of roles.slice(1))current.edges.push({from:roles[0].nodeId,to:role.nodeId,type:'Line',routing:'Orthogonal',paletteKind:orgChartReportLine});
  $('dialog').close();selectShapes([frame,...roles]);
 }
+// Adapted from draw.io templates/basic/swimlanes.xml at 44dc33fb1ec64c9675b4346e667191a4e0de24de (Apache-2.0).
+const templatePool='Swimlane Diagram: Pool',templateLane='Swimlane Diagram: Lane';
+containerKinds.add(templatePool);containerKinds.add(templateLane);
+const templateSwimlaneAssociation='Swimlane Diagram: Association';
+attachablePaletteConnectors[templateSwimlaneAssociation]='Line';
+paletteRelationshipEdges.set(templateSwimlaneAssociation,{style:{endArrow:'none'},routing:'Orthogonal',type:'Line',
+ color:'var(--text, #000000)',weight:1,dash:'6 4',labels:[]});
+function renderTemplateSwimlane(node,group,sx,sy){
+ const width=node.width,height=node.height,header=Math.min(20,width);
+ const frame=svg('g',{class:'template-swimlane',transform:'scale('+1/Math.abs(sx)+' '+1/Math.abs(sy)+')'});
+ const stroke=node.lineEnabled===false?'none':node.stroke??'var(--text, #000000)',lineWidth=node.lineWidth??1;
+ frame.append(svg('rect',{width,height,fill:'none',stroke,'stroke-width':lineWidth}),
+  svg('rect',{width:header,height,fill:node.fillEnabled===false?'none':node.fill,stroke,'stroke-width':lineWidth}));
+ const text=node.text??{},label=svg('text',{x:header/2,y:height/2,transform:'rotate(-90 '+header/2+' '+height/2+')',
+  'font-size':text.Size??12,'font-weight':text.Bold?'700':'400',fill:text['Font Color']??'#000000',
+  'text-anchor':'middle','dominant-baseline':'central'});
+ label.textContent=node.name;frame.append(label);group.append(frame);
+}
+function insertSwimlaneDiagram(){
+ if(activeLayerLocked())return;
+ const current=pages[page],layerId=current.activeLayer??'background';
+ const x=pan.x+viewportWidth()/2/zoom-225,y=pan.y+viewportHeight()/2/zoom-180;
+ const inserted=[];
+ function add(kind,name,left,top,width,height,containerId){
+  const node={kind,name,x:x+left,y:y+top,width,height,layerId,fill:'#ffffff',lineWidth:1,
+   ...(containerId?{containerId}:{}),text:{Size:12,'Font Color':'#000000'}};
+  if(kind!==templatePool&&kind!==templateLane)node.stroke='#000000';
+  ensureNodeId(node,current.nodes);current.nodes.push(node);inserted.push(node);return node.nodeId;
+ }
+ checkpoint();revealActiveLayer(current);
+ const pool=add(templatePool,'Pool',0,0,450,360);
+ const lanes=[0,120,240].map((top,index)=>add(templateLane,'Lane '+(index+1),20,top,430,120,pool));
+ const steps=[
+  [0,'Ellipse',40,40,40,40],
+  [0,'Rectangle',120,30,80,60],
+  [0,'Rectangle',240,30,80,60],
+  [0,'Ellipse',360,40,40,40],
+  [1,'Rectangle',120,30,80,60],
+  [1,'Diamond',260,40,40,40],
+  [2,'Rectangle',240,20,80,60],
+  [2,'Diamond',360,30,40,40]
+ ].map(([lane,kind,left,top,width,height])=>add(kind,'',left+20,top+lane*120,width,height,lanes[lane]));
+ current.edges??=[];
+ for(const [from,to] of [[0,1],[1,4],[4,5],[5,2],[5,6],[2,3],[6,7],[4,7]]){
+  const association=from===1&&to===4;
+  current.edges.push({from:steps[from],to:steps[to],routing:'Orthogonal',type:association?'Line':'Directional Arrow',
+   ...(association?{paletteKind:templateSwimlaneAssociation}:{})});
+ }
+ $('dialog').close();selectShapes(inserted);
+}
 function insertTemplateDialog(){
  if(activeLayerLocked())return;
  const classes=button('Class Diagram',insertClassDiagram);
- dialog('Template',[classes,button('Flowchart',insertLampFlowchart),button('Org Chart',insertOrgChart)]);classes.focus();
+ dialog('Template',[classes,button('Flowchart',insertLampFlowchart),button('Org Chart',insertOrgChart),
+  button('Swimlane Diagram',insertSwimlaneDiagram)]);classes.focus();
 }
 function freehandOptions(){
  const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
