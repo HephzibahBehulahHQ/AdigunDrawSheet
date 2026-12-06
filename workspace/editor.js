@@ -18337,6 +18337,8 @@ function makePageSource(state){
   const caption=rich?drawioRichLabel(name,node.inlineLabel):name;
   const style=[xmlShapeStyles.get(paintedShapeKind(node)),node.glass?'glass=1':'',node.sketch?'sketch=1':'',node.perimeterSpacing?'perimeterSpacing='+node.perimeterSpacing:'',node.fillEnabled===false?'fillColor=none':node.fill?'fillColor='+node.fill:'',
    node.lineEnabled===false?'strokeColor=none':node.stroke?'strokeColor='+node.stroke:'',node.shadow?'shadow=1':'',
+   Number.isFinite(node.angle)?'rotation='+node.angle:'',
+   typeof node.flipX==='boolean'?'flipH='+(node.flipX?1:0):'',typeof node.flipY==='boolean'?'flipV='+(node.flipY?1:0):'',
    rich?'html=1':'',drawioWritingDirections.has(node.text?.['Writing Direction'])?'textDirection='+drawioWritingDirections.get(node.text['Writing Direction']):''].filter(Boolean).join(';');
   const host=node.tags?.length&&!node.tags.some(tag=>/\s/.test(tag))?append(root,'UserObject',{id:ids.get(node),label:caption,tags:node.tags.join(' ')}):root;
   const cell=append(host,'mxCell',{id:host===root?ids.get(node):undefined,value:host===root?caption:undefined,vertex:'1',style,parent:container?ids.get(container):!layer||layer===layers[0]?'1':layer.id,drawSheetNode:JSON.stringify(data)});
@@ -18429,6 +18431,12 @@ function readPageSource(source,name){
   if(rich&&supportsInlineLabel(node)){if(rich.inlineLabel.length)node.inlineLabel=rich.inlineLabel;else delete node.inlineLabel;}
   const writingDirection=[...drawioWritingDirections].find(([,value])=>value===style.get('textDirection'))?.[0];
   if(writingDirection)node.text={...node.text,'Writing Direction':writingDirection};
+  const rotation=style.get('rotation')?.trim();
+  if(rotation&&Number.isFinite(Number(rotation)))node.angle=Number(rotation);
+  for(const [key,property] of [['flipH','flipX'],['flipV','flipY']]){
+   const value=style.get(key);
+   if(value==='0'||value==='1')node[property]=value==='1';
+  }
   if(style.has('perimeterSpacing'))node.perimeterSpacing=Number(style.get('perimeterSpacing'));
   if(style.has('shadow'))node.shadow=style.get('shadow')==='1';
   if(style.has('glass'))node.glass=style.get('glass')==='1';
