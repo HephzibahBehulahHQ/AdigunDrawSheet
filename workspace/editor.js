@@ -16274,7 +16274,8 @@ function shapePropertyInspector(node){
  details.append(search,...rows);
  return details;
 }
-function renderInspector(){const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
+function renderInspector(){const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();for(const command of ['To Front','To Back']){const tool=$('tools').querySelector('[data-toolbar-label="'+command+'"]');if(tool)tool.disabled=!stackingTarget(command);}
+ const active=pages[page].nodes[selected];syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);return b;}));const panel=$('properties');panel.replaceChildren();
  if(tab==='Style')panel.append(renderStyleSwatches(active));
  const pageState=pages[page];
@@ -19639,7 +19640,7 @@ for(const kind of layoutChoices)actions['Layout / '+kind]=()=>requestLayout(kind
 function editSelection(change){const node=pages[page].nodes[selected];if(!node||node.locked)return;checkpoint();change(node);render();}
 function stackingTarget(command){
  const current=pages[page],nodes=current.nodes,node=nodes[selected];
- if(!node||connectionItemLocked(node,current)||!shapeVisible(node))return null;
+ if(!node||connectionItemLocked(node,current)||!shapeVisible(node)||selectedConnections.size)return null;
  const insideGroup=Boolean(node.groupId&&node.groupId===activeEditingGroup()),peers=[];
  for(const [index,other] of nodes.entries()){
   if((other.layerId??'background')===(node.layerId??'background')&&
@@ -19653,14 +19654,20 @@ function stackingTarget(command){
   units.get(key).push(entry);
  }
  const orderedUnits=[...new Set(entries.map(unitFor).reverse())].reverse().map(key=>units.get(key));
- const moving=units.get(unitFor(node)),from=orderedUnits.indexOf(moving);
- if(!moving||moving.some(member=>connectionItemLocked(member,current)))return null;
+ const selectedMembers=selectedShapes();
+ if(selectedMembers.some(member=>!entries.includes(member)))return null;
+ const chosenUnits=new Set(selectedMembers.map(unitFor));
+ const moving=entries.filter(entry=>chosenUnits.has(unitFor(entry)));
+ if(!moving.length||moving.some(member=>connectionItemLocked(member,current)))return null;
  const movingSet=new Set(moving),remaining=entries.filter(entry=>!movingSet.has(entry));
  let position;
  if(command==='To Front')position=remaining.length;
  else if(command==='To Back')position=0;
  else{
-  const forward=command==='Bring Forward',anchor=orderedUnits[from+(forward?1:-1)];
+  const forward=command==='Bring Forward';
+  const movingUnitIndices=orderedUnits.flatMap((unit,index)=>chosenUnits.has(unitFor(unit[0]))?[index]:[]);
+  const boundary=forward?movingUnitIndices.at(-1):movingUnitIndices[0];
+  const anchor=orderedUnits[boundary+(forward?1:-1)];
   if(!anchor)return null;
   position=forward?remaining.indexOf(anchor.at(-1))+1:remaining.indexOf(anchor[0]);
  }
