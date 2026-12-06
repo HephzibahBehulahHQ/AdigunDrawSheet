@@ -17157,6 +17157,7 @@ const shortcutGroups=[
   ['Duplicate','Ctrl+D'],['Delete','Delete'],['Select All','Ctrl+A'],['Lock/Unlock','Ctrl+L'],
   ['Edit Data','Ctrl+M'],['Edit Style','Ctrl+E']
  ]],
+ ['View',[['Shapes','Ctrl+Shift+K']]],
  ['Arrange',[
   ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R']
  ]]
@@ -20302,7 +20303,7 @@ canvasVisibilityButton.onclick=()=>{
 };
 canvasStage.append(canvasVisibilityButton);
 syncCanvasVisibilityLabel();
-control('Shapes','◧',()=>toggle('Shapes'));
+control('Shapes','◧',actions.Shapes).setAttribute('aria-keyshortcuts','Control+Shift+K Meta+Shift+K');
 const zoomList=make('select');zoomList.id='zoom-picker';zoomList.setAttribute('aria-label','Zoom');for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));zoomList.value='100%';zoomList.onchange=()=>{const value=zoomList.value;if(value.endsWith('%'))changeZoom(parseInt(value,10)/100);else fitCanvas(value);};$('tools').append(zoomList);
 const zoomText=make('span','100%');zoomText.id='zoom';zoomText.hidden=true;$('tools').append(zoomText);
 function connectionOptionTargets(key){
@@ -20372,7 +20373,7 @@ function openQuickInsert(){
 for(const [label,kind] of quickShapes)actions[label]=()=>insertQuickShape(kind);
 
 const tools=[['Zoom In','⊕',actions['Zoom In']],['Zoom Out','⊖',actions['Zoom Out']],['Undo','↶',actions.Undo],['Redo','↷',actions.Redo],['Delete','⌫',actions.Delete],['To Front','▣',actions['To Front']],['To Back','▢',actions['To Back']],['Fill Color','◩',()=>openToolbarColor('fill')],['Line Color','╱',()=>openToolbarColor('stroke')],['Shadow','◫',toggleShadow],['Connection Type','→',()=>connectionOption('Connection Type','type',connectionTypes)],['Waypoint Routing','⌝',()=>connectionOption('Waypoint Routing','routing',routingTypes)],['Insert','＋',openQuickInsert],['Shape Library','◇',()=>toggle('Shapes')],['Connect Shapes','↗',beginConnection],['Table','▦',table],['Freehand','∿',freehandOptions],['Auto-Layout','⋮',layoutDialog],['Fullscreen','⛶',actions.Fullscreen],['Format Panel','◨',()=>toggle('Format Panel')],['Collapse Header','⌃',()=>document.body.classList.toggle('compact')]];
-for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(handler===beginConnection)item.id='connect-shapes';if(handler===freehandOptions)item.id='freehand-tool';}
+for(const [label,icon,handler] of tools){const item=control(label,icon,handler);if(label==='Shape Library')item.setAttribute('aria-keyshortcuts','Control+Shift+K Meta+Shift+K');if(handler===beginConnection)item.id='connect-shapes';if(handler===freehandOptions)item.id='freehand-tool';}
 document.addEventListener('keydown',event=>{
  if(event.code!=='Space'||event.target!==canvas&&event.target!==document.body||$('dialog').open)return;
  event.preventDefault();spacePan=true;canvas.style.cursor='grab';
@@ -20382,10 +20383,11 @@ document.addEventListener('keyup',event=>{if(event.code==='Space')releaseSpacePa
 window.addEventListener('blur',releaseSpacePan);
 new ResizeObserver(updateViewport).observe(canvas);
 document.addEventListener('keydown',e=>{
- if(e.defaultPrevented||e.isComposing||e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')||$('dialog').open)return;
+ if(e.defaultPrevented||e.isComposing||$('dialog').open)return;
  const key=e.key.toLowerCase();
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=keyboardCommands.get(chord);
+ if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
  if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))actions[command]();}
 });
 syncHistoryControls();
