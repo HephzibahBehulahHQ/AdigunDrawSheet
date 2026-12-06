@@ -12310,25 +12310,38 @@ const workspaceThemes={
 };
 const workspaceThemeKey='adigundrawsheet.workspace-theme';
 let workspaceTheme='Classic';
+function updateWorkspaceToggle(){
+ const options=$('workspace-control-options');
+ const trigger=options.querySelector('[data-workspace-toggle]');
+ if(!trigger)return;
+ const label=options.querySelector('input:checked:not(:disabled)')?'Hide all':'Show all';
+ trigger.textContent=label;trigger.title=label;trigger.setAttribute('aria-label',label);
+}
 function syncWorkspacePanels(active=pages[page].nodes[selected]){
  const showLibrary=toggles.has('Shapes');
- // Keep shape properties available during editing in the reduced presets.
- const showInspector=toggles.has('Format Panel')||Boolean(active)&&['Simple','Minimal'].includes(workspaceTheme);
- for(const [id,hiddenClass,visible,labels] of [
-  ['library','hide-library',showLibrary,['Shapes','Shape Library']],
-  ['inspector','hide-inspector',showInspector,['Format Panel']]
+ const editing=Boolean(active);
+ const showInspector=toggles.has('Format Panel')||editing;
+ for(const [id,hiddenClass,visible,locked,labels] of [
+  ['library','hide-library',showLibrary,false,['Shapes','Shape Library']],
+  ['inspector','hide-inspector',showInspector,editing,['Format Panel']]
  ]){
   const panel=$(id),hadFocus=panel.contains(document.activeElement);
   main.classList.toggle(hiddenClass,!visible);
+  if(id==='library'&&!visible&&!panel.inert)closeLibraryDisclosures();
   panel.inert=!visible;
+  const checkbox=$('workspace-control-options').querySelector('[data-workspace-panel="'+id+'"]');
+  if(checkbox){checkbox.checked=visible;checkbox.disabled=locked;}
   const triggers=[...$('tools').querySelectorAll('[data-toolbar-label]')].filter(item=>labels.includes(item.dataset.toolbarLabel));
   for(const trigger of triggers){
    trigger.setAttribute('aria-controls',id);
    trigger.setAttribute('aria-expanded',String(visible));
+   trigger.disabled=locked;
   }
   if(!visible&&hadFocus)(triggers[0]??canvas).focus({preventScroll:true});
  }
+ updateWorkspaceToggle();
 }
+
 function setWorkspaceTheme(name,persist=true){
  const next=Object.hasOwn(workspaceThemes,name)?name:'Classic';
  workspaceTheme=next;document.body.dataset.workspaceTheme=next;
@@ -20040,7 +20053,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Format Panel'&&Boolean(pages[page].nodes[selected])||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&['Link','Image','Template','Mermaid','SQL','CSV','From Text'].includes(item)&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
@@ -20182,7 +20195,14 @@ const workspaceRegions=[
  const regions=[...document.querySelectorAll(selector)];
  input.type='checkbox';
  input.checked=true;
+ const panelToggle=selector==='#library'?'Shapes':selector==='#inspector'?'Format Panel':null;
+ if(panelToggle)input.dataset.workspacePanel=selector.slice(1);
  const setVisible=visible=>{
+  if(input.disabled)return;
+  if(panelToggle){
+   if(toggles.has(panelToggle)!==visible)toggle(panelToggle);
+   return;
+  }
   input.checked=visible;
   for(const region of regions)region.classList.toggle('workspace-control-hidden',!visible);
  };
@@ -20191,19 +20211,14 @@ const workspaceRegions=[
  workspaceControlOptions.append(row);
  return {input,setVisible};
 });
-const updateWorkspaceToggle=()=>{
- const label=workspaceRegions.some(({input})=>input.checked)?'Hide all':'Show all';
- toggleWorkspaceControls.textContent=label;
- toggleWorkspaceControls.title=label;
- toggleWorkspaceControls.setAttribute('aria-label',label);
-};
 const toggleWorkspaceControls=button('Hide all',()=>{
- const hiding=workspaceRegions.some(({input})=>input.checked);
+ const hiding=workspaceRegions.some(({input})=>input.checked&&!input.disabled);
  for(const {setVisible} of workspaceRegions)setVisible(!hiding);
  updateWorkspaceToggle();
  workspaceControls.open=false;
  canvas.focus();
 });
+toggleWorkspaceControls.dataset.workspaceToggle='';
 workspaceControlOptions.append(toggleWorkspaceControls);
 workspaceControlOptions.addEventListener('change',updateWorkspaceToggle);
 document.addEventListener('pointerdown',event=>{
