@@ -19826,6 +19826,26 @@ function outline(){
  controls.append(button(editorText('Zoom In'),()=>{changeZoom(zoom*1.2);update();}),button(editorText('Zoom Out'),()=>{changeZoom(zoom/1.2);update();}),button(editorText('Fit Window'),()=>{fitCanvas('Fit Window');update();}));
  update();dialog(editorText('Outline'),[mini,controls]);
 }
+function openHelpSupport(){
+ const article=make('div');article.lang='en';
+ const topics=[
+  ['Canvas is hidden','Close this dialog and use Show Canvas. If the editor panels are hidden, open Canvas controls and enable the panel you need.'],
+  ['A saved project is missing','Check File → Open from → Browser in the browser profile where you saved it. Use File → Open from → Device if you exported a JSON copy.'],
+  ['Report a reproducible problem','Include the browser, what you expected, what happened, and the shortest steps to reproduce it. Remove private diagram data before attaching a file.']
+ ];
+ for(const [title,description] of topics){
+  const topic=make('details');topic.append(make('summary',title),make('p',description));article.append(topic);
+ }
+ const issues=make('a','DrawSheet issues on GitHub');
+ issues.href='https://github.com/HephzibahBehulahHQ/AdigunDrawSheet/issues';
+ issues.target='_blank';issues.rel='noopener noreferrer';
+ article.append(make('p','GitHub issues are public.'));article.append(issues);
+ const manual=button(editorText('User Manual'),()=>{
+  $('dialog').close();actions['User Manual']();
+ });
+ dialog(editorText('Support'),[article,manual]);
+}
+
 function openUserManual(){
  const sections=[
   ['Shapes',[
@@ -19989,6 +20009,7 @@ Object.assign(actions,{
  'Properties...':()=>dialog(editorText('Properties...'),[property(editorText('Name'),$('title').value),make('p','Pages: '+pages.length),make('p','Shapes: '+pages.reduce((n,p)=>n+p.nodes.length,0))]),
  Quickstart:openQuickstart,
  'User Manual':openUserManual,
+ Support:openHelpSupport,
  'About AdigunDrawSheet':()=>dialog(editorText('About AdigunDrawSheet'),[make('p','AdigunDrawSheet · HB Trading')])
 });
 let popup=null;
