@@ -139,7 +139,7 @@ const englishTraceSteps = [
   'The database returns matching records to the service, which can now answer the client.',
 ];
 const copySelectors = [
-  '.brand small', '.eyebrow', '.hero h1 span', '.hero h1 em', '.intro',
+  '.eyebrow', '.hero h1 span', '.hero h1 em', '.intro',
   'figcaption span:first-child', '.signal', '#trace-next', '.preview > a', '#guide-title',
   '.cards article:nth-child(1) h3', '.cards article:nth-child(1) p', '.cards article:nth-child(1) a',
   '.cards article:nth-child(2) h3', '.cards article:nth-child(2) p', '.cards article:nth-child(2) a',
@@ -157,7 +157,7 @@ const overviewCopy = {
   },
   de: {
     page: [
-      'Von HB Trading', 'DIAGRAMMSTUDIO', 'Sieh, wie deine', 'Systeme funktionieren.',
+      'DIAGRAMMSTUDIO', 'Sieh, wie deine', 'Systeme funktionieren.',
       'Verfolge eine API-Anfrage, entwirre eine Freigabeschleife oder skizziere dein eigenes System. Erstelle und bearbeite das ganze Diagramm im Browser.',
       'Verfolge eine Anfrage', 'Architektur-Sandbox', 'Nächster Schritt →', 'Diese Architektur im Studio öffnen →', 'Von der Skizze zur Systemübersicht',
       'So funktioniert die Wegführung', 'Formen sind Knoten und Verbindungen sind Kanten. Eine rechtwinklige Kante folgt ihren Endpunkten, wenn du einen Knoten verschiebst. Zieh das Gateway nach unten und probier es aus.', 'Den Anfrageweg erkunden →',
@@ -172,7 +172,7 @@ const overviewCopy = {
   },
   yo: {
     page: [
-      'Láti ọ̀dọ̀ HB Trading', 'ILÉ IṢẸ́ ÀWÒRÁN', 'Wo bí', 'àwọn ètò rẹ ṣe ń ṣiṣẹ́.',
+      'ILÉ IṢẸ́ ÀWÒRÁN', 'Wo bí', 'àwọn ètò rẹ ṣe ń ṣiṣẹ́.',
       'Tẹ̀lé ìbéèrè kan nípasẹ̀ API, ṣàlàyé ìlànà ìfọwọ́sí, tàbí ya àwòrán ètò tirẹ. Ṣẹ̀dá àwòrán náà kí o sì ṣàtúnṣe rẹ nínú aṣàwákiri rẹ.',
       'Tẹ̀lé ìbéèrè kan', 'Ààyè ìdánwò ètò', 'Ìgbésẹ̀ tó kàn →', 'Ṣí àwòrán ètò yìí ní ilé iṣẹ́ →', 'Láti àwòrán àkọ́kọ́ sí àwòrán ètò',
       'Wo bí ìsopọ̀ ṣe ń ṣiṣẹ́', 'Àwọn àpẹrẹ ni àwọn kókó. Àwọn ìlà ló so wọ́n pọ̀. Ìlà onígun ọ̀tún máa ń tẹ̀lé ibi tí ó so mọ́ bí o bá gbé àpẹrẹ kan. Fa ẹnu-ọ̀nà API sí ìsàlẹ̀ láti dán an wò.', 'Ṣàyẹ̀wò ipa ọ̀nà ìbéèrè →',
@@ -187,7 +187,7 @@ const overviewCopy = {
   },
   pcm: {
     page: [
-      'Na HB Trading make am', 'DIAGRAM STUDIO', 'See how', 'your systems dey work.',
+      'DIAGRAM STUDIO', 'See how', 'your systems dey work.',
       'Follow one request through API, see where approval dey loop, or sketch your own system. You fit build and edit the whole diagram for your browser.',
       'Follow one request', 'Place to try architecture', 'Next step →', 'Open this architecture for Studio →', 'From rough sketch to system map',
       'See how connections dey move', 'Shapes na nodes and the lines wey join dem na edges. One right-angle edge go follow the shapes wey e join when you move one. Drag the gateway go down try am.', 'Follow the request path →',
@@ -301,7 +301,7 @@ document.querySelector('#back').addEventListener('click', event => {
   history.pushState(null, '', location.pathname + location.search);
   if (!route()) return;
   scheduleTrace();
-  document.querySelector('.nav .pill').focus({ preventScroll: true });
+  document.querySelector('#hb-company-header .hb-studio-link')?.focus({ preventScroll: true });
 });
 
 if (!reducedMotion.matches && 'IntersectionObserver' in window) {
