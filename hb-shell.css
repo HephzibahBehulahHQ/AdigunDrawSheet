@@ -16,3 +16,5 @@ body[data-hb-direct].hb-studio-mode.floating-workspace main>aside{top:max(0px,ca
 @media(max-width:650px){body.floating-workspace main>aside{width:min(300px,calc(100vw - 16px));left:8px;right:auto}body.floating-workspace #inspector{left:8px;right:auto}}
 
 @media(max-width:650px){body.floating-workspace #library,body.floating-workspace #inspector{visibility:hidden!important;pointer-events:none}body.floating-workspace[data-hb-drawer=library] #library,body.floating-workspace[data-hb-drawer=inspector] #inspector{visibility:visible!important;pointer-events:auto}}
+
+body:not(.hb-studio-mode):not([data-hb-direct])>#hb-company-header.hb-company-bar{position:sticky;top:0}
