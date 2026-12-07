@@ -5,6 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
 import {stageSite} from './stage-pages.mjs';
+import {createHash} from 'node:crypto';
 
 const product = 'drawsheet';
 function fixture(t) {
@@ -13,7 +14,7 @@ function fixture(t) {
   const root = path.join(base,'source'), out = path.join(base,'site'); fs.mkdirSync(root);
   const domain = `adigun${product}.hephzibahbehulah.com`;
   const metadata = {version:1,name:'Public product',description:'Use the existing editor.',division:'AI',status:'published',url:`https://${domain}/`};
-  const data = {'index.html':'<h1>Existing interface</h1>','CNAME':domain+'\n','.well-known/hb-product.json':JSON.stringify(metadata),'overview.js':'const unchanged = true;','editor.mjs':'export const unchanged = true;','workspace/editor.js':'const workspace = true;','README.md':'Internal notes','.env':'PRIVATE=not-public','scripts/private.js':'do not publish','review.png':'private screenshot','adigun-bot.config.json':'internal capability configuration'};
+  const data = {'index.html':'<h1>Existing interface</h1>','CNAME':domain+'\n','.well-known/hb-product.json':JSON.stringify(metadata),'hb-shell.js':'const companyChrome = true;','hb-shell.css':'.company{display:flex}','hb-official.jpg':'approved corporate asset','overview.js':'const unchanged = true;','editor.mjs':'export const unchanged = true;','workspace/editor.js':'const workspace = true;','README.md':'Internal notes','.env':'PRIVATE=not-public','scripts/private.js':'do not publish','review.png':'private screenshot','adigun-bot.config.json':'internal capability configuration'};
   for (const [file,body] of Object.entries(data)) {const p=path.join(root,file);fs.mkdirSync(path.dirname(p),{recursive:true});fs.writeFileSync(p,body);}
   return {base,root,out,files:Object.keys(data),metadata};
 }
@@ -22,7 +23,7 @@ test('stage actual public assets and exclude internal source/review material',t=
   assert.equal(fs.readFileSync(path.join(f.out,'index.html'),'utf8'),'<h1>Existing interface</h1>');
   assert.deepEqual(fs.readFileSync(path.join(f.out,'.well-known/hb-product.json')),fs.readFileSync(path.join(f.root,'.well-known/hb-product.json')));
   for(const name of ['README.md','.env','scripts/private.js','adigun-bot.config.json','review.png'])assert.equal(fs.existsSync(path.join(f.out,name)),false,name);
-  if(product==='drawsheet'){assert.equal(fs.existsSync(path.join(f.out,'review.png')),false);assert.ok(result.files.includes('workspace/editor.js'));}
+  if(product==='drawsheet'){assert.equal(fs.existsSync(path.join(f.out,'review.png')),false);assert.ok(result.files.includes('workspace/editor.js'));for(const file of ['hb-shell.js','hb-shell.css','hb-official.jpg'])assert.ok(result.files.includes(file));}
   else assert.ok(result.files.includes('editor.mjs'));
 });
 test('real Pages TAR retains the hidden metadata exactly',t=>{
@@ -34,3 +35,24 @@ test('reject a changed or unexpected product domain',t=>{const f=fixture(t);fs.w
 test('reject private extra metadata fields',t=>{const f=fixture(t);fs.writeFileSync(path.join(f.root,'.well-known/hb-product.json'),JSON.stringify({...f.metadata,privateNote:'not public'}));assert.throws(()=>stageSite(f.root,f.out,f.files),/metadata/);});
 test('reject symlinked public assets',t=>{const f=fixture(t);const name=product==='drawsheet'?'overview.js':'editor.mjs';fs.unlinkSync(path.join(f.root,name));fs.symlinkSync(path.join(f.root,'README.md'),path.join(f.root,name));assert.throws(()=>stageSite(f.root,f.out,f.files),/regular/);});
 test('reject traversal paths and preexisting output',t=>{const f=fixture(t);assert.throws(()=>stageSite(f.root,f.out,[...f.files,'../private.js']),/Unsafe/);fs.mkdirSync(f.out);assert.throws(()=>stageSite(f.root,f.out,f.files),/fresh/);});
+test('reviewed public About branding transforms only the staged copy and fingerprints the real dependency graph',t=>{
+  const f=fixture(t), original=fs.readFileSync(new URL('../workspace/editor.js',import.meta.url),'utf8');
+  const sha=value=>createHash('sha256').update(value).digest('hex').slice(0,16);
+  fs.writeFileSync(path.join(f.root,'workspace/editor.js'),original);
+  fs.writeFileSync(path.join(f.root,'workspace/index.html'),'<script src="editor.js?v=old"></script><link href="../hb-shell.css?v=old">');
+  fs.writeFileSync(path.join(f.root,'overview.js'),"new URL('workspace/?v=old',location.href)");
+  fs.writeFileSync(path.join(f.root,'index.html'),'<script src="overview.js?v=old"></script><link href="hb-shell.css?v=old">');
+  f.files.push('workspace/index.html');
+  stageSite(f.root,f.out,f.files);
+  const read=name=>fs.readFileSync(path.join(f.out,name),'utf8');
+  assert.equal(fs.readFileSync(path.join(f.root,'workspace/editor.js'),'utf8'),original);
+  assert.equal(read('workspace/editor.js').replace('AdigunDrawSheet · HB Elektroniker','AdigunDrawSheet · HB Trading'),original);
+  assert.ok(read('workspace/index.html').includes('editor.js?v='+sha(read('workspace/editor.js'))));
+  assert.ok(read('overview.js').includes('workspace/?v='+sha(read('workspace/index.html'))));
+  assert.ok(read('index.html').includes('overview.js?v='+sha(read('overview.js'))));
+  assert.ok(read('index.html').includes('hb-shell.css?v='+sha(read('hb-shell.css'))));
+});
+test('unreviewed editor drift cannot silently receive a source rewrite',t=>{
+  const f=fixture(t);fs.writeFileSync(path.join(f.root,'workspace/editor.js'),'/* changed engine */ const title="AdigunDrawSheet · HB Trading";');
+  assert.throws(()=>stageSite(f.root,f.out,f.files),/Reviewed editor branding source changed/);
+});

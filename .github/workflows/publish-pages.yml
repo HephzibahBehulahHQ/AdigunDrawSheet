@@ -64,6 +64,15 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/configure-pages@v5
+      - name: Restore the exact verified public archive for release comparison
+        uses: actions/download-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/expected-pages
+      - name: Read the compiled entry page without changing source metadata
+        run: |
+          tar -xOf "$RUNNER_TEMP/expected-pages/artifact.tar" ./index.html > "$RUNNER_TEMP/expected-index.html"
+          tar -xOf "$RUNNER_TEMP/expected-pages/artifact.tar" ./.well-known/hb-product.json | cmp - .well-known/hb-product.json
       - name: Require this exact release to remain current
         env:
           GH_TOKEN: ${{ github.token }}
@@ -76,7 +85,7 @@ jobs:
           origin="https://$(tr -d '\r\n' < CNAME)"
           for attempt in {1..12}; do
             if curl -fsS --max-time 15 "$origin/" -o "$RUNNER_TEMP/live-index.html" &&
-               cmp -s index.html "$RUNNER_TEMP/live-index.html" &&
+               cmp -s "$RUNNER_TEMP/expected-index.html" "$RUNNER_TEMP/live-index.html" &&
                curl -fsS --max-time 15 "$origin/.well-known/hb-product.json" -o "$RUNNER_TEMP/live-metadata.json" &&
                cmp -s .well-known/hb-product.json "$RUNNER_TEMP/live-metadata.json"; then
               echo 'Verified the original public address, exact entry page and metadata.'
