@@ -32,7 +32,7 @@ const systemAppearance=matchMedia('(prefers-color-scheme: light)');
 function updateStudioAppearance(){
  let choice='Dark';
  try{choice=localStorage.getItem(appearancePreference)??choice;}catch{}
- studio.classList.toggle('light',choice==='Light'||choice==='Automatic'&&systemAppearance.matches);
+ document.documentElement.classList.toggle('light',choice==='Light'||choice==='Automatic'&&systemAppearance.matches);
 }
 systemAppearance.addEventListener('change',updateStudioAppearance);
 let activeFrame = null;
@@ -41,6 +41,8 @@ function updateNavigation() {
   const locale = getOverviewLocale();
   const [name, launch, returnLabel, directLabel] = navigationLabels[locale];
   document.documentElement.lang = locale;
+  document.querySelector('#guide-open').textContent=({en:'Drawing guide',de:'Zeichenhilfe',yo:'Ìtọ́sọ́nà yíya',pcm:'Drawing guide'})[locale];
+  document.querySelector('#guide-close').textContent=({en:'Close ×',de:'Schließen ×',yo:'Pa ×',pcm:'Close ×'})[locale];
   studio.setAttribute('aria-label', name);
   const nativeNavigationLabel = document.querySelector('#studio-nav-label');
   if (nativeNavigationLabel) nativeNavigationLabel.textContent = name;
@@ -75,7 +77,7 @@ function workspaceUrl(key) {
     const [x, y] = preset.positions[index];
     const kind = preset.kinds[index];
     const [width, height] = kind === 'Diamond' ? [100, 90] : kind === 'Cylinder' ? [86, 94] : [145, 70];
-    return { name, kind, x, y, width, height, fill: '#163a32', nodeId: 'shape-' + (index + 1) };
+    return { name, kind, x, y, width, height, fill: '#163a32', text: {'Font Color':'#ffffff'}, nodeId: 'shape-' + (index + 1) };
   });
   const edges = preset.links.map(([from, to]) => ({
     from: nodes[from].nodeId, to: nodes[to].nodeId, type: 'Directional Arrow', routing: 'Orthogonal',
@@ -300,6 +302,7 @@ document.querySelector('#back').addEventListener('click', event => {
   event.preventDefault();
   history.pushState(null, '', location.pathname + location.search);
   if (!route()) return;
+  window.dispatchEvent(new HashChangeEvent('hashchange'));
   scheduleTrace();
   document.querySelector('#hb-company-header .hb-studio-link')?.focus({ preventScroll: true });
 });
@@ -319,3 +322,8 @@ if (!reducedMotion.matches && 'IntersectionObserver' in window) {
     observer.observe(card);
   }
 }
+
+window.addEventListener('drawsheet-preferences',()=>{updateNavigation();updateOverviewCopy();updateStudioAppearance();});
+document.querySelector('#guide-open').onclick=()=>document.querySelector('#drawing-guide').showModal();
+document.querySelector('#guide-close').onclick=()=>document.querySelector('#drawing-guide').close();
+document.querySelector('#drawing-guide').addEventListener('click',e=>{if(e.target.closest('a'))document.querySelector('#drawing-guide').close();});

@@ -36,7 +36,7 @@ function setLocale(value,persist=true){
  $('more').textContent='＋ '+words.more;$('share').textContent=words.share;
  localeControl.setAttribute('aria-label',words.language);appearanceControl.setAttribute('aria-label',words.appearance);
  [...appearanceControl.options].forEach((option,index)=>option.textContent=words.themes[index]);
- $('profile').setAttribute('aria-label',words.login);$('profile').title=words.login;
+ $('profile').setAttribute('aria-label',words.account);$('profile').title=words.account;
  $('bot-description').textContent=words.desc;$('bot-search').textContent=words.commands;$('bot-shortcuts').textContent=words.keys;
  $('save').textContent=editorText('Unsaved changes. Click here to save.');
  for(const item of $('tools').querySelectorAll('[data-toolbar-label]')){
@@ -60,7 +60,8 @@ for(const [label,value] of Object.entries({English:'en',Deutsch:'de',Yorùbá:'y
 $('profile').onclick=()=>{
  const words=uiWords[localeControl.value]||uiWords.en;
  const login=button(words.login);login.disabled=true;
- dialog(words.account,[login,button(words.guest,()=>$('dialog').close())]);
+ const note=make('p',({en:'This workspace saves diagrams locally. Online sign-in is not available; continue without an account to draw, save and export.',de:'Dieser Arbeitsbereich speichert Diagramme lokal. Eine Online-Anmeldung ist nicht verfügbar; ohne Konto kannst du zeichnen, speichern und exportieren.',yo:'Ààyè iṣẹ́ yìí ń fi àwòrán pamọ́ lórí ẹ̀rọ rẹ. Wíwọlé lórí ayélujára kò sí; tẹ̀síwájú láìsí àkọọ́lẹ̀ láti yà, fi pamọ́ àti gbé jáde.',pcm:'This workspace dey save diagrams for your device. Online sign-in no dey available; continue without account to draw, save and export.'})[localeControl.value]||'');
+ dialog(words.account,[note,login,button(words.guest,()=>$('dialog').close())]);
 };
 function showBot(open){
  botWindow.hidden=!open;botLauncher.setAttribute('aria-expanded',String(open));
