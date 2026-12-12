@@ -16,10 +16,10 @@
     <main>
       <section class="hero">
         <div>
-          <p class="eyebrow">ADIGUNDRAWSHEET · HB ELEKTRONIKER</p>
+          <p class="eyebrow">ADIGUNDRAWSHEET · HB TRADING</p>
           <h1><span>See how your</span> <em>systems work.</em></h1>
           <p class="intro">Follow a request through an API, untangle an approval loop, or sketch your own system. Build and edit the whole diagram in your browser.</p>
-          <a class="pill primary" href="#studio"><span id="studio-launch-label">Launch Studio</span> <span aria-hidden="true">→</span></a>
+          <a class="pill primary" href="#studio"><span id="studio-launch-label">Launch Studio</span> <span aria-hidden="true">→</span></a><button id="guide-open" type="button">Drawing guide</button>
         </div>
         <figure class="preview">
           <figcaption><span>Follow a request</span><span class="signal">Architecture sandbox</span></figcaption>
@@ -35,14 +35,14 @@
           <a href="#studio/architecture">Open this architecture in Studio →</a>
         </figure>
       </section>
-      <section class="guide" aria-labelledby="guide-title">
+      <dialog id="drawing-guide"><button id="guide-close" type="button">Close ×</button><section class="guide" aria-labelledby="guide-title">
         <h2 id="guide-title">From a sketch to a system map</h2>
         <div class="cards">
           <article><h3>See how routing works</h3><p>Shapes are nodes and connectors are edges. An orthogonal edge takes right-angle turns and follows its endpoints when a node moves. Drag the gateway down to try it.</p><a href="#studio/architecture">Explore the request path →</a></article>
           <article><h3>Follow the decisions</h3><p>Use a diamond for a question and give each outcome its own path. Try moving a branch and editing its label to see how the diagram changes.</p><a href="#studio/workflow">Try the review workflow →</a></article>
           <article><h3>Make room to draw</h3><p>Zoom from the toolbar, select a shape to open its Format controls, or hide the sidebar for more canvas. Use Save to keep a copy in your browser.</p><a href="#studio">Start with a blank canvas →</a></article>
         </div>
-      </section>
+      </section></dialog>
     </main>
   </div>
   <section id="studio" aria-label="Diagram Studio" hidden>

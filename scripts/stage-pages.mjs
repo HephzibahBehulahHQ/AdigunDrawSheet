@@ -6,15 +6,6 @@ import {createHash} from 'node:crypto';
 
 const digest = value => createHash('sha256').update(value).digest('hex');
 function finalisePublicBrandAndReferences(output) {
-  const editor = path.join(output,'workspace/editor.js');
-  if (fs.existsSync(editor)) {
-    const source = fs.readFileSync(editor,'utf8');
-    const previous = 'AdigunDrawSheet · HB Trading';
-    if (source.includes(previous)) {
-      if (digest(source) !== '440249e1a3334a207be61b8ca31d5dfcf6aa22417f2b369a4e38027953ec4abe' || source.split(previous).length !== 2) throw Error('Reviewed editor branding source changed; review before publishing');
-      fs.writeFileSync(editor,source.replace(previous,'AdigunDrawSheet · HB Elektroniker'));
-    }
-  }
   const stamp = (htmlFile, assetReference, assetFile) => {
     const target = path.join(output,htmlFile), asset = path.join(output,assetFile);
     if (!fs.existsSync(target) || !fs.existsSync(asset)) return;
@@ -26,6 +17,8 @@ function finalisePublicBrandAndReferences(output) {
     for (const asset of ['hb-shell.css','hb-shell.js']) stamp(html,asset,asset);
   }
   stamp('workspace/index.html','editor.js','workspace/editor.js');
+  stamp('workspace/index.html','shared-controls.js','workspace/shared-controls.js');
+  stamp('index.html','overview.css','overview.css');
   stamp('overview.js','workspace/','workspace/index.html');
   stamp('index.html','overview.js','overview.js');
 }
@@ -70,6 +63,10 @@ export function stageSite(root, output, files) {
   fs.mkdirSync(output,{recursive:true});
   for (const file of selected) { const to = path.join(output,file); fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(path.join(root,file),to); }
   if (product === 'drawsheet') finalisePublicBrandAndReferences(output);
+  if (/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA ?? '')) {
+    fs.mkdirSync(path.join(output,'workspace'),{recursive:true});
+    fs.writeFileSync(path.join(output,'workspace/release.json'),JSON.stringify({product:'AdigunDrawSheet',sourceCommit:process.env.GITHUB_SHA})+'\n');
+  }
   return {domain,files:selected.sort()};
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
