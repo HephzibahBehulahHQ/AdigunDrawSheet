@@ -17259,6 +17259,17 @@ function decodeLibraryFile(data){
  if(data?.format!==libraryFileFormat||data.version!==1)throw new Error('Choose a valid AdigunDrawSheet shape library.');
  return normalizeShapeLibrary(data.library);
 }
+async function readLibraryImage(entry){
+ const payload=typeof entry?.data==='string'?entry.data:'';
+ const match=/^data:(image\/(?:png|jpeg|webp))(?:;base64)?,([A-Za-z0-9+/]+={0,2})$/i.exec(payload);
+ if(!match)throw new Error('Choose an embedded PNG, JPEG, or WebP library image.');
+ const bytes=Uint8Array.from(atob(match[2]),character=>character.charCodeAt(0));
+ const image=await makeDiagramImage(new Blob([bytes],{type:match[1].toLowerCase()}),false,true);
+ const dimensions=Number.isFinite(entry.w)&&entry.w>0&&Number.isFinite(entry.h)&&entry.h>0;
+ const width=dimensions?entry.w:image.width,height=dimensions?entry.h:image.height;
+ const name=(typeof entry.title==='string'?entry.title.trim().slice(0,200):'')||editorText('Image');
+ return {kind:'Image',name,image:image.data,x:0,y:0,width,height,aspectLocked:true,fill:'#163a32'};
+}
 async function readShapeLibrary(source,fileName){
  if(!source.trimStart().startsWith('<')){
   let data;
@@ -17277,7 +17288,7 @@ async function readShapeLibrary(source,fileName){
  for(const [index,entry] of entries.entries()){
   try{
    const encoded=typeof entry?.xml==='string'?entry.xml.trim():'';
-   if(!encoded)throw new Error('This entry does not contain editable shape XML.');
+   if(!encoded){shapes.push(await readLibraryImage(entry));continue;}
    const compressed=!encoded.startsWith('<');
    const model=compressed?await inflateDrawioPage(encoded,budget):encoded;
    if(!compressed)budget.remaining-=new TextEncoder().encode(model).length;
@@ -17321,7 +17332,12 @@ function renderCustomLibraries(list,query){
   const section=make('details');section.append(make('summary',library.name));
   const grid=make('div');grid.className='shapes';
   for(const shape of matching){
-   const item=button(shape.name,()=>customShape(shape));item.replaceChildren(stencilPreview(shape.kind));
+   const item=button(shape.name,()=>customShape(shape));
+   if(shape.kind==='Image'&&diagramImage(shape.image)){
+    const preview=make('img');preview.src=shape.image;preview.alt='';
+    Object.assign(preview.style,{display:'block',maxWidth:'100%',height:'28px',objectFit:'contain',margin:'auto'});
+    item.replaceChildren(preview);
+   }else item.replaceChildren(stencilPreview(shape.kind));
    const label=make('span',shape.name);label.className='stencil-name';item.append(label);grid.append(item);
   }
   section.append(grid);list.prepend(section);
