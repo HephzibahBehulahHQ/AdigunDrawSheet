@@ -17259,17 +17259,50 @@ function decodeLibraryFile(data){
  if(data?.format!==libraryFileFormat||data.version!==1)throw new Error('Choose a valid AdigunDrawSheet shape library.');
  return normalizeShapeLibrary(data.library);
 }
+async function readShapeLibrary(source,fileName){
+ if(!source.trimStart().startsWith('<')){
+  let data;
+  try{data=JSON.parse(source);}catch{throw new Error('The library file is not valid JSON.');}
+  return decodeLibraryFile(data);
+ }
+ if(/<!DOCTYPE|<!ENTITY/i.test(source))throw new Error('XML document types and entities are not supported.');
+ const documentXml=new DOMParser().parseFromString(source,'application/xml'),root=documentXml.documentElement;
+ if(documentXml.querySelector('parsererror')||root.tagName!=='mxlibrary'||root.children.length)
+  throw new Error('Choose a valid draw.io XML shape library.');
+ let entries;
+ try{entries=JSON.parse(root.textContent);}catch{throw new Error('The draw.io library entries could not be read.');}
+ if(!Array.isArray(entries)||!entries.length||entries.length>60)
+  throw new Error('A library must contain 1 to 60 shapes.');
+ const budget={remaining:maxDiagramBytes},shapes=[];
+ for(const [index,entry] of entries.entries()){
+  try{
+   const encoded=typeof entry?.xml==='string'?entry.xml.trim():'';
+   if(!encoded)throw new Error('This entry does not contain editable shape XML.');
+   const compressed=!encoded.startsWith('<');
+   const model=compressed?await inflateDrawioPage(encoded,budget):encoded;
+   if(!compressed)budget.remaining-=new TextEncoder().encode(model).length;
+   if(budget.remaining<0)throw new Error('Library XML exceeds 2 MB.');
+   const shapePage=readPageSource(model,'Library entry');
+   if(shapePage.nodes.length!==1||shapePage.edges?.length)
+    throw new Error('This entry must contain one standalone shape.');
+   const shape=shapePage.nodes[0];
+   if(typeof entry.title==='string'&&entry.title.trim())shape.name=entry.title.trim();
+   shapes.push(shape);
+  }catch(error){throw new Error('Library entry '+(index+1)+': '+error.message);}
+ }
+ const name=(root.getAttribute('title')||fileName.replace(/\.(?:xml|drawio)$/i,'')).trim()||'Imported library';
+ return normalizeShapeLibrary({name,shapes});
+}
 function openLibraryFromDevice(){
- const file=make('input');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Library file');
+ const file=make('input');file.type='file';file.accept='.json,.xml,.drawio,application/json,application/xml,text/xml';file.setAttribute('aria-label','Library file');
  const status=make('p');status.setAttribute('role','status');
  const open=button(editorText('Open'),async()=>{
   const source=file.files[0];if(!source)return;
   open.disabled=true;
   try{
    if(source.size>maxDiagramBytes)throw new Error('Choose a shape library under 2 MB.');
-   let data;try{data=JSON.parse(await source.text());}catch{throw new Error('The library file is not valid JSON.');}
-   const library=decodeLibraryFile(data);
-   if(!$('dialog').open||!file.isConnected)return;
+   const library=await readShapeLibrary(await source.text(),source.name);
+   if(!$('dialog').open||!file.isConnected||file.files[0]!==source)return;
    storeCustomLibrary(library);
   }catch(error){status.textContent=error.name==='QuotaExceededError'?'This browser is out of space for shape libraries.':error.message;}
   finally{open.disabled=!file.files.length;}
