@@ -1,0 +1,5 @@
+project_id = "adigundrawsheet"
+
+[functions.adigundrawsheet-accounts]
+verify_jwt = false
+entrypoint = "./functions/adigundrawsheet-accounts/index.ts"
