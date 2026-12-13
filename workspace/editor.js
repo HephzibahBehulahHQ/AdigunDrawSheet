@@ -15117,7 +15117,7 @@ function autosizeSelection(){
 function canEditShapeLabel(node){
  return Boolean(node&&node.labelEditable!==false&&!connectionItemLocked(node,pages[page]));
 }
-function editLabel(index){
+function editLabel(index,{newInsertion=false}={}){
  const node=pages[page].nodes[index];if(!canEditShapeLabel(node))return;
  if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlRequirementDiagram||node.kind===sysmlRequirement||node.kind===sysmlRequirementTestCase||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlDetailedState||node.kind===sysmlStateMachine||node.kind===sysmlSubmachine||node.kind===sysmlUseCaseExtensions||node.kind===sysmlUseCaseActorBox||node.kind===sysmlAllocatedStereotype||node.kind===sysmlAllocationBlock||node.kind===sysmlAllocationComment||sysmlStereotypeNoteKinds.includes(node.kind)||node.kind===sysmlStereotypePanel||node.kind===sysmlStereotypeCompact||umlComponentTemplates.has(node.kind)||node.kind===umlInterface||node.kind===umlInterface2||node.kind===umlObjectAttributes||node.kind===umlEntity||umlCompactClasses.has(node.kind)||node.kind===valueStreamOrders||node.kind===valueStreamTimeline||valueStreamKanbanCards.has(node.kind)||node.kind===valueStreamFifoLane||node.kind===valueStreamDataBox||node.kind===valueStreamCustomer||valueStreamProcesses.has(node.kind)||node.kind===sysmlAllocationIbd||node.kind===sysmlAllocationIbdPart||node.kind===sysmlAllocationPartition||node.kind===sysmlAllocationPartitionAction||node.kind===sysmlAllocationActivity||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
  if(bpmnChoreographies.has(node.kind)){editShapeData(node);return;}
@@ -15181,7 +15181,8 @@ function editLabel(index){
   if(!canEditShapeLabel(node))return;
   inlineRuns=updateInlineLabelRuns(inlineRuns,previousText,input.value);
   if(input.value!==node.name||JSON.stringify(inlineRuns)!==JSON.stringify(node.inlineLabel??[])){
-   checkpoint();node.name=input.value;
+   if(!newInsertion)checkpoint();
+   node.name=input.value;
    if(inlineRuns.length)node.inlineLabel=inlineRuns;else delete node.inlineLabel;
    if(usesAutomaticLabelSize(node))Object.assign(node,measuredLabelSize(node));
    render();renderLibraries();
@@ -18085,7 +18086,7 @@ canvas.onclick=event=>{
  if(drag?.moved||freehand||canvasTool==='pan'||spacePan)return;
  if(canvasTool==='Rectangle'||canvasTool==='Text'){
   const point=canvasPoint(event),kind=canvasTool;
-  if(point&&!activeLayerLocked()){setCanvasTool('select');insert(kind,point.x,point.y);}
+  if(point)insertQuickShape(kind,point);
   return;
  }
  connectionSource=null;selectShapes([]);
@@ -18521,6 +18522,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
+  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],
   ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
@@ -23030,12 +23032,26 @@ function connectionOption(name,key,options){
 }
 
 const quickShapes=new Map([['Rectangle','Rectangle'],['Ellipse','Ellipse'],['Rhombus','Diamond'],['Text','Text']]);
-function insertQuickShape(kind){
- if(activeLayerLocked())return;
- const x=pan.x+Math.max(16/zoom,(viewportWidth()/zoom-160)/2);
- const y=pan.y+Math.max(16/zoom,(viewportHeight()/zoom-64)/2);
- insert(kind,x,y);
+const quickShapeGeometry=new Map([
+ ['Rectangle',{width:120,height:60,name:''}],
+ ['Ellipse',{width:80,height:80,name:''}],
+ ['Diamond',{width:80,height:80,name:''}],
+ ['Text',{width:60,height:30,name:'Text',fillEnabled:false,lineEnabled:false}]
+]);
+function insertQuickShape(kind,point){
+ if(activeLayerLocked()||canvas.inert)return;
+ if(canvasTool!=='select'||connectionSource||freehand)setCanvasTool('select');
+ const attributes=quickShapeGeometry.get(kind)??{};
+ const {width=160,height=64}=attributes;
+ const x=point?.x??pan.x+Math.max(0,(viewportWidth()/zoom-width)/2);
+ const y=point?.y??pan.y+Math.max(0,(viewportHeight()/zoom-height)/2);
+ insert(kind,x,y,attributes);
+ if(kind==='Text')editLabel(selected,{newInsertion:true});
+ else drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
 }
+let lastCanvasPointer=null;
+canvas.addEventListener('pointermove',event=>{lastCanvasPointer={clientX:event.clientX,clientY:event.clientY};});
+canvas.addEventListener('pointerleave',()=>{lastCanvasPointer=null;});
 function toolDisclosure(name,commands){
  const details=make('details');
  details.append(make('summary',editorText(name)),...commands);
@@ -23145,6 +23161,11 @@ document.addEventListener('keydown',e=>{
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
+ if(quickShapes.has(command)){
+  if(e.target!==canvas&&e.target!==document.body&&!drawing.contains(e.target))return;
+  e.preventDefault();if(!e.repeat)insertQuickShape(quickShapes.get(command),lastCanvasPointer?canvasPoint(lastCanvasPointer):null);
+  return;
+ }
  if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))menuCommand(command,'Navigation')();}
 });
 syncHistoryControls();
