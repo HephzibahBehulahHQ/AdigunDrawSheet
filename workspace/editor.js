@@ -19667,6 +19667,7 @@ function makePageSource(state){
  const {nodes,edges=[],...settings}=source;
  model.setAttribute('drawSheetPage',JSON.stringify(settings));
  if(source.mathEnabled)model.setAttribute('math','1');
+ if(source.foldingEnabled!==undefined)model.setAttribute('fold',source.foldingEnabled?'1':'0');
  if(source.pageScale!==undefined)model.setAttribute('pageScale',source.pageScale);
  const root=append(model,'root');
  append(root,'mxCell',{id:'0'});
@@ -19823,6 +19824,7 @@ function readPageSource(source,name,libraryGroups=false){
  }
  const settings=decode(model,'drawSheetPage')??{};
  if(model.hasAttribute('math'))settings.mathEnabled=model.getAttribute('math')==='1';
+ if(model.hasAttribute('fold'))settings.foldingEnabled=model.getAttribute('fold')!=='0';
  if(model.hasAttribute('pageScale')){
   const scale=Number(model.getAttribute('pageScale'));
   if(!validPageScale(scale))throw Error('Invalid XML page scale.');
