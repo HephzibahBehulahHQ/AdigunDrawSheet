@@ -12427,7 +12427,7 @@ function readHiddenLibraries(){
  return new Set();
 }
 let hiddenLibraries=readHiddenLibraries();
-const toggles=new Set(['Ruler','Grid','Page View','Guides','Connection Arrows','Connection Points','Format Panel','Shapes','Tooltips']);
+const toggles=new Set(['Ruler','Grid','Page View','Guides','Connection Arrows','Connection Points','Format Panel','Shapes','Tooltips','Shadow']);
 const main=document.querySelector('main'), canvas=$('canvas'), drawing=$('drawing');
 const workspaceThemes={
  Classic:['Ruler','Grid','Page View','Guides','Connection Arrows','Connection Points','Format Panel','Shapes'],
@@ -15916,7 +15916,7 @@ function sequenceHandleGroup(path,edge,source,target){
  }
  return group;
 }
-function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
+function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
  if(toggles.has('Page View')&&!exportSelection)drawing.append(pageViewGuides());
@@ -16009,7 +16009,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   applyConnectionStroke(attributes,edge);
   applyConnectorMarkers(attributes,edge);
   const path=svg('path',attributes);
-  if(edge.shadow)path.style.filter=diagramShadow;
+  if(edge.shadow&&showShadows)path.style.filter=diagramShadow;
   if(!exportSelection&&edges.includes(edge)){
    visibleConnections.set(edge,[source,target]);
    if(selectedConnections.has(edge))path.classList.add('selected-connection');
@@ -16094,7 +16094,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
  const outline=geometry(paintedShapeKind(n),style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth,sketch:n.sketch,cornerRadius:n.cornerRadius,cylinderDepth:n.cylinderDepth});
  if(n.fillOpacity!==undefined)outline?.setAttribute('fill-opacity',n.fillOpacity/100);
  if(n.strokeOpacity!==undefined)outline?.setAttribute('stroke-opacity',n.strokeOpacity/100);
- if(outline&&n.shadow)outline.style.filter=[outline.style.filter,diagramShadow].filter(Boolean).join(' ');
+ if(outline&&n.shadow&&showShadows)outline.style.filter=[outline.style.filter,diagramShadow].filter(Boolean).join(' ');
  const scrollThumb=outline?.querySelector('[data-scroll-travel]');
  if(scrollThumb&&!n.locked&&Number(scrollThumb.dataset.scrollTravel)>0){
   scrollThumb.style.cursor=mockupNavigation.get(n.kind).height===200?'ns-resize':'ew-resize';
@@ -18623,11 +18623,11 @@ function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,gr
  };
  let artwork;
  const filter=tagFilter;
- if((filter&&!respectTagFilter)||exportSelection){
+ if((filter&&!respectTagFilter)||exportSelection||shadows!==toggles.has('Shadow')){
   const focusedNode=drawing.contains(document.activeElement)?document.activeElement.closest('.node[data-node-index]')?.dataset.nodeIndex:null;
-  tagFilter=null;
+  if(!respectTagFilter||exportSelection)tagFilter=null;
   try{
-   render({exportSelection});
+   render({exportSelection,showShadows:shadows});
    artwork=cloneArtwork();
   }finally{
    tagFilter=filter;
@@ -18636,14 +18636,6 @@ function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,gr
   }
  }else artwork=cloneArtwork();
  artwork.removeAttribute('id');
- if(!shadows){
-  const sample=svg('g',{});
-  sample.style.filter=diagramShadow;
-  for(const element of artwork.querySelectorAll('[style]')){
-   const filter=element.style.filter;
-   if(filter.endsWith(sample.style.filter))element.style.filter=filter.slice(0,-sample.style.filter.length).trim();
-  }
- }
  for(const path of artwork.querySelectorAll('.selected-connection'))path.classList.remove('selected-connection');
  artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target,.alignment-guide,.connection-preview,.selection-marquee,.sequence-handle,.list-toggle,.uml-class-toggle,.container-fold-toggle,.swimlane-toggle,.subnet-template-toggle,.mind-template-toggle').forEach(node=>node.remove());
  for(const node of artwork.querySelectorAll('[tabindex],[role],[aria-label]'))for(const attr of ['tabindex','role','aria-label'])node.removeAttribute(attr);
@@ -22268,7 +22260,7 @@ function outline(){
  mini.append(paper);
  let bounds=sheet;
  try{
-  const source=buildStandaloneSvg({transparent:true,padding:4,respectTagFilter:true});
+  const source=buildStandaloneSvg({transparent:true,padding:4,respectTagFilter:true,shadows:toggles.has('Shadow')});
   const image=new DOMParser().parseFromString(source,'image/svg+xml').documentElement;
   const [x,y,width,height]=image.getAttribute('viewBox').split(' ').map(Number);
   bounds={x,y,width,height};
@@ -22610,7 +22602,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(item==='Collapse/Expand')b.setAttribute('aria-pressed',String(foldingEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  const pressed=toggles.has(item)||item==='Format Panel'&&formatPanelRequired();
- if(['Page View','Scrollbars','Tooltips','Ruler','Grid','Guides'].includes(item))b.setAttribute('aria-pressed',String(pressed));
+ if(['Page View','Scrollbars','Tooltips','Ruler','Grid','Guides','Shadow'].includes(item))b.setAttribute('aria-pressed',String(pressed));
  if(item==='Format Panel'||item==='Shapes'){
   b.setAttribute('aria-pressed',String(pressed));
   b.setAttribute('aria-controls',item==='Format Panel'?'inspector':'library');
