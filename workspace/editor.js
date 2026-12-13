@@ -15889,7 +15889,7 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   links.unshift([bySeed.get('gateway'),bySeed.get('service')],[bySeed.get('service'),bySeed.get('database')]);
  }
  for(const [source,target,edge={}] of links){
-  if(!hasVisibleTags(edge))continue;
+  if(!hasVisibleTags(edge)||!layerVisible(edge))continue;
   const [freeSource,freeTarget]=edge.sequenceFree??[];
   const selectedForExport=exportSelection?.directEdges?.has(edge);
   if(source?(!shapeVisible(source)||includedNodes&&!selectedForExport&&!includedNodes.has(source)):!freeSource)continue;
@@ -16013,7 +16013,10 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
   target.onkeydown=event=>{if(event.key==='Enter'||event.key==='Delete'||event.key===' ')eraseFreehandStroke(stroke,event);};
   eraseTargets.push(target);
  }
- nodes.forEach((n,i)=>{
+ const layerOrder=new Map(diagramLayers(pages[page]).map((layer,index)=>[layer.id,index]));
+ const positioned=nodes.map((node,index)=>({node,index}));
+ positioned.sort(({node:a},{node:b})=>(layerOrder.get(a.layerId??'background')??0)-(layerOrder.get(b.layerId??'background')??0));
+ positioned.forEach(({node:n,index:i})=>{
  if(!shapeVisible(n)||includedNodes&&!includedNodes.has(n))return;
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
  const cx=(n.width??160)/2,cy=(n.height??64)/2;
@@ -22025,17 +22028,21 @@ function tagsPanel(){
  refresh();dialog(editorText('Tags'),[panel]);
 }
 function layerPanel(){
- const current=pages[page],panel=make('div'),currentSelection=current.nodes[selected];
+ const current=pages[page],panel=make('div');
  function update(){
   panel.replaceChildren();
-  for(const layer of diagramLayers(current)){
-   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'auto minmax(65px,1fr) auto auto',alignItems:'center',gap:'6px',marginBottom:'7px'});
+  const layers=diagramLayers(current);
+  for(const [index,layer] of layers.entries()){
+   const row=make('div');row.dataset.layerId=layer.id;Object.assign(row.style,{display:'grid',gridTemplateColumns:'auto minmax(65px,1fr) repeat(5,auto)',alignItems:'center',gap:'6px',marginBottom:'7px'});
    const visibility=make('input');visibility.type='checkbox';visibility.checked=layer.visible;visibility.setAttribute('aria-label','Show '+layer.name);
    visibility.onchange=()=>{
+    const shapes=selectedShapes(),connections=selectedVisibleConnections();
     checkpoint();current.layers??=[{...backgroundLayer}];
     current.layers.find(item=>item.id===layer.id).visible=visibility.checked;
-    if(currentSelection&&!layerVisible(currentSelection))selected=null;
-    render();update();
+    selectShapes(shapes.filter(node=>shapeVisible(node)),connections.filter(edge=>layerVisible(edge)&&
+     visibleConnections.get(edge)?.every(node=>!node||shapeVisible(node))));
+    update();
+    panel.querySelector('[data-layer-id="'+layer.id+'"] input').focus();
    };
    const name=make('input');name.value=layer.name;name.maxLength=100;name.style.minWidth=0;name.setAttribute('aria-label','Layer name');
    name.onchange=()=>{
@@ -22044,12 +22051,39 @@ function layerPanel(){
    };
    const activate=button(editorText('Make active'),()=>{checkpoint();current.activeLayer=layer.id;update();});
    activate.disabled=(current.activeLayer||'background')===layer.id;
+   const transferable=()=>[...new Set([...selectedShapes().flatMap(movingShapes),...selectedVisibleConnections()])];
+   const canMove=items=>!layer.locked&&items.some(item=>(item.layerId??'background')!==layer.id)&&
+    items.every(item=>!connectionItemLocked(item,current));
    const move=button(editorText('Move selection'),()=>{
-    const node=current.nodes[selected];if(!node)return;
-    checkpoint();node.layerId=layer.id;if(!layerVisible(node))selected=null;render();update();
+    const items=transferable();if(!canMove(items))return;
+    const shapes=selectedShapes(),connections=selectedVisibleConnections();
+    checkpoint();
+    for(const item of items)item.layerId=layer.id;
+    selectShapes(shapes.filter(node=>shapeVisible(node)),connections.filter(edge=>layerVisible(edge)&&
+     visibleConnections.get(edge)?.every(node=>!node||shapeVisible(node))));
+    update();
    });
-   move.disabled=!current.nodes[selected]||(current.nodes[selected].layerId||'background')===layer.id;
-   row.append(visibility,name,activate,move);panel.append(row);
+   move.disabled=!canMove(transferable());
+   const lock=button(editorText(layer.locked?'Unlock':'Lock'),()=>{
+    checkpoint();current.layers??=[{...backgroundLayer}];
+    current.layers.find(item=>item.id===layer.id).locked=!layer.locked;
+    render();update();
+    panel.querySelector('[data-layer-id="'+layer.id+'"] [data-layer-lock]').focus();
+   },layer.locked?'🔒':'🔓');
+   lock.dataset.layerLock='';lock.setAttribute('aria-pressed',String(Boolean(layer.locked)));
+   const reorder=(distance,label,symbol)=>{
+    const target=index+distance;
+    const control=button(editorText(label),()=>{
+     if(index===0||target<1||target>=layers.length)return;
+     checkpoint();
+     const next=[...layers];[next[index],next[target]]=[next[target],next[index]];
+     current.layers=next;render();update();
+     panel.querySelector('[data-layer-id="'+layer.id+'"] [data-layer-lock]').focus();
+    },symbol);
+    control.disabled=index===0||target<1||target>=layers.length;
+    return control;
+   };
+   row.append(visibility,name,activate,move,lock,reorder(-1,'Move layer up','↑'),reorder(1,'Move layer down','↓'));panel.append(row);
   }
   const add=button(editorText('Add Layer'),()=>{
    const layers=diagramLayers(current);if(layers.length>=100)return;
