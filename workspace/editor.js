@@ -11992,12 +11992,12 @@ function applyHistoryStep(from,to){
  if(!from.length)return;
  to.push(snapshot());
  const next=from.pop();
- restore(next,next.page!==page);
+ restore(next,next.page!==page,next.page===page?freehand:null);
  markDocumentDirty();
  $('save').hidden=cleanHistoryState!==null&&historyContent(snapshot())===cleanHistoryState;
  syncHistoryControls();
 }
-function restore(state,resetViewport=true){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
+function restore(state,resetViewport=true,brush=null){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=brush;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
 const additionalSelection=new Set();
 const horizontalFreeConnectors=new Set(['Link Connector','Connector with Label','Connector with Labels','Connector with Symbol']);
 const editableFreeConnectors=new Set(['Curve','Bidirectional Arrow','Arrow','Dashed Line','Dotted Line','Line',
@@ -12300,6 +12300,8 @@ let tagFilter=null;
 const hiddenTagsByPage=new WeakMap();
 const hasVisibleTags=item=>!tagFilter||!item.tags?.length||item.tags.some(tag=>!tagFilter.has(tag));
 let freehand=null;
+let freehandSettings={color:'#22c55e',width:2,opacity:100,erase:false};
+const renderedFreehandPaths=new WeakMap();
 const connectionTypes=['Line','Directional Arrow','Bidirectional Arrow','Link'];
 const routingTypes=['Straight','Orthogonal','Curved','Entity-Relation'];
 const nextConnection={type:'Directional Arrow',routing:'Orthogonal'};
@@ -16000,7 +16002,10 @@ function sequenceHandleGroup(path,edge,source,target){
  }
  return group;
 }
-function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=true}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
+function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=true}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();for(const control of $('tools').querySelectorAll('[data-canvas-tool]'))
+  control.setAttribute('aria-pressed',String(!freehand&&control.dataset.canvasTool===(connectionSource?'connect':canvasTool)));
+ canvas.classList.toggle('connecting',Boolean(connectionSource));
+ canvas.style.touchAction=freehand?'none':'';
 
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
  if(toggles.has('Page View')&&!exportSelection)drawing.append(pageViewGuides());
@@ -16138,9 +16143,10 @@ function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=
  const eraseTargets=[];
  for(const stroke of exportSelection||group?[]:strokes){
   if(!layerVisible(stroke))continue;
-  const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
+  const d=freehandStrokePath(stroke);
   const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
-  drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
+  const path=svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'});
+  renderedFreehandPaths.set(stroke,path);drawing.append(path);
   if(!freehand?.erase||connectionItemLocked(stroke,pages[page]))continue;
   const target=svg('path',{class:'freehand-erase-target',d,...outline,stroke:'transparent','stroke-width':Math.max(18,stroke.width*zoom+8),'vector-effect':'non-scaling-stroke','pointer-events':'stroke'});
   target.setAttribute('role','button');target.setAttribute('tabindex','0');
@@ -17823,8 +17829,6 @@ function setCanvasTool(tool){
  connectionSource=null;
  canvasTool=tool;
  canvas.dataset.tool=tool;
- for(const control of $('tools').querySelectorAll('[data-canvas-tool]'))
-  control.setAttribute('aria-pressed',String(control.dataset.canvasTool===tool));
  render();
 }
 function beginConnection(){
@@ -18167,8 +18171,7 @@ canvas.onpointermove=e=>{
   if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
    discardFreehandStroke(drag);drag=null;render();return;
   }
-  const point=canvasPoint(e);
-  if(point&&drag.stroke.points.length<2000){drag.stroke.points.push([point.x,point.y]);render();}
+  appendFreehandPoint(drag.stroke,canvasPoint(e));
   return;
  }
  if(drag.mode==='pan'){
@@ -18226,6 +18229,7 @@ canvas.onpointerup=e=>{
   if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
    discardFreehandStroke(drag);drag=null;render();return;
   }
+  appendFreehandPoint(drag.stroke,canvasPoint(e));
   checkpoint(drag.before);drag=null;return;
  }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
@@ -18523,7 +18527,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
-  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],['Link','L'],
+  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],['Link','L'],['Freehand','X'],
   ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
@@ -21028,6 +21032,28 @@ function insertTemplateDialog(){
   button('Sequence Diagram',insertSequenceDiagram),button('Simple Kanban Board',insertKanbanBoard),
   button('Cross-Functional Flowchart',insertCrossFunctionalFlowchart),button('Placeholders',insertSubnetTemplate),button('Mind Map',insertMindMap)]);classes.focus();
 }
+function freehandStrokePath(stroke){return 'M'+stroke.points.map(point=>point.join(' ')).join('L');}
+function appendFreehandPoint(stroke,point){
+ if(!point)return;
+ const last=stroke.points.at(-1);
+ if(last[0]===point.x&&last[1]===point.y)return;
+ if(stroke.points.length>=2000)stroke.points=stroke.points.filter((_,index)=>index%2===0);
+ stroke.points.push([point.x,point.y]);
+ const path=renderedFreehandPaths.get(stroke);
+ if(path?.isConnected)path.setAttribute('d',freehandStrokePath(stroke));
+}
+function startFreehand(settings){
+ if(canvas.inert||!settings.erase&&activeLayerLocked())return;
+ if(canvasTool!=='select'||connectionSource)setCanvasTool('select');
+ freehandSettings=settings;
+ freehand={...settings};
+ selectShapes([]);
+ canvas.focus({preventScroll:true});
+}
+function toggleFreehand(){
+ if(freehand)stopFreehand();
+ else startFreehand(freehandSettings);
+}
 function stopFreehand(){
  const returnFocus=drawing.contains(document.activeElement);
  if(drag?.mode==='freehand'){
@@ -21053,16 +21079,17 @@ function eraseFreehandStroke(stroke,event){
 }
 
 function freehandOptions(){
- const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
+ if(canvas.inert)return;
+ const current=freehandSettings;
  const color=property(editorText('Color'),current.color),width=property(editorText('Width'),current.width),opacity=property(editorText('Opacity'),current.opacity),erase=property(editorText('Erase'),current.erase);
  for(const [field,min,max] of [[width,1,50],[opacity,1,100]]){field.lastChild.min=min;field.lastChild.max=max;}
  const status=make('p');status.setAttribute('role','status');
  const start=button(editorText('Apply'),()=>{
-  if(!erase.lastChild.checked&&activeLayerLocked()){status.textContent='The active layer is locked.';return;}
+  if(!erase.lastChild.checked&&activeLayerLocked()){status.textContent=editorText('The active layer is locked.');return;}
   if(!width.lastChild.reportValidity()||!opacity.lastChild.reportValidity())return;
   if(!Number.isFinite(width.lastChild.valueAsNumber)||!Number.isFinite(opacity.lastChild.valueAsNumber))return;
-  freehand={color:color.lastChild.value,width:width.lastChild.valueAsNumber,opacity:opacity.lastChild.valueAsNumber,erase:erase.lastChild.checked};
-  connectionSource=null;tagFilter=null;$('dialog').close();selectShapes([]);canvas.focus();
+  $('dialog').close();
+  startFreehand({color:color.lastChild.value,width:width.lastChild.valueAsNumber,opacity:opacity.lastChild.valueAsNumber,erase:erase.lastChild.checked});
  });
  const stop=button(editorText('Stop Drawing'),()=>{$('dialog').close();stopFreehand();canvas.focus({preventScroll:true});});stop.disabled=!freehand;
  dialog(editorText('Freehand'),[color,width,opacity,erase,status,start,stop]);
@@ -23188,11 +23215,12 @@ function toolbarPopover(trigger,build){
 }
 const quickInsert=toolbarPopover(insertTrigger,command=>{
  const add=(name,action=menuCommand(name,'Insert'))=>command(name,()=>{setCanvasTool('select');action();});
+ const draw=command('Freehand',freehandOptions);draw.setAttribute('aria-pressed',String(Boolean(freehand)));
  return [
   make('strong',editorText('Insert')),
   toolDisclosure('Shape',[add('Search Shapes',focusShapeSearch),add('Rounded Rectangle',()=>insertQuickShape('Rounded Rectangle')),add('Ellipse')]),
   add('Sticky Note',()=>insertQuickShape('Sticky Note')),
-  add('Freehand'),add('Image'),add('Table',table),add('Link'),
+  draw,add('Image'),add('Table',table),add('Link'),
   toolDisclosure('Polygon',['Triangle','Rhombus','Hexagon','Parallelogram'].map(name=>add(name,()=>insertQuickShape(quickShapes.get(name)??name)))),
   add('Open Shape Library',openLibraryFromDevice),
   make('strong',editorText('Create from')),
@@ -23241,11 +23269,12 @@ document.addEventListener('keydown',e=>{
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
- if(quickShapes.has(command)||command==='Link'){
+ if(quickShapes.has(command)||command==='Link'||command==='Freehand'){
   if(e.target!==canvas&&e.target!==document.body&&!drawing.contains(e.target))return;
   e.preventDefault();
   if(e.repeat)return;
   if(command==='Link')insertLink();
+  else if(command==='Freehand')toggleFreehand();
   else insertQuickShape(quickShapes.get(command),lastCanvasPointer?canvasPoint(lastCanvasPointer):null);
   return;
  }
