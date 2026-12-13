@@ -1,4 +1,14 @@
 const editorWords={
+ "Edge Style": [
+  "Verbindungsstil",
+  "Àṣà ìsopọ̀",
+  "Connector style"
+ ],
+ "Keep Existing Style": [
+  "Vorhandenen Stil beibehalten",
+  "Pa àṣà tó wà mọ́",
+  "Keep the current style"
+ ],
  "A library can contain up to 60 shapes.": [
   "Eine Bibliothek kann bis zu 60 Formen enthalten.",
   "Ibi ìkówèésí lè ní àpẹrẹ 60 jù lọ.",
