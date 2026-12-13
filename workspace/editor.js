@@ -17947,12 +17947,13 @@ canvas.onpointercancel=e=>{
  }
  drag=null;drawing.querySelectorAll('.alignment-guide').forEach(line=>line.remove());canvas.style.cursor=spacePan?'grab':freehand?'crosshair':'';
 };
+const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4],Legal:[215.9,355.6]};
+const diagramUnitsPerMillimeter=2.5;
 function pageBox(){
- const {orientation='Portrait',paper='A4'}=pages[page];
- const sizes={A4:[210,297],A3:[297,420],Letter:[216,279],Legal:[216,356]};
- const [w,h]=paper==='Custom'?[pages[page].paperWidth??210,pages[page].paperHeight??297]:(sizes[paper]||sizes.A4);
- const factor=2.5;
- return {x:48,y:56,width:(orientation==='Landscape'?h:w)*factor,height:(orientation==='Landscape'?w:h)*factor};
+ const {orientation='Portrait',paper='A4',paperWidth=210,paperHeight=297}=pages[page];
+ const [width,height]=paper==='Custom'?[paperWidth,paperHeight]:(paperSizes[paper]??paperSizes.A4);
+ const [w,h]=orientation==='Landscape'?[height,width]:[width,height];
+ return {x:48,y:56,width:w*diagramUnitsPerMillimeter,height:h*diagramUnitsPerMillimeter};
 }
 function diagramBounds(){
  const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide,.selection-marquee,.sequence-handle')];
@@ -18690,12 +18691,6 @@ async function copyAsImage(){
   }
  }
 }
-function pdfPaperDimensions(){
- const current=pages[page];
- if(current.paper!=='Letter'&&current.paper!=='Legal')return pageBox();
- const width=215.9*2.5,height=(current.paper==='Letter'?279.4:355.6)*2.5;
- return current.orientation==='Landscape'?{width:height,height:width}:{width,height};
-}
 async function encodePdfArtwork(raster,transparent){
  if(!transparent)return {bytes:new Uint8Array(await (await encodeRaster(raster,'image/jpeg')).arrayBuffer())};
  const {width,height}=raster;
@@ -18766,14 +18761,14 @@ function pdfWithImages(images,attachment){
 }
 async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false,includeCopy=false,across=1,down=1,shadows=true}={}){
  try{
-  const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
+  const originalPage=page,originalSelected=selected,points=72/(25.4*diagramUnitsPerMillimeter),artwork=[],title=$('title').value;
   const attachment=includeCopy?new TextEncoder().encode(serializeDiagram(snapshot())):null;
   if(attachment&&attachment.length>maxNativeDiagramBytes)
    throw new StandaloneImageError(copyImageText('This diagram is too large to embed in a PDF.'));
   const cropped=cropPadding!==null,multiFit=!cropped&&(across>1||down>1);
   const capturePage=()=>{
    const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24,transparent,grid,shadows});
-   const paper=pdfPaperDimensions();
+   const paper=pageBox();
    let pageWidth=paper.width*points,pageHeight=paper.height*points,tiles=[null];
    if(cropped||zoomFactor!==null||multiFit){
     const image=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
@@ -22110,8 +22105,11 @@ function openPageSetup(){
  const current=pages[page];
  const paper=property(editorText('Paper Size'),['A4','A3','Letter','Legal','Custom']);
  const orientation=property(editorText('Orientation'),['Portrait','Landscape']);
- const width=property(editorText('Page Width (mm)'),current.paperWidth??210);
- const height=property(editorText('Page Height (mm)'),current.paperHeight??297);
+ const [presetWidth,presetHeight]=paperSizes[current.paper]??paperSizes.A4;
+ const width=property(editorText('Page Width (mm)'),current.paperWidth??presetWidth);
+ const height=property(editorText('Page Height (mm)'),current.paperHeight??presetHeight);
+ const all=property(editorText('All pages'),false);
+ all.hidden=pages.length<2;
  for(const [row,value] of [[paper,current.paper??'A4'],[orientation,current.orientation??'Portrait']]){
   for(const option of row.lastChild.options){option.value=option.textContent;option.textContent=editorText(option.value);}
   row.lastChild.value=value;
@@ -22129,12 +22127,16 @@ function openPageSetup(){
    settings.paperWidth=width.lastChild.valueAsNumber;settings.paperHeight=height.lastChild.valueAsNumber;
   }
   const defaults={paper:'A4',orientation:'Portrait',paperWidth:210,paperHeight:297};
-  if(Object.entries(settings).some(([key,value])=>(current[key]??defaults[key])!==value)){
-   checkpoint();Object.assign(current,settings);render();
+  const targets=all.lastChild.checked?pages:[current];
+  const changed=targets.filter(item=>Object.entries(settings).some(([key,value])=>(item[key]??defaults[key])!==value));
+  if(changed.length){
+   checkpoint();
+   for(const item of changed)Object.assign(item,settings);
+   render();
   }
   $('dialog').close();
  });
- dialog(editorText('Page Setup...'),[paper,orientation,width,height,apply]);
+ dialog(editorText('Page Setup...'),[paper,orientation,width,height,all,apply]);
 }
 Object.assign(actions,{
  Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':openPageSetup,
