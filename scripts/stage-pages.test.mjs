@@ -55,3 +55,29 @@ test('public staging preserves native Trading identity and fingerprints the real
 });
 
 test('native engine bytes are preserved without a product-brand rewrite',t=>{const f=fixture(t);const source='const title="AdigunDrawSheet · HB Trading"; /* independently owned native engine */';fs.writeFileSync(path.join(f.root,'workspace/editor.js'),source);stageSite(f.root,f.out,f.files);assert.equal(fs.readFileSync(path.join(f.out,'workspace/editor.js'),'utf8'),source);});
+
+test('stage only the two fingerprinted browser modules when the account UI is enabled',t=>{
+  const {root,out,files,base}=fixture(t);
+  const write=(file,body)=>{
+    const target=path.join(root,file);
+    fs.mkdirSync(path.dirname(target),{recursive:true});
+    fs.writeFileSync(target,body);
+    if(!files.includes(file))files.push(file);
+  };
+  const html=enabled=>`<button id="profile" data-account-enabled="${enabled}">Account</button><script src="shared-controls.js"></script>`;
+  write('workspace/index.html',html(false));
+  write('workspace/shared-controls.js',"import('./account/drawsheet-account-panel.mjs')");
+  write('supabase/client/drawsheet-account-panel.mjs',"import './drawsheet-account.mjs'");
+  write('supabase/client/drawsheet-account.mjs','export const account = true;');
+  write('supabase/functions/private.mjs','private backend source');
+  stageSite(root,out,files);
+  assert.equal(fs.existsSync(path.join(out,'workspace/account')),false);
+  write('workspace/index.html',html(true));
+  const enabled=path.join(base,'enabled');
+  const result=stageSite(root,enabled,files);
+  const read=file=>fs.readFileSync(path.join(enabled,file),'utf8');
+  assert.ok(result.files.includes('workspace/account/drawsheet-account-panel.mjs'));
+  assert.match(read('workspace/shared-controls.js'),/drawsheet-account-panel\.mjs\?v=[a-f0-9]{16}/);
+  assert.match(read('workspace/account/drawsheet-account-panel.mjs'),/drawsheet-account\.mjs\?v=[a-f0-9]{16}/);
+  assert.equal(fs.existsSync(path.join(enabled,'supabase')),false);
+});
