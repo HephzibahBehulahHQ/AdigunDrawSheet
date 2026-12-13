@@ -18457,7 +18457,7 @@ function copyImageText(label){
 }
 class StandaloneImageError extends Error{}
 function exportErrorMessage(error,fallback){return error instanceof StandaloneImageError?error.message:copyImageText(fallback);}
-function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,grid=false,shadows=true}={}){
+function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,grid=false,shadows=true,respectTagFilter=false}={}){
  const exportSelection=selectionOnly?selectionPayload():undefined;
  if(exportSelection){
   exportSelection.directEdges=new Set(selectedVisibleConnections());
@@ -18474,7 +18474,7 @@ function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,gr
  };
  let artwork;
  const filter=tagFilter;
- if(filter||exportSelection){
+ if((filter&&!respectTagFilter)||exportSelection){
   const focusedNode=drawing.contains(document.activeElement)?document.activeElement.closest('.node[data-node-index]')?.dataset.nodeIndex:null;
   tagFilter=null;
   try{
@@ -22060,21 +22060,47 @@ function layerPanel(){
  update();dialog(editorText('Layers'),[panel]);
 }
 function outline(){
- const mini=svg('svg',{viewBox:'0 0 900 650',class:'outline-map','aria-label':'Diagram overview'});
- const view=svg('rect',{fill:'none',stroke:'var(--green)','stroke-width':8});
+ const mini=svg('svg',{class:'outline-map',tabindex:0,role:'group','aria-label':editorText('Diagram overview')});
+ const sheet=pageBox(),paper=svg('rect',{...sheet,fill:'none',stroke:'var(--line)','stroke-width':2,'vector-effect':'non-scaling-stroke'});
+ const viewport=svg('rect',{fill:'none',stroke:'var(--green)','stroke-width':2,'vector-effect':'non-scaling-stroke'});
+ const status=make('p');status.setAttribute('role','status');
+ mini.append(paper);
+ let bounds=sheet;
+ try{
+  const source=buildStandaloneSvg({transparent:true,padding:4,respectTagFilter:true});
+  const image=new DOMParser().parseFromString(source,'image/svg+xml').documentElement;
+  const [x,y,width,height]=image.getAttribute('viewBox').split(' ').map(Number);
+  bounds={x,y,width,height};
+  mini.append(svg('image',{...bounds,href:'data:image/svg+xml,'+encodeURIComponent(source)}));
+ }catch(error){status.textContent=exportErrorMessage(error,'The diagram could not be rendered.');}
+ mini.append(viewport);
  function update(){
-  mini.replaceChildren(...pages[page].nodes.filter(node=>shapeVisible(node)).map(node=>svg('rect',{x:node.x,y:node.y,width:node.width??160,height:node.height??64,rx:6,fill:node.fill,stroke:'var(--line)','stroke-width':4})),view);
-  for(const [key,value] of Object.entries({x:pan.x,y:pan.y,width:viewportWidth()/zoom,height:viewportHeight()/zoom}))view.setAttribute(key,value);
+  const visible={x:pan.x,y:pan.y,width:viewportWidth()/zoom,height:viewportHeight()/zoom};
+  for(const [key,value] of Object.entries(visible))viewport.setAttribute(key,value);
+  const x=Math.min(sheet.x,bounds.x,visible.x),y=Math.min(sheet.y,bounds.y,visible.y);
+  const right=Math.max(sheet.x+sheet.width,bounds.x+bounds.width,visible.x+visible.width);
+  const bottom=Math.max(sheet.y+sheet.height,bounds.y+bounds.height,visible.y+visible.height);
+  const margin=Math.max(12,Math.max(right-x,bottom-y)*.04);
+  mini.setAttribute('viewBox',[x-margin,y-margin,right-x+2*margin,bottom-y+2*margin].join(' '));
  }
- mini.onclick=e=>{
+ function move(x,y){pan={x,y};render();update();}
+ mini.onclick=event=>{
   const matrix=mini.getScreenCTM();
   if(!matrix)return;
-  const point=new DOMPoint(e.clientX,e.clientY).matrixTransform(matrix.inverse());
-  pan={x:point.x-viewportWidth()/2/zoom,y:point.y-viewportHeight()/2/zoom};render();update();
+  const point=new DOMPoint(event.clientX,event.clientY).matrixTransform(matrix.inverse());
+  move(point.x-viewportWidth()/zoom/2,point.y-viewportHeight()/zoom/2);
+ };
+ const directions={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]};
+ mini.onkeydown=event=>{
+  const direction=directions[event.key];
+  if(!direction)return;
+  event.preventDefault();event.stopPropagation();
+  const step=event.shiftKey?.5:.1;
+  move(pan.x+direction[0]*viewportWidth()/zoom*step,pan.y+direction[1]*viewportHeight()/zoom*step);
  };
  const controls=make('div');controls.className='outline-controls';
  controls.append(button(editorText('Zoom In'),()=>{changeZoom(zoom*1.2);update();}),button(editorText('Zoom Out'),()=>{changeZoom(zoom/1.2);update();}),button(editorText('Fit Window'),()=>{fitCanvas('Fit Window');update();}));
- update();dialog(editorText('Outline'),[mini,controls]);
+ update();dialog(editorText('Outline'),[mini,status,controls]);mini.focus();
 }
 const editorBuild=document.currentScript?.src?new URL(document.currentScript.src).searchParams.get('v'):null;
 function openAboutDrawSheet(){
