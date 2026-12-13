@@ -21342,31 +21342,54 @@ async function toggleFullscreen(){
 
 const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':focusShapeSearch,'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>renameDiagram(),'Select Edges':()=>selectVisibleDiagramItems('edges'),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectVisibleDiagramItems('vertices'),'Select All':()=>selectVisibleDiagramItems('all'),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
-function alignSelection(mode){
- const shapes=selectedShapes();if(shapes.length<2)return;
- const [axis,anchor]=alignmentModes[mode];
- const anchors=shapes.map(node=>({node,value:alignmentAnchors(node)[axis][anchor]}));
- const locked=anchors.find(item=>item.node.locked);
- const values=anchors.map(item=>item.value);
- const target=locked?.value??(anchor===0?Math.min(...values):anchor===2?Math.max(...values):values.reduce((a,b)=>a+b,0)/values.length);
- const moving=anchors.filter(({node,value})=>!node.locked&&Math.abs(target-value)>1e-8);
+function arrangementUnits(axis){
+ const current=pages[page],units=[];
+ for(const node of selectedShapes()){
+  const members=new Set(movingShapes(node));
+  for(let index=units.length-1;index>=0;index--){
+   if(![...units[index]].some(member=>members.has(member)))continue;
+   for(const member of units[index])members.add(member);
+   units.splice(index,1);
+  }
+  units.push(members);
+ }
+ return units.map(members=>{
+  const anchors=[...members].map(node=>alignmentAnchors(node)[axis]);
+  const min=Math.min(...anchors.map(bounds=>bounds[0])),max=Math.max(...anchors.map(bounds=>bounds[2]));
+  return {members,bounds:[min,(min+max)/2,max],locked:[...members].some(node=>connectionItemLocked(node,current))};
+ });
+}
+function applyArrangement(axis,changes){
+ const moving=changes.filter(({offset})=>Math.abs(offset)>1e-8);
  if(!moving.length)return;
- checkpoint();for(const {node,value} of moving)node[axis]+=target-value;render();
+ checkpoint();
+ for(const {members,offset} of moving){
+  for(const node of members)node[axis]+=offset;
+  translateShapeRoutes(pages[page],members,axis==='x'?offset:0,axis==='y'?offset:0);
+ }
+ render();
+}
+function alignSelection(mode){
+ const [axis,anchor]=alignmentModes[mode],units=arrangementUnits(axis);
+ if(units.length<2)return;
+ const locked=units.find(unit=>unit.locked),values=units.map(unit=>unit.bounds[anchor]);
+ const target=locked?.bounds[anchor]??(anchor===0?Math.min(...values):anchor===2?Math.max(...values):values.reduce((a,b)=>a+b,0)/values.length);
+ applyArrangement(axis,units.filter(unit=>!unit.locked).map(unit=>({...unit,offset:target-unit.bounds[anchor]})));
 }
 function distributeSelection(axis){
- const shapes=selectedShapes();
- if(shapes.length<3)return;
- const ordered=shapes.map(node=>({node,bounds:alignmentAnchors(node)[axis]})).sort((a,b)=>a.bounds[0]-b.bounds[0]);
- const first=ordered[0],last=ordered[ordered.length-1],middle=ordered.slice(1,-1);
- if(middle.some(({node})=>node.locked))return;
+ const ordered=arrangementUnits(axis).sort((a,b)=>a.bounds[0]-b.bounds[0]);
+ if(ordered.length<3)return;
+ const first=ordered[0],last=ordered.at(-1),middle=ordered.slice(1,-1);
+ if(middle.some(unit=>unit.locked))return;
  const occupied=ordered.reduce((sum,{bounds})=>sum+bounds[2]-bounds[0],0);
  const gap=(last.bounds[2]-first.bounds[0]-occupied)/(ordered.length-1);
  let cursor=first.bounds[2]+gap;
- const displacements=middle.map(({node,bounds})=>{
-  const offset=cursor-bounds[0];cursor+=bounds[2]-bounds[0]+gap;return {node,offset};
+ const changes=middle.map(unit=>{
+  const [left,,right]=unit.bounds,offset=cursor-left;
+  cursor+=right-left+gap;
+  return {...unit,offset};
  });
- if(!displacements.some(({offset})=>Math.abs(offset)>1e-8))return;
- checkpoint();for(const {node,offset} of displacements)node[axis]+=offset;render();
+ applyArrangement(axis,changes);
 }
 for(const mode of Object.keys(alignmentModes))actions['Align / '+mode]=()=>alignSelection(mode);
 actions['Distribute / Horizontal']=()=>distributeSelection('x');
