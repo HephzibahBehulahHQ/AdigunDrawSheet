@@ -16454,7 +16454,7 @@ function shapeLinkDialog(node){
   const value=input.value.trim();
   const link=id?'page:'+id:picker.value==='missing'?node.link:value?shapeLink(value):'';
   if(link===null||!node&&!link){
-   status.textContent='Enter an HTTP or HTTPS address without credentials.';
+   status.textContent=editorText('Enter an HTTP or HTTPS address without credentials.');
    input.setAttribute('aria-invalid','true');input.focus();return;
   }
   if(node){
@@ -16473,10 +16473,11 @@ function shapeLinkDialog(node){
   const text={Size:12,Underline:true,'Font Color':'#0000ee'},size=measuredLabelSize({name:title,text});
   const width=Math.max(100,size.width+4),height=Math.max(40,size.height);
   $('dialog').close();
-  insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
+  const {x,y}=centeredInsertPoint(width,height);
+  insert('Rounded Rectangle',x,y,{
    name:title,link,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
   });
-  if(linkedTarget)linkedTarget.pageId=id;
+  if(linkedTarget&&!linkedTarget.pageId){linkedTarget.pageId=id;render();}
   drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
  });
  for(const field of [input,caption?.lastChild].filter(Boolean))field.onkeydown=event=>{
@@ -16485,7 +16486,7 @@ function shapeLinkDialog(node){
  dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  (input.disabled?picker:input).focus();
 }
-function insertLink(){shapeLinkDialog(null);}
+function insertLink(){if(!canvas.inert)shapeLinkDialog(null);}
 function editShapeLink(){const node=pages[page].nodes[selected];if(node)shapeLinkDialog(node);}
 function mockupButtonBarButtons(node){
  if(node.kind!==mockupButtonBarFrame||!node.nodeId)return [];
@@ -18522,7 +18523,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
-  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],
+  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],['Link','L'],
   ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
@@ -23038,13 +23039,18 @@ const quickShapeGeometry=new Map([
  ['Diamond',{width:80,height:80,name:''}],
  ['Text',{width:60,height:30,name:'Text',fillEnabled:false,lineEnabled:false}]
 ]);
+function centeredInsertPoint(width,height){
+ return {
+  x:pan.x+Math.max(0,(viewportWidth()/zoom-width)/2),
+  y:pan.y+Math.max(0,(viewportHeight()/zoom-height)/2)
+ };
+}
 function insertQuickShape(kind,point){
  if(activeLayerLocked()||canvas.inert)return;
  if(canvasTool!=='select'||connectionSource||freehand)setCanvasTool('select');
  const attributes=quickShapeGeometry.get(kind)??{};
  const {width=160,height=64}=attributes;
- const x=point?.x??pan.x+Math.max(0,(viewportWidth()/zoom-width)/2);
- const y=point?.y??pan.y+Math.max(0,(viewportHeight()/zoom-height)/2);
+ const {x,y}=point??centeredInsertPoint(width,height);
  insert(kind,x,y,attributes);
  if(kind==='Text')editLabel(selected,{newInsertion:true});
  else drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
@@ -23161,9 +23167,12 @@ document.addEventListener('keydown',e=>{
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
- if(quickShapes.has(command)){
+ if(quickShapes.has(command)||command==='Link'){
   if(e.target!==canvas&&e.target!==document.body&&!drawing.contains(e.target))return;
-  e.preventDefault();if(!e.repeat)insertQuickShape(quickShapes.get(command),lastCanvasPointer?canvasPoint(lastCanvasPointer):null);
+  e.preventDefault();
+  if(e.repeat)return;
+  if(command==='Link')insertLink();
+  else insertQuickShape(quickShapes.get(command),lastCanvasPointer?canvasPoint(lastCanvasPointer):null);
   return;
  }
  if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))menuCommand(command,'Navigation')();}
