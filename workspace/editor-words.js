@@ -1,4 +1,14 @@
 const editorWords={
+ "Action": ["Aktion","Ìgbésẹ̀","Action"],
+ "Page XML": ["Seiten-XML","XML ojú ìwé","Page XML"],
+ "Diagram JSON": ["Diagramm-JSON","JSON àwòrán","Diagram JSON"],
+ "Replace": ["Ersetzen","Rọ́pò","Replace"],
+ "Add as pages": ["Als Seiten hinzufügen","Fi kún un gẹ́gẹ́ bí ojú ìwé","Add as pages"],
+ "The diagram source must be valid JSON.": [
+  "Der Diagrammquelltext muss gültiges JSON sein.",
+  "Orísun àwòrán gbọ́dọ̀ jẹ́ JSON tó pé.",
+  "The diagram source must be valid JSON."
+ ],
  "Rounded": [
   "Abgerundet",
   "Yípo díẹ̀",

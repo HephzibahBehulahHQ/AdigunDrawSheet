@@ -19971,12 +19971,24 @@ function editDiagramSource(){
  const before=snapshot(),status=make('p'),source=make('textarea');
  source.rows=16;source.cols=76;source.spellcheck=false;source.setAttribute('aria-label',editorText('Edit Diagram'));
  status.setAttribute('role','status');
- const format=property('Format',['Page XML','Diagram JSON']),mode=property('Action',['Replace','Add as pages']);
- const encode=()=>format.lastChild.value==='Page XML'?makePageSource(before):
+ const format=property(editorText('Format'),['Page XML','Diagram JSON']),mode=property(editorText('Action'),['Replace','Add as pages']);
+ for(const field of [format,mode])for(const option of field.lastChild.options){
+  option.value=option.textContent;option.textContent=editorText(option.value);
+ }
+ const drafts=new Map();
+ let currentFormat=format.lastChild.value;
+ const encode=()=>currentFormat==='Page XML'?makePageSource(before):
   JSON.stringify({format:diagramFormat,version:1,diagram:before},null,2);
  let original=encode();
  source.value=original;
- format.lastChild.onchange=()=>{original=encode();source.value=original;status.textContent='';};
+ format.lastChild.onchange=()=>{
+  drafts.set(currentFormat,{original,value:source.value});
+  currentFormat=format.lastChild.value;
+  const draft=drafts.get(currentFormat);
+  original=draft?.original??encode();
+  source.value=draft?.value??original;
+  status.textContent='';
+ };
  const apply=button(editorText('Apply'),()=>{
   if(source.value===original&&mode.lastChild.value==='Replace'){$('dialog').close();return;}
   try{
@@ -19996,7 +20008,7 @@ function editDiagramSource(){
     else{checkpoint();restore(state);}
    }
    $('dialog').close();
-  }catch(error){status.textContent=error instanceof SyntaxError?'The diagram source must be valid JSON.':error.message;}
+  }catch(error){status.textContent=editorText(error instanceof SyntaxError?'The diagram source must be valid JSON.':error.message);}
  });
  dialog(editorText('Edit Diagram'),[format,mode,source,status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  source.focus();
