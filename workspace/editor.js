@@ -18464,13 +18464,17 @@ function portableHtml(allPages,fit){
  }
  return '<!doctype html>'+output.documentElement.outerHTML;
 }
-function openHtmlExport(){
+function portableHtmlOptions(){
  const all=property(editorText('All pages'),true),fit=property(copyImageText('Fit to page'),true);
  all.hidden=pages.length<2;
+ return {all,fit,build:()=>portableHtml(all.lastChild.checked,fit.lastChild.checked)};
+}
+function openHtmlExport(){
+ const {all,fit,build}=portableHtmlOptions();
  const status=make('p');status.setAttribute('role','status');
  const download=button(editorText('Download'),()=>{
   try{
-   const result=portableHtml(all.lastChild.checked,fit.lastChild.checked);
+   const result=build();
    downloadBlob(result,'text/html;charset=utf-8','.html');$('dialog').close();
   }catch(error){status.textContent=exportErrorMessage(error,'The diagram could not be rendered.');}
  });
@@ -18480,7 +18484,7 @@ function downloadHtml(){downloadBlob(standalonePage(),'text/html;charset=utf-8',
 function iframeMarkup(html,title){
  const frame=make('iframe');
  frame.title=title||'AdigunDrawSheet diagram';
- frame.setAttribute('sandbox','');
+ frame.setAttribute('sandbox','allow-popups allow-popups-to-escape-sandbox');
  frame.setAttribute('loading','lazy');
  frame.setAttribute('width','100%');
  frame.setAttribute('height','480');
@@ -18494,14 +18498,19 @@ function embedDiagram(kind){
   try{await navigator.clipboard.writeText(area.value);status.textContent='Embed code copied.';}
   catch{area.focus();area.select();status.textContent='Select and copy the embed code.';}
  });
- try{
-  if(kind==='SVG')area.value=buildStandaloneSvg();
-  else{
-   const html=standalonePage();
+ const options=kind==='SVG'?null:portableHtmlOptions();
+ const update=()=>{
+  try{
+   const html=options?options.build():buildStandaloneSvg();
    area.value=kind==='IFrame'?iframeMarkup(html,$('title').value):html;
+   status.textContent='';copy.disabled=false;
+  }catch(error){
+   area.value='';status.textContent=exportErrorMessage(error,'This page could not be embedded.');copy.disabled=true;
   }
- }catch{status.textContent='This page could not be embedded.';copy.disabled=true;}
- dialog('Embed '+kind,[area,status,copy]);
+ };
+ if(options)options.all.lastChild.onchange=options.fit.lastChild.onchange=update;
+ update();
+ dialog('Embed '+kind,[...(options?[options.all,options.fit]:[]),area,status,copy]);
 }
 function printDiagram(){
  const preview=document.createElement('iframe');
