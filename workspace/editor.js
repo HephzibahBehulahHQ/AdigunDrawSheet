@@ -15196,6 +15196,26 @@ function constrainedAnchor(node,target){
  const spacing=expandedConnectionBounds(node).spacing;
  return [x+vx*spacing,y+vy*spacing];
 }
+function drawConnectionPointGuides(){
+ const current=pages[page],nodes=selectedShapes().filter(node=>canStartConnection(node,current));
+ if(!nodes.length)return;
+ const guides=svg('g',{class:'connection-point-guides','pointer-events':'none','aria-hidden':'true'});
+ for(const node of nodes){
+  const width=node.width??160,height=node.height??64;
+  const distance=4*Math.max(width,height),cx=node.x+width/2,cy=node.y+height/2;
+  const seen=new Set();
+  for(const [x,y] of standardConnectionPoints(node)){
+   const length=Math.hypot(x-cx,y-cy)||1;
+   const probe={x:cx+(x-cx)*distance/length,y:cy+(y-cy)*distance/length,width:0,height:0};
+   const [px,py]=closestLibraryAnchor(node,probe)??[x,y];
+   const key=px.toFixed(3)+','+py.toFixed(3);
+   if(seen.has(key))continue;
+   seen.add(key);
+   guides.append(svg('circle',{cx:px,cy:py,r:3/zoom,fill:'var(--canvas)',stroke:'var(--green)','stroke-width':1.5,'vector-effect':'non-scaling-stroke'}));
+  }
+ }
+ drawing.append(guides);
+}
 function standardConnectionPoints(node){
   const width=node.width??160,height=node.height??64,cx=node.x+width/2,cy=node.y+height/2;
   const angle=(node.angle??0)*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
@@ -16277,7 +16297,9 @@ function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {n
   }
   if((e.ctrlKey||e.metaKey)&&e.key==='Enter'&&n.link&&!freehand&&!connectionSource){e.preventDefault();openShapeLink(n);return;}
   if(e.key==='F2'){e.preventDefault();editLabel(i);return;}if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.shiftKey);drawing.querySelectorAll('.node')[i]?.focus();}};drawing.append(g);});
- drawing.append(...legendSamples,...sequenceHandles,...eraseTargets);drawAlignmentGuides();
+ drawing.append(...legendSamples,...sequenceHandles,...eraseTargets);
+ if(!exportSelection&&toggles.has('Connection Points'))drawConnectionPointGuides();
+ drawAlignmentGuides();
  renderInspector();
 }
 let styleClipboard=null,defaultStyle={};
@@ -17671,6 +17693,7 @@ function canStartConnection(node,current=pages[page]){
  return Boolean(node&&node.connectable!==false&&node.kind!=='Waypoint'&&!editableFreeConnectors.has(node.kind)&&shapeVisible(node,current)&&!connectionItemLocked(node,current));
 }
 function finishConnectionArrow({shape,documentPage},event){
+ if(!toggles.has('Connection Arrows'))return;
  if(pages[page]!==documentPage||!documentPage.nodes.includes(shape)||!canStartConnection(shape,documentPage))return;
  const hits=document.elementsFromPoint(event.clientX,event.clientY);
  const element=hits.map(hit=>hit.closest('.node[data-node-index]')).find(Boolean);
@@ -18231,7 +18254,7 @@ function pageViewGuides(){
  return guides;
 }
 function diagramBounds(){
- const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide,.selection-marquee,.sequence-handle')];
+ const helpers=[...drawing.querySelectorAll('.page-guide,.connection-point-guides,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide,.selection-marquee,.sequence-handle')];
  const saved=helpers.map(node=>node.style.display);
  try{helpers.forEach(node=>node.style.display='none');return drawing.getBBox();}
  finally{helpers.forEach((node,index)=>node.style.display=saved[index]);}
@@ -18637,7 +18660,7 @@ function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,gr
  }else artwork=cloneArtwork();
  artwork.removeAttribute('id');
  for(const path of artwork.querySelectorAll('.selected-connection'))path.classList.remove('selected-connection');
- artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target,.alignment-guide,.connection-preview,.selection-marquee,.sequence-handle,.list-toggle,.uml-class-toggle,.container-fold-toggle,.swimlane-toggle,.subnet-template-toggle,.mind-template-toggle').forEach(node=>node.remove());
+ artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.connection-point-guides,.freehand-erase-target,.alignment-guide,.connection-preview,.selection-marquee,.sequence-handle,.list-toggle,.uml-class-toggle,.container-fold-toggle,.swimlane-toggle,.subnet-template-toggle,.mind-template-toggle').forEach(node=>node.remove());
  for(const node of artwork.querySelectorAll('[tabindex],[role],[aria-label]'))for(const attr of ['tabindex','role','aria-label'])node.removeAttribute(attr);
  const output=svg('svg',{role:'img','aria-label':$('title').value});
  output.style.color=theme.getPropertyValue('--text').trim()||'#0b1220';
@@ -22602,7 +22625,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(item==='Collapse/Expand')b.setAttribute('aria-pressed',String(foldingEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  const pressed=toggles.has(item)||item==='Format Panel'&&formatPanelRequired();
- if(['Page View','Scrollbars','Tooltips','Ruler','Grid','Guides','Shadow'].includes(item))b.setAttribute('aria-pressed',String(pressed));
+ if(['Page View','Scrollbars','Tooltips','Ruler','Grid','Guides','Shadow','Connection Arrows','Connection Points'].includes(item))b.setAttribute('aria-pressed',String(pressed));
  if(item==='Format Panel'||item==='Shapes'){
   b.setAttribute('aria-pressed',String(pressed));
   b.setAttribute('aria-controls',item==='Format Panel'?'inspector':'library');
