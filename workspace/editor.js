@@ -22007,20 +22007,25 @@ function stackingTarget(command){
  const chosenUnits=new Set(selectedMembers.map(unitFor));
  const moving=entries.filter(entry=>chosenUnits.has(unitFor(entry)));
  if(!moving.length||moving.some(member=>connectionItemLocked(member,current)))return null;
- const movingSet=new Set(moving),remaining=entries.filter(entry=>!movingSet.has(entry));
- let position;
- if(command==='To Front')position=remaining.length;
- else if(command==='To Back')position=0;
- else{
-  const forward=command==='Bring Forward';
-  const movingUnitIndices=orderedUnits.flatMap((unit,index)=>chosenUnits.has(unitFor(unit[0]))?[index]:[]);
-  const boundary=forward?movingUnitIndices.at(-1):movingUnitIndices[0];
-  const anchor=orderedUnits[boundary+(forward?1:-1)];
-  if(!anchor)return null;
-  position=forward?remaining.indexOf(anchor.at(-1))+1:remaining.indexOf(anchor[0]);
+ const isChosen=unit=>chosenUnits.has(unitFor(unit[0]));
+ let ordered;
+ if(command==='To Front'||command==='To Back'){
+  const movingSet=new Set(moving),remaining=entries.filter(entry=>!movingSet.has(entry));
+  ordered=command==='To Front'?[...remaining,...moving]:[...moving,...remaining];
+ }else{
+  const forward=command==='Bring Forward',step=forward?1:-1;
+  let shifted=false;
+  for(let index=forward?orderedUnits.length-2:1;index>=0&&index<orderedUnits.length;index-=step){
+   const next=index+step;
+   if(isChosen(orderedUnits[index])&&!isChosen(orderedUnits[next])){
+    [orderedUnits[index],orderedUnits[next]]=[orderedUnits[next],orderedUnits[index]];
+    shifted=true;
+   }
+  }
+  if(!shifted)return null;
+  ordered=orderedUnits.flat();
  }
- remaining.splice(position,0,...moving);
- return remaining.some((entry,index)=>entry!==entries[index])?{peers,ordered:remaining,node}:null;
+ return ordered.some((entry,index)=>entry!==entries[index])?{peers,ordered,node}:null;
 }
 function reorderSelection(command){
  const target=stackingTarget(command);
