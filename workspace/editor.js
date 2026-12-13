@@ -19219,13 +19219,14 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
   downloadBlob(pdfWithImages(images,attachment),'application/pdf','.pdf',title);
  }catch(error){if(!$('dialog').open)dialog(editorText('Export'),[make('p',exportErrorMessage(error,'The page could not be exported as PDF.'))]);}
 }
+const diagramImageFileLimit=5_000_000;
 const imageTypes=['image/png','image/jpeg','image/webp'];
 function diagramImage(value){
  if(atlassianLegacyImages.has(value)||orgChartPortraits.includes(value)||[...mindTemplateImages.values()].includes(value))return true;
  return typeof value==='string'&&value.length<=850000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
 async function makeDiagramImage(file,allowLibrarySvg=false,preservePng=false){
- if((!imageTypes.includes(file.type)&&!(allowLibrarySvg&&file.type==='image/svg+xml'))||file.size>5_000_000)throw new Error('Choose a PNG, JPEG, or WebP image under 5 MB.');
+ if((!imageTypes.includes(file.type)&&!(allowLibrarySvg&&file.type==='image/svg+xml'))||file.size>diagramImageFileLimit)throw new Error('Choose a PNG, JPEG, or WebP image under 5 MB.');
  const source=URL.createObjectURL(file);
  try{
   const image=new Image();image.src=source;await image.decode();
@@ -19254,35 +19255,108 @@ async function makeDiagramImage(file,allowLibrarySvg=false,preservePng=false){
   throw new Error('This image could not be embedded.');
  }finally{URL.revokeObjectURL(source);}
 }
-function localImageDialog(title,buttonLabel,complete){
- const file=make('input');file.type='file';file.accept=imageTypes.join(',');file.setAttribute('aria-label','Image file');
+async function downloadDiagramImage(value){
+ const address=shapeLink(value);
+ if(!address)throw new Error(editorText('Enter an HTTP or HTTPS address without credentials.'));
+ const response=await fetch(address,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+ const type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+ const reader=response.body?.getReader();
+ if(!response.ok||!reader){
+  await reader?.cancel().catch(()=>{});
+  throw new Error(editorText('The image could not be opened.'));
+ }
+ const chunks=[];
+ let size=0;
+ try{
+  if(!imageTypes.includes(type)||Number(response.headers.get('content-length'))>diagramImageFileLimit)
+   throw new Error(editorText('Choose a PNG, JPEG, or WebP image under 5 MB.'));
+  while(true){
+   const {value:chunk,done}=await reader.read();
+   if(done)break;
+   size+=chunk.byteLength;
+   if(size>diagramImageFileLimit)throw new Error(editorText('Choose a PNG, JPEG, or WebP image under 5 MB.'));
+   chunks.push(chunk);
+  }
+ }finally{await reader.cancel().catch(()=>{});}
+ const name=new URL(response.url||address).pathname.split('/').filter(Boolean).at(-1)||editorText('Image');
+ return new File(chunks,name,{type});
+}
+function localImageDialog(title,buttonLabel,complete,{allowUrl=false,preservePng=false}={}){
+ const fields=make('div'),file=make('input');
+ file.type='file';file.accept=imageTypes.join(',');file.setAttribute('aria-label',editorText('Image file'));
+ const link=allowUrl?property(editorText('Link'),''):null,url=link?.lastChild;
+ if(url){url.type='url';url.maxLength=2048;}
  const status=make('p');status.setAttribute('role','status');
- const target=pages[page];
- const add=button(buttonLabel,async()=>{
-  const picked=file.files[0];if(!picked||file.disabled)return;
-  add.disabled=true;file.disabled=true;
+ const target=pages[page],shell=$('dialog');
+ let picked=null;
+ const pending=()=>shell.open&&fields.isConnected;
+ function update(){
+  add.disabled=file.disabled||!picked&&!url?.value.trim();
+ }
+ function useFile(candidate,showName=false){
+  picked=candidate;
+  if(url)url.value='';
+  status.textContent=showName&&picked?picked.name:'';
+  update();
+ }
+ const add=button(editorText(buttonLabel),async()=>{
+  if(add.disabled)return;
+  const address=url?.value.trim();
+  file.disabled=true;
+  if(url)url.disabled=true;
+  update();
+  status.textContent='';
   try{
-   const image=await makeDiagramImage(picked);
-   if(!$('dialog').open||!file.isConnected||pages[page]!==target)return;
-   complete(image,picked,target);$('dialog').close();
-  }catch(error){status.textContent=error.message||'The image could not be opened.';}
-  finally{file.disabled=false;add.disabled=!file.files.length;}
+   const source=picked??await downloadDiagramImage(address);
+   if(!pending()||pages[page]!==target)return;
+   const image=await makeDiagramImage(source,false,preservePng);
+   if(!pending()||pages[page]!==target)return;
+   complete(image,source,target);shell.close();
+  }catch(error){
+   if(pending())status.textContent=error instanceof TypeError?editorText('The image could not be opened.'):editorText(error.message||'The image could not be opened.');
+  }finally{
+   file.disabled=false;
+   if(url)url.disabled=false;
+   update();
+  }
  });
- add.disabled=true;file.onchange=()=>{add.disabled=!file.files.length;status.textContent='';};
- dialog(title,[file,status,add]);file.focus();
+ file.onchange=()=>useFile(file.files[0]??null);
+ fields.append(file);
+ if(link){
+  fields.append(link);
+  url.oninput=()=>{picked=null;file.value='';status.textContent='';update();};
+  url.onkeydown=event=>{
+   if(event.key==='Enter'&&!event.isComposing){event.preventDefault();add.click();}
+  };
+ }
+ const acceptTransfer=(event,transfer)=>{
+  const candidate=[...transfer.files].find(item=>imageTypes.includes(item.type));
+  if(!candidate||file.disabled)return;
+  event.preventDefault();
+  file.value='';useFile(candidate,true);
+ };
+ fields.addEventListener('paste',event=>acceptTransfer(event,event.clipboardData));
+ fields.addEventListener('dragover',event=>{if(event.dataTransfer.types.includes('Files'))event.preventDefault();});
+ fields.addEventListener('drop',event=>{
+  if(event.dataTransfer.types.includes('Files'))event.preventDefault();
+  acceptTransfer(event,event.dataTransfer);
+ });
+ update();
+ dialog(editorText(title),[fields,status,add]);file.focus();
 }
 function insertImage(){
- if(activeLayerLocked())return;
+ if(activeLayerLocked()||canvas.inert)return;
  localImageDialog('Insert Image','Insert',(image,picked)=>{
-  if(activeLayerLocked())throw new Error('The active layer is locked.');
+  if(activeLayerLocked())throw new Error(editorText('The active layer is locked.'));
+  if(canvas.inert)return;
   const availableWidth=Math.max(1,(viewportWidth()-32)/zoom),availableHeight=Math.max(1,(viewportHeight()-32)/zoom);
-  const ratio=Math.min(1,300/Math.max(image.width,image.height),availableWidth/image.width,availableHeight/image.height);
+  const ratio=Math.min(1,availableWidth/image.width,availableHeight/image.height);
   const width=image.width*ratio,height=image.height*ratio;
-  const name=picked.name.replace(/\.[^.]+$/,'').slice(0,120)||'Image';
-  insert('Image',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
-   name,image:image.data,width,height,aspectLocked:true
-  });
- });
+  const name=picked.name.replace(/\.[^.]+$/,'').slice(0,120)||editorText('Image');
+  const {x,y}=centeredInsertPoint(width,height);
+  insert('Image',x,y,{name,image:image.data,width,height,aspectLocked:true});
+  drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
+ },{allowUrl:true,preservePng:true});
 }
 function choosePageImage(){
  localImageDialog('Background Image','Apply',(image,picked,target)=>{
