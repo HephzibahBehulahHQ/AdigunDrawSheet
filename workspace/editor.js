@@ -17228,9 +17228,21 @@ const libraryFileFormat='AdigunDrawSheet Shape Library';
 function normalizeShapeLibrary(library){
  if(typeof library?.name!=='string'||!library.name.trim()||library.name.length>80||
     !Array.isArray(library.shapes)||!library.shapes.length||library.shapes.length>60)throw new Error('This shape library is invalid.');
- const normalized=library.shapes.map(shape=>({...shape,nodeId:undefined,groupId:undefined,containerId:undefined,seedKey:undefined,layerId:undefined}));
- const state=validateDiagram({format:diagramFormat,version:1,diagram:{title:library.name,page:0,pages:[{name:'Shapes',nodes:normalized}]}});
- return {name:library.name.trim(),shapes:state.pages[0].nodes};
+ const simple=library.shapes.filter(shape=>!shape?.fragment).map(shape=>({...shape,nodeId:undefined,groupId:undefined,containerId:undefined,seedKey:undefined,layerId:undefined}));
+ const groups=library.shapes.filter(shape=>shape?.fragment);
+ const parts=[{name:'Shapes',nodes:simple},...groups.map(shape=>{
+  if(typeof shape.name!=='string'||!shape.name.trim()||shape.name.length>200||
+     !Array.isArray(shape.fragment.nodes)||shape.fragment.nodes.length<1)throw new Error('Invalid library group.');
+  return {name:'Group',nodes:shape.fragment.nodes,edges:shape.fragment.edges??[],layers:shape.fragment.layers};
+ })];
+ const state=validateDiagram({format:diagramFormat,version:1,diagram:{title:library.name,page:0,pages:parts}});
+ let shapeIndex=0,groupIndex=1;
+ const shapes=library.shapes.map(shape=>{
+  if(!shape?.fragment)return state.pages[0].nodes[shapeIndex++];
+  const {nodes,edges,layers}=state.pages[groupIndex++];
+  return {name:shape.name,fragment:{nodes,edges:edges??[],layers}};
+ });
+ return {name:library.name.trim(),shapes};
 }
 function readCustomLibraries(){
  const libraries=JSON.parse(localStorage.getItem(libraryStorage)||'[]');
@@ -17294,11 +17306,16 @@ async function readShapeLibrary(source,fileName){
    if(!compressed)budget.remaining-=new TextEncoder().encode(model).length;
    if(budget.remaining<0)throw new Error('Library XML exceeds 2 MB.');
    const shapePage=readPageSource(model,'Library entry');
-   if(shapePage.nodes.length!==1||shapePage.edges?.length)
-    throw new Error('This entry must contain one standalone shape.');
-   const shape=shapePage.nodes[0];
-   if(typeof entry.title==='string'&&entry.title.trim())shape.name=entry.title.trim();
-   shapes.push(shape);
+   if(!shapePage.nodes.length)throw new Error('This entry has no editable shapes.');
+   const title=typeof entry.title==='string'?entry.title.trim().slice(0,200):'';
+   if(shapePage.nodes.length>1||shapePage.edges?.length){
+    const {nodes,edges,layers}=shapePage;
+    shapes.push({name:title||'Group '+(index+1),fragment:{nodes,edges:edges??[],layers}});
+   }else{
+    const shape=shapePage.nodes[0];
+    if(title&&!shape.name.trim())shape.name=title;
+    shapes.push(shape);
+   }
   }catch(error){throw new Error('Library entry '+(index+1)+': '+error.message);}
  }
  const name=(root.getAttribute('title')||fileName.replace(/\.(?:xml|drawio)$/i,'')).trim()||'Imported library';
@@ -17322,6 +17339,19 @@ function openLibraryFromDevice(){
  dialog(editorText('Open Library from Device'),[file,status,open]);
 }
 function customShape(node,x=350,y=180){
+ if(node.fragment){
+  if(activeLayerLocked())return;
+  const current=pages[page],{nodes,edges}=structuredClone(node.fragment);
+  const groupId=nextGroupId(nodes);
+  for(const item of nodes){
+   item.layerId=current.activeLayer||'background';
+   if(!item.containerId)item.groupId=groupId;
+   if(linkedPageId(item.link))delete item.link;
+  }
+  const dx=x-Math.min(...nodes.map(item=>item.x)),dy=y-Math.min(...nodes.map(item=>item.y));
+  placeShapeCopies({nodes,edges},{x:dx,y:dy});
+  return;
+ }
  const {name,kind,layerId,nodeId,containerId,groupId,seedKey,...attributes}=structuredClone(node);
  insert(name,x,y,{...attributes,kind});
 }
@@ -17337,7 +17367,8 @@ function renderCustomLibraries(list,query){
     const preview=make('img');preview.src=shape.image;preview.alt='';
     Object.assign(preview.style,{display:'block',maxWidth:'100%',height:'28px',objectFit:'contain',margin:'auto'});
     item.replaceChildren(preview);
-   }else item.replaceChildren(stencilPreview(shape.kind));
+   }else if(!shape.fragment)item.replaceChildren(stencilPreview(shape.kind));
+   else item.replaceChildren();
    const label=make('span',shape.name);label.className='stencil-name';item.append(label);grid.append(item);
   }
   section.append(grid);list.prepend(section);
