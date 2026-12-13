@@ -22225,14 +22225,21 @@ async function scopedLayout(kind,options){
  const scope=layoutScope(kind);
  if(!scope)return;
  const {current,nodes,selectedNodes,selectedContainer,containerId}=scope;
- const units=[];
+ const units=[],sizeUpdates=new Map(),organic=kind==='Organic';
  const box=node=>{const [x,,right]=alignmentAnchors(node).x,[y,,bottom]=alignmentAnchors(node).y;return {x,y,right,bottom};};
  for(const members of movableLayoutGroups(scope)){
 
   const bounds=members.filter(node=>shapeVisible(node,current)).map(box);
   const x=Math.min(...bounds.map(bound=>bound.x)),y=Math.min(...bounds.map(bound=>bound.y));
   const width=Math.max(...bounds.map(bound=>bound.right))-x,height=Math.max(...bounds.map(bound=>bound.bottom))-y;
-  units.push({members,x,y,width,height});
+  const node=members[0];
+  if(organic&&options.resizeNodes&&members.length===1&&canAutosizeLabel(node)){
+   const size=measuredLabelSize(node),resized=box({...node,...size});
+   if(size.width!==node.width||size.height!==node.height)sizeUpdates.set(node,size);
+   units.push({members,x:resized.x,y:resized.y,width:resized.right-resized.x,height:resized.bottom-resized.y,originX:x,originY:y});
+   continue;
+  }
+  units.push({members,x,y,width,height,originX:x,originY:y});
  }
  if(units.length<2)return;
  const owner=new Map(),moving=new Set();
@@ -22244,11 +22251,16 @@ async function scopedLayout(kind,options){
   return visibleConnections.has(edge)&&from!==undefined&&to!==undefined&&from!==to;
  });
  const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
- const circle=kind==='Circle',mindmap=kind==='Mindmap',org=kind==='Org Chart',organic=kind==='Organic',elk=treeLayoutKinds.has(kind)||organic;
+ const circle=kind==='Circle',mindmap=kind==='Mindmap',org=kind==='Org Chart',elk=treeLayoutKinds.has(kind)||organic;
  const flow=circle||mindmap||elk||org?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
  const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
  const fixed=visible.filter(node=>node.containerId===containerId).map(box);
- const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
+ const originalLeft=Math.min(...units.map(unit=>unit.originX)),originalTop=Math.min(...units.map(unit=>unit.originY));
+ const padding=(current.gridSize??20)*2;
+ const anchor=organic&&options.preserveOrigin===false
+  ?selectedContainer?{x:selectedContainer.x+padding,y:selectedContainer.y+padding}:pageBox()
+  :{x:originalLeft,y:originalTop};
+ const {x:left,y:top}=anchor;
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
  const routeUpdates=new Map(),routingUpdates=new Map();
@@ -22320,7 +22332,6 @@ async function scopedLayout(kind,options){
    const [dx,dy]=positions.get(index);
    return {x:x+dx,y:y+dy,right:x+dx+width,bottom:y+dy+height};
   })];
-  const padding=(current.gridSize??20)*2;
   const x=Math.min(...bounds.map(bound=>bound.x))-padding,y=Math.min(...bounds.map(bound=>bound.y))-padding;
   fit={x,y,width:Math.max(...bounds.map(bound=>bound.right))+padding-x,height:Math.max(...bounds.map(bound=>bound.bottom))+padding-y};
  }
@@ -22329,9 +22340,10 @@ async function scopedLayout(kind,options){
      (edge.routing??'Orthogonal')==='Orthogonal')routeUpdates.set(edge,undefined);
  }
  const resize=fit&&Object.entries(fit).some(([key,value])=>selectedContainer[key]!==value);
- if(!resize&&!routingUpdates.size&&!routeUpdates.size&&[...positions.values()].every(([x,y])=>!x&&!y))return;
+ if(!resize&&!sizeUpdates.size&&!routingUpdates.size&&!routeUpdates.size&&[...positions.values()].every(([x,y])=>!x&&!y))return;
  checkpoint();
  if(resize)Object.assign(selectedContainer,fit);
+ for(const [node,size] of sizeUpdates)Object.assign(node,size);
  for(const [edge,routing] of routingUpdates)edge.routing=routing;
  for(const [index,[x,y]] of positions){
   for(const node of units[index].members){node.x+=x;node.y+=y;}
@@ -22407,6 +22419,9 @@ function organicLayoutSettings(){
  const edgeChoice=edgeStyle.lastChild;
  for(const option of edgeChoice.options){option.value=option.textContent;option.textContent=editorText(option.value);}
  edgeChoice.value=[...edgeChoice.options].some(option=>option.value===saved.edgeStyle)?saved.edgeStyle:'Automatic';
+ const resizeNodes=property(editorText('Resize Nodes'),saved.resizeNodes===true);
+ const preserveOrigin=property(editorText('Preserve Origin'),saved.preserveOrigin!==false);
+ const resizeChoice=resizeNodes.lastChild,originChoice=preserveOrigin.lastChild;
  const labels={spacing:'Node Spacing',iterations:'Iterations',repulsion:'Repulsive Power',edgeLength:'Edge Length'};
  const fields=Object.fromEntries(Object.entries(labels).map(([name,label])=>[name,property(label,0)]));
  const status=make('p');status.setAttribute('role','status');
@@ -22422,32 +22437,35 @@ function organicLayoutSettings(){
   }
  };
  choice.onchange=()=>refresh();
- const reset=button('Reset',()=>{refresh(true);edgeChoice.value='Automatic';fields.spacing.lastChild.focus();});
+ const reset=button('Reset',()=>{
+  refresh(true);edgeChoice.value='Automatic';resizeChoice.checked=false;originChoice.checked=true;
+  fields.spacing.lastChild.focus();
+ });
  const apply=button(editorText('Apply'),async ()=>{
   const active=Object.entries(fields).filter(([,field])=>!field.hidden);
   if(!active.every(([,field])=>field.lastChild.reportValidity()))return;
   const settings={method:choice.value,...Object.fromEntries(active.map(([name,field])=>[name,field.lastChild.valueAsNumber]))};
+  const placement={edgeStyle:edgeChoice.value,resizeNodes:resizeChoice.checked,preserveOrigin:originChoice.checked};
   const modal=$('dialog'),isCurrent=()=>modal.open&&modal.contains(apply);
-  apply.disabled=reset.disabled=choice.disabled=edgeChoice.disabled=true;
-  for(const [,field] of active)field.lastChild.disabled=true;
+  const controls=[apply,reset,choice,edgeChoice,resizeChoice,originChoice,...active.map(([,field])=>field.lastChild)];
+  controls.forEach(control=>control.disabled=true);
   status.textContent='Applying layout…';
   try{
-   await applyLayout('Organic',{...settings,edgeStyle:edgeChoice.value,isCurrent});
+   await applyLayout('Organic',{...settings,...placement,isCurrent});
    if(!isCurrent())return;
    const {method,...values}=settings;
-   saved={...saved,method,[method]:values,edgeStyle:edgeChoice.value};
+   saved={...saved,method,[method]:values,...placement};
    try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
    modal.close();
   }catch(error){
    if(!isCurrent())return;
    status.textContent=error instanceof Error?error.message:'Layout could not be applied.';
-   apply.disabled=reset.disabled=choice.disabled=edgeChoice.disabled=false;
-   for(const [,field] of active)field.lastChild.disabled=false;
+   controls.forEach(control=>control.disabled=false);
    apply.focus();
   }
  });
  refresh();
- dialog(editorText('Organic'),[method,...Object.values(fields),edgeStyle,reset,apply,status]);
+ dialog(editorText('Organic'),[method,...Object.values(fields),edgeStyle,resizeNodes,preserveOrigin,reset,apply,status]);
 }
 function mindmapLayoutSettings(){
  const key='adigundrawsheet.layout.Mindmap',defaults={level:40,gap:10};

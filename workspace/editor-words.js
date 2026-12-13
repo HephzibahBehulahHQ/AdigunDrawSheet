@@ -1,4 +1,14 @@
 const editorWords={
+ "Resize Nodes": [
+  "Knotengröße anpassen",
+  "Yí ìwọ̀n àwọn kókó",
+  "Resize shapes"
+ ],
+ "Preserve Origin": [
+  "Position beibehalten",
+  "Pa ibi ìbẹ̀rẹ̀ mọ́",
+  "Keep starting position"
+ ],
  "Edge Style": [
   "Verbindungsstil",
   "Àṣà ìsopọ̀",
