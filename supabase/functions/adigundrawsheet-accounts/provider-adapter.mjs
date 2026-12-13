@@ -1,6 +1,6 @@
 // Server-only adapter; no credential is returned in a browser response.
 const PROVIDER = 'https://fqcbfnktdvqojyezxeis.supabase.co';
-const ALLOWED = new Set(['adigundrawsheet_guest_trial_status','adigundrawsheet_account_rate_limit']);
+const ALLOWED = new Set(['adigundrawsheet_guest_trial_status','adigundrawsheet_account_rate_limit','adigundrawsheet_account_ticket']);
 export function productServerEnvironment({providerURL, publicKey, accountSecret, workerProof, fetcher=fetch}) {
   if (providerURL !== PROVIDER || typeof publicKey !== 'string' || !publicKey ||
     !/^[a-f0-9]{72}$/.test(accountSecret || '') || !/^[a-f0-9]{72}$/.test(workerProof || ''))
@@ -15,5 +15,10 @@ export function productServerEnvironment({providerURL, publicKey, accountSecret,
   return {SUPABASE_URL:PROVIDER,SUPABASE_PUBLISHABLE_KEY:publicKey,ACCOUNT_SECRET:accountSecret,ACCOUNT_RPC_PROOF:workerProof,
     ACCOUNT_LIMITER:{async limit({key}){return {success:(await rpc('adigundrawsheet_account_rate_limit',{bucket_name:key}))===true};}},
     GUEST_TRIALS:{read:key=>rpc('adigundrawsheet_guest_trial_status',{installation_key:key,allow_start:false}),
-      claim:key=>rpc('adigundrawsheet_guest_trial_status',{installation_key:key,allow_start:true})}};
+      claim:key=>rpc('adigundrawsheet_guest_trial_status',{installation_key:key,allow_start:true})},
+    PRODUCT_SESSIONS:{
+      issue:(id,expiresAt)=>rpc('adigundrawsheet_account_ticket',{operation:'issue',ticket_id:id,deadline_ms:expiresAt}),
+      active:id=>rpc('adigundrawsheet_account_ticket',{operation:'check',ticket_id:id,deadline_ms:null}),
+      revoke:id=>rpc('adigundrawsheet_account_ticket',{operation:'revoke',ticket_id:id,deadline_ms:null})
+    }};
 }
