@@ -16337,7 +16337,7 @@ function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=
   g.append(arrows);
  }
  g.onpointerdown=e=>{
-  if(canvasTool==='pan'||canvasTool==='Rectangle'||canvasTool==='Text')return;
+  if(canvasTool==='pan'||quickShapeGeometry.has(canvasTool))return;
   if(canvasTool==='connect'){
    if(e.button===0&&!spacePan&&!e.altKey&&!connectionSource&&canStartConnection(n))startConnectionDrag(e,n);
    return;
@@ -16353,7 +16353,7 @@ function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=
   if(!extend){selectShapes(members);return;}
   const group=selectedShapes();selectShapes(group.includes(n)?group.filter(node=>!members.includes(node)):[...new Set([...group,...members])]);
  };g.onclick=e=>{
-  if(canvasTool==='pan'||canvasTool==='Rectangle'||canvasTool==='Text')return;
+  if(canvasTool==='pan'||quickShapeGeometry.has(canvasTool))return;
   e.stopPropagation();
   if(drag?.mode==='connectionArrow'&&drag.moved)return;
   if(e.altKey&&n.containerId&&!freehand&&!connectionSource){
@@ -17312,7 +17312,7 @@ function renderSelectedConnectorFormat(edges,panel){
  }
 }
 const renderedConnectorPaths=new WeakMap();
-function renderInspector(){const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked();const remove=$('tools').querySelector('[data-toolbar-label="Delete"]');if(remove)remove.disabled=!deleteAvailable();
+function renderInspector(){syncDirectTools();const add=$('tools').querySelector('[data-toolbar-label="Insert"]');if(add)add.disabled=activeLayerLocked()||canvas.inert;
  const active=pages[page].nodes[selected],edges=active?[]:selectedVisibleConnections();syncWorkspacePanels(active);const tabs=active?['Style','Text','Arrange']:edges.length?['Style']:['Diagram','Style'];if(!tabs.includes(tab))tab=tabs[0];
  $('tabs').replaceChildren(...tabs.map(t=>{const b=button(editorText(t),()=>{tab=t;renderInspector();});b.classList.toggle('current',t===tab);b.setAttribute('aria-pressed',String(t===tab));return b;}));const panel=$('properties');panel.replaceChildren();
   if(edges.length){panel.append(renderStyleSwatches(false,edges));renderSelectedConnectorFormat(edges,panel);return;}
@@ -18089,7 +18089,7 @@ function beginMockupScroll(event,node,thumb){
 }
 canvas.onclick=event=>{
  if(drag?.moved||freehand||canvasTool==='pan'||spacePan)return;
- if(canvasTool==='Rectangle'||canvasTool==='Text'){
+ if(quickShapeGeometry.has(canvasTool)){
   const point=canvasPoint(event),kind=canvasTool;
   if(point)insertQuickShape(kind,point);
   return;
@@ -23303,7 +23303,12 @@ function editPlainTable(node){
 }
 function toolbarGroup(label){
  const group=make('div');group.className='toolbar-group';
- group.setAttribute('role','group');group.setAttribute('aria-label',editorText(label));
+ group.setAttribute('role','group');group.dataset.toolbarGroup=label;
+ group.setAttribute('aria-label',editorText(label));
+ if(label!=='More tools'){
+  const caption=make('span',editorText(label));
+  caption.className='toolbar-group-label';caption.setAttribute('aria-hidden','true');group.append(caption);
+ }
  $('tools').append(group);return group;
 }
 function control(group,label,icon,handler){
@@ -23331,34 +23336,103 @@ function syncCanvasVisibilityLabel(){
 canvasVisibilityButton.onclick=()=>{
  const hidden=canvasStage.classList.toggle('canvas-hidden');
  canvas.inert=hidden;
- syncCanvasVisibilityLabel();
+ syncCanvasVisibilityLabel();renderInspector();
 };
 canvasStage.append(canvasVisibilityButton);
 syncCanvasVisibilityLabel();
+const toolbarIcons={
+ Ellipse:'M20 12a8 6 0 1 1-16 0 8 6 0 1 1 16 0Z',
+ Rhombus:'M12 3l9 9-9 9-9-9Z',
+ Freehand:'M3 16c3 0 3-9 6-9s1 10 4 10 3-7 5-7l3 2',
+ 'Search Shapes':'M13 13l6 6M16 9a7 7 0 1 1-14 0 7 7 0 1 1 14 0Z',
+ Cut:'M8 16l12-12M8 8l12 12M9 6a3 3 0 1 1-6 0 3 3 0 0 1 6 0ZM9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z',
+ Copy:'M8 8h12v13H8ZM4 16V4h12',
+ Paste:'M9 5V3h6v2h4v16H5V5ZM9 5v3h6V5',
+ Duplicate:'M10 9h11v12H10ZM3 15V3h12M13 15h5m-2.5-2.5v5',
+ Delete:'M4 6h16M9 6V3h6v3m3 0-1 15H7L6 6m4 4v7m4-7v7',
+ 'Fill Color':'M7 5l9 9-5 5-8-8 7-7m-6 7h10m5 1 2 3a2 2 0 1 1-4 0Z',
+ 'Line Color':'M5 15 16 4l4 4L9 19l-5 1Zm9-9 4 4M3 22h18',
+ Shadow:'M3 3h12v12H3Zm5 12v6h13V8h-6',
+ 'Lock/Unlock':'M6 10h12v11H6Zm3 0V6a3 3 0 0 1 6 0v4m-3 5v2',
+ Group:'M3 3h18v18H3Zm3 3h5v5H6Zm7 7h5v5h-5Z',
+ Ungroup:'M4 4h6v6H4Zm10 10h6v6h-6ZM3 14v7h7m4-18h7v7',
+ 'To Front':'M8 8h13v13H8ZM3 16V3h13',
+ 'To Back':'M3 3h13v13H3Zm5 13v5h13V8h-5',
+ 'Zoom Out':'M6 12h12M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z',
+ 'Zoom In':'M6 12h12m-6-6v12M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0Z',
+ 'Fit Window':'M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6m4-7h10v8H7Z'
+};
+const directToolStates=[];
+function directTool(group,label,handler,available){
+ const item=control(group,label,label,handler);
+ const icon=svg('svg',{viewBox:'0 0 24 24',width:18,height:18,'aria-hidden':'true'});
+ icon.append(svg('path',{d:toolbarIcons[label],fill:'none',stroke:'currentColor','stroke-width':1.65,'stroke-linecap':'round','stroke-linejoin':'round'}));
+ item.replaceChildren(icon);
+ if(available)directToolStates.push([item,available]);
+ return item;
+}
+function syncDirectTools(){
+ for(const group of $('tools').querySelectorAll('[data-toolbar-group]')){
+  const caption=group.querySelector('.toolbar-group-label'),label=editorText(group.dataset.toolbarGroup);
+  if(group.getAttribute('aria-label')===label)continue;
+  group.setAttribute('aria-label',label);
+  if(caption)caption.textContent=label;
+ }
+ for(const [item,available] of directToolStates)item.disabled=!available();
+ const shadows=shadowTargets();
+ const active=shadows.filter(item=>item.shadow).length;
+ shadowTool.setAttribute('aria-pressed',active>0&&active<shadows.length?'mixed':String(active>0));
+ drawTool.setAttribute('aria-pressed',String(Boolean(freehand)));
+}
 const drawingTools=toolbarGroup('Drawing tools');
-for(const [label,icon,mode] of [['Select','➤','select'],['Pan','✋︎','pan'],['Rectangle','▭','Rectangle'],['Connect Shapes','↗','connect'],['Text','T','Text']]){
- const item=control(drawingTools,label,icon,mode==='connect'?beginConnection:()=>setCanvasTool(mode));
+for(const [label,icon,mode] of [['Select','➤','select'],['Pan','✋︎','pan'],['Rectangle','▭','Rectangle'],['Ellipse',null,'Ellipse'],['Rhombus',null,'Diamond'],['Connect Shapes','↗','connect'],['Text','T','Text']]){
+ const action=mode==='connect'?beginConnection:()=>setCanvasTool(mode);
+ const item=icon?control(drawingTools,label,icon,action):directTool(drawingTools,label,action);
+ if(['Rectangle','Ellipse','Diamond','Text'].includes(mode))directToolStates.push([item,()=>!activeLayerLocked()&&!canvas.inert]);
  item.dataset.canvasTool=mode;
  item.setAttribute('aria-pressed',String(mode==='select'));
  if(mode==='connect')item.id='connect-shapes';
 }
+const drawTool=directTool(drawingTools,'Freehand',freehandOptions,()=>!canvas.inert);
+directTool(drawingTools,'Search Shapes',focusShapeSearch);
 const insertTrigger=control(drawingTools,'Insert','＋',()=>quickInsert.toggle());
 insertTrigger.id='insert-tools';
 const historyTools=toolbarGroup('History');
 control(historyTools,'Undo','↶',actions.Undo);
 control(historyTools,'Redo','↷',actions.Redo);
 
+const clipboardTools=toolbarGroup('Clipboard');
+const canCopySelection=()=>selectedShapes().length>0||selectedVisibleConnections().length>0;
+directTool(clipboardTools,'Cut',actions.Cut,deleteAvailable);
+directTool(clipboardTools,'Copy',actions.Copy,canCopySelection);
+directTool(clipboardTools,'Paste',actions.Paste,()=>!activeLayerLocked());
+directTool(clipboardTools,'Duplicate',actions.Duplicate,()=>menuCommandAvailable('Duplicate','Edit'));
+directTool(clipboardTools,'Delete',actions.Delete,deleteAvailable);
+
+const styleTools=toolbarGroup('Style');
+directTool(styleTools,'Fill Color',()=>openToolbarColor('fill'),()=>colorTargets('fill').length>0);
+directTool(styleTools,'Line Color',()=>openToolbarColor('stroke'),()=>colorTargets('stroke').length>0);
+const shadowTool=directTool(styleTools,'Shadow',()=>applyShadow(!shadowTargets().every(item=>item.shadow)),()=>shadowTargets().length>0);
+
+const arrangeTools=toolbarGroup('Arrange');
+directTool(arrangeTools,'Lock/Unlock',lockSelection,()=>lockableSelection().length>0);
+for(const label of ['Group','Ungroup','To Front','To Back']){
+ directTool(arrangeTools,label,actions[label],()=>menuCommandAvailable(label,'Arrange'));
+}
 const viewTools=toolbarGroup('Zoom');
+directTool(viewTools,'Zoom Out',actions['Zoom Out'],()=>zoomCommandAvailable('Zoom Out'));
 const zoomList=make('select');zoomList.id='zoom-picker';zoomList.setAttribute('aria-label',editorText('Zoom'));
 for(const n of [25,50,75,100,125,150,200])zoomList.append(make('option',n+'%'));
-for(const name of ['Fit Window','Page Width'])zoomList.append(make('option',name));
+zoomList.append(make('option','Page Width'));
 zoomList.value='100%';
 zoomList.onchange=()=>{const value=zoomList.value;if(value.endsWith('%'))changeZoom(parseInt(value,10)/100);else fitCanvas(value);};
 viewTools.append(zoomList);
+directTool(viewTools,'Zoom In',actions['Zoom In'],()=>zoomCommandAvailable('Zoom In'));
+directTool(viewTools,'Fit Window',()=>fitCanvas('Fit Window'));
 const zoomText=make('span','100%');zoomText.id='zoom';zoomText.hidden=true;viewTools.append(zoomText);
 
-const selectionTools=toolbarGroup('Selection tools');
-const moreTrigger=control(selectionTools,'More tools','⋯',()=>moreTools.toggle());
+const secondaryTools=toolbarGroup('More tools');
+const moreTrigger=control(secondaryTools,'More tools','⋯',()=>moreTools.toggle());
 moreTrigger.id='more-tools';
 function connectionOptionTargets(key){
  const current=pages[page];
@@ -23484,13 +23558,12 @@ function toolbarPopover(trigger,build){
 }
 const quickInsert=toolbarPopover(insertTrigger,command=>{
  const add=(name,action=menuCommand(name,'Insert'))=>command(name,()=>{setCanvasTool('select');action();});
- const draw=command('Freehand',freehandOptions);draw.setAttribute('aria-pressed',String(Boolean(freehand)));
  return [
   make('strong',editorText('Insert')),
-  toolDisclosure('Shape',[add('Search Shapes',focusShapeSearch),add('Rounded Rectangle',()=>insertQuickShape('Rounded Rectangle')),add('Ellipse')]),
+  toolDisclosure('Shape',[add('Rounded Rectangle',()=>insertQuickShape('Rounded Rectangle'))]),
   add('Sticky Note',()=>insertQuickShape('Sticky Note')),
-  draw,add('Image'),add('Table',table),add('Link'),
-  toolDisclosure('Polygon',['Triangle','Rhombus','Hexagon','Parallelogram'].map(name=>add(name,()=>insertQuickShape(quickShapes.get(name)??name)))),
+  add('Image'),add('Table',table),add('Link'),
+  toolDisclosure('Polygon',['Triangle','Hexagon','Parallelogram'].map(name=>add(name,()=>insertQuickShape(quickShapes.get(name)??name)))),
   add('Open Shape Library',openLibraryFromDevice),
   make('strong',editorText('Create from')),
   add('Template'),add('From Text'),
@@ -23505,17 +23578,14 @@ const moreTools=toolbarPopover(moreTrigger,command=>{
  const editable=selectedNodes.filter(node=>!connectionItemLocked(node,pages[page]));
  return [
   make('strong',editorText('Selection tools')),
-  use('Duplicate','Edit'),use('Delete','Edit'),use('Lock/Unlock','Edit'),
-  use('Group','Arrange'),use('Ungroup','Arrange'),use('Remove from Group','Arrange'),
-  toolDisclosure('Order',stackingCommands.map(item=>use(item,'Arrange'))),
+  use('Remove from Group','Arrange'),
+  toolDisclosure('Order',['Bring Forward','Send Backward'].map(item=>use(item,'Arrange'))),
   toolDisclosure('Direction',['Flip Horizontal','Flip Vertical','Rotate 90°'].map(item=>use(item,'Direction'))),
   toolDisclosure('Align',Object.keys(alignmentModes).map((item,index)=>use(item,'Align',axes[index<3?0:1].length>=2))),
   toolDisclosure('Distribute',['Horizontal','Vertical'].map((item,index)=>use(item,'Distribute',axes[index].length>=3))),
   use('Autosize','Arrange'),
   command('Auto-Layout',layoutDialog,layoutAvailable()),
-  make('strong',editorText('Style')),
-  command('Fill Color',()=>openToolbarColor('fill'),colorTargets('fill').length>0),
-  command('Line Color',()=>openToolbarColor('stroke'),colorTargets('stroke').length>0),
+  make('strong',editorText('Connectors')),
   toolDisclosure('Connector settings',[
    command('Connection Type',()=>connectionOption('Connection Type','type',connectionTypes),!connectorSelection.length||connectionOptionTargets('type').length>0),
    command('Waypoint Routing',()=>connectionOption('Waypoint Routing','routing',routingTypes),!connectorSelection.length||connectionOptionTargets('routing').length>0),

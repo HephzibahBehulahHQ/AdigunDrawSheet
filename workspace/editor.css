@@ -65,8 +65,8 @@ body.floating-workspace{display:flex;flex-direction:column;align-items:flex-star
  color: var(--accent);
 }
 #canvas[data-tool=pan], #canvas[data-tool=pan] .node { cursor: grab; }
-#canvas:is([data-tool=connect],[data-tool=Rectangle],[data-tool=Text]),
-#canvas:is([data-tool=connect],[data-tool=Rectangle],[data-tool=Text]) .node { cursor: crosshair; }
+#canvas:is([data-tool=connect],[data-tool=Rectangle],[data-tool=Ellipse],[data-tool=Diamond],[data-tool=Text]),
+#canvas:is([data-tool=connect],[data-tool=Rectangle],[data-tool=Ellipse],[data-tool=Diamond],[data-tool=Text]) .node { cursor: crosshair; }
 
 .toolbar-popover {
  position: fixed;
@@ -215,3 +215,15 @@ body.floating-workspace{display:flex;flex-direction:column;align-items:flex-star
  height: auto;
  border-radius: 4px;
 }
+
+.toolbar-group-label { display: none; }
+@media (min-width: 1540px) {
+ #command-row > #tools { justify-content: space-between; }
+ .toolbar-group-label {
+  display: inline;
+  color: var(--muted);
+  font-size: .73rem;
+  padding-inline: 5px 3px;
+ }
+}
+#tools button svg { display: block; margin-inline: auto; }
