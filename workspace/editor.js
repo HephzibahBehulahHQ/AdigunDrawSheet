@@ -19665,6 +19665,7 @@ function makePageSource(state){
  };
  const {nodes,edges=[],...settings}=source;
  model.setAttribute('drawSheetPage',JSON.stringify(settings));
+ if(source.mathEnabled)model.setAttribute('math','1');
  if(source.pageScale!==undefined)model.setAttribute('pageScale',source.pageScale);
  const root=append(model,'root');
  append(root,'mxCell',{id:'0'});
@@ -19820,6 +19821,7 @@ function readPageSource(source,name,libraryGroups=false){
   shapeId.set(id,'shape-'+nextId++);
  }
  const settings=decode(model,'drawSheetPage')??{};
+ if(model.hasAttribute('math'))settings.mathEnabled=model.getAttribute('math')==='1';
  if(model.hasAttribute('pageScale')){
   const scale=Number(model.getAttribute('pageScale'));
   if(!validPageScale(scale))throw Error('Invalid XML page scale.');
