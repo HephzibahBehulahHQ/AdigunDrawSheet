@@ -2,6 +2,7 @@ import {test, mock} from 'node:test';
 import assert from 'node:assert/strict';
 import core from '../supabase/functions/adigundrawsheet-accounts/account-core.mjs';
 import {createEdgeAccountHandler, PRODUCT_ORIGIN} from '../supabase/functions/adigundrawsheet-accounts/edge-transport.mjs';
+import {createDrawSheetAccount} from '../supabase/client/drawsheet-account.mjs';
 const endpoint='https://fqcbfnktdvqojyezxeis.supabase.co/functions/v1/adigundrawsheet-accounts';
 const installationId='ffb7a09c-afbe-4c09-9bad-40dc2159e8ee';
 function fixture() {
@@ -64,15 +65,37 @@ test('sign-out revokes the verified product session, rejects replay and preserve
     assert.equal(url.hostname,'fqcbfnktdvqojyezxeis.supabase.co');assert.ok(url.pathname.startsWith('/rest/v1/rpc/adigundrawsheet_'));assert.equal(payload.worker_proof,'test-only-proof');checks++;return Response.json(true);
   });
   try{
-    const begin=await f.post({step:'begin',mode:'sign-in',email:'synthetic@example.test',password:'Only synthetic product password'});assert.equal(begin.data.step,'verify');
-    const verified=await f.post({step:'verify',code:'123456',tickets:{challenge:begin.data.ticketUpdates.challenge}});assert.equal(verified.data.step,'signed-in');assert.equal(verified.data.ticketUpdates.challenge,null);assert.ok(verified.data.ticketUpdates.session);assert.equal(verified.data.expiresAt-verified.data.serverNow,8*60*60*1000);assert.equal(verified.data.remainingMs,8*60*60*1000);
-    const tickets={session:verified.data.ticketUpdates.session,trial:first.data.ticketUpdates.trial};const active=await f.post({step:'guest',tickets});assert.equal(active.data.step,'signed-in');assert.ok(active.data.remainingMs>240000);
+    const saved = new Map();
+    const storage = {
+      getItem: key => saved.get(key),
+      setItem: (key, value) => saved.set(key, value),
+      removeItem: key => saved.delete(key),
+    };
+    const fetcher = (url, options) => {
+      assert.equal(url, endpoint);
+      assert.equal(options.credentials, 'omit');
+      return f.handler(new Request(url, {...options, headers: {...options.headers, Origin: PRODUCT_ORIGIN}}));
+    };
+    const client = createDrawSheetAccount({fetcher, storage});
+    assert.deepEqual(await client.status(), {step: 'guest'});
+    assert.deepEqual(await client.begin('sign-in', 'synthetic@example.test', 'Only synthetic product password'), {step: 'verify'});
+    assert.equal(saved.size, 0);
+    const verified = await client.verify('123456');
+    assert.equal(verified.step, 'signed-in');
+    assert.ok(verified.expiresAt - Date.now() > 240000);
+    assert.equal(saved.size, 1);
+    const [session] = saved.values();
+    const reopened = createDrawSheetAccount({fetcher, storage});
+    assert.deepEqual(await reopened.status(), verified);
+    const tickets = {session, trial: first.data.ticketUpdates.trial};
     const revoke=f.env.PRODUCT_SESSIONS.revoke;
     f.env.PRODUCT_SESSIONS.revoke=async()=>false;
-    const failed=await f.post({step:'sign-out',tickets});
-    assert.equal(failed.response.status,503);assert.deepEqual(failed.data.ticketUpdates,{});
+    await assert.rejects(reopened.signOut(), /account-unavailable/);
+    assert.deepEqual([...saved.values()], [session]);
     f.env.PRODUCT_SESSIONS.revoke=revoke;
-    const out=await f.post({step:'sign-out',tickets});assert.deepEqual(out.data.ticketUpdates,{session:null});assert.equal(sends,1);assert.equal(checks,2);
+    assert.deepEqual(await reopened.signOut(), {step: 'signed-out'});
+    assert.equal(saved.size, 0);
+    assert.equal(sends,1);assert.equal(checks,2);
     const replay=await f.post({step:'guest',tickets});
     assert.equal(replay.data.step,'guest');assert.equal(replay.data.expiresAt,first.data.expiresAt);
     assert.equal(replay.data.remainingMs,0);
