@@ -78,4 +78,5 @@ jobs:
         run: |
           psql -X -v ON_ERROR_STOP=1 \
             -f supabase/migrations/DRAFT_adigundrawsheet_product_accounts.sql \
-            -f supabase/tests/adigundrawsheet_account_isolation.sql
+            -f supabase/tests/adigundrawsheet_account_isolation.sql \
+            -f supabase/tests/adigundrawsheet_account_disposable_ci.sql

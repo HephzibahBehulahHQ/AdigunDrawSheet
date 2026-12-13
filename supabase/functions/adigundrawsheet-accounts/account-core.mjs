@@ -242,7 +242,7 @@ async function verify(body, request, env, origin) {
   const serverNow = Date.now();
   const expiresAt = serverNow + sessionAge * 1000;
   const id = crypto.randomUUID();
-  if (await env.PRODUCT_SESSIONS.issue(id, expiresAt) !== true)
+  if (await env.PRODUCT_SESSIONS.issue(id, expiresAt, session.access_token) !== true)
     return reply(503, { error: "account-unavailable" });
   const sessionValue = await seal(env, {kind: "session", id, expiresAt});
   return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs: sessionAge * 1000}, [

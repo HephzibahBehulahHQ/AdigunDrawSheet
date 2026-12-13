@@ -74,14 +74,8 @@ begin
   if public.adigundrawsheet_account_ticket(repeat('b',72),'issue',ticket,deadline) is distinct from false then
     raise exception 'Unexpected product ticket result';
   end if;
-  if public.adigundrawsheet_account_ticket(proof,'issue',ticket,deadline) is distinct from true then
-    raise exception 'Unexpected product ticket result';
-  end if;
   if public.adigundrawsheet_account_ticket(proof,'issue',ticket,deadline) is distinct from false then
-    raise exception 'Unexpected product ticket result';
-  end if;
-  if public.adigundrawsheet_account_ticket(proof,'check',ticket,null) is distinct from true then
-    raise exception 'Unexpected product ticket result';
+    raise exception 'Anon issued an account ticket without a verified session';
   end if;
   if public.adigundrawsheet_account_ticket(proof,'revoke',ticket,null) is distinct from true then
     raise exception 'Unexpected product ticket result';
