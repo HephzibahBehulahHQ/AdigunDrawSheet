@@ -22340,16 +22340,69 @@ function commandSearch(){
  update();dialog(editorText('Search'),[input,results,status]);input.focus();
 }
 
-const scratch=[];
+const scratchStorage='adigundrawsheet.scratchpad.v1';
 function scratchpad(){
- const active=pages[page].nodes[selected];
- const add=button('Add Selection',()=>{scratch.push(structuredClone(active));$('dialog').close();scratchpad();});add.disabled=!active;
- const entries=scratch.map(node=>{
-  const item=button(node.name,()=>{$('dialog').close();insert(node.name,350,180,{...node,seedKey:undefined,nodeId:undefined});});
-  item.prepend(stencilPreview(node.kind));return item;
+ const list=make('div'),status=make('p');
+ list.className='scratch-list';status.setAttribute('role','status');
+ const selection=structuredClone(selectionPayload());
+ let entries=[],readable=true;
+ try{
+  const saved=JSON.parse(localStorage.getItem(scratchStorage)??'[]');
+  if(!Array.isArray(saved))throw new Error();
+  const migrated=saved.map(item=>item?.libraryPage?
+   {name:item.libraryTitle||item.libraryPage.name||'Scratchpad',fragment:item.libraryPage}:item);
+  if(migrated.length)entries=normalizeShapeLibrary({name:'Scratchpad',shapes:migrated}).shapes;
+ }catch{
+  readable=false;status.textContent=editorText('Saved scratchpad entries could not be read.');
+ }
+ const save=next=>{
+  try{
+   const encoded=JSON.stringify(next);
+   if(new TextEncoder().encode(encoded).byteLength>maxDiagramBytes)throw new Error('The scratchpad exceeds 2 MB.');
+   localStorage.setItem(scratchStorage,encoded);
+   entries=next;status.textContent='';return true;
+  }catch(error){status.textContent=error.name==='QuotaExceededError'?editorText('Scratchpad changes could not be saved.'):error.message;return false;}
+ };
+ const add=button(editorText('Add Selection'),()=>{
+  const {nodes,edges}=structuredClone(selection);
+  const ids=new Set(nodes.map(node=>node.nodeId).filter(Boolean));
+  for(const node of nodes){
+   delete node.layerId;delete node.seedKey;
+   if(!ids.has(node.containerId))delete node.containerId;
+  }
+  for(const edge of edges)delete edge.layerId;
+  const name=nodes[0].name?.trim().slice(0,200)||nodes[0].kind.slice(0,200);
+  try{
+   const normalized=normalizeShapeLibrary({name:'Scratchpad',shapes:[...entries,{name,fragment:{nodes,edges}}]});
+   if(save(normalized.shapes))refresh(entries.length-1);
+  }catch(error){status.textContent=error.message;}
  });
- const list=make('div');list.className='scratch-list';list.append(...entries);
- dialog(editorText('Scratchpad'),[add,list]);
+ function refresh(focusIndex){
+  add.disabled=!readable||!selection.nodes.length||entries.length>=60;
+  list.replaceChildren(...entries.map((entry,index)=>{
+   const row=make('div'),name=property(editorText('Name'),entry.name);
+   name.lastChild.maxLength=200;
+   const place=button(editorText('Insert')+' '+entry.name,()=>{
+    if(activeLayerLocked())return;
+    $('dialog').close();customShape(entry);
+   },entry.name);
+   place.disabled=activeLayerLocked();
+   name.lastChild.onchange=()=>{
+    const value=name.lastChild.value.trim();
+    if(!value||value.length>200||!save(entries.map((item,position)=>index===position?{...item,name:value}:item))){
+     name.lastChild.value=entry.name;return;
+    }
+    refresh(index);
+   };
+   const remove=button(editorText('Remove')+' '+entry.name,()=>{
+    if(save(entries.filter((_,position)=>index!==position)))refresh(index);
+   },editorText('Remove'));
+   row.append(place,name,remove);return row;
+  }));
+  if(readable&&!entries.length)list.append(make('p',editorText('The scratchpad is empty.')));
+  if(focusIndex!==undefined)(list.children[Math.min(focusIndex,entries.length-1)]?.querySelector('button')??add).focus();
+ }
+ refresh();dialog(editorText('Scratchpad'),[add,list,status]);
 }
 function openPageSetup(){
  const current=pages[page];
