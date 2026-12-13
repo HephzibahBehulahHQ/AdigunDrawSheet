@@ -41,3 +41,9 @@ b,Member,a
 ```
 
 Connected CSV supports up to 100 data rows, 40 columns, and 300 links. The supported layouts are `auto`, `verticalflow`, and `horizontalflow`. Target values used by a connection rule must be unique.
+
+## Create a diagram from text
+
+Open **Arrange → Insert → From Text**. **Step chain** reads steps in order across lines, and `->` can join steps on the same line. Repeated step names stay separate. Flow modes use one `source -> target` or `source -> label -> target` per line and reuse shapes with the same name. Put literal arrows inside double quotes, such as `"Review -> approve"`.
+
+For a tree, start with an unindented root and indent each child below its parent. Bullet and numbered markers are optional. Choose horizontal or vertical layout. The importer accepts up to 100 shapes and 300 connections and creates editable results in one Undo step.

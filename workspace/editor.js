@@ -21159,13 +21159,32 @@ const textDiagramModes={
  'Horizontal Tree':{direction:'LR',hint:'Enter one shape per line. Indent a line under its parent.'},
  'Vertical Tree':{direction:'TB',hint:'Enter one shape per line. Indent a line under its parent.'}
 };
+function textDiagramFields(line,fail){
+ const result=[];
+ let start=0,quoted=false;
+ for(let index=0;index<line.length;index++){
+  if(quoted&&line[index]==='\\'){index++;continue;}
+  if(line[index]==='"'){quoted=!quoted;continue;}
+  if(!quoted&&line.startsWith('->',index)){
+   result.push(line.slice(start,index).trim());start=index+2;index++;
+  }
+ }
+ if(quoted)fail('Close the quoted label.');
+ result.push(line.slice(start).trim());
+ return result.map(field=>{
+  if(!field.startsWith('"'))return field;
+  if(!/^"(?:[^"\\]|\\.)*"$/.test(field))fail('Use one quoted label per field.');
+  return field.length===2?field:field.slice(1,-1).replace(/\\(["\\])/g,'$1');
+ });
+}
+
 function parseDiagramText(value,mode='Step chain'){
  const lines=value.replace(/\r\n?/g,'\n').split('\n').map((raw,index)=>({raw,line:raw.trim(),index}))
   .filter(({line})=>line);
  if(!lines.length)throw new Error('Enter at least one shape label.');
  const labels=[],links=[],indices=new Map(),seen=new Set(),ancestors=[];
- const sequence=mode==='Step chain',tree=mode.endsWith('Tree'),hasArrows=lines.some(({line})=>line.includes('->'));
- const sharedLabels=!tree&&(!sequence||hasArrows);
+ const sequence=mode==='Step chain',tree=mode.endsWith('Tree');
+ const sharedLabels=!tree&&!sequence;
  const node=label=>{
   if(sharedLabels&&indices.has(label))return indices.get(label);
   const index=labels.push(label==='""'?'':label)-1;
@@ -21181,28 +21200,29 @@ function parseDiagramText(value,mode='Step chain'){
   const fail=message=>{throw new Error('Line '+(index+1)+': '+message);};
   if(tree){
    const indent=raw.match(/^\s*/)[0].replace(/\t/g,'    ').length;
-   if(line.length>120)fail('Use labels with up to 120 characters.');
+   const label=line.replace(/^(?:[-*+] |\d+[.)]\s+)\s*/,'').trim();
+   if(!label||label.length>120)fail('Use labels with 1 to 120 characters.');
    if(!ancestors.length&&indent)fail('Start the tree with an unindented root.');
    while(ancestors.length&&ancestors.at(-1).indent>=indent)ancestors.pop();
-   const child=node(line);
+   const child=node(label);
    if(ancestors.length)link(ancestors.at(-1).node,child);
    ancestors.push({indent,node:child});
   }else{
-   const fields=line.split('->').map(label=>label.trim());
+   const fields=textDiagramFields(line,fail);
    if(fields.some(label=>!label||label.length>120))fail('Use labels with 1 to 120 characters.');
    if(!sequence&&fields.length>3)fail('Use source -> target or source -> label -> target.');
    if(!sequence&&fields.length===3){
     link(node(fields[0]),node(fields[2]),fields[1]);
    }else{
     const chain=fields.map(node);
-    if(sequence&&!hasArrows&&previous!==undefined)link(previous,chain[0]);
+    if(sequence&&previous!==undefined)link(previous,chain[0]);
     for(let i=1;i<chain.length;i++)link(chain[i-1],chain[i]);
     previous=chain.at(-1);
    }
   }
   if(labels.length>100||links.length>300)fail('Use up to 100 shapes and 300 connections.');
  }
- return {labels,links,direction:textDiagramModes[mode].direction};
+ return {labels,links,direction:textDiagramModes[mode].direction,placeInView:true};
 }
 function insertParsedDiagram({labels,links,kinds,direction,metadata,placeInView=false}){
  const current=pages[page];
@@ -21629,7 +21649,7 @@ function sqlSchemaDialog(){
  input.focus();
 }
 function fromTextDialog(){
- if(activeLayerLocked())return;
+ if(activeLayerLocked()||canvas.inert)return;
  const mode=property('Type',Object.keys(textDiagramModes)),hint=make('p');
  const text=make('textarea');text.setAttribute('aria-label','Diagram text');text.rows=7;text.maxLength=18000;
  text.placeholder='Start -> Review -> Finish';
@@ -21642,7 +21662,7 @@ function fromTextDialog(){
  };
  mode.lastChild.onchange=refresh;refresh();
  const insertButton=button(editorText('Insert'),()=>{
-  try{insertParsedDiagram(parseDiagramText(text.value,mode.lastChild.value));$('dialog').close();}
+  try{insertParsedDiagram(parseDiagramText(text.value,mode.lastChild.value));$('dialog').close();canvas.focus({preventScroll:true});}
   catch(error){status.textContent=error.message;text.focus();}
  });
  dialog(editorText('From Text'),[mode,hint,text,status,insertButton]);text.focus();
