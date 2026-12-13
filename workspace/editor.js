@@ -12312,12 +12312,17 @@ function selectionPayload(){
 function selectedVisibleConnections(){
  return [...selectedConnections].filter(edge=>visibleConnections.has(edge));
 }
-function clearWaypoints(){
- const vertices=new Set(selectedShapes()),current=pages[page];
- const connections=[...visibleConnections].filter(([edge,terminals])=>
-  !connectionItemLocked(edge,current)&&(edge.waypoints?.length||edge.sequencePoints?.length)&&
+function clearableWaypointConnections(){
+ const shapes=selectedShapes();
+ if(!shapes.length&&!selectedConnections.size)return [];
+ const vertices=new Set(shapes.flatMap(movingShapes)),current=pages[page];
+ return [...visibleConnections].filter(([edge,terminals])=>
+  (edge.waypoints?.length||edge.sequencePoints?.length)&&
   (selectedConnections.has(edge)||terminals.some(node=>vertices.has(node)))&&
-  !terminals.some(node=>node&&connectionItemLocked(node,current)));
+  !connectionItemLocked(edge,current)&&!terminals.some(node=>node&&connectionItemLocked(node,current)));
+}
+function clearWaypoints(){
+ const connections=clearableWaypointConnections();
  if(!connections.length)return;
  checkpoint();
  for(const [edge] of connections){
@@ -22704,7 +22709,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||item==='Clear Waypoints'&&!clearableWaypointConnections().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
  parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMembers().length||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
@@ -23077,7 +23082,7 @@ const moreTools=toolbarPopover(moreTrigger,command=>{
   toolDisclosure('Connector settings',[
    command('Connection Type',()=>connectionOption('Connection Type','type',connectionTypes),!connectorSelection.length||connectionOptionTargets('type').length>0),
    command('Waypoint Routing',()=>connectionOption('Waypoint Routing','routing',routingTypes),!connectorSelection.length||connectionOptionTargets('routing').length>0),
-   use('Clear Waypoints','Arrange',connectorSelection.length>0)
+   use('Clear Waypoints','Arrange')
   ])
  ];
 });
