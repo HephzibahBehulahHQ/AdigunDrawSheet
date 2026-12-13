@@ -19017,7 +19017,10 @@ function withSavedChanges(title,proceed){
  ]);
 }
 function closeDiagram(){
- withSavedChanges('Close',()=>replaceDocument(blankDiagram()));
+ withSavedChanges('Close',()=>{
+  replaceDocument(blankDiagram());
+  openSaved(true);
+ });
 }
 function showDocumentProperties(){
  const state=snapshot();
@@ -19688,9 +19691,13 @@ function openLocalDocument(state,title){
   }
  });
 }
-async function openSaved(){
+async function openSaved(showEntryActions=false){
  const list=make('div'),status=make('p');status.setAttribute('role','status');
- dialog(editorText('Open from Browser'),[list,status]);
+ const entryActions=showEntryActions===true?[
+  button(editorText('New...'),newDiagram),
+  button(editorText('Open from Device'),()=>openFromDevice())
+ ]:[];
+ dialog(editorText('Open from Browser'),[...entryActions,list,status]);
  try{
   const documents=await localDocuments();
   if(!list.isConnected||!$('dialog').open)return;
