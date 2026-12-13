@@ -18709,9 +18709,10 @@ const copyImageStatus=make('p');
 copyImageStatus.setAttribute('role','status');
 Object.assign(copyImageStatus.style,{position:'fixed',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
 document.body.append(copyImageStatus);
-let copyImageAnnouncementTimer;
+let copyImageAnnouncementTimer,copyImageRequest=0;
 async function copyAsImage(){
  const heading=copyImageText('Copy as Image'),type='image/png';
+ const request=++copyImageRequest,generation=documentGeneration,title=$('title').value;
  if(!selectedShapes().length&&!selectedVisibleConnections().length){
   dialog(heading,[make('p',copyImageText('Select shapes to copy as an image.'))]);
   return;
@@ -18723,17 +18724,20 @@ async function copyAsImage(){
   return true;
  };
  const [image,clipboard]=await Promise.allSettled([png,copy()]);
+ if(request!==copyImageRequest||generation!==documentGeneration)return;
  if(image.status==='fulfilled'&&clipboard.status==='fulfilled'&&clipboard.value){
   clearTimeout(copyImageAnnouncementTimer);
   const region=copyImageStatus;
   region.textContent='';
-  copyImageAnnouncementTimer=setTimeout(()=>{region.textContent=copyImageText('Image copied.');},30);
+  copyImageAnnouncementTimer=setTimeout(()=>{
+   if(request===copyImageRequest&&generation===documentGeneration)region.textContent=copyImageText('Image copied.');
+  },30);
  }else if(!$('dialog').open){
   if(image.status==='rejected'){
    dialog(heading,[make('p',exportErrorMessage(image.reason,'The page could not be exported as an image.'))]);
   }else{
    dialog(heading,[make('p',copyImageText('Clipboard access is unavailable.')),
-    button(copyImageText('Download PNG'),()=>{downloadBlob(image.value,type,'.png');$('dialog').close();})]);
+    button(copyImageText('Download PNG'),()=>{downloadBlob(image.value,type,'.png',title);$('dialog').close();})]);
   }
  }
 }
