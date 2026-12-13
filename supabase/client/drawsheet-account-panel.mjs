@@ -57,7 +57,7 @@ const errors = {
 };
 
 export function createDrawSheetAccountPanel({
-  locale = 'en', account = createDrawSheetAccount(), close,
+  locale = 'en', account = createDrawSheetAccount(), close, onSessionChange = () => {},
 } = {}) {
   const words = translations[locale] ?? translations.en;
   const panel = document.createElement('section');
@@ -108,14 +108,15 @@ export function createDrawSheetAccountPanel({
     status.textContent = message;
     const signIn = button(words.signIn, () => credentials('sign-in'));
     content.replaceChildren(signIn, button(words.register, () => credentials('register')),
-      button(words.reset, () => credentials('reset-password')), button(words.guest, close));
+      button(words.reset, () => credentials('reset-password')));
+    if (close) content.append(button(words.guest, close));
     if (focus) signIn.focus();
   }
 
   function member() {
     status.textContent = words.signedIn;
     const signOut = button(words.signOut, () => {
-      run(content, () => account.signOut(), () => guest(words.signedOut, true));
+      run(content, () => account.signOut(), () => { guest(words.signedOut, true); onSessionChange(); });
     });
     content.replaceChildren(signOut);
     signOut.focus();
@@ -148,7 +149,7 @@ export function createDrawSheetAccountPanel({
     form.addEventListener('submit', event => {
       event.preventDefault();
       run(form, () => account.verify(code.value), ({step}) => {
-        if (step === 'signed-in') member();
+        if (step === 'signed-in') { member(); onSessionChange(); }
         else guest(step === 'registered' ? words.registered : words.resetDone, true);
       });
     });
