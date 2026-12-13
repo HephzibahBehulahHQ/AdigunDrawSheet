@@ -21501,19 +21501,40 @@ function parseSqlSchema(source){
   if(/^(?:".+"|`.+`|\[.+\])$/s.test(value))return value.slice(1,-1).replace(/""/g,'"').replace(/``/g,'`');
   fail(sqlMessage('Expected an identifier.'),token);
  };
+ const tableKey=parts=>JSON.stringify(parts.map(part=>part.toLowerCase()));
+ function qualifiedName(list,at){
+  const first=identifier(list[at]);
+  if(list[at+1]?.[0]!=='.')return {parts:[first],next:at+1};
+  return {parts:[first,identifier(list[at+2])],next:at+3};
+ }
+ function keyColumns(list,at){
+  if(list[at]?.[0]!=='(')fail('Expected a parenthesized key column list.',list[at]);
+  const columns=[];
+  let next=at+1;
+  while(true){
+   const token=list[next++],column=identifier(token).toLowerCase();
+   if(columns.includes(column))fail('Duplicate key column '+column+'.',token);
+   columns.push(column);
+   if(list[next]?.[0]===')')return {columns,next:next+1};
+   if(list[next]?.[0]!==',')fail('Expected a comma or closing parenthesis in the key.',list[next]);
+   next++;
+  }
+ }
  function reference(table,clause,at,local){
-  const target=identifier(clause[at+1]);
-  if(clause[at+2]?.[0]!=='('||clause[at+4]?.[0]!==')')fail(sqlMessage('Use REFERENCES table(column) with one column.'),clause[at]);
-  references.push({table,target,local,column:identifier(clause[at+3]),token:clause[at]});
+  const target=qualifiedName(clause,at+1);
+  const columns=clause[target.next]?.[0]==='('?keyColumns(clause,target.next).columns:null;
+  if(columns&&columns.length!==local.length)fail('Foreign-key column counts do not match.',clause[at]);
+  references.push({table,target:target.parts,local,columns,token:clause[at]});
  }
  while(cursor<tokens.length){
   if(take(';'))continue;
   expect('CREATE');expect('TABLE');
   if(take('IF')){expect('NOT');expect('EXISTS');}
-  const start=tokens[cursor],name=identifier(tokens[cursor++]),key=name.toLowerCase();
+  const start=tokens[cursor],qualified=qualifiedName(tokens,cursor);
+  const name=qualified.parts.join('.'),key=tableKey(qualified.parts);cursor=qualified.next;
   if(tables.has(key))fail(sqlMessage('Duplicate table {name}.',{name}),start);
   if(name.length>200||tables.size>=100)fail(sqlMessage('Use up to 100 tables with names of up to 200 characters.'),start);
-  const table={name,index:tables.size,cells:[],columns:new Set(),primary:new Set()};tables.set(key,table);
+  const table={name,parts:qualified.parts,index:tables.size,cells:[],columns:new Set(),primary:new Set()};tables.set(key,table);
   expect('(');
   do{
    const clause=[];let depth=0;
@@ -21527,14 +21548,14 @@ function parseSqlSchema(source){
    const first=words[0]==='CONSTRAINT'?2:0;
    const ref=words.indexOf('REFERENCES');
    if(words[first]==='FOREIGN'){
-    if(ref!==first+5||words[first+1]!=='KEY'||words[first+2]!=='('||words[first+4]!==')')fail(sqlMessage('Use FOREIGN KEY (column) REFERENCES table(column).'),clause[first]);
-    reference(table,clause,ref,identifier(clause[first+3]));
+    const local=keyColumns(clause,first+2);
+    if(ref!==local.next||words[first+1]!=='KEY')fail('Expected FOREIGN KEY (...) REFERENCES table.',clause[first]);
+    reference(table,clause,ref,local.columns);
    }else if(words[first]==='PRIMARY'){
-    if(words[first+1]!=='KEY'||words[first+2]!=='('||words.at(-1)!==')'||clause.length<first+5)fail('Expected PRIMARY KEY (column).',clause[first]);
-    for(let i=first+3;i<clause.length-1;i+=2){
-     table.primary.add(identifier(clause[i]).toLowerCase());
-     if(i+1<clause.length-1&&words[i+1]!==',')fail('Expected a comma between primary-key columns.',clause[i+1]);
-    }
+    if(words[first+1]!=='KEY')fail('Expected PRIMARY KEY (column).',clause[first]);
+    const key=keyColumns(clause,first+2);
+    if(key.next!==clause.length)fail('Unsupported primary-key options.',clause[key.next]);
+    for(const column of key.columns)table.primary.add(column);
    }else if(!['UNIQUE','CHECK'].includes(words[first])){
     if(first||clause.length<2||!/^\w/.test(clause[1][0]))fail(sqlMessage('Expected a column name followed by a data type.'),clause[0]);
     const column=identifier(clause[0]).toLowerCase();
@@ -21544,7 +21565,7 @@ function parseSqlSchema(source){
     if(cell.length>200||table.cells.length>=8)fail(sqlMessage('Use up to eight columns with definitions of up to 200 characters.'),clause[0]);
     table.cells.push({column,definition:cell});
     if(words.some((word,i)=>word==='PRIMARY'&&words[i+1]==='KEY'))table.primary.add(column);
-    if(ref>=0)reference(table,clause,ref,column);
+    if(ref>=0)reference(table,clause,ref,[column]);
    }
   }while(take(','));
   expect(')');
@@ -21556,19 +21577,25 @@ function parseSqlSchema(source){
  }
  if(!tables.size)throw new Error(sqlMessage('Enter at least one CREATE TABLE statement.'));
  const links=[],linked=new Set(),pending=new Map();
- for(const {table,target,local,column,token} of references){
-  if(!table.columns.has(local.toLowerCase()))fail('Unknown source column '+table.name+'.'+local+'.',token);
-  const parent=tables.get(target.toLowerCase());
-  if(!parent?.columns.has(column.toLowerCase()))fail('Unknown reference '+target+'.'+column+'.',token);
-  const from=parent.cells.findIndex(cell=>cell.column===column.toLowerCase());
-  const to=table.cells.findIndex(cell=>cell.column===local.toLowerCase());
-  if(parent===table&&from===to)fail('A column cannot reference itself in this importer.',token);
-  const key=[parent.index,from,table.index,to].join(':');
-  if(!linked.has(key))links.push([parent.index,from,table.index,to]);
-  linked.add(key);
-  if(links.length>300)fail('Use up to 300 foreign-key connections.',token);
+ for(const {table,target,local,columns,token} of references){
+  const scoped=target.length===1&&table.parts.length===2?tables.get(tableKey([table.parts[0],target[0]])):null;
+  const parent=scoped??tables.get(tableKey(target));
+  if(!parent)fail('Unknown reference table '+target.join('.')+'.',token);
+  const remote=columns??[...parent.primary];
+  if(remote.length!==local.length)fail('Foreign-key column counts do not match.',token);
   if(!pending.has(table))pending.set(table,new Set());
-  pending.get(table).add(local.toLowerCase());
+  for(const [index,column] of local.entries()){
+   if(!table.columns.has(column))fail('Unknown source column '+table.name+'.'+column+'.',token);
+   if(!parent.columns.has(remote[index]))fail('Unknown reference '+parent.name+'.'+remote[index]+'.',token);
+   const from=parent.cells.findIndex(cell=>cell.column===remote[index]);
+   const to=table.cells.findIndex(cell=>cell.column===column);
+   if(parent===table&&from===to)fail('A column cannot reference itself in this importer.',token);
+   const key=[parent.index,from,table.index,to].join(':');
+   if(!linked.has(key))links.push([parent.index,from,table.index,to]);
+   linked.add(key);
+   if(links.length>300)fail('Use up to 300 foreign-key connections.',token);
+   pending.get(table).add(column);
+  }
  }
  const entries=[...tables.values()];
  const measure=make('canvas').getContext('2d');measure.font='bold 12px system-ui';
@@ -21594,10 +21621,11 @@ function sqlSchemaDialog(){
   try{
    const {tables,links}=parseSqlSchema(input.value);
    if(pages[page].nodes.length+tables.reduce((sum,table)=>sum+1+table.rows.length*3,0)>5000)throw new Error('This page would have too many shapes.');
-   insertErTables(tables,links,pan.x+32/zoom,pan.y+32/zoom);
+   const {x,y}=templateInsertOrigin(Math.max(...tables.map(table=>table.x+table.width)),Math.max(...tables.map(table=>table.y+table.height)));
+   insertErTables(tables,links,x,y);
   }catch(error){status.textContent=error.message;input.focus();}
  });
- dialog('SQL',[make('p','Enter CREATE TABLE statements with column definitions and single-column foreign keys.'),input,status,insertButton]);
+ dialog('SQL',[make('p','Enter CREATE TABLE statements with column definitions and single or composite foreign keys.'),input,status,insertButton]);
  input.focus();
 }
 function fromTextDialog(){

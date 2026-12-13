@@ -18,3 +18,9 @@ See the [Mermaid flowchart syntax reference](https://mermaid.js.org/syntax/flowc
 Open **Arrange → Insert → PlantUML** or **+ → Code to Diagram → PlantUML**. The local class-diagram importer accepts one `@startuml` / `@enduml` block with classes, abstract classes, interfaces, aliases, multiline member blocks, and left-to-right or top-to-bottom layout. Supported relationships include association, dependency, inheritance, realization, aggregation, and composition with optional labels and endpoint multiplicities.
 
 The importer creates editable shapes and connectors and supports up to 100 classes and 300 relationships. Preprocessing, includes, packages, skin parameters, and other PlantUML diagram types require broader converter support. This importer runs entirely in the browser. The [PlantUML class syntax reference](https://plantuml.com/class-diagram) documents the full language.
+
+## Import a SQL schema
+
+Open **Arrange → Insert → SQL** and paste `CREATE TABLE` statements. The importer supports unqualified or schema-qualified table names, quoted identifiers, column definitions, primary keys, and single-column or composite foreign keys. A reference without a target column list uses the target primary key in its declared order. An unqualified reference in a qualified table checks the same schema first, then an unqualified table.
+
+The importer creates editable tables and one connection per foreign-key column pair. It accepts up to 100 tables, eight columns per table, and 300 connections. It reads schema definitions locally. Data statements, database execution, and complete dialect validation are outside this importer’s scope. See the [PostgreSQL CREATE TABLE reference](https://www.postgresql.org/docs/current/sql-createtable.html) for the corresponding key syntax.
