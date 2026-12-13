@@ -12295,7 +12295,7 @@ function selectedVisibleConnections(){
 function clearWaypoints(){
  const vertices=new Set(selectedShapes()),current=pages[page];
  const connections=[...visibleConnections].filter(([edge,terminals])=>
-  (edge.waypoints?.length||edge.sequencePoints?.length)&&
+  !connectionItemLocked(edge,current)&&(edge.waypoints?.length||edge.sequencePoints?.length)&&
   (selectedConnections.has(edge)||terminals.some(node=>vertices.has(node)))&&
   !terminals.some(node=>node&&connectionItemLocked(node,current)));
  if(!connections.length)return;
@@ -17308,7 +17308,9 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
  if(linkedPageId(active.link)||shapeLink(active.link))panel.append(button(editorText('Open Link'),()=>openShapeLink(active)));
  const copy=button(editorText('Copy Style'),()=>useShapeStyle('copy')),paste=button(editorText('Paste Style'),()=>useShapeStyle('paste')),asDefault=button(editorText('Set as Default Style'),()=>useShapeStyle('default'));
  paste.disabled=!styleClipboard||selectedShapes().every(node=>connectionItemLocked(node,pages[page]));panel.append(copy,paste,asDefault);
- const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
+ const lockable=lockableSelection();
+ const lock=button(editorText(lockable.length&&lockable.every(item=>item.locked)?'Unlock':'Lock'),lockSelection);
+ lock.disabled=!lockable.length;panel.append(lock);
  panel.append(shapePropertyInspector(active));}
 }
 function closeDetailsOnPointerExit(details){
@@ -19045,7 +19047,7 @@ function validateDiagram(file){
        return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
         id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
       })))||
-     page.edges.some(edge=>!edge||edge.targetOutline!==undefined&&(!Array.isArray(edge.targetOutline)||edge.targetOutline.length!==2||edge.targetOutline.some(value=>!Number.isFinite(value)||value<0||value>1))||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>!edge||edge.targetOutline!==undefined&&(!Array.isArray(edge.targetOutline)||edge.targetOutline.length!==2||edge.targetOutline.some(value=>!Number.isFinite(value)||value<0||value>1))||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.locked!==undefined&&typeof edge.locked!=='boolean'||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
@@ -21842,9 +21844,18 @@ function reorderSelection(command){
  peers.forEach((index,position)=>{nodes[index]=ordered[position];});
  selected=nodes.indexOf(node);render();
 }
+function lockableSelection(){
+ const lockedLayers=new Set(diagramLayers(pages[page]).filter(layer=>layer.locked).map(layer=>layer.id));
+ const items=new Set([...selectedShapes().flatMap(groupMembers),...selectedVisibleConnections()]);
+ return [...items].filter(item=>!lockedLayers.has(item.layerId??'background'));
+}
 function lockSelection(){
- const node=pages[page].nodes[selected];if(!node)return;
- checkpoint();node.locked=!node.locked;render();
+ const items=lockableSelection();
+ if(!items.length)return;
+ const locked=items.some(item=>!item.locked);
+ checkpoint();
+ for(const item of items)item.locked=locked;
+ render();
 }
 Object.assign(actions,{
  'Lock/Unlock':lockSelection,
@@ -22304,7 +22315,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
