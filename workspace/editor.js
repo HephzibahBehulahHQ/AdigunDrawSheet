@@ -15877,7 +15877,7 @@ function sequenceHandleGroup(path,edge,source,target){
 function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
  $('freehand-tool')?.setAttribute('aria-pressed',String(Boolean(freehand)));
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
- if(toggles.has('Page View'))drawing.append(svg('rect',{class:'page-guide',...pageBox(),rx:8,fill:'none',stroke:'#51667b','stroke-dasharray':'6 6'}));
+ if(toggles.has('Page View')&&!exportSelection)drawing.append(pageViewGuides());
  const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
  const includedNodes=exportSelection&&new Set(exportSelection.nodes);
  for(const subnet of nodes){
@@ -18131,6 +18131,34 @@ function pageBox(){
  const [width,height]=paper==='Custom'?[paperWidth,paperHeight]:(paperSizes[paper]??paperSizes.A4);
  const [w,h]=orientation==='Landscape'?[height,width]:[width,height];
  return {x:48,y:56,width:w*diagramUnitsPerMillimeter,height:h*diagramUnitsPerMillimeter};
+}
+function pageViewGuides(){
+ const paper=pageBox(),current=pages[page];
+ const {x,y,width,height}=paper;
+ let minX=x,minY=y,maxX=x+width,maxY=y+height;
+ const include=(px,py)=>{
+  minX=Math.min(minX,px);minY=Math.min(minY,py);maxX=Math.max(maxX,px);maxY=Math.max(maxY,py);
+ };
+ for(const node of current.nodes){
+  if(!shapeVisible(node,current))continue;
+  const w=node.width??160,h=node.height??64,angle=(node.angle??0)*Math.PI/180;
+  const rx=(Math.abs(w*Math.cos(angle))+Math.abs(h*Math.sin(angle)))/2;
+  const ry=(Math.abs(w*Math.sin(angle))+Math.abs(h*Math.cos(angle)))/2;
+  include(node.x+w/2-rx,node.y+h/2-ry);include(node.x+w/2+rx,node.y+h/2+ry);
+ }
+ for(const stroke of current.strokes??[])if(layerVisible(stroke,current))for(const point of stroke.points)include(...point);
+ const style={fill:'none',stroke:'#51667b','stroke-dasharray':'6 6','pointer-events':'none'};
+ if(minX===x&&minY===y&&maxX===x+width&&maxY===y+height)return svg('rect',{...paper,...style,class:'page-guide',rx:8});
+ const left=x+Math.floor((minX-x)/width+1e-10)*width,top=y+Math.floor((minY-y)/height+1e-10)*height;
+ const right=x+Math.ceil((maxX-x)/width-1e-10)*width,bottom=y+Math.ceil((maxY-y)/height-1e-10)*height;
+ const guides=svg('g',{class:'page-guide','aria-hidden':'true','pointer-events':'none'});
+ const pattern=svg('pattern',{id:'virtual-sheet-guide',x,y,width,height,patternUnits:'userSpaceOnUse'});
+ const defs=svg('defs',{});
+ pattern.append(svg('path',{...style,d:'M0 '+height+'V0H'+width}));
+ defs.append(pattern);
+ const extent={x:left,y:top,width:right-left,height:bottom-top};
+ guides.append(defs,svg('rect',{...extent,fill:'url(#virtual-sheet-guide)'}),svg('rect',{...extent,...style}));
+ return guides;
 }
 function diagramBounds(){
  const helpers=[...drawing.querySelectorAll('.page-guide,.selection-handles,.hover-arrows,.freehand-erase-target,.alignment-guide,.selection-marquee,.sequence-handle')];
@@ -22505,6 +22533,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(item==='Collapse/Expand')b.setAttribute('aria-pressed',String(foldingEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  const pressed=toggles.has(item)||item==='Format Panel'&&formatPanelRequired();
+ if(item==='Page View')b.setAttribute('aria-pressed',String(pressed));
  if(item==='Format Panel'||item==='Shapes'){
   b.setAttribute('aria-pressed',String(pressed));
   b.setAttribute('aria-controls',item==='Format Panel'?'inspector':'library');
