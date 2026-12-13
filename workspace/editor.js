@@ -21964,15 +21964,27 @@ function configureWorkspace(){
 
 function tagsPanel(){
  const current=pages[page],panel=make('div'),selection=[...selectedShapes(),...selectedVisibleConnections()];
- const editable=selection.filter(item=>current.nodes.includes(item)?!connectionItemLocked(item,current):
-  !visibleConnections.get(item)?.some(node=>node&&connectionItemLocked(node,current)));
+ const editableNow=item=>{
+  if(pages[page]!==current||connectionItemLocked(item,current))return false;
+  if(current.nodes.includes(item))return true;
+  if(!current.edges?.includes(item))return false;
+  return [item.from,item.to].every(id=>{
+   const endpoint=current.nodes.find(node=>node.nodeId===id);
+   return !endpoint||!connectionItemLocked(endpoint,current);
+  });
+ };
+ const editable=selection.filter(editableNow);
  const status=make('p');status.setAttribute('role','status');
  const entities=()=>[...current.nodes,...(current.edges??[])];
+ function refreshCanvasSelection(){
+  const connections=selectedVisibleConnections().filter(edge=>hasVisibleTags(edge)&&
+   visibleConnections.get(edge)?.every(node=>!node||shapeVisible(node,current)));
+  selectShapes(selectedShapes(),connections);
+ }
  function rememberFilter(next){
   tagFilter=next.size?next:null;
   if(tagFilter)hiddenTagsByPage.set(current,tagFilter);else hiddenTagsByPage.delete(current);
-  const shapes=selectedShapes(),connections=selectedVisibleConnections().filter(hasVisibleTags);
-  selectShapes(shapes,connections);
+  refreshCanvasSelection();
  }
  function refresh(){
   panel.replaceChildren();
@@ -22004,6 +22016,9 @@ function tagsPanel(){
    const field=property(editorText('Tags'),''),input=field.lastChild;
    input.placeholder='Tags separated by spaces or commas';input.maxLength=2000;
    const update=remove=>{
+    if(editable.some(item=>!editableNow(item))){
+     status.textContent=editorText('This selection can no longer be edited.');return;
+    }
     const incoming=[...new Set(input.value.trim().split(/[\s,]+/).filter(Boolean))];
     if(!incoming.length)return;
     const values=editable.map(item=>remove?(item.tags??[]).filter(tag=>!incoming.includes(tag)):
@@ -22016,8 +22031,7 @@ function tagsPanel(){
     for(const [index,item] of editable.entries()){
      if(values[index].length)item.tags=values[index];else delete item.tags;
     }
-    const selectedNodes=selectedShapes(),selectedEdges=selectedVisibleConnections().filter(hasVisibleTags);
-    selectShapes(selectedNodes,selectedEdges);
+    refreshCanvasSelection();
     status.textContent=remove?'Tags removed.':'Tags added.';
     refresh();panel.querySelector('input[type="text"]')?.focus();
    };
