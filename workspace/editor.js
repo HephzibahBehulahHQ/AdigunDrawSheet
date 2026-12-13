@@ -21351,6 +21351,135 @@ function mermaidDialog(){
  dialog('Mermaid',[make('p','Flowcharts support --> arrows, |branch labels|, rectangles, rounded rectangles, diamonds, circles and cylinders.'),input,status,insertButton]);
  input.focus();
 }
+const plantUmlRelations=new Map([
+ ['--',{}],['..',{dash:'4 4'}],
+ ['-->',{endArrow:'open'}],['<--',{startArrow:'open'}],
+ ['..>',{endArrow:'open',dash:'4 4'}],['<..',{startArrow:'open',dash:'4 4'}],
+ ['<|--',{startArrow:'block',startFill:'0'}],['--|>',{endArrow:'block',endFill:'0'}],
+ ['<|..',{startArrow:'block',startFill:'0',dash:'4 4'}],['..|>',{endArrow:'block',endFill:'0',dash:'4 4'}],
+ ['*--',{startArrow:'diamond',startFill:'1'}],['--*',{endArrow:'diamond',endFill:'1'}],
+ ['o--',{startArrow:'diamond',startFill:'0'}],['--o',{endArrow:'diamond',endFill:'0'}]
+]);
+for(const [symbol,{dash,...style}] of plantUmlRelations){
+ const kind='PlantUML: '+symbol;
+ attachablePaletteConnectors[kind]='Line';
+ paletteRelationshipEdges.set(kind,{style,dash,routing:'Orthogonal',type:'Line',color:'#8da4b9',weight:2,labels:[
+  {value:'Label',x:0,dx:0,dy:-8,anchor:'middle'},
+  {value:'Source',x:-1,dx:8,dy:12,anchor:'start'},
+  {value:'Target',x:1,dx:-8,dy:12,anchor:'end'}
+ ]});
+}
+function parsePlantUmlClasses(source){
+ const classes=new Map(),edges=[];
+ let direction='TB',started=false,finished=false,body=null;
+ const declaration=/^(abstract\s+class|class|interface)\s+(?:"([^"]+)"|([A-Za-z_][\w.]*))(?:\s+as\s+([A-Za-z_][\w.]*))?\s*(\{)?$/i;
+ const relation=/^([A-Za-z_][\w.]*)\s*(?:"([^"]*)"\s*)?(<\|--|--\|>|<\|\.\.|\.\.\|>|\*--|--\*|o--|--o|<--|-->|<\.\.|\.\.>|--|\.\.)\s*(?:"([^"]*)"\s*)?([A-Za-z_][\w.]*)(?:\s*:\s*(.+))?$/;
+ function ensure(id,fail){
+  if(!classes.has(id))classes.set(id,{id,name:id,kind:'class',members:[]});
+  if(classes.size>100)fail('Use up to 100 classes.');
+  return classes.get(id);
+ }
+ for(const [index,raw] of source.split(/\r?\n/).entries()){
+  const line=raw.trim();
+  if(!line||line.startsWith("'"))continue;
+  const fail=message=>{throw new Error('Line '+(index+1)+': '+message);};
+  if(!started){
+   if(line!=='@startuml')fail('Start with @startuml.');
+   started=true;continue;
+  }
+  if(finished)fail('Use one UML diagram per import.');
+  if(line.startsWith('!'))fail('Preprocessor directives are outside this importer’s supported syntax.');
+  if(body){
+   if(line==='}')body=null;
+   else{
+    if(/[{}]/.test(line)||line.length>200||body.members.length>=50)fail('Use up to 50 fields or methods of at most 200 characters.');
+    body.members.push(line);
+   }
+   continue;
+  }
+  if(line==='@enduml'){finished=true;continue;}
+  if(line==='left to right direction'||line==='top to bottom direction'){
+   direction=line.startsWith('left')?'LR':'TB';continue;
+  }
+  const definition=line.match(declaration);
+  if(definition){
+   const [,kind,quoted,bare,alias,open]=definition;
+   if(quoted&&!alias)fail('Give a quoted class name an alias using as.');
+   const item=ensure(alias??bare,fail);
+   if(quoted?.length>200)fail('Use a class title of at most 200 characters.');
+   item.name=quoted??bare;item.kind=kind.toLowerCase();
+   if(open)body=item;
+   continue;
+  }
+  const connection=line.match(relation);
+  if(!connection)fail('Expected a class, interface, or supported relationship.');
+  const [,from,sourceLabel,symbol,targetLabel,to,label]=connection;
+  if(from===to)fail('Self relationships are outside this importer’s supported syntax.');
+  if(edges.length>=300||[sourceLabel,targetLabel,label].some(value=>value?.length>200))fail('Use up to 300 relationships and 200 characters per label.');
+  ensure(from,fail);ensure(to,fail);
+  edges.push({from,to,symbol,labels:[label??'',sourceLabel??'',targetLabel??'']});
+ }
+ if(!finished)throw new Error('End the class diagram with @enduml and close all class bodies.');
+ if(!classes.size)throw new Error('Enter at least one class or interface.');
+ return {classes:[...classes.values()],edges,direction};
+}
+function insertPlantUmlClasses({classes,edges,direction}){
+ const current=pages[page],layerId=current.activeLayer??'background';
+ if(activeLayerLocked()||canvas.inert)return;
+ const freshCount=classes.reduce((count,item)=>count+1+item.members.length,0);
+ if(pages.reduce((count,p)=>count+p.nodes.length,0)+freshCount>5000)
+  throw new Error(editorText('Import would exceed 5,000 shapes.'));
+ const layout=classes.map(({id,name,kind,members})=>{
+  const label=kind==='interface'?'«interface»\n'+name:name;
+  const text={Size:12,'Font Color':'#000000',Italic:kind==='abstract class'};
+  const width=Math.max(160,measuredLabelSize({name:[label,...members].join('\n'),text}).width);
+  const header=kind==='interface'?42:26;
+  return {nodeId:id,name:label,members,width,height:header+Math.max(1,members.length)*24,header,text};
+ });
+ const ranks=layoutRanks({edges},layout),lanes=new Map(),horizontal=direction==='LR';
+ const stride=horizontal?Math.max(...layout.map(node=>node.width))+80:Math.max(...layout.map(node=>node.height))+80;
+ for(const [index,node] of layout.entries()){
+  const rank=ranks[index],offset=lanes.get(rank)??0;
+  node.x=horizontal?rank*stride:offset;node.y=horizontal?offset:rank*stride;
+  lanes.set(rank,offset+(horizontal?node.height:node.width)+48);
+ }
+ const {x,y}=templateInsertOrigin(Math.max(...layout.map(node=>node.x+node.width)),Math.max(...layout.map(node=>node.y+node.height)));
+ const ids=new Map(),draft=[...current.nodes],inserted=[];
+ const add=node=>{
+  Object.assign(node,{layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1});
+  ensureNodeId(node,draft);draft.push(node);inserted.push(node);
+  return node.nodeId;
+ };
+ for(const item of layout){
+  const left=x+item.x,top=y+item.y;
+  const containerId=add({kind:umlClass,name:item.name,x:left,y:top,width:item.width,height:item.height,text:item.text});
+  ids.set(item.nodeId,containerId);
+  for(const [index,name] of item.members.entries()){
+   add({kind:'Textbox',name,x:left,y:top+item.header+index*24,width:item.width,height:24,
+    containerId,fillEnabled:false,lineEnabled:false,text:{Size:12,'Font Color':'#000000',Alignment:'Left',Left:5}});
+  }
+ }
+ const connections=edges.map(({from,to,symbol,labels})=>({from:ids.get(from),to:ids.get(to),type:'Line',
+  routing:'Orthogonal',paletteKind:'PlantUML: '+symbol,labels}));
+ checkpoint();revealActiveLayer(current);current.nodes.push(...inserted);(current.edges??=[]).push(...connections);
+ selectShapes(inserted);
+}
+function plantUmlDialog(){
+ if(activeLayerLocked()||canvas.inert)return;
+ const input=make('textarea'),status=make('p');
+ input.setAttribute('aria-label','PlantUML source');input.rows=9;input.maxLength=18000;input.spellcheck=false;
+ input.placeholder='@startuml\nclass Customer\nclass Order\nCustomer "1" --> "*" Order : places\n@enduml';
+ status.setAttribute('role','status');
+ const insert=button(editorText('Insert'),()=>{
+  try{
+   insertPlantUmlClasses(parsePlantUmlClasses(input.value));
+   $('dialog').close();canvas.focus({preventScroll:true});
+  }catch(error){status.textContent=error.message;input.focus();}
+ });
+ dialog('PlantUML',[make('p','Paste a PlantUML class diagram with classes, interfaces, members and relationships.'),input,status,insert]);
+ input.focus();
+}
+
 function sqlMessage(message,values={}){
  return message.replace(/\{(\w+)\}/g,(token,key)=>values[key]??token);
 }
@@ -21646,7 +21775,7 @@ async function toggleFullscreen(){
  }finally{fullscreenPending=false;syncFullscreenControl();}
 }
 
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':focusShapeSearch,'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>renameDiagram(),'Select Edges':()=>selectVisibleDiagramItems('edges'),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectVisibleDiagramItems('vertices'),'Select All':()=>selectVisibleDiagramItems('all'),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,PlantUML:plantUmlDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':focusShapeSearch,'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>renameDiagram(),'Select Edges':()=>selectVisibleDiagramItems('edges'),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectVisibleDiagramItems('vertices'),'Select All':()=>selectVisibleDiagramItems('all'),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function arrangementUnits(axis){
  const current=pages[page],units=[];
@@ -23337,7 +23466,7 @@ const quickInsert=toolbarPopover(insertTrigger,command=>{
   add('Open Shape Library',openLibraryFromDevice),
   make('strong',editorText('Create from')),
   add('Template'),add('From Text'),
-  toolDisclosure('Code to Diagram',[add('Mermaid'),add('SQL')]),add('CSV')
+  toolDisclosure('Code to Diagram',[add('Mermaid'),add('PlantUML'),add('SQL')]),add('CSV')
  ];
 });
 const moreTools=toolbarPopover(moreTrigger,command=>{

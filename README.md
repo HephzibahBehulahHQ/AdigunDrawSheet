@@ -12,3 +12,9 @@ Open **Arrange → Insert → Mermaid** and paste a flowchart beginning with `fl
 Supported node shapes include boxes, rounded boxes, diamonds, circles, cylinders, hexagons, and parallelograms. Imports can contain up to 100 nodes and 300 connections. Subgraphs, styling directives, click callbacks, self-links, and other Mermaid diagram types fall outside the supported subset. The editor reports invalid input before insertion and creates editable shapes and connections.
 
 See the [Mermaid flowchart syntax reference](https://mermaid.js.org/syntax/flowchart.html) for the full Mermaid language.
+
+## Import a PlantUML class diagram
+
+Open **Arrange → Insert → PlantUML** or **+ → Code to Diagram → PlantUML**. The local class-diagram importer accepts one `@startuml` / `@enduml` block with classes, abstract classes, interfaces, aliases, multiline member blocks, and left-to-right or top-to-bottom layout. Supported relationships include association, dependency, inheritance, realization, aggregation, and composition with optional labels and endpoint multiplicities.
+
+The importer creates editable shapes and connectors and supports up to 100 classes and 300 relationships. Preprocessing, includes, packages, skin parameters, and other PlantUML diagram types require broader converter support. This importer runs entirely in the browser. The [PlantUML class syntax reference](https://plantuml.com/class-diagram) documents the full language.
