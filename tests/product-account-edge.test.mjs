@@ -5,10 +5,15 @@ import {createEdgeAccountHandler, PRODUCT_ORIGIN} from '../supabase/functions/ad
 const endpoint='https://fqcbfnktdvqojyezxeis.supabase.co/functions/v1/adigundrawsheet-accounts';
 const installationId='ffb7a09c-afbe-4c09-9bad-40dc2159e8ee';
 function fixture() {
-  const leases=new Map();let now=Date.now(),claims=0,reads=0;
+  const leases=new Map(),sessions=new Map();let now=Date.now(),claims=0,reads=0;
   const env={SUPABASE_URL:'https://fqcbfnktdvqojyezxeis.supabase.co',SUPABASE_PUBLISHABLE_KEY:'test-public',ACCOUNT_SECRET:'test-only-encryption-key',ACCOUNT_RPC_PROOF:'test-only-proof',ACCOUNT_LIMITER:{limit:async()=>({success:true})},GUEST_TRIALS:{
     async claim(key){claims++;if(!leases.has(key))leases.set(key,{startedAt:now,expiresAt:now+240000});return {...leases.get(key),serverNow:now};},
-    async read(key){reads++;return leases.has(key)?{...leases.get(key),serverNow:now}:null;}}};
+    async read(key){reads++;return leases.has(key)?{...leases.get(key),serverNow:now}:null;}},
+    PRODUCT_SESSIONS:{
+      async issue(id,expiresAt){if(sessions.has(id))return false;sessions.set(id,expiresAt);return true;},
+      async active(id){return (sessions.get(id)??0)>Date.now();},
+      async revoke(id){sessions.delete(id);return true;}
+    }};
   const handler=createEdgeAccountHandler({core,env});
   const post=async(body,origin=PRODUCT_ORIGIN)=>{
     const response=await handler(new Request(endpoint,{method:'POST',headers:{Origin:origin,'Content-Type':'application/json'},body:JSON.stringify(body)}));
@@ -50,7 +55,7 @@ test('missing store, invalid DB deadlines and unavailable throttle fail closed w
 test('syntactically valid forged encrypted ticket cannot create a fresh trial',async()=>{
   const f=fixture();const bad='00'.repeat(12)+'.'+'00'.repeat(32);const r=await f.post({step:'guest',allowStart:true,installationId,tickets:{trial:bad}});assert.equal(r.data.remainingMs,0);assert.equal(r.data.trialAvailable,false);assert.equal(f.leases.size,0);
 });
-test('native product password plus email verification issues a real session; it overrides expired guest and signout clears only its ticket',async()=>{
+test('sign-out revokes the verified product session, rejects replay and preserves the guest lease',async()=>{
   const f=fixture();const first=await f.post({step:'guest',allowStart:true,installationId});f.advance(240000);let sends=0,checks=0;
   const stub=mock.method(globalThis,'fetch',async(url,init)=>{
     const payload=JSON.parse(init.body);
@@ -62,7 +67,16 @@ test('native product password plus email verification issues a real session; it 
     const begin=await f.post({step:'begin',mode:'sign-in',email:'synthetic@example.test',password:'Only synthetic product password'});assert.equal(begin.data.step,'verify');
     const verified=await f.post({step:'verify',code:'123456',tickets:{challenge:begin.data.ticketUpdates.challenge}});assert.equal(verified.data.step,'signed-in');assert.equal(verified.data.ticketUpdates.challenge,null);assert.ok(verified.data.ticketUpdates.session);assert.equal(verified.data.expiresAt-verified.data.serverNow,8*60*60*1000);assert.equal(verified.data.remainingMs,8*60*60*1000);
     const tickets={session:verified.data.ticketUpdates.session,trial:first.data.ticketUpdates.trial};const active=await f.post({step:'guest',tickets});assert.equal(active.data.step,'signed-in');assert.ok(active.data.remainingMs>240000);
+    const revoke=f.env.PRODUCT_SESSIONS.revoke;
+    f.env.PRODUCT_SESSIONS.revoke=async()=>false;
+    const failed=await f.post({step:'sign-out',tickets});
+    assert.equal(failed.response.status,503);assert.deepEqual(failed.data.ticketUpdates,{});
+    f.env.PRODUCT_SESSIONS.revoke=revoke;
     const out=await f.post({step:'sign-out',tickets});assert.deepEqual(out.data.ticketUpdates,{session:null});assert.equal(sends,1);assert.equal(checks,2);
+    const replay=await f.post({step:'guest',tickets});
+    assert.equal(replay.data.step,'guest');assert.equal(replay.data.expiresAt,first.data.expiresAt);
+    assert.equal(replay.data.remainingMs,0);
+    assert.deepEqual((await f.post({step:'sign-out',tickets})).data.ticketUpdates,{session:null});
     // No requests left this process; all provider responses above are explicit fixtures.
   }finally{stub.mock.restore();}
 });

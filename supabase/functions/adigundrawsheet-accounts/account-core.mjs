@@ -41,8 +41,7 @@ async function handleRequest(request, env, origin) {
     if (!(await env.ACCOUNT_LIMITER.limit({ key: bucket + ip })).success)
       return reply(429, { error: "wait-and-retry" });
     if (body?.step === "guest") return await guestTrial(body, request, env);
-    if (body?.step === "sign-out")
-      return reply(200, { step: "signed-out" }, cookie("", 0, sessionCookieName));
+    if (body?.step === "sign-out") return await signOut(request, env);
     if (body?.step === "begin") {
       return await begin(body, env, origin);
     }
@@ -63,11 +62,31 @@ function readCookie(request, name) {
     ?.slice(name.length + 1);
 }
 
-async function guestTrial(body, request, env) {
+async function readProductSession(request, env) {
   const session = await open(env, readCookie(request, sessionCookieName));
+  if (session?.kind !== "session" ||
+      typeof session.id !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/.test(session.id) ||
+      !Number.isSafeInteger(session.expiresAt) || session.expiresAt <= Date.now()) return null;
+  return session;
+}
+
+async function signOut(request, env) {
+  const session = await readProductSession(request, env);
+  if (session && await env.PRODUCT_SESSIONS.revoke(session.id) !== true)
+    return reply(503, { error: "account-unavailable" });
+  return reply(200, { step: "signed-out" }, cookie("", 0, sessionCookieName));
+}
+
+async function guestTrial(body, request, env) {
+  const session = await readProductSession(request, env);
   const now = Date.now();
-  if (session?.kind === "session" && session.expiresAt > now)
-    return reply(200, { step: "signed-in", expiresAt: session.expiresAt, serverNow: now, remainingMs: session.expiresAt - now });
+  if (session) {
+    const active = await env.PRODUCT_SESSIONS.active(session.id);
+    if (typeof active !== "boolean") return reply(503, { error: "account-unavailable" });
+    const serverNow = Date.now();
+    if (active && session.expiresAt > serverNow)
+      return reply(200, { step: "signed-in", expiresAt: session.expiresAt, serverNow, remainingMs: session.expiresAt - serverNow });
+  }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
   if (!env.GUEST_TRIALS) return reply(503, { error: "account-unavailable" });
@@ -222,7 +241,10 @@ async function verify(body, request, env, origin) {
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
   const serverNow = Date.now();
   const expiresAt = serverNow + sessionAge * 1000;
-  const sessionValue = await seal(env, {kind: "session", expiresAt});
+  const id = crypto.randomUUID();
+  if (await env.PRODUCT_SESSIONS.issue(id, expiresAt) !== true)
+    return reply(503, { error: "account-unavailable" });
+  const sessionValue = await seal(env, {kind: "session", id, expiresAt});
   return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs: sessionAge * 1000}, [
     cleared,
     cookie(sessionValue, sessionAge, sessionCookieName),

@@ -58,6 +58,10 @@ $$;
 -- Execute the actual public wrapper under the browser role, not just as owner.
 set local role anon;
 do $$
+declare
+  ticket uuid := 'ffb7a09c-afbe-4c09-9bad-40dc2159e8ee';
+  deadline bigint := floor(extract(epoch from clock_timestamp()) * 1000)::bigint + 60000;
+  proof text := repeat('a',72);
 begin
   if public.adigundrawsheet_guest_trial_status(repeat('b',72),repeat('c',64),true) is not null then
     raise exception 'Anon wrong proof accepted';
@@ -65,6 +69,29 @@ begin
   begin
     perform 1 from adigundrawsheet_private.guest_trials;
     raise exception 'Anon directly read private ledger';
+  exception when insufficient_privilege then null;
+  end;
+  if public.adigundrawsheet_account_ticket(repeat('b',72),'issue',ticket,deadline) is distinct from false then
+    raise exception 'Unexpected product ticket result';
+  end if;
+  if public.adigundrawsheet_account_ticket(proof,'issue',ticket,deadline) is distinct from true then
+    raise exception 'Unexpected product ticket result';
+  end if;
+  if public.adigundrawsheet_account_ticket(proof,'issue',ticket,deadline) is distinct from false then
+    raise exception 'Unexpected product ticket result';
+  end if;
+  if public.adigundrawsheet_account_ticket(proof,'check',ticket,null) is distinct from true then
+    raise exception 'Unexpected product ticket result';
+  end if;
+  if public.adigundrawsheet_account_ticket(proof,'revoke',ticket,null) is distinct from true then
+    raise exception 'Unexpected product ticket result';
+  end if;
+  if public.adigundrawsheet_account_ticket(proof,'check',ticket,null) is distinct from false then
+    raise exception 'Product ticket issue, replay or revocation failed';
+  end if;
+  begin
+    perform 1 from adigundrawsheet_private.account_tickets;
+    raise exception 'Anon directly read private account tickets';
   exception when insufficient_privilege then null;
   end;
 end;

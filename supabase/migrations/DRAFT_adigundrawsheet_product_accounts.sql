@@ -309,3 +309,46 @@ revoke execute on function adigundrawsheet_private.account_rate_limit(text,text)
   public.adigundrawsheet_account_rate_limit(text,text) from public, anon, authenticated;
 grant execute on function adigundrawsheet_private.account_rate_limit(text,text),
   public.adigundrawsheet_account_rate_limit(text,text) to anon;
+
+create table adigundrawsheet_private.account_tickets (
+  id uuid primary key,
+  expires_ms bigint not null
+);
+create index adigundrawsheet_account_tickets_expiry on adigundrawsheet_private.account_tickets (expires_ms);
+alter table adigundrawsheet_private.account_tickets enable row level security;
+revoke all on adigundrawsheet_private.account_tickets from public, anon, authenticated;
+
+create function adigundrawsheet_private.account_ticket(worker_proof text, operation text, ticket_id uuid, deadline_ms bigint)
+returns boolean language plpgsql volatile security definer set search_path = ''
+as $$
+declare now_ms bigint := pg_catalog.floor(extract(epoch from pg_catalog.clock_timestamp()) * 1000)::bigint;
+begin
+  if adigundrawsheet_private.worker_is_authorized(worker_proof) is not true or ticket_id is null then
+    return false;
+  end if;
+  if operation = 'issue' then
+    if deadline_ms is null or deadline_ms <= now_ms or deadline_ms > now_ms + 28830000 then return false; end if;
+    delete from adigundrawsheet_private.account_tickets where id in (
+      select expired.id from adigundrawsheet_private.account_tickets expired
+      where expired.expires_ms <= now_ms order by expired.expires_ms limit 200
+    );
+    insert into adigundrawsheet_private.account_tickets(id,expires_ms) values(ticket_id,deadline_ms)
+    on conflict do nothing;
+    return found;
+  elsif operation = 'check' then
+    return exists(select 1 from adigundrawsheet_private.account_tickets ticket
+      where ticket.id = ticket_id and ticket.expires_ms > now_ms);
+  elsif operation = 'revoke' then
+    delete from adigundrawsheet_private.account_tickets ticket where ticket.id = ticket_id;
+    return true;
+  end if;
+  return false;
+end;
+$$;
+create function public.adigundrawsheet_account_ticket(worker_proof text, operation text, ticket_id uuid, deadline_ms bigint)
+returns boolean language sql volatile security invoker set search_path = ''
+as $$ select adigundrawsheet_private.account_ticket(worker_proof,operation,ticket_id,deadline_ms); $$;
+revoke execute on function adigundrawsheet_private.account_ticket(text,text,uuid,bigint),
+  public.adigundrawsheet_account_ticket(text,text,uuid,bigint) from public, anon, authenticated;
+grant execute on function adigundrawsheet_private.account_ticket(text,text,uuid,bigint),
+  public.adigundrawsheet_account_ticket(text,text,uuid,bigint) to anon;
