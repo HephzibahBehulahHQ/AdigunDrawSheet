@@ -1,4 +1,14 @@
 const editorWords={
+ "Rounded": [
+  "Abgerundet",
+  "Yípo díẹ̀",
+  "Rounded"
+ ],
+ "Corners": [
+  "Ecken",
+  "Àwọn igun",
+  "Corners"
+ ],
  "Resize Nodes": [
   "Knotengröße anpassen",
   "Yí ìwọ̀n àwọn kókó",
