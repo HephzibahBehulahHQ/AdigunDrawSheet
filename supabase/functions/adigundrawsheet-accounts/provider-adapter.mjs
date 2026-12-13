@@ -5,9 +5,11 @@ export function productServerEnvironment({providerURL, publicKey, accountSecret,
   if (providerURL !== PROVIDER || typeof publicKey !== 'string' || !publicKey ||
     !/^[a-f0-9]{72}$/.test(accountSecret || '') || !/^[a-f0-9]{72}$/.test(workerProof || ''))
     throw Error('PRODUCT_ACCOUNT_SERVER_CONFIGURATION_REQUIRED');
-  async function rpc(name, data) {
+  async function rpc(name, data, accessToken) {
     if (!ALLOWED.has(name)) throw Error('PRODUCT_ACCOUNT_RPC_NOT_ALLOWED');
-    const response=await fetcher(PROVIDER+'/rest/v1/rpc/'+name,{method:'POST',headers:{apikey:publicKey,'Content-Type':'application/json','Content-Profile':'public'},
+    const headers={apikey:publicKey,'Content-Type':'application/json','Content-Profile':'public'};
+    if(accessToken) headers.Authorization='Bearer '+accessToken;
+    const response=await fetcher(PROVIDER+'/rest/v1/rpc/'+name,{method:'POST',headers,
       body:JSON.stringify({...data,worker_proof:workerProof}),redirect:'error',signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw Error('PRODUCT_ACCOUNT_PROVIDER_UNAVAILABLE');
     return response.json();
@@ -17,7 +19,7 @@ export function productServerEnvironment({providerURL, publicKey, accountSecret,
     GUEST_TRIALS:{read:key=>rpc('adigundrawsheet_guest_trial_status',{installation_key:key,allow_start:false}),
       claim:key=>rpc('adigundrawsheet_guest_trial_status',{installation_key:key,allow_start:true})},
     PRODUCT_SESSIONS:{
-      issue:(id,expiresAt)=>rpc('adigundrawsheet_account_ticket',{operation:'issue',ticket_id:id,deadline_ms:expiresAt}),
+      issue:(id,expiresAt,accessToken)=>rpc('adigundrawsheet_account_ticket',{operation:'issue',ticket_id:id,deadline_ms:expiresAt},accessToken),
       active:id=>rpc('adigundrawsheet_account_ticket',{operation:'check',ticket_id:id,deadline_ms:null}),
       revoke:id=>rpc('adigundrawsheet_account_ticket',{operation:'revoke',ticket_id:id,deadline_ms:null})
     }};

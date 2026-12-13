@@ -312,9 +312,11 @@ grant execute on function adigundrawsheet_private.account_rate_limit(text,text),
 
 create table adigundrawsheet_private.account_tickets (
   id uuid primary key,
+  verified_session_id uuid not null references adigundrawsheet_private.verified_sessions(session_id) on delete cascade,
   expires_ms bigint not null
 );
 create index adigundrawsheet_account_tickets_expiry on adigundrawsheet_private.account_tickets (expires_ms);
+create index adigundrawsheet_account_tickets_session on adigundrawsheet_private.account_tickets (verified_session_id);
 alter table adigundrawsheet_private.account_tickets enable row level security;
 revoke all on adigundrawsheet_private.account_tickets from public, anon, authenticated;
 
@@ -332,7 +334,14 @@ begin
       select expired.id from adigundrawsheet_private.account_tickets expired
       where expired.expires_ms <= now_ms order by expired.expires_ms limit 200
     );
-    insert into adigundrawsheet_private.account_tickets(id,expires_ms) values(ticket_id,deadline_ms)
+    insert into adigundrawsheet_private.account_tickets(id,verified_session_id,expires_ms)
+    select ticket_id,verified.session_id,deadline_ms
+    from adigundrawsheet_private.verified_sessions verified
+    where verified.user_id = auth.uid()
+      and verified.session_id::text = auth.jwt()->>'session_id'
+      and auth.jwt()->>'is_anonymous' is distinct from 'true'
+      and verified.expires_at >= pg_catalog.to_timestamp(deadline_ms / 1000.0)
+    for key share of verified
     on conflict do nothing;
     return found;
   elsif operation = 'check' then
@@ -351,4 +360,4 @@ as $$ select adigundrawsheet_private.account_ticket(worker_proof,operation,ticke
 revoke execute on function adigundrawsheet_private.account_ticket(text,text,uuid,bigint),
   public.adigundrawsheet_account_ticket(text,text,uuid,bigint) from public, anon, authenticated;
 grant execute on function adigundrawsheet_private.account_ticket(text,text,uuid,bigint),
-  public.adigundrawsheet_account_ticket(text,text,uuid,bigint) to anon;
+  public.adigundrawsheet_account_ticket(text,text,uuid,bigint) to anon, authenticated;
