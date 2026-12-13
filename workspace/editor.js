@@ -18259,17 +18259,26 @@ function diagramBounds(){
  try{helpers.forEach(node=>node.style.display='none');return drawing.getBBox();}
  finally{helpers.forEach((node,index)=>node.style.display=saved[index]);}
 }
+const minCanvasZoom=.25,maxCanvasZoom=4;
+const clampCanvasZoom=value=>Math.min(maxCanvasZoom,Math.max(minCanvasZoom,value));
+function zoomCommandAvailable(command){
+ return command==='Zoom In'?zoom<maxCanvasZoom:command==='Zoom Out'?zoom>minCanvasZoom:true;
+}
 function fitCanvas(mode){
  const paper=pageBox(),art=mode==='Page Width'?paper:diagramBounds();
  const bounds=art.width||art.height?art:paper,margin=42;
  const desired=mode==='Page Width'?viewportWidth()/(bounds.width+margin*2):Math.min(viewportWidth()/(bounds.width+margin*2),viewportHeight()/(bounds.height+margin*2));
- const next=Math.min(4,Math.max(.25,desired));
+ const next=clampCanvasZoom(desired);
  pan={x:bounds.x+bounds.width/2-viewportWidth()/2/next,y:mode==='Page Width'?bounds.y-margin:bounds.y+bounds.height/2-viewportHeight()/2/next};
  changeZoom(next,null);
 }
 function syncZoomDisplay(){
  const percentage=Math.round(100*zoom)+'%';
  $('zoom').textContent=percentage;
+ for(const command of ['Zoom In','Zoom Out']){
+  const control=$('tools').querySelector('[data-toolbar-label="'+command+'"]');
+  if(control)control.disabled=!zoomCommandAvailable(command);
+ }
  const picker=$('zoom-picker');
  if(!picker)return;
  const previous=picker.querySelector('[data-current-zoom]');
@@ -18282,7 +18291,8 @@ function syncZoomDisplay(){
  picker.value=percentage;
 }
 function changeZoom(value,anchor={x:pan.x+viewportWidth()/2/zoom,y:pan.y+viewportHeight()/2/zoom}){
- const next=Math.min(4,Math.max(.25,value));
+ if(!Number.isFinite(value))return;
+ const next=clampCanvasZoom(value);
  if(anchor)pan=zoomFromAnchor(pan,anchor,zoom,next);
  zoom=next;
  syncZoomDisplay();
@@ -22613,7 +22623,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
