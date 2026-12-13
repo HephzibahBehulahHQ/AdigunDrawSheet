@@ -21651,7 +21651,7 @@ function parseCsvRecords(source,{maxColumns=8,maxRows=8,lineOffset=0}={}){
  const text=source.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n');
  if(!text.trim())throw new Error('Enter CSV data.');
  const records=[];
- let row=[],field='',quoted=false,closed=false,line=1+lineOffset;
+ let row=[],field='',quoted=false,closed=false,line=1+lineOffset,rowLine=line;
  const fail=message=>{throw new Error('Line '+line+': '+message);};
  function finishField(){
   if(field.length>200)fail('Each cell can contain up to 200 characters.');
@@ -21659,7 +21659,7 @@ function parseCsvRecords(source,{maxColumns=8,maxRows=8,lineOffset=0}={}){
   if(row.length>maxColumns)fail('Use up to '+maxColumns+' columns.');
  }
  function finishRow(){
-  finishField();records.push(row);row=[];
+  finishField();records.push({fields:row,line:rowLine});row=[];
   if(records.length>maxRows)fail('Use up to '+maxRows+' rows.');
  }
  for(let index=0;index<text.length;index++){
@@ -21671,7 +21671,7 @@ function parseCsvRecords(source,{maxColumns=8,maxRows=8,lineOffset=0}={}){
    continue;
   }
   if(char===','){finishField();continue;}
-  if(char==='\n'){finishRow();line++;continue;}
+  if(char==='\n'){finishRow();rowLine=++line;continue;}
   if(closed)fail('A quoted field must end at a comma or a new line.');
   if(char==='"'){
    if(field)fail('Quotes in a field must be enclosed in double quotes.');
@@ -21683,15 +21683,14 @@ function parseCsvRecords(source,{maxColumns=8,maxRows=8,lineOffset=0}={}){
  return records;
 }
 function csvTable(source){
- const records=parseCsvRecords(source);
+ const records=parseCsvRecords(source).map(record=>record.fields);
  const columns=Math.max(...records.map(record=>record.length)),rows=records.length;
  const cells=records.flatMap(record=>Array.from({length:columns},(_,index)=>record[index]||''));
  return {columns,rows,cells};
 }
 function insertTable(table,atViewport=false){
  const {columns,rows}=table,width=Math.max(160,columns*84),height=Math.max(64,rows*34);
- const x=atViewport?pan.x+Math.max(16/zoom,(viewportWidth()/zoom-width)/2):350;
- const y=atViewport?pan.y+Math.max(16/zoom,(viewportHeight()/zoom-height)/2):180;
+ const {x,y}=atViewport?templateInsertOrigin(width,height):{x:350,y:180};
  insert(columns+' × '+rows+' Table',x,y,{kind:'Table',width,height,table,aspectLocked:false});
 }
 function csvDiagram(source){
@@ -21722,20 +21721,21 @@ function csvDiagram(source){
    (rule.label!==undefined&&(typeof rule.label!=='string'||rule.label.length>200)))fail(start,'Use from, to, optional invert and optional label in a connection rule.');
   rules.push({rule,index:start});
  }
- const [header,...records]=parseCsvRecords(lines.slice(start).join('\n'),{maxColumns:40,maxRows:101,lineOffset:start});
- const fields=header.map(name=>name.trim());
+ const [header,...data]=parseCsvRecords(lines.slice(start).join('\n'),{maxColumns:40,maxRows:101,lineOffset:start});
+ const records=data.map(record=>record.fields);
+ const fields=header.fields.map(name=>name.trim());
  if(fields.some(name=>!name||name.length>100)||new Set(fields).size!==fields.length)fail(start,'Use unique, nonempty column names.');
  if(!records.length)fail(start,'Enter at least one data row.');
  const metadata=records.map(record=>fields.map((name,index)=>[name,record[index]??'']));
  const template=labelTemplate??('%'+fields[0]+'%');
  const labels=metadata.map((row,index)=>{
-  if(records[index].length!==fields.length)fail(start+index+1,'The row does not match the header column count.');
+  if(records[index].length!==fields.length)fail(data[index].line-1,'The row does not match the header column count.');
   const values=new Map(row);
   const label=template.replace(/%([^%]+)%/g,(_,name)=>{
    if(!values.has(name))fail(start,'Unknown label column '+name+'.');
    return values.get(name);
   });
-  if(!label.trim()||label.length>200)fail(start+index+1,'Use node labels with 1 to 200 characters.');
+  if(!label.trim()||label.length>200)fail(data[index].line-1,'Use node labels with 1 to 200 characters.');
   return label;
  });
  const links=[],seen=new Set();
@@ -21746,14 +21746,14 @@ function csvDiagram(source){
   for(const [row,record] of records.entries()){
    const value=record[to].trim();
    if(!value)continue;
-   if(targets.has(value))fail(index,'The target column contains duplicate value '+value+'.');
+   if(targets.has(value))fail(data[row].line-1,'The target column contains duplicate value '+value+'.');
    targets.set(value,row);
   }
   for(const [row,record] of records.entries()){
    for(const value of record[from].split(',').map(item=>item.trim()).filter(Boolean)){
     const target=targets.get(value);
-    if(target===undefined)fail(index,'No matching target for '+value+'.');
-    if(row===target)fail(index,'Self-connections are unsupported.');
+    if(target===undefined)fail(data[row].line-1,'No matching target for '+value+'.');
+    if(row===target)fail(data[row].line-1,'Self-connections are unsupported.');
     const [a,b]=rule.invert?[target,row]:[row,target],key=JSON.stringify([a,b,rule.label??'']);
     if(seen.has(key))continue;
     seen.add(key);links.push([a,b,rule.label]);
@@ -21761,21 +21761,38 @@ function csvDiagram(source){
    }
   }
  }
- return {labels,links,direction,metadata};
+ return {labels,links,direction,metadata,placeInView:true};
 }
 function csvDialog(){
  const input=make('textarea');input.rows=7;input.maxLength=18000;input.setAttribute('aria-label','CSV data');
  input.placeholder='Name,Status';
- if(activeLayerLocked())return;
- const status=make('p');status.setAttribute('role','status');
- dialog('CSV',[make('p','Paste plain CSV for an editable table, or use # label, # connect and # layout directives for a connected diagram.'),input,status,button(editorText('Insert'),()=>{
+ if(activeLayerLocked()||canvas.inert)return;
+ const status=make('p'),file=make('input');
+ status.setAttribute('role','status');
+ file.type='file';file.accept='.csv,text/csv';file.setAttribute('aria-label',editorText('CSV file'));
+ const insert=button(editorText('Insert'),()=>{
   try{
    if(activeLayerLocked())throw new Error('Unlock the active layer before inserting CSV.');
    if(input.value.trimStart().startsWith('#'))insertParsedDiagram(csvDiagram(input.value));
    else insertTable(csvTable(input.value),true);
-   $('dialog').close();
+   $('dialog').close();canvas.focus({preventScroll:true});
   }catch(error){status.textContent=error.message;input.focus();}
- })]);
+ });
+ let revision=0;
+ input.oninput=()=>{revision++;status.textContent='';};
+ file.onchange=async()=>{
+  const picked=file.files[0],ticket=++revision;
+  if(!picked)return;
+  const pending=()=>$('dialog').open&&file.isConnected&&revision===ticket;
+  try{
+   if(picked.size>72000)throw new Error('Choose a CSV file with up to 18,000 characters.');
+   const value=await picked.text();
+   if(!pending())return;
+   if(value.length>input.maxLength)throw new Error('Choose a CSV file with up to 18,000 characters.');
+   input.value=value;status.textContent='';input.focus();
+  }catch(error){if(pending())status.textContent=error.message;}
+ };
+ dialog('CSV',[make('p','Paste or open a CSV file for an editable table, or use # label, # connect and # layout directives for a connected diagram.'),file,input,status,insert]);
  input.focus();
 }
 let fullscreenPending=false;
