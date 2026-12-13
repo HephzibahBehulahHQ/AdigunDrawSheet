@@ -11971,7 +11971,9 @@ function stencilPreview(shape){
 }
 let pages=[{name:'Page-1',nodes:[],seed:false}], page=0, selected=null, tab='Diagram', zoom=1, pan={x:0,y:0}, drag=null;
 const past=[], future=[];
+let cleanHistoryState=null;
 const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value,defaultStyle:structuredClone(defaultStyle)});
+function historyContent({title,pages,defaultStyle}){return JSON.stringify([title,pages,defaultStyle??{}]);}
 function historyAvailable(command){
  if(command==='Undo')return past.length>0;
  if(command==='Redo')return future.length>0;
@@ -11992,6 +11994,7 @@ function applyHistoryStep(from,to){
  const next=from.pop();
  restore(next,next.page!==page);
  markDocumentDirty();
+ $('save').hidden=cleanHistoryState!==null&&historyContent(snapshot())===cleanHistoryState;
  syncHistoryControls();
 }
 function restore(state,resetViewport=true){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
@@ -18270,6 +18273,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
    recordRecentDocument(state.id);
    if(generation!==documentGeneration)return;
    activeDocumentId=state.id;activeDocumentRevision=state.revision;
+   cleanHistoryState=historyContent(state);
    if(editRevision!==revisionAtStart){
     markDocumentDirty();
     if(saveDialogOpen())message.textContent=editorText('Saved an earlier version. Save again to include your latest changes.');
@@ -18991,7 +18995,7 @@ function validateDiagram(file){
 function replaceDocument(state,id=null,dirty=false){
  documentGeneration++;
  restore(state);activeDocumentId=id;activeDocumentRevision=id?savedRevision(state):null;
- past.length=0;future.length=0;$('save').hidden=!dirty;
+ past.length=0;future.length=0;cleanHistoryState=dirty?null:historyContent(snapshot());$('save').hidden=!dirty;
  if(dirty)markDocumentDirty();
  syncHistoryControls();
 }
@@ -22492,6 +22496,7 @@ for(const control of topControls)toolbarObserver.observe(control);
 let initialWorkspaceTheme='Classic';
 try{initialWorkspaceTheme=localStorage.getItem(workspaceThemeKey)??initialWorkspaceTheme;}catch{}
 setWorkspaceTheme(initialWorkspaceTheme,false);
+cleanHistoryState=historyContent(snapshot());
 window.addEventListener('storage',event=>{
  if(event.storageArea===localStorage&&event.key===workspaceThemeKey)
   setWorkspaceTheme(event.newValue??'Classic',false);
