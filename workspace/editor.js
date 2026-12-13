@@ -11992,12 +11992,12 @@ function applyHistoryStep(from,to){
  if(!from.length)return;
  to.push(snapshot());
  const next=from.pop();
- restore(next,next.page!==page);
+ restore(next,next.page!==page,next.page===page?freehand:null);
  markDocumentDirty();
  $('save').hidden=cleanHistoryState!==null&&historyContent(snapshot())===cleanHistoryState;
  syncHistoryControls();
 }
-function restore(state,resetViewport=true){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
+function restore(state,resetViewport=true,brush=null){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=brush;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
 const additionalSelection=new Set();
 const horizontalFreeConnectors=new Set(['Link Connector','Connector with Label','Connector with Labels','Connector with Symbol']);
 const editableFreeConnectors=new Set(['Curve','Bidirectional Arrow','Arrow','Dashed Line','Dotted Line','Line',
@@ -12300,6 +12300,8 @@ let tagFilter=null;
 const hiddenTagsByPage=new WeakMap();
 const hasVisibleTags=item=>!tagFilter||!item.tags?.length||item.tags.some(tag=>!tagFilter.has(tag));
 let freehand=null;
+let freehandSettings={color:'#22c55e',width:2,opacity:100,erase:false};
+const renderedFreehandPaths=new WeakMap();
 const connectionTypes=['Line','Directional Arrow','Bidirectional Arrow','Link'];
 const routingTypes=['Straight','Orthogonal','Curved','Entity-Relation'];
 const nextConnection={type:'Directional Arrow',routing:'Orthogonal'};
@@ -16000,7 +16002,10 @@ function sequenceHandleGroup(path,edge,source,target){
  }
  return group;
 }
-function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=true}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
+function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=true}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();for(const control of $('tools').querySelectorAll('[data-canvas-tool]'))
+  control.setAttribute('aria-pressed',String(!freehand&&control.dataset.canvasTool===(connectionSource?'connect':canvasTool)));
+ canvas.classList.toggle('connecting',Boolean(connectionSource));
+ canvas.style.touchAction=freehand?'none':'';
 
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
  if(toggles.has('Page View')&&!exportSelection)drawing.append(pageViewGuides());
@@ -16138,9 +16143,10 @@ function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=
  const eraseTargets=[];
  for(const stroke of exportSelection||group?[]:strokes){
   if(!layerVisible(stroke))continue;
-  const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
+  const d=freehandStrokePath(stroke);
   const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
-  drawing.append(svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'}));
+  const path=svg('path',{class:'freehand-stroke',d,...outline,stroke:stroke.color,'stroke-width':stroke.width,'stroke-opacity':stroke.opacity/100,'pointer-events':'none'});
+  renderedFreehandPaths.set(stroke,path);drawing.append(path);
   if(!freehand?.erase||connectionItemLocked(stroke,pages[page]))continue;
   const target=svg('path',{class:'freehand-erase-target',d,...outline,stroke:'transparent','stroke-width':Math.max(18,stroke.width*zoom+8),'vector-effect':'non-scaling-stroke','pointer-events':'stroke'});
   target.setAttribute('role','button');target.setAttribute('tabindex','0');
@@ -17823,8 +17829,6 @@ function setCanvasTool(tool){
  connectionSource=null;
  canvasTool=tool;
  canvas.dataset.tool=tool;
- for(const control of $('tools').querySelectorAll('[data-canvas-tool]'))
-  control.setAttribute('aria-pressed',String(control.dataset.canvasTool===tool));
  render();
 }
 function beginConnection(){
@@ -18167,8 +18171,7 @@ canvas.onpointermove=e=>{
   if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
    discardFreehandStroke(drag);drag=null;render();return;
   }
-  const point=canvasPoint(e);
-  if(point&&drag.stroke.points.length<2000){drag.stroke.points.push([point.x,point.y]);render();}
+  appendFreehandPoint(drag.stroke,canvasPoint(e));
   return;
  }
  if(drag.mode==='pan'){
@@ -18226,6 +18229,7 @@ canvas.onpointerup=e=>{
   if(pages[page]!==drag.documentPage||connectionItemLocked(drag.stroke,drag.documentPage)){
    discardFreehandStroke(drag);drag=null;render();return;
   }
+  appendFreehandPoint(drag.stroke,canvasPoint(e));
   checkpoint(drag.before);drag=null;return;
  }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
@@ -18523,7 +18527,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
-  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],['Link','L'],
+  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],['Link','L'],['Freehand','X'],
   ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
@@ -20337,10 +20341,22 @@ const lampFlowchart={
  ],
  edges:[[0,1],[1,3,'Yes'],[1,2,'No'],[3,4,'No'],[3,5,'Yes']]
 };
+function templateInsertOrigin(width,height,left=0,top=0){
+ const viewport=canvas.getBoundingClientRect();
+ const library=$('library'),inspector=$('inspector');
+ const leftEdge=library.inert?0:Math.max(0,library.getBoundingClientRect().right-viewport.left);
+ const rightEdge=inspector.inert?viewport.width:Math.min(viewport.width,inspector.getBoundingClientRect().left-viewport.left);
+ const topEdge=Math.max(0,$('command-row').getBoundingClientRect().bottom-viewport.top);
+ const horizontalStart=rightEdge>leftEdge?leftEdge:0;
+ const horizontalSpace=rightEdge>leftEdge?rightEdge-leftEdge:viewport.width;
+ const x=horizontalStart+Math.max(16,(horizontalSpace-width*zoom)/2);
+ const y=topEdge+Math.max(16,(viewport.height-topEdge-height*zoom)/2);
+ return {x:pan.x+x/zoom-left,y:pan.y+y/zoom-top};
+}
 function insertLampFlowchart(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-300,dy=pan.y+viewportHeight()/2/zoom-275;
+ const {x:dx,y:dy}=templateInsertOrigin(280,390,160,80);
  checkpoint();revealActiveLayer(current);
  const nodes=lampFlowchart.nodes.map(([name,kind,x,y,width,height])=>{
   const node={name,kind,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,
@@ -20400,7 +20416,7 @@ for(const [kind,style,labels] of classTemplateRelationships){
 function insertClassDiagram(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-394,dy=pan.y+viewportHeight()/2/zoom-309;
+ const {x:dx,y:dy}=templateInsertOrigin(548,378,120,120);
  checkpoint();revealActiveLayer(current);
  const inserted=[];
  function add(node){
@@ -20468,7 +20484,7 @@ function renderOrgChartRole(node,group,sx,sy){
 function insertOrgChart(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const x=pan.x+viewportWidth()/2/zoom-355,y=pan.y+viewportHeight()/2/zoom-145;
+ const {x,y}=templateInsertOrigin(710,290);
  checkpoint();revealActiveLayer(current);
  const frame={kind:'Vertical Container',name:'Orgchart',x,y,width:710,height:290,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,
   text:{Size:12,Vertical:'Top',Top:0,'Font Color':'#000000'}};
@@ -20503,7 +20519,7 @@ function renderTemplateSwimlane(node,group,sx,sy){
 function insertSwimlaneDiagram(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const x=pan.x+viewportWidth()/2/zoom-225,y=pan.y+viewportHeight()/2/zoom-180;
+ const {x,y}=templateInsertOrigin(450,360);
  const inserted=[];
  function add(kind,name,left,top,width,height,containerId){
   const node={kind,name,x:x+left,y:y+top,width,height,layerId,fill:'#ffffff',lineWidth:1,
@@ -20576,8 +20592,8 @@ function templateErPath(from,to){
  return 'M'+fromRight+' '+fromY+'H'+outside+'V'+toY+'H'+toRight;
 }
 function insertEntityRelationshipDiagram(){
- return insertErTables(entityRelationshipTables,[[2,0,0,1],[0,0,1,1]],
-  pan.x+viewportWidth()/2/zoom-410,pan.y+viewportHeight()/2/zoom-265);
+ const {x,y}=templateInsertOrigin(610,290,120,120);
+ return insertErTables(entityRelationshipTables,[[2,0,0,1],[0,0,1,1]],x,y);
 }
 function insertErTables(tables,links,dx,dy){
  if(activeLayerLocked())throw new Error('Unlock the active layer before inserting tables.');
@@ -20610,7 +20626,7 @@ function insertErTables(tables,links,dx,dy){
 function insertSequenceDiagram(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-172.5,dy=pan.y+viewportHeight()/2/zoom-190;
+ const {x:dx,y:dy}=templateInsertOrigin(295,300,25,40);
  const inserted=[];
  function add(kind,name,x,y,width,height,containerId){
   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,
@@ -20706,7 +20722,7 @@ function moveKanbanCard(node,centerX,centerY){
 function insertKanbanBoard(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const x=pan.x+viewportWidth()/2/zoom-270,y=pan.y+viewportHeight()/2/zoom-220;
+ const {x,y}=templateInsertOrigin(540,440);
  const inserted=[];
  function add(kind,name,left,top,width,height,fill,containerId,data){
   const node={kind,name,x:x+left,y:y+top,width,height,fill,stroke:'#000000',lineWidth:2,layerId,
@@ -20753,7 +20769,7 @@ function crossFlowBendPath(source,target){
 function insertCrossFunctionalFlowchart(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-335,dy=pan.y+viewportHeight()/2/zoom-150;
+ const {x:dx,y:dy}=templateInsertOrigin(670,300);
  const inserted=[];
  function add(kind,name,x,y,width,height,containerId){
   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',lineWidth:1,
@@ -20845,7 +20861,7 @@ function drawSubnetTemplateShape(node,group,sx,sy){
 function insertSubnetTemplate(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-224.5,dy=pan.y+viewportHeight()/2/zoom-179.5;
+ const {x:dx,y:dy}=templateInsertOrigin(449,359);
  const inserted=[];
  function add(kind,name,x,y,width,height,options={}){
   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#edf5ff',lineWidth:2,
@@ -20997,7 +21013,7 @@ function drawMindTemplateShape(node,group,sx,sy){
 function insertMindMap(){
  if(activeLayerLocked())return;
  const current=pages[page],layerId=current.activeLayer??'background';
- const dx=pan.x+viewportWidth()/2/zoom-329.5,dy=pan.y+viewportHeight()/2/zoom-220.5;
+ const {x:dx,y:dy}=templateInsertOrigin(659,441);
  const inserted=[];
  function add(kind,name,x,y,width,height,options={}){
   const node={kind,name,x:x+dx,y:y+dy,width,height,layerId,fill:'#ffffff',stroke:'#000000',lineWidth:1,...options};
@@ -21020,13 +21036,81 @@ function insertMindMap(){
  }
  $('dialog').close();selectShapes(inserted);
 }
+const diagramTemplates=[
+ ['Class Diagram',insertClassDiagram],['Flowchart',insertLampFlowchart],['Org Chart',insertOrgChart],
+ ['Swimlane Diagram',insertSwimlaneDiagram],['Entity Relationship Diagram',insertEntityRelationshipDiagram],
+ ['Sequence Diagram',insertSequenceDiagram],['Simple Kanban Board',insertKanbanBoard],
+ ['Cross-Functional Flowchart',insertCrossFunctionalFlowchart],['Placeholders',insertSubnetTemplate],['Mind Map',insertMindMap]
+];
+const templatePreviewAssets={
+ "Class Diagram": "data:image/webp;base64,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",
+ "Flowchart": "data:image/webp;base64,UklGRroEAABXRUJQVlA4WAoAAAAgAAAAjwAAXwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggzAIAAFARAJ0BKpAAYAA+eTiXSaSjIiEnNAmIkA8JaQ3IAJ+VV1tTDaZYGkpZy3hxL6mSEe8vwEHxOsXqRFgqCaCJCIk2uPn+p2nwgBNE8hhzjV2tuXLLtXQZmsCiC6nMW1eighLdLiLBRJoTpYE9uHi44DNWsF3HL+tfCwaHmI47lezLUn17stgG24KgXgm+WDeKV35kAAD+/AZwSPC7riOooXUVIgzzvjLWjp0qVDnRi5/vsF0N7EiVSAhTKslH67UeRjY/IKbzXLdCHvwHn6JLMfx2ngut0I0yXqjz4LX59obppCBDisPeQH3AQ2aGimJg12GwFfsNA+5tpxCMt1i0xZOB6PJZSiJq5c2+ltvKHfPnwreitwx7Z+l//jfYaBpOnmFscY+90SDsAzos0NZ/QLzRiaiuq6Y9bcYeDadLE7ydYVEeAl5Ydkj07SutWhX+mwqL/73RNAa32NCPk4aK757T/BXvNjbDIJ1reicFrC/PC41g4a8RKv+6ZOGlRGO2+cXQqhyCXCtYsYQjvXE/83+hSNpFMo2tL6u9/Y13f49UUeUkl7sQ8P4YvmRBIgc1QqT8pNhaz46PWx/D9bIqQPTmZiJg4F/ToR4nD8h9QTmND9RLgCyU2BnQ4+2O0h1snZC+6MaLVRREhGgFAHCFfJasjYxnv2DkEbji0jrqZ7vWzK4Ww1G6PtrhsafpJhtll7f+oLy14Pr/fuIlAsxd0pwFKVnSxvbEEfr1G7OzDzhYFU4M5xpHWr017VeCVIw7TQ5nMmpFVANQ1cZd/W2Bzw4+kfY2kGPxc41aPj0mJgO3jgc5n0rZ8IXqGvsXUkE4tPVYMhpACT7Eei7vRkhUHxcrd5MHxwyz7GZ+QD+Yd/HG929iHQ+LnQefwn+e/3qj975bliRX1lxnsxuH8QbxPKVtfmvvalf5Dl+uzDwCXHpptH5h0hppDVpbagAA",
+ "Org Chart": "data:image/webp;base64,UklGRtAEAABXRUJQVlA4WAoAAAAgAAAAjwAAXwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg4gIAADAVAJ0BKpAAYAA+eTiZSCSjoqEo9EpwkA8JZwDWhar2wE0iN+JngPxAyRDyu/7f1Qs/T1Pv+DFAQXEAdi033PUKn0roTCQFXEVxlz6cuuotZUdXEmIi2h2Bvg1gc90aHNbBac6XzooOCbupakVAeO8kQ1NJnGFFKgw3BmVeK0g1AGo+b5OuTjfMyEXpNWtQt6iPBm77YEdVkOyQrcEoYWcnMVoypnrwgodd3uXX5d5apIAA/vuV3w8xD/2ENsNLmI3pQZRAHfuuGmqe7bJ+01Wd2LW2xdCOvVewrqktmA2cvMrvlMima7mkhnRdZgzdQlZippn3gZ62IfTlZ0t9E99n9Oz1XYr3/TtfCl69STRbbBpZAfj1tdUKLDY1+tKN+d0b/eio89qnwCLjbvM4pAgKTMQmO2Wc/wAAiS5Sp4LQIalbjRIgWARW27dbsVAoWZVszEWMYX/lRQthl7Xt+piOrxiDMNS3/lAbjibn3+WG3hfMNHMZG20/pOZP1SOMAV3T1W13dmRVOkINs/1nFuH0WJGzKaC1hhRe79Fub5VH+Sz4hy7b2VSTPPRzy6Gln8qEvbS3UPYUs+hnoaGgABKLj2B9IScpRCAe+2tJG/mFs+z5K3Hr7HcW6fYmw1rTOAa39RJZTbenS52T1mv2CIAK9+j21muOIL2ML0mRXmxaulu0bozcNA+2DHY3/EVlMR2/y+A74bXJmy8O2n6/whxTQ6g6PsGWlrNxRUnO/MdmZeNA2yZfL8GHdQiQ3FjeS4Vj1k8rT02zh+auaG8cMufZZeY1y7favJ+QfmOQ6vfYzYPqaNPAOkMzkDP02sAHObfNEtG77+oAZ8Uj0cc8llQ22QC+HUevwFHFrP3lv2nQRLB1Zsew8BFrtctzYq+yiT5fT50aog0dBppECsQoR/paUGMmooE88AJ1Hrz56bKbBxExxgCOGTRaPMnFpCvR6VHhm+T5eoj2W0tBV4uAAAAAAA==",
+ "Swimlane Diagram": "data:image/webp;base64,UklGRsgDAABXRUJQVlA4WAoAAAAgAAAAjwAAXwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg2gEAAPAQAJ0BKpAAYAA+eTqYSKSjoqEl+zqIkA8JaQDWdKj3QR304jVA95hcjcVL2PZ0hFK4A7RMFr2oFczNaemu5UJy3tQMgYBAHMj921WNUeAMt/Vk1iV07Np84pdzCzKprmbswCQqy3QWL3uVVYh7cvL2L+k5eZBfxJBHY4ns+OPjz7wUXhQzrQrcE8i/9QExQAD++l/ZHDjC5YtULy7QYDu8GEfdOX4DwHe1tC1+4yy7NKRimarLng3h90/sIFu63aDXvb9jLE63JYd0zB/UWn26ILCTRuzDIQXV4stMjF5NDXvHeyKEQWKgC16VnaTiI/7JQVkf0qoFTO6RLoFIAaqvfvm9ftTBm3Sq0rdh7abygq5dCvIDX5RVROoGKSce9ZXzN3b8cF5Pmq69t+B8MU0E3Prxhoq4CA5t9FvFlOwNh2XZPwoYICWwv4SAAb+a/P8rhSPPi3Y/Kw5AVAcGMRvoys7noxRgPVFX5yAr7rA+5X/LovuSFXUPeXY/BAUIGR6ovEc6ey8/ZfYziCm4TtpkE9qyPq79Zq8FAVcZ0DlHVe4jc/DhxzQzq/Ukv+ObJdpOKeRuoxIKo8ax4J1jvjxAAEKECM4N4H5d3q+KMJW6efmB3G6sooAAAA==",
+ "Entity Relationship Diagram": "data:image/webp;base64,UklGRmIFAABXRUJQVlA4WAoAAAAgAAAAjwAAXwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggdAMAABAUAJ0BKpAAYAA+eTqWR6SjoiErWUnQkA8JaScC3XBA1gQdnw45ABEansE2gZXzxdaJ88/1XqlzARmP/A/CX2N9AGwAEoEym5DE9tofolIWLAKxg1hy24BCiUDvN4ALJlgZAsg6cjnbfh+KVuo3lwPPyShjtbVgnDG3XAlYtjsvYykwOU0rmFtdJYN/sX2ZB0N/pmajMNSi2lT0dm3NpIRtkEcM50AXBQAA/vpf6tTOCaNaodf4jdA6nPmbRjs/5fbwsh6LFcGYIkPYUWKC4cl5+OCLGmumzcHl2OrEM2qnIw1nZKtGtPxRPVS9VRAC/uv7sGw1kLMx+tNfm4ZJvqcxHO6CHkP5tXgxW5t6s5iblFnyIjnbkfPjNwVHt6OLX+BuWA4o+LO/AuCzGaLLGI4kQu3y+Mcgo/GhjwonfoEO12cuDHvmhvnNFzIo2lzRUQlgJ5KC3RvCZQg1v1NdNm4PLsdWIZtVORhrOyVggx3VHd5r9nEDvxaLOIXzK7c1BlqIEdpAMUVjqJW0s7epsgw0AF0ey9m8YJELDPwp3ehgOCoNkp7hgehDz33LXaBZRSOpNTdTbVDI48S2JrkIykd6gWUo+yfYd27Wj+VvnAAgPk/NDF1VbxnJOnk5qknDYyTtFZc+3MZXII1k49fCXm3t67UsU44ja7Txv+/TbYWn42nIdDwnMzgp9NmY0azXQEQyhk9tRYisWX6mcB87VbOAIemUglszPYHbZlTqLjFzRbqMyeqrZfAbSuba5d0ngkQcWd9oCRDPR8wSxLYLhxQGUHQLniSwUgNUtjvmql4U4tLFBL6f/i5FQSSa0EwflAxPb0tk96e2409jJ6nvsTWKTITSLnn0+4rCSrwo4HcAaralFnydUx6qVlngayUF/9Jp8KJkE4wizdzdxo2/O6J/ACwzNWTwDuSHI2G0YFZRugJ7l6mcUU+Y4+wg2sFkJ1ty4/V0UlOI19k5kGTXlqHDFZcMCibdAvEcs7MxSVuJUlMirGxbSnmZnu8gzqJ7mbkDcHYel8wyfU4QkIzWkum4I9IjBGWYBcp5asREHJaAdl4M6VSVE6DyYnfKPX8XuaEbL9ePgYGhPUmhnnzPjk0swk2e8IB4xNQg9OJXhcbPFpIs1tkTCsb22KoD7GYOjV25fKmyPDYjcL5fMUYF7AAAAAAA",
+ "Sequence Diagram": "data:image/webp;base64,UklGRi4FAABXRUJQVlA4WAoAAAAgAAAAjwAAXwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDggQAMAADAVAJ0BKpAAYAA+eTiWR6SjoiEr2AkwkA8JaQDWsEOYusyuHdq0H6HxFaTtnPnlfZR6ABJuLJTU41/0KZtxhFr94E9HAiufQUUFarRH0QVGICCLfKiPpfUJRvbtOiCfMikYBZ1iOjoRLnyd2CiV9eWmDAz6NAiUZlXymrgPfYcr2kgGaQeQQEkKmj1gvlvalfbxKq5L19sIVRakyIHWTIzGEyTzD/o8NkIPwkNgVNP3L3AA/vq426ltKsJeF5rHnZW96MBYK1dQtY7vKCrOdQG9v+4MT6sBfDabTkALTWOH38t9+1Oc7isIPxLC8610Kdi3etfvviSBOxxti0ViukMOjv/wefj/b4H79Hxwv049F+EQ//B53xSyyZ0bzszSx7KnuIxULg9fKNJqAfWCKns3Wd5fmzxmF15HT1jL7KdCo5GaFSZdms93tjVuXTMwgqXvl8ve7IU3aJ/IRBbLKOI7uCwvokqM15jlC2I2fYvMPaU5VZgIY/cBWSStXgDqXsfv3E588pk3RQbMilYVlzGY9NDO4C86/vSs+FMXFDTR+KC+cvjOnZeVIMM6LeYZs1+Gr9/UFi/XXplR80leI5AJ4G3x0QiWNiVczoK/EOyvZ215KE3Kii4vy9gW+dkww/xjnJnehxJzi2Mf7wSN7tQwJbQZvpBD7fB58QBCuS7ch1Sf294Yu5L+bmvp8Myg223s0ysnNjhzjD/r92ucjyCCOzbBnlgLPLpy2u5GDvK7Y5MJ6l+G97ei6DbM1jceAgAHrpsEmO3Lwh8DGXwnp8pYaEh/+ssM3hZGgHe5vLoZatU3tNAH0ES06k1FBuXxyZHgTk5peXzUQVEwBVPHd9K6KNZ3rd9FiWTPO2VIsbs8voH9lmc4Cm1htrpq9aYn/O2oAne1EZzWEu/FDsabAJAKGdfvFbM/EcdPpdzZ0l7VGcAiWoryIDEKdmnbTFCnU1uRn44hQE323/qq9BlVrYKjamLbptg77qOfXBlCUluEI+Gq4AYSLlMlKoXzauJOGBeVD6d8Q/usYYOTbOa9+4SM4RpSH+O1nyrkAYWtF/aHW6WfvIRzHf25dXF6Bx3GFEXJEYXOPcgGuFMD29AAAAA=",
+ "Simple Kanban Board": "data:image/webp;base64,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",
+ "Cross-Functional Flowchart": "data:image/webp;base64,UklGRsYEAABXRUJQVlA4WAoAAAAgAAAAjwAAXwAASUNDUMgBAAAAAAHIAAAAAAQwAABtbnRyUkdCIFhZWiAH4AABAAEAAAAAAABhY3NwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAQAA9tYAAQAAAADTLQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAlkZXNjAAAA8AAAACRyWFlaAAABFAAAABRnWFlaAAABKAAAABRiWFlaAAABPAAAABR3dHB0AAABUAAAABRyVFJDAAABZAAAAChnVFJDAAABZAAAAChiVFJDAAABZAAAAChjcHJ0AAABjAAAADxtbHVjAAAAAAAAAAEAAAAMZW5VUwAAAAgAAAAcAHMAUgBHAEJYWVogAAAAAAAAb6IAADj1AAADkFhZWiAAAAAAAABimQAAt4UAABjaWFlaIAAAAAAAACSgAAAPhAAAts9YWVogAAAAAAAA9tYAAQAAAADTLXBhcmEAAAAAAAQAAAACZmYAAPKnAAANWQAAE9AAAApbAAAAAAAAAABtbHVjAAAAAAAAAAEAAAAMZW5VUwAAACAAAAAcAEcAbwBvAGcAbABlACAASQBuAGMALgAgADIAMAAxADZWUDgg2AIAADARAJ0BKpAAYAA+eTyaSSSjoqEnNAjwkA8JaQAMIR2Fys+AGl9Z7HInCWdJJrMzMy3BHDV4ENIXBUCT5679c0znbd5es8ID2uATiNqSW2Z7UecYmmqcwYHQYM9Y+H/XHCOFpifV77JwTetxfQl4kdHVbH7vVqZS4GRFshqU4nIxS30rQI5Au2K4B2s2vRGsJZEAAP77I++f3hD4HQQMCDRxSzb7wIvgRSBSSA9ZwOdwcmcPCELd15ZTNhRCn6RrhNz0cRn/UND+9V5mQ4F5jomwHjC9hFolSv724UpPxKvpRERTBsdyi+e9Eeveg9DkmX0/MLEP8/IfUcgBEjT4hcHIE2ZWtJ4OigUHu9d0cKnCBlIEnc7Z2jRAxFFF1e8FBMJARFD9g85ec/Lnf3FOK/4gkqZJFGel/Vq7EDNy32upzPFMpgZD5aJgUywI2b7U5kK35rldd/HzIkGvi1tjxpYQ/mYxigZDH5mPWXlNySy0d9txuN3aCG5C86ejYtcrlbkm1BTvos/KBj7tYTVzPlkRZM50Fn2D9DDAjEIgMXGfk7JsHg9UwN08ZRa77cgNZrJ6ibjRUS5S7XGtKnhDu8kaqFrc5NHpEHPSIfTU56/eOzfYU4QTxGguOIP3AdKVpphH6UlM5gLeqBNOmZl/qBtgYT8mYyrFi3BMsODe+UjOq/LvCAQTUq7dkpnajqDg+nbHqxbVemQlTtAApvQ627SI8pAgbjsSyYD3zWZm+4UCvdjXrvflv1pBlNpE9IkcaOe6uXysyCM52XJIq8+9wKU7W3OdkcyBrQ+Wc1aHJAuuE2Kjv8EsIRLz0qOp6cXqjLeEIHSUWQAr2QeB3o3Py1uv/WmMSuOdK9J7MjmOAyPVNQCvWuSBZxB6nuDbttYZIarPug2Ioy/oZipThciDGD0mxSx8uS7DOY22VjP7dSIdCvdGjoLac/Ywc2VuN6VL1UAqBh0AAAAA",
+ "Placeholders": "data:image/webp;base64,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",
+ "Mind Map": "data:image/webp;base64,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"
+};
 function insertTemplateDialog(){
- if(activeLayerLocked())return;
- const classes=button('Class Diagram',insertClassDiagram);
- dialog(editorText('Template'),[classes,button('Flowchart',insertLampFlowchart),button(editorText('Org Chart'),insertOrgChart),
-  button('Swimlane Diagram',insertSwimlaneDiagram),button('Entity Relationship Diagram',insertEntityRelationshipDiagram),
-  button('Sequence Diagram',insertSequenceDiagram),button('Simple Kanban Board',insertKanbanBoard),
-  button('Cross-Functional Flowchart',insertCrossFunctionalFlowchart),button('Placeholders',insertSubnetTemplate),button('Mind Map',insertMindMap)]);classes.focus();
+ if(activeLayerLocked()||canvas.inert)return;
+ const current=pages[page],search=make('input'),grid=make('div'),status=make('p');
+ search.type='search';search.placeholder=editorText('Search');search.setAttribute('aria-label',editorText('Search'));
+ grid.className='template-gallery';status.setAttribute('role','status');
+ const cards=diagramTemplates.map(([name,insertDiagram])=>{
+  const label=editorText(name);
+  const card=button(label,()=>{
+   if(pages[page]!==current||activeLayerLocked()||canvas.inert)return;
+   insertDiagram();
+   canvas.focus({preventScroll:true});
+  });
+  if(templatePreviewAssets[name]){
+   const preview=make('img');preview.src=templatePreviewAssets[name];preview.alt='';preview.width=144;preview.height=96;
+   card.prepend(preview);
+  }
+  return card;
+ });
+ grid.append(...cards);
+ function filter(){
+  const value=search.value.trim().toLocaleLowerCase();
+  for(const [index,card] of cards.entries()){
+   const name=diagramTemplates[index][0];
+   card.hidden=Boolean(value&&!card.getAttribute('aria-label').toLocaleLowerCase().includes(value)&&!name.toLocaleLowerCase().includes(value));
+  }
+  status.textContent=String(cards.filter(card=>!card.hidden).length)+' / '+cards.length;
+ }
+ search.oninput=filter;
+ search.onkeydown=event=>{
+  if(event.key!=='ArrowDown')return;
+  const first=cards.find(card=>!card.hidden);
+  if(first){event.preventDefault();first.focus();}
+ };
+ filter();
+ dialog(editorText('Template'),[search,status,grid]);search.focus();
+}
+function freehandStrokePath(stroke){return 'M'+stroke.points.map(point=>point.join(' ')).join('L');}
+function appendFreehandPoint(stroke,point){
+ if(!point)return;
+ const last=stroke.points.at(-1);
+ if(last[0]===point.x&&last[1]===point.y)return;
+ if(stroke.points.length>=2000)stroke.points=stroke.points.filter((_,index)=>index%2===0);
+ stroke.points.push([point.x,point.y]);
+ const path=renderedFreehandPaths.get(stroke);
+ if(path?.isConnected)path.setAttribute('d',freehandStrokePath(stroke));
+}
+function startFreehand(settings){
+ if(canvas.inert||!settings.erase&&activeLayerLocked())return;
+ if(canvasTool!=='select'||connectionSource)setCanvasTool('select');
+ freehandSettings=settings;
+ freehand={...settings};
+ selectShapes([]);
+ canvas.focus({preventScroll:true});
+}
+function toggleFreehand(){
+ if(freehand)stopFreehand();
+ else startFreehand(freehandSettings);
 }
 function stopFreehand(){
  const returnFocus=drawing.contains(document.activeElement);
@@ -21053,16 +21137,17 @@ function eraseFreehandStroke(stroke,event){
 }
 
 function freehandOptions(){
- const current=freehand||{color:'#22c55e',width:2,opacity:100,erase:false};
+ if(canvas.inert)return;
+ const current=freehandSettings;
  const color=property(editorText('Color'),current.color),width=property(editorText('Width'),current.width),opacity=property(editorText('Opacity'),current.opacity),erase=property(editorText('Erase'),current.erase);
  for(const [field,min,max] of [[width,1,50],[opacity,1,100]]){field.lastChild.min=min;field.lastChild.max=max;}
  const status=make('p');status.setAttribute('role','status');
  const start=button(editorText('Apply'),()=>{
-  if(!erase.lastChild.checked&&activeLayerLocked()){status.textContent='The active layer is locked.';return;}
+  if(!erase.lastChild.checked&&activeLayerLocked()){status.textContent=editorText('The active layer is locked.');return;}
   if(!width.lastChild.reportValidity()||!opacity.lastChild.reportValidity())return;
   if(!Number.isFinite(width.lastChild.valueAsNumber)||!Number.isFinite(opacity.lastChild.valueAsNumber))return;
-  freehand={color:color.lastChild.value,width:width.lastChild.valueAsNumber,opacity:opacity.lastChild.valueAsNumber,erase:erase.lastChild.checked};
-  connectionSource=null;tagFilter=null;$('dialog').close();selectShapes([]);canvas.focus();
+  $('dialog').close();
+  startFreehand({color:color.lastChild.value,width:width.lastChild.valueAsNumber,opacity:opacity.lastChild.valueAsNumber,erase:erase.lastChild.checked});
  });
  const stop=button(editorText('Stop Drawing'),()=>{$('dialog').close();stopFreehand();canvas.focus({preventScroll:true});});stop.disabled=!freehand;
  dialog(editorText('Freehand'),[color,width,opacity,erase,status,start,stop]);
@@ -23188,11 +23273,12 @@ function toolbarPopover(trigger,build){
 }
 const quickInsert=toolbarPopover(insertTrigger,command=>{
  const add=(name,action=menuCommand(name,'Insert'))=>command(name,()=>{setCanvasTool('select');action();});
+ const draw=command('Freehand',freehandOptions);draw.setAttribute('aria-pressed',String(Boolean(freehand)));
  return [
   make('strong',editorText('Insert')),
   toolDisclosure('Shape',[add('Search Shapes',focusShapeSearch),add('Rounded Rectangle',()=>insertQuickShape('Rounded Rectangle')),add('Ellipse')]),
   add('Sticky Note',()=>insertQuickShape('Sticky Note')),
-  add('Freehand'),add('Image'),add('Table',table),add('Link'),
+  draw,add('Image'),add('Table',table),add('Link'),
   toolDisclosure('Polygon',['Triangle','Rhombus','Hexagon','Parallelogram'].map(name=>add(name,()=>insertQuickShape(quickShapes.get(name)??name)))),
   add('Open Shape Library',openLibraryFromDevice),
   make('strong',editorText('Create from')),
@@ -23241,11 +23327,12 @@ document.addEventListener('keydown',e=>{
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
- if(quickShapes.has(command)||command==='Link'){
+ if(quickShapes.has(command)||command==='Link'||command==='Freehand'){
   if(e.target!==canvas&&e.target!==document.body&&!drawing.contains(e.target))return;
   e.preventDefault();
   if(e.repeat)return;
   if(command==='Link')insertLink();
+  else if(command==='Freehand')toggleFreehand();
   else insertQuickShape(quickShapes.get(command),lastCanvasPointer?canvasPoint(lastCanvasPointer):null);
   return;
  }
