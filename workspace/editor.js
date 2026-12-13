@@ -18215,7 +18215,7 @@ function copyImageText(label){
 }
 class StandaloneImageError extends Error{}
 function exportErrorMessage(error,fallback){return error instanceof StandaloneImageError?error.message:copyImageText(fallback);}
-function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,grid=false}={}){
+function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,grid=false,shadows=true}={}){
  const exportSelection=selectionOnly?selectionPayload():undefined;
  if(exportSelection){
   exportSelection.directEdges=new Set(selectedVisibleConnections());
@@ -18245,6 +18245,14 @@ function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,gr
   }
  }else artwork=cloneArtwork();
  artwork.removeAttribute('id');
+ if(!shadows){
+  const sample=svg('g',{});
+  sample.style.filter=diagramShadow;
+  for(const element of artwork.querySelectorAll('[style]')){
+   const filter=element.style.filter;
+   if(filter.endsWith(sample.style.filter))element.style.filter=filter.slice(0,-sample.style.filter.length).trim();
+  }
+ }
  for(const path of artwork.querySelectorAll('.selected-connection'))path.classList.remove('selected-connection');
  artwork.querySelectorAll('.selection-handles,.hover-arrows,.page-guide,.freehand-erase-target,.alignment-guide,.connection-preview,.selection-marquee,.sequence-handle,.list-toggle,.uml-class-toggle,.container-fold-toggle,.swimlane-toggle,.subnet-template-toggle,.mind-template-toggle').forEach(node=>node.remove());
  for(const node of artwork.querySelectorAll('[tabindex],[role],[aria-label]'))for(const attr of ['tabindex','role','aria-label'])node.removeAttribute(attr);
@@ -18305,7 +18313,7 @@ function exportOptions(initialFormat){
  if(choices.includes(initialFormat))format.lastChild.value=initialFormat;
  const padding=property(editorText('Export padding'),24),scale=property(editorText('Export scale'),2);
  const transparent=property(editorText('Transparent background'),false);
- const grid=property(editorText('Grid'),false);
+ const grid=property(editorText('Grid'),false),shadows=property(editorText('Shadow'),true);
  const editableCopy=property(copyImageText('Include editable copy (all pages)'),false);
  const selection=property(editorText('Selection only'),false);
  const scope=property(editorText('Pages'),[editorText('All pages'),editorText('Current page')]);
@@ -18348,7 +18356,7 @@ function exportOptions(initialFormat){
   fitStatus.textContent=tooManySheets?copyImageText('Use at most 100 sheets per diagram page.'):'';
   padding.hidden=scale.hidden&&kind!=='SVG'&&(crop.hidden||!crop.lastChild.checked);
   selection.hidden=kind==='PDF'||padding.hidden||!hasSelection;
-  editableCopy.hidden=grid.hidden=kind!=='PDF';
+  editableCopy.hidden=grid.hidden=shadows.hidden=kind!=='PDF';
   transparent.hidden=kind!=='PNG'&&kind!=='SVG'&&kind!=='PDF';
   download.disabled=invalidRange||tooManySheets||[padding,scale,pdfZoom,across,down].some(field=>!field.hidden&&!field.lastChild.validity.valid);
  };
@@ -18367,7 +18375,7 @@ function exportOptions(initialFormat){
    const range=mode==='range'?[from.lastChild.valueAsNumber-1,to.lastChild.valueAsNumber-1]:null;
    downloadPdf(scope.lastChild.selectedIndex===0,mode==='selection',range,
     crop.lastChild.checked?options.padding:null,pdfZoom.hidden?null:pdfZoom.lastChild.valueAsNumber/100,
-    {transparent:options.transparent,grid:grid.lastChild.checked,includeCopy:editableCopy.lastChild.checked,
+    {transparent:options.transparent,grid:grid.lastChild.checked,shadows:shadows.lastChild.checked,includeCopy:editableCopy.lastChild.checked,
      across:across.hidden?1:across.lastChild.valueAsNumber,down:down.hidden?1:down.lastChild.valueAsNumber});
   }
   else actions['Export as / '+kind]();
@@ -18376,7 +18384,7 @@ function exportOptions(initialFormat){
  if(initialFormat==='PDF')scope.lastChild.selectedIndex=1;
  across.lastChild.oninput=down.lastChild.oninput=fit.lastChild.onchange=crop.lastChild.onchange=pdfZoom.lastChild.oninput=scope.lastChild.onchange=from.lastChild.oninput=to.lastChild.oninput=padding.lastChild.oninput=scale.lastChild.oninput=update;
  update();
- dialog(editorText('Export'),[format,padding,scale,transparent,grid,selection,scope,from,to,rangeStatus,crop,fit,across,down,fitStatus,pdfZoom,editableCopy,download]);
+ dialog(editorText('Export'),[format,padding,scale,transparent,grid,shadows,selection,scope,from,to,rangeStatus,crop,fit,across,down,fitStatus,pdfZoom,editableCopy,download]);
 }
 function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
@@ -18566,7 +18574,7 @@ function pdfWithImages(images,attachment){
  append('trailer\n<< /Size '+offsets.length+' /Root 1 0 R >>\nstartxref\n'+xref+'\n%%EOF\n');
  return new Blob(parts,{type:'application/pdf'});
 }
-async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false,includeCopy=false,across=1,down=1}={}){
+async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPadding=null,zoomFactor=null,{transparent=false,grid=false,includeCopy=false,across=1,down=1,shadows=true}={}){
  try{
   const originalPage=page,originalSelected=selected,points=72/(25.4*2.5),artwork=[],title=$('title').value;
   const attachment=includeCopy?new TextEncoder().encode(serializeDiagram(snapshot())):null;
@@ -18574,7 +18582,7 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
    throw new StandaloneImageError(copyImageText('This diagram is too large to embed in a PDF.'));
   const cropped=cropPadding!==null,multiFit=!cropped&&(across>1||down>1);
   const capturePage=()=>{
-   const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24,transparent,grid});
+   const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24,transparent,grid,shadows});
    const paper=pdfPaperDimensions();
    let pageWidth=paper.width*points,pageHeight=paper.height*points,tiles=[null];
    if(cropped||zoomFactor!==null||multiFit){
