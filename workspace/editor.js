@@ -18505,27 +18505,7 @@ function downloadSvg(options){
  try{downloadBlob(buildStandaloneSvg(options),'image/svg+xml','.svg');}
  catch(error){dialog(editorText('Export'),[make('p',exportErrorMessage(error,'The diagram could not be rendered.'))]);}
 }
-function standalonePage(){
- const output=document.implementation.createHTMLDocument($('title').value);
- output.documentElement.lang=document.documentElement.lang||'en';
- const metadata=output.createElement('meta');
- metadata.setAttribute('charset','utf-8');output.head.prepend(metadata);
- const viewport=output.createElement('meta');
- viewport.name='viewport';viewport.content='width=device-width, initial-scale=1';output.head.append(viewport);
- const {paper='A4',orientation='Portrait'}=pages[page];
- const allowedPaper=['A4','A3','Letter','Legal'];
- const size=allowedPaper.includes(paper)?paper:'auto';
- const direction=orientation==='Landscape'?'landscape':'portrait';
- const style=output.createElement('style');
- style.textContent=`body{margin:0;padding:24px;font:16px system-ui}main{display:grid;place-items:center}svg{display:block;max-width:100%;height:auto}@page{size:${size==='auto'?'auto':size+' '+direction};margin:12mm}@media print{body{padding:0}svg{print-color-adjust:exact;max-height:${direction==='landscape'?'165mm':'240mm'};break-inside:avoid}}`;
- output.head.append(style);
- const content=output.createElement('main');
- const image=new DOMParser().parseFromString(buildStandaloneSvg(),'image/svg+xml').documentElement;
- if(image.localName!=='svg')throw new Error('The diagram could not be rendered.');
- content.append(output.importNode(image,true));output.body.append(content);
- return '<!doctype html>'+output.documentElement.outerHTML;
-}
-function portableHtml(allPages,fit){
+function portableHtml(allPages,fit,print=null){
  const current=page;
  const indexes=allPages?pages.map((_,index)=>index):[current];
  const destinations=new Map(indexes.map(index=>[pages[index].pageId,'diagram-page-'+(index+1)]));
@@ -18537,7 +18517,8 @@ function portableHtml(allPages,fit){
  style.textContent='body{margin:0;padding:24px;font:16px system-ui}nav{display:flex;flex-wrap:wrap;gap:12px}section{overflow:auto;margin-block:16px}svg{display:block;height:auto}'+(fit?'svg{max-width:100%}':'')+'@media print{nav{display:none}section{break-after:page}section:last-child{break-after:auto}svg{max-width:100%;print-color-adjust:exact}}';
  output.head.prepend(charset);output.head.append(viewport,style);
  const nav=output.createElement('nav'),main=output.createElement('main');
- if(indexes.length>1)output.body.append(nav);
+ if(indexes.length>1&&!print)output.body.append(nav);
+ if(print)style.textContent+='@media print{body{padding:0}section{margin:0;overflow:visible}section>h2{display:none}}';
  output.body.append(main);
  const originalSelection=selected;
  try{
@@ -18548,7 +18529,13 @@ function portableHtml(allPages,fit){
    section.id=id;
    heading.textContent=pages[index].name;section.append(heading);
    const jump=output.createElement('a');jump.href='#'+id;jump.textContent=heading.textContent;nav.append(jump);
-   const image=new DOMParser().parseFromString(buildStandaloneSvg(),'image/svg+xml').documentElement;
+   if(print){
+    const box=pageBox(),width=box.width/diagramUnitsPerMillimeter,height=box.height/diagramUnitsPerMillimeter;
+    const margin=Math.min(12,width/10,height/10);
+    style.textContent+='@page '+id+'{size:'+width+'mm '+height+'mm;margin:'+margin+'mm}'+
+     '@media print{#'+id+'{page:'+id+'}#'+id+'>svg{max-width:'+(width-2*margin)+'mm;max-height:'+(height-2*margin)+'mm}}';
+   }
+   const image=new DOMParser().parseFromString(buildStandaloneSvg(print??undefined),'image/svg+xml').documentElement;
    if(image.localName!=='svg')throw new Error('The diagram could not be rendered.');
    // Inline pages share an HTML document, so their SVG paint-server IDs must be unique.
    const ids=new Map();
@@ -18629,15 +18616,37 @@ function embedDiagram(kind){
  dialog('Embed '+kind,[...(options?[options.all,options.fit]:[]),area,status,copy]);
 }
 function printDiagram(){
+ const choices=[editorText('Current page')];
+ if(pages.length>1)choices.push(editorText('All pages'));
+ if(selectedShapes().length||selectedVisibleConnections().length)choices.push(editorText('Selection only'));
+ const scope=property(editorText('Pages'),choices),grid=property(editorText('Grid'),false);
+ const shadows=property(editorText('Shadow'),true),status=make('p');
+ status.setAttribute('role','status');
+ const print=button(editorText('Print'),()=>{
+  const choice=scope.lastChild.value;
+  try{
+   const html=portableHtml(choice===editorText('All pages'),true,{
+    selectionOnly:choice===editorText('Selection only'),grid:grid.lastChild.checked,shadows:shadows.lastChild.checked
+   });
+   $('dialog').close();
+   launchDiagramPrint(html);
+  }catch(error){status.textContent=exportErrorMessage(error,'The diagram could not be rendered.');}
+ });
+ dialog(editorText('Print...'),[scope,grid,shadows,status,print]);
+}
+let activePrintFrame;
+function launchDiagramPrint(html){
+ activePrintFrame?.remove();
  const preview=document.createElement('iframe');
+ activePrintFrame=preview;
  preview.title='Print diagram';preview.setAttribute('sandbox','allow-same-origin allow-modals');
  Object.assign(preview.style,{position:'fixed',width:'1px',height:'1px',border:'0',bottom:'0',right:'0',opacity:'0',pointerEvents:'none'});
  preview.onload=()=>{
   const output=preview.contentWindow;
-  output.addEventListener('afterprint',()=>preview.remove(),{once:true});
+  output.addEventListener('afterprint',()=>{preview.remove();if(activePrintFrame===preview)activePrintFrame=null;},{once:true});
   output.focus();output.print();
  };
- preview.srcdoc=standalonePage();document.body.append(preview);
+ preview.srcdoc=html;document.body.append(preview);
 }
 async function renderRaster(options,artwork=buildStandaloneSvg(options)){
  const source=URL.createObjectURL(new Blob([artwork],{type:'image/svg+xml'}));
