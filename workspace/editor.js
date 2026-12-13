@@ -16508,14 +16508,24 @@ function commitShapeStyle(changes){
  render();
 }
 function editShapeStyle(){
- const controls=shapeStyleControls(),changed=new Set();
- for(const control of controls)control.input.oninput=control.input.onchange=()=>changed.add(control);
+ const current=pages[page],targets=selectedShapes().filter(node=>!connectionItemLocked(node,current));
+ if(!targets.length)return;
+ const controls=shapeStyleControls(),changed=new Set(),status=make('p');
+ status.setAttribute('role','status');
+ for(const control of controls)control.input.oninput=control.input.onchange=()=>{
+  changed.add(control);status.textContent='';
+ };
  const apply=button(editorText('Apply'),()=>{
-  if([...changed].some(({input})=>!input.reportValidity()))return;
-  commitShapeStyle([...changed].flatMap(control=>control.collect()));$('dialog').close();
+  if(changed.size&&(pages[page]!==current||targets.some(node=>!current.nodes.includes(node)||connectionItemLocked(node,current)))){
+   status.textContent=editorText('This selection can no longer be edited.');return;
+  }
+  for(const {input} of changed){
+   if(input.reportValidity())continue;
+   status.textContent=input.validationMessage;return;
+  }
+  commitShapeStyle([...changed].flatMap(control=>control.collect()).filter(({node})=>targets.includes(node)));$('dialog').close();
  });
- apply.disabled=controls.every(({input})=>input.disabled);
- dialog(editorText('Edit Style'),[...controls.map(({row})=>row),apply]);
+ dialog(editorText('Edit Style'),[...controls.map(({row})=>row),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
 }
 function appendShapeStyleControls(panel){
  for(const {row,input,label,collect} of shapeStyleControls()){
@@ -22259,7 +22269,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||(item==='Edit Data'||item==='Edit Tooltip')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||(item==='Edit Data'||item==='Edit Tooltip')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
