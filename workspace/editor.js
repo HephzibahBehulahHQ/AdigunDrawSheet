@@ -12213,13 +12213,23 @@ function ungroupSelection(){
  selectShapes(chosen);
 }
 function selectedDeleteTargets(){
- return new Set(selectedShapes().flatMap(node=>node.kind==='Shape Group'||mockupMiscFrames.has(node.kind)?movingShapes(node):[node]));
+ const current=pages[page],targets=new Set(selectedShapes()),editing=activeEditingGroup();
+ for(const node of targets){
+  if(node.groupId&&node.groupId!==editing)
+   for(const member of current.nodes)if(member.groupId===node.groupId)targets.add(member);
+  if(node.kind==='Shape Group'||mockupMiscFrames.has(node.kind)){
+   for(const member of current.nodes)if(member.containerId&&member.containerId===node.nodeId)targets.add(member);
+   for(const member of movingShapes(node))targets.add(member);
+  }
+ }
+ return targets;
 }
 function pageDeletion(removed,connections){
  const current=pages[page];
  if(!removed.size&&!connections.size)return null;
  if([...removed].some(node=>connectionItemLocked(node,current)))return null;
  const ids=new Set([...removed].map(node=>node.nodeId).filter(Boolean));
+ if(current.nodes.some(node=>ids.has(node.containerId)&&!removed.has(node)&&connectionItemLocked(node,current)))return null;
  const edges=new Set();
  for(const edge of current.edges??[]){
   const terminals=connections.has(edge)?visibleConnections.get(edge):null;
