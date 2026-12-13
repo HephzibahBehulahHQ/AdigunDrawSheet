@@ -12290,17 +12290,44 @@ function editableClipboardSelection(){
  }
  return payload;
 }
+const diagramClipboardPrefix='AdigunDrawSheet clipboard v1\n';
+function rememberShapeClipboard(payload){
+ shapeClipboard=payload;
+ if(!payload.nodes.length||payload.attached?.length)return;
+ try{
+  const nodes=payload.nodes.map(({layerId,...node})=>node);
+  const text=diagramClipboardPrefix+JSON.stringify({nodes,edges:payload.edges});
+  if(new TextEncoder().encode(text).byteLength<=maxDiagramBytes)
+   navigator.clipboard?.writeText(text).catch(()=>{});
+ }catch{}
+}
 function copyShape(){
  const payload=editableClipboardSelection();
- if(payload.nodes.length||payload.attached?.length)shapeClipboard=payload;
+ if(payload.nodes.length||payload.attached?.length)rememberShapeClipboard(payload);
 }
 function cutShape(){
  const {nodes}=selectionPayload(),attached=selectedVisibleConnections();
  if(!nodes.length&&!attached.length)return;
  const clipboard=editableClipboardSelection();
- if(deletePageSelection(new Set(nodes),attached))shapeClipboard=clipboard;
+ if(deletePageSelection(new Set(nodes),attached))rememberShapeClipboard(clipboard);
 }
-function pasteShape(){if(shapeClipboard)placeShapeCopies(shapeClipboard);}
+async function pasteShape(){
+ if(shapeClipboard){placeShapeCopies(shapeClipboard);return;}
+ const destination=pages[page],revision=editRevision;
+ try{
+  const text=await navigator.clipboard?.readText();
+  if(typeof text!=='string'||!text.startsWith(diagramClipboardPrefix)||
+     text.length>maxDiagramBytes||new TextEncoder().encode(text).byteLength>maxDiagramBytes)return;
+  const {nodes,edges}=JSON.parse(text.slice(diagramClipboardPrefix.length));
+  if(!Array.isArray(nodes)||!nodes.length||!Array.isArray(edges))return;
+  const state=validateDiagram({format:diagramFormat,version:1,diagram:{title:'Clipboard',page:0,pages:[{name:'Shapes',nodes,edges}]}});
+  if(pages[page]!==destination||editRevision!==revision||shapeClipboard||activeLayerLocked())return;
+  const layerId=destination.activeLayer||'background';
+  const copied=state.pages[0];
+  for(const node of copied.nodes)node.layerId=layerId;
+  placeShapeCopies({nodes:copied.nodes,edges:copied.edges??[]});
+ }catch{}
+}
 function duplicateShape(){
  const payload=editableClipboardSelection();
  if(payload.nodes.length||payload.attached?.length)placeShapeCopies(payload);
