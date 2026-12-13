@@ -24,3 +24,20 @@ The importer creates editable shapes and connectors and supports up to 100 class
 Open **Arrange → Insert → SQL** and paste `CREATE TABLE` statements. The importer supports unqualified or schema-qualified table names, quoted identifiers, column definitions, primary keys, and single-column or composite foreign keys. A reference without a target column list uses the target primary key in its declared order. An unqualified reference in a qualified table checks the same schema first, then an unqualified table.
 
 The importer creates editable tables and one connection per foreign-key column pair. It accepts up to 100 tables, eight columns per table, and 300 connections. It reads schema definitions locally. Data statements, database execution, and complete dialect validation are outside this importer’s scope. See the [PostgreSQL CREATE TABLE reference](https://www.postgresql.org/docs/current/sql-createtable.html) for the corresponding key syntax.
+
+## Import CSV
+
+Open **Arrange → Insert → CSV** or choose **CSV** from the toolbar insert menu. Paste CSV or choose a local file. Plain CSV becomes an editable table of up to eight rows and eight columns. Use double quotes around values containing commas or newlines, and double a quote to include it in a quoted cell.
+
+To create connected shapes, start the file with directives such as the ones below. The first record after the directives is the header. Each remaining record becomes an editable shape with its original fields stored as shape data.
+
+```csv
+# label: %Name%
+# connect: {"from":"Parent","to":"ID","invert":true,"label":"reports"}
+# layout: verticalflow
+ID,Name,Parent
+a,Team,
+b,Member,a
+```
+
+Connected CSV supports up to 100 data rows, 40 columns, and 300 links. The supported layouts are `auto`, `verticalflow`, and `horizontalflow`. Target values used by a connection rule must be unique.
