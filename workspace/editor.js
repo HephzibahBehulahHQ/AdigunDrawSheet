@@ -17305,7 +17305,7 @@ async function readShapeLibrary(source,fileName){
    const model=compressed?await inflateDrawioPage(encoded,budget):encoded;
    if(!compressed)budget.remaining-=new TextEncoder().encode(model).length;
    if(budget.remaining<0)throw new Error('Library XML exceeds 2 MB.');
-   const shapePage=readPageSource(model,'Library entry');
+   const shapePage=readPageSource(model,'Library entry',true);
    if(!shapePage.nodes.length)throw new Error('This entry has no editable shapes.');
    const title=typeof entry.title==='string'?entry.title.trim().slice(0,200):'';
    if(shapePage.nodes.length>1||shapePage.edges?.length){
@@ -19199,11 +19199,60 @@ function makePageSource(state){
  return serializer.serializeToString(doc).replaceAll('><mxCell','>\n    <mxCell')
   .replace('><root>','>\n  <root>').replace('></root>','>\n  </root>').replace('></mxGraphModel>','>\n</mxGraphModel>');
 }
-function readPageSource(source,name){
+function flattenLibraryGroupCells(root){
+ const entries=[...root.children].map(element=>{
+  const wrapped=element.tagName==='object'||element.tagName==='UserObject';
+  return {element,cell:wrapped?element.firstElementChild:element};
+ });
+ const groups=new Map();
+ const coordinate=(element,axis)=>{
+  const value=Number(element.getAttribute(axis)??0);
+  if(!Number.isFinite(value))throw new Error('Invalid library group coordinate.');
+  return value;
+ };
+ for(const {element,cell} of entries){
+  if(cell?.tagName!=='mxCell'||cell.getAttribute('vertex')!=='1')continue;
+  const style=(cell.getAttribute('style')??'').split(';');
+  if(!style.includes('group')&&!style.includes('shape=group'))continue;
+  const id=element.getAttribute('id')??cell.getAttribute('id');
+  const geometry=cell.querySelector(':scope > mxGeometry');
+  if(!id||groups.has(id)||!geometry||geometry.getAttribute('relative')==='1'||
+     style.some(token=>/^(?:rotation|flipH|flipV)=/.test(token)&&Number(token.split('=')[1])!==0))
+   throw new Error('Unsupported draw.io library group geometry.');
+  groups.set(id,{element,parent:cell.getAttribute('parent'),x:coordinate(geometry,'x'),y:coordinate(geometry,'y')});
+ }
+ if(!groups.size)return;
+ for(const {element,cell} of entries){
+  if(!cell||groups.has(element.getAttribute('id')??cell.getAttribute('id')))continue;
+  let parent=cell.getAttribute('parent');
+  if(!groups.has(parent))continue;
+  const visited=new Set();
+  let x=0,y=0;
+  while(groups.has(parent)){
+   if(visited.has(parent))throw new Error('The library contains a circular group reference.');
+   visited.add(parent);
+   const group=groups.get(parent);
+   x+=group.x;y+=group.y;parent=group.parent;
+  }
+  if(parent===null)cell.removeAttribute('parent');else cell.setAttribute('parent',parent);
+  const geometry=cell.querySelector(':scope > mxGeometry');
+  if(!geometry)continue;
+  const move=point=>{
+   point.setAttribute('x',coordinate(point,'x')+x);
+   point.setAttribute('y',coordinate(point,'y')+y);
+  };
+  if(cell.getAttribute('edge')==='1'){
+   for(const point of geometry.querySelectorAll(':scope > mxPoint[as="sourcePoint"],:scope > mxPoint[as="targetPoint"],:scope > Array[as="points"] > mxPoint'))move(point);
+  }else if(cell.getAttribute('vertex')==='1')move(geometry);
+ }
+ for(const group of groups.values())group.element.remove();
+}
+function readPageSource(source,name,libraryGroups=false){
  if(/<!DOCTYPE|<!ENTITY/i.test(source))throw Error('XML document types and entities are not supported.');
  const doc=new DOMParser().parseFromString(source,'application/xml'),model=doc.documentElement;
  if(doc.querySelector('parsererror')||model.tagName!=='mxGraphModel'||model.children.length!==1||model.firstElementChild.tagName!=='root')
   throw Error('Enter one valid mxGraphModel with a root element.');
+ if(libraryGroups)flattenLibraryGroupCells(model.firstElementChild);
  const cells=new Map();
  for(const wrapper of model.firstElementChild.children){
   const wrapped=wrapper.tagName==='object'||wrapper.tagName==='UserObject';
