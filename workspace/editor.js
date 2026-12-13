@@ -12343,6 +12343,7 @@ function duplicateShape(){
  if(payload.nodes.length||payload.attached?.length)placeShapeCopies(payload);
 }
 function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
+ if(activeLayerLocked())return;
  const current=pages[page],ids=new Set(current.nodes.map(node=>node.nodeId)),newIds=new Map();
  const attached=payload.attached??[];
  const copiedIds=new Set(payload.nodes.map(node=>node.nodeId));
@@ -12352,7 +12353,11 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
   return;
  }
  checkpoint();
- const layerIds=new Set(diagramLayers(current).map(layer=>layer.id));
+ const writableLayers=new Set(diagramLayers(current).filter(layer=>layer.visible&&!layer.locked).map(layer=>layer.id));
+ const targetLayer=item=>{
+  if(writableLayers.has(item.layerId??'background'))return item.layerId;
+  revealActiveLayer(current);return current.activeLayer||'background';
+ };
  const existingGroups=new Set(current.nodes.map(node=>node.groupId)),groupMap=new Map();
  let groupIndex=1;
  let next=1;
@@ -12370,7 +12375,7 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
    copied.nodeId='shape-'+next;ids.add(copied.nodeId);newIds.set(node.nodeId,copied.nodeId);
   }
   copied.x+=dx;copied.y+=dy;
-  if(!layerIds.has(copied.layerId||'background')||!layerVisible(copied)){copied.layerId=current.activeLayer||'background';revealActiveLayer(current);}
+  copied.layerId=targetLayer(copied);
   return copied;
  });
  for(const copied of copies){
@@ -12380,7 +12385,7 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
  current.nodes.push(...copies);
  if(payload.edges.length){
   current.edges??=[];
-  current.edges.push(...payload.edges.map(edge=>({...edge,from:edge.from===null?null:newIds.get(edge.from),to:edge.to===null?null:newIds.get(edge.to),
+  current.edges.push(...payload.edges.map(edge=>({...edge,layerId:targetLayer(edge),from:edge.from===null?null:newIds.get(edge.from),to:edge.to===null?null:newIds.get(edge.to),
    ...(edge.sequenceFree?{sequenceFree:edge.sequenceFree.map(point=>point&&[point[0]+dx,point[1]+dy])}:{}),
    ...(edge.freeTarget?{freeTarget:[edge.freeTarget[0]+dx,edge.freeTarget[1]+dy]}:{}),
    ...(edge.waypoints?{waypoints:edge.waypoints.map(([x,y])=>[x+dx,y+dy])}:{}),
@@ -12389,6 +12394,7 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
  }
  const copiedConnections=structuredClone(attached);
  for(const edge of copiedConnections){
+  edge.layerId=targetLayer(edge);
   if(newIds.has(edge.from))edge.from=newIds.get(edge.from);
   if(newIds.has(edge.to))edge.to=newIds.get(edge.to);
  }
@@ -22229,7 +22235,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
