@@ -70,7 +70,7 @@ const presets = {
 };
 
 function workspaceUrl(key) {
-  const url = new URL('workspace/?v=3d392d6f3bc8', location.href);
+  const url = new URL('workspace/?v=40a504feba16', location.href);
   if (!Object.hasOwn(presets, key)) return url;
   const preset = presets[key];
   const nodes = preset.labels.map((name, index) => {

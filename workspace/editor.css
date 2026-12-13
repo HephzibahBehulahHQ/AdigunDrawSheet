@@ -71,3 +71,52 @@ body.floating-workspace{display:flex;flex-direction:column;align-items:flex-star
 
 .swatch-navigation{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
 .swatches button[aria-pressed=true]{outline:2px solid var(--text);outline-offset:-3px}
+
+#tools [data-canvas-tool][aria-pressed=true] {
+ border-color: var(--accent);
+ color: var(--accent);
+}
+#canvas[data-tool=pan], #canvas[data-tool=pan] .node { cursor: grab; }
+#canvas:is([data-tool=connect],[data-tool=Rectangle],[data-tool=Text]),
+#canvas:is([data-tool=connect],[data-tool=Rectangle],[data-tool=Text]) .node { cursor: crosshair; }
+
+#insert-tools-panel {
+ position: fixed;
+ inset: auto;
+ margin: 0;
+ box-sizing: border-box;
+ width: min(300px, calc(100vw - 16px));
+ max-height: min(65vh, calc(100vh - 100px));
+ overflow: auto;
+ padding: 8px;
+ color: var(--text);
+ background: var(--panel);
+ border: 1px solid var(--line);
+ border-radius: 8px;
+ box-shadow: 0 8px 26px #0005;
+}
+#insert-tools-panel strong { display: block; padding: 8px; color: var(--muted); font-size: .8rem; }
+#insert-tools-panel button, #insert-tools-panel summary {
+ display: block;
+ width: 100%;
+ box-sizing: border-box;
+ padding: 7px 8px;
+ text-align: start;
+}
+#insert-tools-panel summary { display: list-item; cursor: pointer; }
+#insert-tools-panel details > button { padding-inline-start: 24px; }
+#insert-tools-panel button { border-color: transparent; background: transparent; white-space: normal; }
+#insert-tools-panel button:enabled:hover, #insert-tools-panel summary:hover { background: var(--line); }
+
+#inspector #tabs { flex-wrap: wrap; flex-shrink: 0; gap: 5px; margin-block-end: 8px; }
+#inspector #tabs button { flex: 1 1 auto; min-width: 0; white-space: normal; overflow-wrap: anywhere; }
+#inspector .quick-styles { padding: 4px 0 8px; border-bottom: 1px solid var(--line); }
+#inspector .quick-styles-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px; padding-block-end: 6px; }
+#inspector .quick-styles-heading strong { color: var(--muted); font-size: .8rem; }
+#inspector .swatch-navigation { gap: 4px; margin: 0; font-size: .76rem; }
+#inspector .swatch-navigation button { min-width: 26px; min-height: 26px; padding: 2px 4px; }
+#inspector .swatches { grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 0; }
+#inspector .swatches button { display: block; width: 100%; min-width: 0; height: 28px; padding: 0; }
+#inspector .property { flex-wrap: wrap; overflow-wrap: anywhere; }
+#inspector .property :is(select,input,textarea) { min-width: 0; }
+#inspector #properties > button { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
