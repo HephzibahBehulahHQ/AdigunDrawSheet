@@ -15117,7 +15117,7 @@ function autosizeSelection(){
 function canEditShapeLabel(node){
  return Boolean(node&&node.labelEditable!==false&&!connectionItemLocked(node,pages[page]));
 }
-function editLabel(index){
+function editLabel(index,{newInsertion=false}={}){
  const node=pages[page].nodes[index];if(!canEditShapeLabel(node))return;
  if(node.kind===sysmlViewpoint||node.kind===sysmlBlock||node.kind===sysmlActorBlock||node.kind===sysmlValueType||node.kind===sysmlEnumeration||sysmlAbstractDefinitions.has(node.kind)||node.kind===sysmlStereotypeCompartment||node.kind===sysmlNamespace||node.kind===sysmlNamespaceBlock||node.kind===sysmlStructure||node.kind===sysmlUnit||node.kind===sysmlUnitCompartment||node.kind===sysmlQuantityKind||node.kind===sysmlInstance||node.kind===sysmlInstanceValue||sysmlNestedInstanceStencils.has(node.kind)||node.kind===sysmlInstanceProperties||node.kind===sysmlParticipantProperty||node.kind===sysmlParticipantStructure||node.kind===sysmlParticipantCompact||sysmlAssociationStencils.has(node.kind)||node.kind===sysmlParticipant||node.kind===sysmlConnectorProperty||node.kind===sysmlConnectorCompartment||node.kind===sysmlInternalBlock||sysmlPropertyTiles.has(node.kind)||node.kind===sysmlBlocksPackage||node.kind===sysmlStandaloneProperty||node.kind===sysmlInitialProperty||sysmlNestedPropertyTiles.has(node.kind)||sysmlSpecificProperties.has(node.kind)||node.kind===sysmlFlowPropertiesPort||node.kind===sysmlCompartmentPort||node.kind===sysmlNestedPort||node.kind===sysmlFlowProperty||node.kind===sysmlRequiredProvided||node.kind===sysmlInterfaceBlock||node.kind===sysmlConstraintBlock||node.kind===sysmlActivityParameter||node.kind===sysmlIsStreamFrame||node.kind===sysmlObjectPin||node.kind===sysmlOptionalFrame||node.kind===sysmlProbability||node.kind===sysmlProbabilityFrame||node.kind===sysmlActivityAssociation||node.kind===sysmlSequenceDiagram||node.kind===sysmlRequirementDiagram||node.kind===sysmlRequirement||node.kind===sysmlRequirementTestCase||node.kind===sysmlInteractionUse||node.kind===sysmlCombinedFragment||node.kind===sysmlCombinedOperand||node.kind===sysmlDetailedState||node.kind===sysmlStateMachine||node.kind===sysmlSubmachine||node.kind===sysmlUseCaseExtensions||node.kind===sysmlUseCaseActorBox||node.kind===sysmlAllocatedStereotype||node.kind===sysmlAllocationBlock||node.kind===sysmlAllocationComment||sysmlStereotypeNoteKinds.includes(node.kind)||node.kind===sysmlStereotypePanel||node.kind===sysmlStereotypeCompact||umlComponentTemplates.has(node.kind)||node.kind===umlInterface||node.kind===umlInterface2||node.kind===umlObjectAttributes||node.kind===umlEntity||umlCompactClasses.has(node.kind)||node.kind===valueStreamOrders||node.kind===valueStreamTimeline||valueStreamKanbanCards.has(node.kind)||node.kind===valueStreamFifoLane||node.kind===valueStreamDataBox||node.kind===valueStreamCustomer||valueStreamProcesses.has(node.kind)||node.kind===sysmlAllocationIbd||node.kind===sysmlAllocationIbdPart||node.kind===sysmlAllocationPartition||node.kind===sysmlAllocationPartitionAction||node.kind===sysmlAllocationActivity||node.kind===sysmlRateFrame||sysmlRateCards.has(node.kind)||node.kind===sysmlControlOperatorFrame||node.kind===sysmlParametricDiagram||node.kind===sysmlParametricConstraint||sysmlConstraintPropertyStencils.has(node.kind)||node.kind===sysmlPortInterface||node.kind===sysmlStructuredItemFlow||sysmlParticipantCards.some(card=>card.kind===node.kind)){editShapeData(node);return;}
  if(bpmnChoreographies.has(node.kind)){editShapeData(node);return;}
@@ -15181,7 +15181,8 @@ function editLabel(index){
   if(!canEditShapeLabel(node))return;
   inlineRuns=updateInlineLabelRuns(inlineRuns,previousText,input.value);
   if(input.value!==node.name||JSON.stringify(inlineRuns)!==JSON.stringify(node.inlineLabel??[])){
-   checkpoint();node.name=input.value;
+   if(!newInsertion)checkpoint();
+   node.name=input.value;
    if(inlineRuns.length)node.inlineLabel=inlineRuns;else delete node.inlineLabel;
    if(usesAutomaticLabelSize(node))Object.assign(node,measuredLabelSize(node));
    render();renderLibraries();
@@ -16453,7 +16454,7 @@ function shapeLinkDialog(node){
   const value=input.value.trim();
   const link=id?'page:'+id:picker.value==='missing'?node.link:value?shapeLink(value):'';
   if(link===null||!node&&!link){
-   status.textContent='Enter an HTTP or HTTPS address without credentials.';
+   status.textContent=editorText('Enter an HTTP or HTTPS address without credentials.');
    input.setAttribute('aria-invalid','true');input.focus();return;
   }
   if(node){
@@ -16472,10 +16473,11 @@ function shapeLinkDialog(node){
   const text={Size:12,Underline:true,'Font Color':'#0000ee'},size=measuredLabelSize({name:title,text});
   const width=Math.max(100,size.width+4),height=Math.max(40,size.height);
   $('dialog').close();
-  insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
+  const {x,y}=centeredInsertPoint(width,height);
+  insert('Rounded Rectangle',x,y,{
    name:title,link,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
   });
-  if(linkedTarget)linkedTarget.pageId=id;
+  if(linkedTarget&&!linkedTarget.pageId){linkedTarget.pageId=id;render();}
   drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
  });
  for(const field of [input,caption?.lastChild].filter(Boolean))field.onkeydown=event=>{
@@ -16484,7 +16486,7 @@ function shapeLinkDialog(node){
  dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  (input.disabled?picker:input).focus();
 }
-function insertLink(){shapeLinkDialog(null);}
+function insertLink(){if(!canvas.inert)shapeLinkDialog(null);}
 function editShapeLink(){const node=pages[page].nodes[selected];if(node)shapeLinkDialog(node);}
 function mockupButtonBarButtons(node){
  if(node.kind!==mockupButtonBarFrame||!node.nodeId)return [];
@@ -18085,7 +18087,7 @@ canvas.onclick=event=>{
  if(drag?.moved||freehand||canvasTool==='pan'||spacePan)return;
  if(canvasTool==='Rectangle'||canvasTool==='Text'){
   const point=canvasPoint(event),kind=canvasTool;
-  if(point&&!activeLayerLocked()){setCanvasTool('select');insert(kind,point.x,point.y);}
+  if(point)insertQuickShape(kind,point);
   return;
  }
  connectionSource=null;selectShapes([]);
@@ -18521,6 +18523,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
+  ['Rectangle','D'],['Ellipse','F'],['Rhombus','R'],['Text','A'],['Link','L'],
   ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
@@ -19216,13 +19219,14 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
   downloadBlob(pdfWithImages(images,attachment),'application/pdf','.pdf',title);
  }catch(error){if(!$('dialog').open)dialog(editorText('Export'),[make('p',exportErrorMessage(error,'The page could not be exported as PDF.'))]);}
 }
+const diagramImageFileLimit=5_000_000;
 const imageTypes=['image/png','image/jpeg','image/webp'];
 function diagramImage(value){
  if(atlassianLegacyImages.has(value)||orgChartPortraits.includes(value)||[...mindTemplateImages.values()].includes(value))return true;
  return typeof value==='string'&&value.length<=850000&&/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(value);
 }
 async function makeDiagramImage(file,allowLibrarySvg=false,preservePng=false){
- if((!imageTypes.includes(file.type)&&!(allowLibrarySvg&&file.type==='image/svg+xml'))||file.size>5_000_000)throw new Error('Choose a PNG, JPEG, or WebP image under 5 MB.');
+ if((!imageTypes.includes(file.type)&&!(allowLibrarySvg&&file.type==='image/svg+xml'))||file.size>diagramImageFileLimit)throw new Error('Choose a PNG, JPEG, or WebP image under 5 MB.');
  const source=URL.createObjectURL(file);
  try{
   const image=new Image();image.src=source;await image.decode();
@@ -19251,35 +19255,108 @@ async function makeDiagramImage(file,allowLibrarySvg=false,preservePng=false){
   throw new Error('This image could not be embedded.');
  }finally{URL.revokeObjectURL(source);}
 }
-function localImageDialog(title,buttonLabel,complete){
- const file=make('input');file.type='file';file.accept=imageTypes.join(',');file.setAttribute('aria-label','Image file');
+async function downloadDiagramImage(value){
+ const address=shapeLink(value);
+ if(!address)throw new Error(editorText('Enter an HTTP or HTTPS address without credentials.'));
+ const response=await fetch(address,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)});
+ const type=response.headers.get('content-type')?.split(';')[0].trim().toLowerCase();
+ const reader=response.body?.getReader();
+ if(!response.ok||!reader){
+  await reader?.cancel().catch(()=>{});
+  throw new Error(editorText('The image could not be opened.'));
+ }
+ const chunks=[];
+ let size=0;
+ try{
+  if(!imageTypes.includes(type)||Number(response.headers.get('content-length'))>diagramImageFileLimit)
+   throw new Error(editorText('Choose a PNG, JPEG, or WebP image under 5 MB.'));
+  while(true){
+   const {value:chunk,done}=await reader.read();
+   if(done)break;
+   size+=chunk.byteLength;
+   if(size>diagramImageFileLimit)throw new Error(editorText('Choose a PNG, JPEG, or WebP image under 5 MB.'));
+   chunks.push(chunk);
+  }
+ }finally{await reader.cancel().catch(()=>{});}
+ const name=new URL(response.url||address).pathname.split('/').filter(Boolean).at(-1)||editorText('Image');
+ return new File(chunks,name,{type});
+}
+function localImageDialog(title,buttonLabel,complete,{allowUrl=false,preservePng=false}={}){
+ const fields=make('div'),file=make('input');
+ file.type='file';file.accept=imageTypes.join(',');file.setAttribute('aria-label',editorText('Image file'));
+ const link=allowUrl?property(editorText('Link'),''):null,url=link?.lastChild;
+ if(url){url.type='url';url.maxLength=2048;}
  const status=make('p');status.setAttribute('role','status');
- const target=pages[page];
- const add=button(buttonLabel,async()=>{
-  const picked=file.files[0];if(!picked||file.disabled)return;
-  add.disabled=true;file.disabled=true;
+ const target=pages[page],shell=$('dialog');
+ let picked=null;
+ const pending=()=>shell.open&&fields.isConnected;
+ function update(){
+  add.disabled=file.disabled||!picked&&!url?.value.trim();
+ }
+ function useFile(candidate,showName=false){
+  picked=candidate;
+  if(url)url.value='';
+  status.textContent=showName&&picked?picked.name:'';
+  update();
+ }
+ const add=button(editorText(buttonLabel),async()=>{
+  if(add.disabled)return;
+  const address=url?.value.trim();
+  file.disabled=true;
+  if(url)url.disabled=true;
+  update();
+  status.textContent='';
   try{
-   const image=await makeDiagramImage(picked);
-   if(!$('dialog').open||!file.isConnected||pages[page]!==target)return;
-   complete(image,picked,target);$('dialog').close();
-  }catch(error){status.textContent=error.message||'The image could not be opened.';}
-  finally{file.disabled=false;add.disabled=!file.files.length;}
+   const source=picked??await downloadDiagramImage(address);
+   if(!pending()||pages[page]!==target)return;
+   const image=await makeDiagramImage(source,false,preservePng);
+   if(!pending()||pages[page]!==target)return;
+   complete(image,source,target);shell.close();
+  }catch(error){
+   if(pending())status.textContent=error instanceof TypeError?editorText('The image could not be opened.'):editorText(error.message||'The image could not be opened.');
+  }finally{
+   file.disabled=false;
+   if(url)url.disabled=false;
+   update();
+  }
  });
- add.disabled=true;file.onchange=()=>{add.disabled=!file.files.length;status.textContent='';};
- dialog(title,[file,status,add]);file.focus();
+ file.onchange=()=>useFile(file.files[0]??null);
+ fields.append(file);
+ if(link){
+  fields.append(link);
+  url.oninput=()=>{picked=null;file.value='';status.textContent='';update();};
+  url.onkeydown=event=>{
+   if(event.key==='Enter'&&!event.isComposing){event.preventDefault();add.click();}
+  };
+ }
+ const acceptTransfer=(event,transfer)=>{
+  const candidate=[...transfer.files].find(item=>imageTypes.includes(item.type));
+  if(!candidate||file.disabled)return;
+  event.preventDefault();
+  file.value='';useFile(candidate,true);
+ };
+ fields.addEventListener('paste',event=>acceptTransfer(event,event.clipboardData));
+ fields.addEventListener('dragover',event=>{if(event.dataTransfer.types.includes('Files'))event.preventDefault();});
+ fields.addEventListener('drop',event=>{
+  if(event.dataTransfer.types.includes('Files'))event.preventDefault();
+  acceptTransfer(event,event.dataTransfer);
+ });
+ update();
+ dialog(editorText(title),[fields,status,add]);file.focus();
 }
 function insertImage(){
- if(activeLayerLocked())return;
+ if(activeLayerLocked()||canvas.inert)return;
  localImageDialog('Insert Image','Insert',(image,picked)=>{
-  if(activeLayerLocked())throw new Error('The active layer is locked.');
+  if(activeLayerLocked())throw new Error(editorText('The active layer is locked.'));
+  if(canvas.inert)return;
   const availableWidth=Math.max(1,(viewportWidth()-32)/zoom),availableHeight=Math.max(1,(viewportHeight()-32)/zoom);
-  const ratio=Math.min(1,300/Math.max(image.width,image.height),availableWidth/image.width,availableHeight/image.height);
+  const ratio=Math.min(1,availableWidth/image.width,availableHeight/image.height);
   const width=image.width*ratio,height=image.height*ratio;
-  const name=picked.name.replace(/\.[^.]+$/,'').slice(0,120)||'Image';
-  insert('Image',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
-   name,image:image.data,width,height,aspectLocked:true
-  });
- });
+  const name=picked.name.replace(/\.[^.]+$/,'').slice(0,120)||editorText('Image');
+  const {x,y}=centeredInsertPoint(width,height);
+  insert('Image',x,y,{name,image:image.data,width,height,aspectLocked:true});
+  drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
+ },{allowUrl:true,preservePng:true});
 }
 function choosePageImage(){
  localImageDialog('Background Image','Apply',(image,picked,target)=>{
@@ -23030,12 +23107,31 @@ function connectionOption(name,key,options){
 }
 
 const quickShapes=new Map([['Rectangle','Rectangle'],['Ellipse','Ellipse'],['Rhombus','Diamond'],['Text','Text']]);
-function insertQuickShape(kind){
- if(activeLayerLocked())return;
- const x=pan.x+Math.max(16/zoom,(viewportWidth()/zoom-160)/2);
- const y=pan.y+Math.max(16/zoom,(viewportHeight()/zoom-64)/2);
- insert(kind,x,y);
+const quickShapeGeometry=new Map([
+ ['Rectangle',{width:120,height:60,name:''}],
+ ['Ellipse',{width:80,height:80,name:''}],
+ ['Diamond',{width:80,height:80,name:''}],
+ ['Text',{width:60,height:30,name:'Text',fillEnabled:false,lineEnabled:false}]
+]);
+function centeredInsertPoint(width,height){
+ return {
+  x:pan.x+Math.max(0,(viewportWidth()/zoom-width)/2),
+  y:pan.y+Math.max(0,(viewportHeight()/zoom-height)/2)
+ };
 }
+function insertQuickShape(kind,point){
+ if(activeLayerLocked()||canvas.inert)return;
+ if(canvasTool!=='select'||connectionSource||freehand)setCanvasTool('select');
+ const attributes=quickShapeGeometry.get(kind)??{};
+ const {width=160,height=64}=attributes;
+ const {x,y}=point??centeredInsertPoint(width,height);
+ insert(kind,x,y,attributes);
+ if(kind==='Text')editLabel(selected,{newInsertion:true});
+ else drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
+}
+let lastCanvasPointer=null;
+canvas.addEventListener('pointermove',event=>{lastCanvasPointer={clientX:event.clientX,clientY:event.clientY};});
+canvas.addEventListener('pointerleave',()=>{lastCanvasPointer=null;});
 function toolDisclosure(name,commands){
  const details=make('details');
  details.append(make('summary',editorText(name)),...commands);
@@ -23145,6 +23241,14 @@ document.addEventListener('keydown',e=>{
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
+ if(quickShapes.has(command)||command==='Link'){
+  if(e.target!==canvas&&e.target!==document.body&&!drawing.contains(e.target))return;
+  e.preventDefault();
+  if(e.repeat)return;
+  if(command==='Link')insertLink();
+  else insertQuickShape(quickShapes.get(command),lastCanvasPointer?canvasPoint(lastCanvasPointer):null);
+  return;
+ }
  if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))menuCommand(command,'Navigation')();}
 });
 syncHistoryControls();
