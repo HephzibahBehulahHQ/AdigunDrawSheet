@@ -17801,16 +17801,17 @@ function finishConnectionArrow({shape,documentPage},event){
  if(canvasTool!=='connect'&&!toggles.has('Connection Arrows'))return;
  if(pages[page]!==documentPage||!documentPage.nodes.includes(shape)||!canStartConnection(shape,documentPage))return;
  const hits=document.elementsFromPoint(event.clientX,event.clientY);
- const element=hits.map(hit=>hit.closest('.node[data-node-index]')).find(el=>el&&canStartConnection(documentPage.nodes[Number(el.dataset.nodeIndex)],documentPage));
+ const nodeHits=hits.map(hit=>hit.closest('.node[data-node-index]')).filter(Boolean);
+ const element=nodeHits.find(el=>canStartConnection(documentPage.nodes[Number(el.dataset.nodeIndex)],documentPage));
  const point=canvasPoint(event);
  if(element){
   const target=documentPage.nodes[Number(element.dataset.nodeIndex)];
   if(canStartConnection(target,documentPage)){connectionSource=shape;connectTo(target,point);}
   return;
  }
- if(canvasTool==='connect'||!point||!hits.includes(canvas)||activeLayerLocked())return;
+ if(canvasTool==='connect'||nodeHits.length||!point||!hits.includes(canvas)||activeLayerLocked())return;
  const {nodes}=documentPage;
- if(copyOnConnectEnabled()&&!event.ctrlKey&&!event.metaKey){
+ if(copyOnConnectEnabled()!==Boolean(event.ctrlKey||event.metaKey)){
   const copies=movingShapes(shape).filter(node=>!connectionItemLocked(node,documentPage));
   const ids=new Set(copies.map(node=>node.nodeId).filter(Boolean));
   const edges=(documentPage.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to));
