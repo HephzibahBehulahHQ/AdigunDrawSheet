@@ -22244,14 +22244,14 @@ async function scopedLayout(kind,options){
   return visibleConnections.has(edge)&&from!==undefined&&to!==undefined&&from!==to;
  });
  const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
- const circle=kind==='Circle',mindmap=kind==='Mindmap',org=kind==='Org Chart',elk=treeLayoutKinds.has(kind)||kind==='Organic';
+ const circle=kind==='Circle',mindmap=kind==='Mindmap',org=kind==='Org Chart',organic=kind==='Organic',elk=treeLayoutKinds.has(kind)||organic;
  const flow=circle||mindmap||elk||org?null:flowGraph(units.length,links),horizontal=kind==='Horizontal Flow';
  const visible=nodes.filter(node=>shapeVisible(node,current)&&!moving.has(node)&&node!==selectedContainer);
  const fixed=visible.filter(node=>node.containerId===containerId).map(box);
  const left=Math.min(...units.map(unit=>unit.x)),top=Math.min(...units.map(unit=>unit.y));
  const dx=Math.max(...units.map(unit=>unit.width))+55,dy=Math.max(...units.map(unit=>unit.height))+50;
  const positions=new Map();
- const routeUpdates=new Map(),straightEdges=[];
+ const routeUpdates=new Map(),routingUpdates=new Map();
  if(elk||circle||mindmap||org){
   let placed,routes;
   if(circle){
@@ -22287,10 +22287,12 @@ async function scopedLayout(kind,options){
    const [from,to]=links[index];
    if(connectionItemLocked(edge,current)||edge.paletteKind||edge.relation||edge.sequenceFree||edge.sequencePoints||
       units[from].members.length!==1||units[to].members.length!==1)continue;
-   if(circle){
-    if(edge.routing!=='Straight')straightEdges.push(edge);
+   if(circle||organic){
+    if(organic&&options.edgeStyle==='Keep Existing Style')continue;
+    const routing=organic&&options.edgeStyle==='Orthogonal'?'Orthogonal':'Straight';
+    if(edge.routing!==routing)routingUpdates.set(edge,routing);
    }else if(!mindmap&&!org&&(edge.routing??'Orthogonal')!=='Orthogonal')continue;
-   const points=routes?.get(index)?.map(([x,y])=>[left+x+shift,top+y]);
+   const points=organic?undefined:routes?.get(index)?.map(([x,y])=>[left+x+shift,top+y]);
    if(JSON.stringify(points)!==JSON.stringify(edge.waypoints))routeUpdates.set(edge,points);
   }
  }
@@ -22313,7 +22315,7 @@ async function scopedLayout(kind,options){
   crossOffset+=span;
  }
  let fit;
- if((circle||treeLayoutKinds.has(kind))&&selectedContainer&&['Container','Vertical Container','Horizontal Container'].includes(selectedContainer.kind)){
+ if((circle||elk)&&selectedContainer&&['Container','Vertical Container','Horizontal Container'].includes(selectedContainer.kind)){
   const bounds=[...fixed,...units.map(({x,y,width,height},index)=>{
    const [dx,dy]=positions.get(index);
    return {x:x+dx,y:y+dy,right:x+dx+width,bottom:y+dy+height};
@@ -22327,10 +22329,10 @@ async function scopedLayout(kind,options){
      (edge.routing??'Orthogonal')==='Orthogonal')routeUpdates.set(edge,undefined);
  }
  const resize=fit&&Object.entries(fit).some(([key,value])=>selectedContainer[key]!==value);
- if(!resize&&!straightEdges.length&&!routeUpdates.size&&[...positions.values()].every(([x,y])=>!x&&!y))return;
+ if(!resize&&!routingUpdates.size&&!routeUpdates.size&&[...positions.values()].every(([x,y])=>!x&&!y))return;
  checkpoint();
  if(resize)Object.assign(selectedContainer,fit);
- for(const edge of straightEdges)edge.routing='Straight';
+ for(const [edge,routing] of routingUpdates)edge.routing=routing;
  for(const [index,[x,y]] of positions){
   for(const node of units[index].members){node.x+=x;node.y+=y;}
  }
@@ -22401,6 +22403,10 @@ function organicLayoutSettings(){
  try{saved=JSON.parse(localStorage.getItem(key))??{};}catch{}
  const method=property(editorText('Method'),Object.keys(defaults)),choice=method.lastChild;
  if(Object.hasOwn(defaults,saved.method))choice.value=saved.method;
+ const edgeStyle=property(editorText('Edge Style'),['Automatic','Keep Existing Style','Orthogonal','Straight']);
+ const edgeChoice=edgeStyle.lastChild;
+ for(const option of edgeChoice.options){option.value=option.textContent;option.textContent=editorText(option.value);}
+ edgeChoice.value=[...edgeChoice.options].some(option=>option.value===saved.edgeStyle)?saved.edgeStyle:'Automatic';
  const labels={spacing:'Node Spacing',iterations:'Iterations',repulsion:'Repulsive Power',edgeLength:'Edge Length'};
  const fields=Object.fromEntries(Object.entries(labels).map(([name,label])=>[name,property(label,0)]));
  const status=make('p');status.setAttribute('role','status');
@@ -22416,32 +22422,32 @@ function organicLayoutSettings(){
   }
  };
  choice.onchange=()=>refresh();
- const reset=button('Reset',()=>{refresh(true);fields.spacing.lastChild.focus();});
+ const reset=button('Reset',()=>{refresh(true);edgeChoice.value='Automatic';fields.spacing.lastChild.focus();});
  const apply=button(editorText('Apply'),async ()=>{
   const active=Object.entries(fields).filter(([,field])=>!field.hidden);
   if(!active.every(([,field])=>field.lastChild.reportValidity()))return;
   const settings={method:choice.value,...Object.fromEntries(active.map(([name,field])=>[name,field.lastChild.valueAsNumber]))};
   const modal=$('dialog'),isCurrent=()=>modal.open&&modal.contains(apply);
-  apply.disabled=reset.disabled=choice.disabled=true;
+  apply.disabled=reset.disabled=choice.disabled=edgeChoice.disabled=true;
   for(const [,field] of active)field.lastChild.disabled=true;
   status.textContent='Applying layout…';
   try{
-   await applyLayout('Organic',{...settings,isCurrent});
+   await applyLayout('Organic',{...settings,edgeStyle:edgeChoice.value,isCurrent});
    if(!isCurrent())return;
    const {method,...values}=settings;
-   saved={...saved,method,[method]:values};
+   saved={...saved,method,[method]:values,edgeStyle:edgeChoice.value};
    try{localStorage.setItem(key,JSON.stringify(saved));}catch{}
    modal.close();
   }catch(error){
    if(!isCurrent())return;
    status.textContent=error instanceof Error?error.message:'Layout could not be applied.';
-   apply.disabled=reset.disabled=choice.disabled=false;
+   apply.disabled=reset.disabled=choice.disabled=edgeChoice.disabled=false;
    for(const [,field] of active)field.lastChild.disabled=false;
    apply.focus();
   }
  });
  refresh();
- dialog(editorText('Organic'),[method,...Object.values(fields),reset,apply,status]);
+ dialog(editorText('Organic'),[method,...Object.values(fields),edgeStyle,reset,apply,status]);
 }
 function mindmapLayoutSettings(){
  const key='adigundrawsheet.layout.Mindmap',defaults={level:40,gap:10};
