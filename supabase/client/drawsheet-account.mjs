@@ -62,9 +62,10 @@ export function createDrawSheetAccount({fetcher = fetch, storage} = {}) {
       if (Object.hasOwn(updates, 'challenge')) challenge = updates.challenge;
       if (Object.hasOwn(updates, 'session')) rememberSession(updates.session);
       if (body.step === 'guest' && result.step === 'guest' && session) rememberSession(null);
+      if (body.step === 'guest' && body.allowStart === true) return {step: result.step, remainingMs: result.remainingMs};
       return result.step === 'signed-in'
-        ? {step: result.step, expiresAt: result.expiresAt, remainingMs: result.remainingMs}
-        : {step: result.step, remainingMs: result.remainingMs};
+        ? {step: result.step, expiresAt: result.expiresAt}
+        : {step: result.step};
     } finally {
       pending = false;
     }
