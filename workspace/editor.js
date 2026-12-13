@@ -16385,11 +16385,13 @@ function editShapeTooltip(){
  input.focus();
 }
 function editShapeData(node=pages[page].nodes[selected]){
- if(!node)return;
+ const current=pages[page];
+ if(!node||!current.nodes.includes(node)||connectionItemLocked(node,current))return;
+ const limit=Math.max(40,atlassianDatePickers.get(node.kind)?.parts.length??0);
  const entries=make('div'),message=make('p');message.setAttribute('role','status');
  const fields=[];
  function add(key='',value=''){
-  if(fields.length>=40)return;
+  if(fields.length>=limit)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
   const k=make('input'),v=make(((node.kind===sysmlAllocatedStereotype||node.kind===sysmlSubmachine)&&key==='Name'||node.kind===sysmlRateFrame&&key==='Rate'||networkVectorStencils.get(node.kind)?.probability&&['Upper probability','Lower probability'].includes(key)||node.kind===sysmlObjectPin&&key==='Pin'||ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||['signature','packageText'].includes(uml25Entries.get(node.kind)?.type)&&key==='Text')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
@@ -16401,13 +16403,20 @@ function editShapeData(node=pages[page].nodes[selected]){
  }
  const data=new Map(uml25Entries.get(node.kind)?.fields);
  for(const [key,value] of node.data??[])data.set(key,value);
+ const initial=JSON.stringify([...data]);
  for(const [key,value] of data)add(key,value);
  if(!fields.length)add();
  dialog(editorText('Edit Data'),[entries,button(editorText('Add Property'),()=>add()),message,button(editorText('Apply'),()=>{
+  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current)){
+   message.textContent=editorText('This shape can no longer be edited.');return;
+  }
   const result=fields.map(({k,v})=>[k.value.trim(),v.value]).filter(([key,value])=>key||value);
   const keys=new Set(result.map(([key])=>key));
-  if(keys.has('')||keys.size!==result.length){message.textContent='Each property needs a unique name.';return;}
-  if(JSON.stringify(result)!==JSON.stringify(node.data||[])){
+  if(keys.has('')||keys.size!==result.length){message.textContent=editorText('Each property needs a unique name.');return;}
+  if(result.some(([key,value])=>key.length>100||value.length>1000)){
+   message.textContent=editorText('Property names may contain up to 100 characters and values up to 1,000.');return;
+  }
+  if(JSON.stringify(result)!==initial){
    checkpoint();
    const networkIcon=network2025Stencils.get(node.kind);
    if(networkIcon){
@@ -22235,7 +22244,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Edit Data'&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
