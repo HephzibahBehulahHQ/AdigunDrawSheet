@@ -12464,6 +12464,7 @@ const workspaceThemes={
  Sketch:['Grid','Guides','Connection Arrows','Format Panel']
 };
 const workspaceThemeKey='adigundrawsheet.workspace-theme';
+const workspaceThemeBeforeSketchKey='adigundrawsheet.workspace-theme-before-sketch';
 let workspaceTheme='Classic',lastNonSketchTheme='Classic';
 function updateWorkspaceToggle(){
  const options=$('workspace-control-options');
@@ -12504,12 +12505,21 @@ function syncRulers(){
 function setWorkspaceTheme(name,persist=true){
  const next=Object.hasOwn(workspaceThemes,name)?name:'Classic';
  if(next!=='Sketch')lastNonSketchTheme=next;
+ try{
+  if(next==='Sketch'){
+   if(persist)localStorage.setItem(workspaceThemeBeforeSketchKey,lastNonSketchTheme);
+   else{
+    const saved=localStorage.getItem(workspaceThemeBeforeSketchKey);
+    if(saved!=='Sketch'&&Object.hasOwn(workspaceThemes,saved))lastNonSketchTheme=saved;
+   }
+  }
+  if(persist)localStorage.setItem(workspaceThemeKey,next);
+ }catch{}
  workspaceTheme=next;document.body.dataset.workspaceTheme=next;
  for(const option of workspaceThemes.Classic){
   if(workspaceThemes[next].includes(option))toggles.add(option);
   else toggles.delete(option);
  }
- if(persist)try{localStorage.setItem(workspaceThemeKey,next);}catch{}
  syncWorkspacePanels();
  syncRulers();
  render();
