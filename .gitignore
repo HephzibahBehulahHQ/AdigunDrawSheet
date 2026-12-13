@@ -1,0 +1,19 @@
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Generated browser checks, staging output and local tools
+*.tmp
+*.tmp.*
+/tmp/
+/dist/
+/coverage/
+/node_modules/
+*.log
+.DS_Store
+Thumbs.db

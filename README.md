@@ -1,9 +1,38 @@
 # AdigunDrawSheet
-## Verified Pages publication
 
-The repository stays private and uses GitHub Actions as the existing Pages publishing source. `scripts/stage-pages.mjs` copies only tracked public application assets into a fresh output directory. New public asset locations must be added to its reviewed allowlist; internal notes and review files stay out of the site. Run `node --test scripts/stage-pages.test.mjs` and test the staged editor before release.
+AdigunDrawSheet is a local-first diagram editor and whiteboard. Use the [overview](https://adigundrawsheet.hephzibahbehulah.com/) or open the [workspace](https://adigundrawsheet.hephzibahbehulah.com/workspace/) directly. Guest editing uses the browser and requires no account.
 
-The publisher checks that Pages already has the original `CNAME` configured, archives the approved well-known metadata explicitly, and publishes only current main. It does not configure domains or DNS. The final live entry and metadata must match source bytes. Standard Pages archiving excludes hidden paths, so the verified TAR is uploaded directly. Required notification permission is documented in the corporate public-product automation guide; a notice without that credential is not proof of dispatch.
+## Production inventory
+
+| Item | Count |
+| --- | ---: |
+| Public HTML entry points, overview and workspace | 2 |
+| Overview starter examples, architecture and workflow | 2 |
+| Editable templates in Arrange → Insert → Template | 10 |
+| Pages in a fresh document | 1 |
+| Top-level editor menus | 6 |
+| Supported interface locales | 4 |
+| Unique catalog category names | 302 |
+| Populated built-in library categories | 283 |
+| Built-in palette entries across those categories | 8,287 |
+| Distinct palette entry names | 8,241 |
+| Catalog categories without built-in entries | 19 |
+
+Counts came from the live baseline and the catalog at commit `fad99654`. Palette counts include connectors as well as shapes and count repeated entries in each category where they appear. Custom libraries and pages added by users are separate.
+
+## Use the editor
+
+- Add shapes, attach connectors, edit labels and properties, group objects, and organize them into layers and pages.
+- A fresh workspace opens blank. Save explicitly to the browser or download a file. Open saved work through File → Open from; reload does not restore the last document.
+- Import local diagrams and data, export diagrams and images, print, and share snapshots. See the [menu inventory](ADIGUNDRAWSHEET%20MENU%20LIST.md) for the code and capability boundaries.
+- Choose Classic, Simple, Minimal, or Sketch independently of Dark, Light, or Automatic appearance. Select English, German, Yorùbá, or Nigerian Pidgin.
+- Online accounts are disabled in production. Account source and its tests live under `supabase/` and `tests/`.
+
+## Run and release
+
+The site is static and needs no package install to stage. Use Node.js 24 and Git. Run `node scripts/stage-pages.mjs dist` with a fresh output directory and serve that directory with a local HTTP server. Open both HTML entries to verify startup. Run `node --test scripts/stage-pages.test.mjs tests/product-account-*.test.mjs` for the Node checks. Linux CI also runs Deno transport tests and applies the draft account schema to disposable PostgreSQL.
+
+GitHub Actions publishes the tracked files allowed by `scripts/stage-pages.mjs` to the existing custom domain. The live `/workspace/release.json` identifies the deployed source commit. Preserve `CNAME`, `.nojekyll`, and the well-known product metadata. See [HANDOFF.md](HANDOFF.md) for release and verification details.
 
 ## Import a Mermaid flowchart
 
