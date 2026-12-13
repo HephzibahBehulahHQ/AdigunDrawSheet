@@ -1,16 +1,25 @@
 /* Local company chrome; native product state and commands remain independent. */
 (() => {
-  const panelInputs=[...document.querySelectorAll('input[data-workspace-panel]')];
+  const panelInputs=[...document.querySelectorAll('input[data-workspace-panel="library"],input[data-workspace-panel="inspector"]')];
   if(panelInputs.length){
     const mobile=matchMedia('(max-width:650px)');
-    const dock=document.createElement('nav');dock.className='hb-native-drawers';dock.setAttribute('aria-label','Diagram panels');
-    let desktopState;let adapting=false;
-    function syncButtons(){buttons.forEach((button,index)=>button.setAttribute('aria-expanded',String(mobile.matches&&document.body.dataset.hbDrawer===panelInputs[index].dataset.workspacePanel)));}
-    function setPanel(input,open){if(!input.disabled&&input.checked!==open){input.checked=open;input.dispatchEvent(new Event('change',{bubbles:true}));}}
-    const buttons=panelInputs.map(input=>{const panel=document.getElementById(input.dataset.workspacePanel);const button=document.createElement('button');button.type='button';button.textContent=panel.id==='library'?'Shapes':'Format';button.setAttribute('aria-controls',panel.id);panel.setAttribute('aria-label',button.textContent+' panel');button.onclick=()=>{const open=document.body.dataset.hbDrawer!==panel.id;if(open){document.body.dataset.hbDrawer=panel.id;setPanel(input,true);panel.querySelector('input,button')?.focus({preventScroll:true});}else{delete document.body.dataset.hbDrawer;setPanel(input,false);}syncButtons();};input.addEventListener('change',()=>{if(mobile.matches&&!adapting){if(input.checked)document.body.dataset.hbDrawer=panel.id;else if(document.body.dataset.hbDrawer===panel.id)delete document.body.dataset.hbDrawer;syncButtons();}});dock.append(button);return button;});
-    function adapt(){adapting=true;dock.hidden=!mobile.matches;delete document.body.dataset.hbDrawer;if(mobile.matches){desktopState??=panelInputs.map(input=>input.checked);for(const input of panelInputs)setPanel(input,false);}else if(desktopState){panelInputs.forEach((input,index)=>setPanel(input,desktopState[index]));desktopState=undefined;}adapting=false;syncButtons();}
-    document.body.append(dock);mobile.addEventListener('change',adapt);adapt();
-    document.addEventListener('pointerup',event=>{if(mobile.matches&&event.target.closest?.('#drawing .node')){document.body.dataset.hbDrawer='inspector';setPanel(panelInputs.find(input=>input.dataset.workspacePanel==='inspector'),true);syncButtons();}});
+    let desktopState;
+    function setPanel(input,open){
+      if(input.disabled||input.checked===open)return;
+      input.checked=open;
+      input.dispatchEvent(new Event('change',{bubbles:true}));
+    }
+    function adapt(){
+      if(mobile.matches){
+        desktopState??=panelInputs.map(input=>input.checked);
+        for(const input of panelInputs)setPanel(input,false);
+      }else if(desktopState){
+        panelInputs.forEach((input,index)=>setPanel(input,desktopState[index]));
+        desktopState=undefined;
+      }
+    }
+    mobile.addEventListener('change',adapt);
+    adapt();
   }
   if (window.parent !== window || document.getElementById('hb-company-header')) return;
   const script = document.currentScript;

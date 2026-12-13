@@ -12,10 +12,7 @@ body[data-hb-direct].hb-studio-mode{padding-top:calc(var(--hb-header-height,60px
 
 body[data-hb-direct].hb-studio-mode.floating-workspace main>aside{top:max(0px,calc(var(--workspace-panel-top,156px) - var(--hb-header-height,60px)))}body[data-hb-direct].hb-studio-mode.floating-workspace .canvas-visibility-toggle{top:max(0px,calc(var(--workspace-panel-top,156px) - var(--hb-header-height,60px)))}
 
-.hb-native-drawers{position:fixed;z-index:35;left:8px;bottom:calc(var(--hb-footer-height,0px) + 52px);display:flex;gap:4px;padding:4px;background:var(--panel,#102032);border:1px solid var(--line,#284857);border-radius:8px}.hb-native-drawers[hidden]{display:none!important}.hb-native-drawers button{min-height:34px;padding:6px 10px}.hb-native-drawers button[aria-expanded=true]{border-color:#75f9e9}
-@media(max-width:650px){body.floating-workspace main>aside{width:min(300px,calc(100vw - 16px));left:8px;right:auto}body.floating-workspace #inspector{left:8px;right:auto}}
 
-@media(max-width:650px){body.floating-workspace #library,body.floating-workspace #inspector{visibility:hidden!important;pointer-events:none}body.floating-workspace[data-hb-drawer=library] #library,body.floating-workspace[data-hb-drawer=inspector] #inspector{visibility:visible!important;pointer-events:auto}}
 
 body:not(.hb-studio-mode):not([data-hb-direct])>#hb-company-header.hb-company-bar{position:sticky;top:0}
 
