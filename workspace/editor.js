@@ -15062,12 +15062,56 @@ function supportsMeasuredLabelSize(node){
 function canAutosizeLabel(node){
  return !connectionItemLocked(node,pages[page])&&node.hideLabel!==true&&Boolean(node.name.trim())&&supportsMeasuredLabelSize(node);
 }
+function autosizeContainerBounds(node,children){
+ const degrees=node.angle??0,angle=degrees*Math.PI/180;
+ const cos=Math.cos(angle),sin=Math.sin(angle);
+ const projected=children.map(child=>{
+  const width=child.width??160,height=child.height??64;
+  const x=child.x+width/2,y=child.y+height/2;
+  return alignmentAnchors({width,height,angle:(child.angle??0)-degrees},
+   x*cos+y*sin-width/2,-x*sin+y*cos-height/2);
+ });
+ const group=node.kind==='Shape Group',horizontal=node.kind==='Horizontal Container';
+ const header=!group&&['Horizontal Container','Vertical Container','Advanced Container'].includes(node.kind)?40:0;
+ const pad=group?0:12;
+ const left=Math.min(...projected.map(bounds=>bounds.x[0]))-pad-(horizontal?header:0);
+ const right=Math.max(...projected.map(bounds=>bounds.x[2]))+pad;
+ const top=Math.min(...projected.map(bounds=>bounds.y[0]))-pad-(horizontal?0:header);
+ const bottom=Math.max(...projected.map(bounds=>bounds.y[2]))+pad;
+ const label=node.name.trim()&&node.hideLabel!==true?measuredLabelSize(node):null;
+ const width=Math.max(12,right-left,!horizontal&&label?label.width:0);
+ const height=Math.max(12,bottom-top,horizontal&&label?label.width:0);
+ const cx=left+width/2,cy=top+height/2;
+ return {x:cx*cos-cy*sin-width/2,y:cx*sin+cy*cos-height/2,width,height};
+}
+function autosizeChanges(){
+ const selected=selectedShapes(),current=pages[page],childrenByParent=new Map(),planned=new Map();
+ if(!selected.length)return [];
+ for(const child of current.nodes){
+  if(!child.containerId)continue;
+  if(!childrenByParent.has(child.containerId))childrenByParent.set(child.containerId,[]);
+  childrenByParent.get(child.containerId).push(child);
+ }
+ function plan(node,fitLabel){
+  if(planned.has(node)||connectionItemLocked(node,current))return;
+  const children=childrenByParent.get(node.nodeId)??[];
+  if(children.length&&standardFoldKinds.has(node.kind)&&isShapeContainer(node)&&
+     node.containerExpandedSize===undefined&&!node.table){
+   planned.set(node,null);
+   for(const child of children)plan(child,false);
+   planned.set(node,autosizeContainerBounds(node,children.map(child=>({...child,...planned.get(child)}))));
+  }else if(!children.length&&fitLabel&&canAutosizeLabel(node))planned.set(node,measuredLabelSize(node));
+ }
+ for(const node of selected)if(!childrenByParent.has(node.nodeId))plan(node,true);
+ for(const node of selected)plan(node,true);
+ return [...planned].filter(([node,geometry])=>geometry&&Object.entries(geometry).some(([key,value])=>
+  node[key]===undefined||Math.abs(node[key]-value)>1e-6));
+}
 function autosizeSelection(){
- const changes=selectedShapes().filter(canAutosizeLabel).map(node=>({node,size:measuredLabelSize(node)}))
-  .filter(({node,size})=>node.width!==size.width||node.height!==size.height);
+ const changes=autosizeChanges();
  if(!changes.length)return;
  checkpoint();
- for(const {node,size} of changes)Object.assign(node,size);
+ for(const [node,geometry] of changes)Object.assign(node,geometry);
  render();
 }
 function canEditShapeLabel(node){
@@ -17387,7 +17431,7 @@ function renderInspector(){const add=$('tools').querySelector('[data-toolbar-lab
    const control=button(name,actions[name]);control.disabled=!stackingTarget(name);panel.append(control);
   }
   const autosize=button(editorText('Autosize'),actions.Autosize);
-  autosize.disabled=!selectedShapes().some(canAutosizeLabel);
+  autosize.disabled=!autosizeChanges().length;
   panel.append(autosize);
   for(const name of ['Group','Ungroup']){
    const control=button(groupControlLabel(name),()=>{
@@ -18477,7 +18521,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
-  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R']
+  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
 const shortcutMap=Object.fromEntries(shortcutGroups.flatMap(([,commands])=>commands.map(([command,primary])=>[command,primary])));
@@ -22709,7 +22753,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||item==='Clear Waypoints'&&!clearableWaypointConnections().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||item==='Clear Waypoints'&&!clearableWaypointConnections().length||item==='Autosize'&&!autosizeChanges().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
  parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMembers().length||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
@@ -23074,7 +23118,7 @@ const moreTools=toolbarPopover(moreTrigger,command=>{
   toolDisclosure('Direction',['Flip Horizontal','Flip Vertical','Rotate 90°'].map(item=>use(item,'Direction'))),
   toolDisclosure('Align',Object.keys(alignmentModes).map((item,index)=>use(item,'Align',axes[index<3?0:1].length>=2))),
   toolDisclosure('Distribute',['Horizontal','Vertical'].map((item,index)=>use(item,'Distribute',axes[index].length>=3))),
-  use('Autosize','Arrange',editable.some(canAutosizeLabel)),
+  use('Autosize','Arrange'),
   command('Auto-Layout',layoutDialog,layoutAvailable()),
   make('strong',editorText('Style')),
   command('Fill Color',()=>openToolbarColor('fill'),colorTargets('fill').length>0),
