@@ -12472,6 +12472,13 @@ function syncWorkspacePanels(){
  updateWorkspaceToggle();
 }
 
+function syncRulers(){
+ const visible=toggles.has('Ruler');
+ for(const ruler of document.querySelectorAll('.ruler'))ruler.hidden=!visible;
+ const control=$('workspace-control-options').querySelector('[data-workspace-panel="ruler"]');
+ if(control)control.checked=visible;
+ updateWorkspaceToggle();
+}
 function setWorkspaceTheme(name,persist=true){
  const next=Object.hasOwn(workspaceThemes,name)?name:'Classic';
  if(next!=='Sketch')lastNonSketchTheme=next;
@@ -12482,7 +12489,7 @@ function setWorkspaceTheme(name,persist=true){
  }
  if(persist)try{localStorage.setItem(workspaceThemeKey,next);}catch{}
  syncWorkspacePanels();
- document.querySelectorAll('.ruler').forEach(element=>element.hidden=!toggles.has('Ruler'));
+ syncRulers();
  render();
 }
 
@@ -12494,7 +12501,7 @@ function property(name,value){const row=make('label');row.className='property';r
  el.setAttribute('aria-label',name);row.append(el);return row;
 }
 function resetView(){pan={x:0,y:0};changeZoom(1,null);}
-function toggle(name){if(name==='Format Panel'&&formatPanelRequired())return;if(toggles.has(name))toggles.delete(name);else toggles.add(name);syncWorkspacePanels();document.querySelectorAll('.ruler').forEach(x=>x.hidden=!toggles.has('Ruler'));render();}
+function toggle(name){if(name==='Format Panel'&&formatPanelRequired())return;if(toggles.has(name))toggles.delete(name);else toggles.add(name);syncWorkspacePanels();syncRulers();render();}
 function insertSapUserAndClient(point){
  checkpoint();
  const current=pages[page],{nodes}=current;
@@ -22603,7 +22610,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(item==='Collapse/Expand')b.setAttribute('aria-pressed',String(foldingEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  const pressed=toggles.has(item)||item==='Format Panel'&&formatPanelRequired();
- if(item==='Page View'||item==='Scrollbars')b.setAttribute('aria-pressed',String(pressed));
+ if(['Page View','Scrollbars','Tooltips','Ruler','Grid','Guides'].includes(item))b.setAttribute('aria-pressed',String(pressed));
  if(item==='Format Panel'||item==='Shapes'){
   b.setAttribute('aria-pressed',String(pressed));
   b.setAttribute('aria-controls',item==='Format Panel'?'inspector':'library');
@@ -22873,8 +22880,8 @@ const workspaceRegions=[
  const regions=[...document.querySelectorAll(selector)];
  input.type='checkbox';
  input.checked=true;
- const panelToggle=selector==='#library'?'Shapes':selector==='#inspector'?'Format Panel':null;
- if(panelToggle)input.dataset.workspacePanel=selector.slice(1);
+ const panelToggle=selector==='#library'?'Shapes':selector==='#inspector'?'Format Panel':selector==='.stage > .ruler'?'Ruler':null;
+ if(panelToggle)input.dataset.workspacePanel=panelToggle==='Ruler'?'ruler':selector.slice(1);
  const setVisible=visible=>{
   if(input.disabled)return;
   if(panelToggle){
