@@ -22190,15 +22190,27 @@ function layoutScope(){
  const current=pages[page],nodes=current.nodes,selectedNodes=selectedShapes();
  const selectedContainer=selectedNodes.length===1&&containerKinds.has(selectedNodes[0].kind)?selectedNodes[0]:null;
  if(selectedContainer&&(!selectedContainer.nodeId||connectionItemLocked(selectedContainer,current)))return null;
- const containerId=selectedContainer?.nodeId,editing=activeEditingGroup();
- return {current,nodes,selectedNodes,selectedContainer,containerId,editing};
+ const selectedRoots=selectedNodes.length>1?new Set(selectedNodes):null;
+ if(selectedRoots){
+  const parentById=new Map(nodes.map(node=>[node.nodeId,node]));
+  for(const node of selectedNodes){
+   for(let id=node.containerId;id;id=parentById.get(id)?.containerId){
+    if(selectedNodes.includes(parentById.get(id))){selectedRoots.delete(node);break;}
+   }
+  }
+ }
+ const parents=new Set([...selectedRoots??[]].map(node=>node.containerId));
+ if(parents.size>1)return null;
+ const containerId=selectedContainer?.nodeId??parents.values().next().value,editing=activeEditingGroup();
+ return {current,nodes,selectedNodes,selectedContainer,selectedRoots,containerId,editing};
 }
-function* movableLayoutGroups({current,nodes,containerId,editing}){
+function* movableLayoutGroups({current,nodes,containerId,editing,selectedRoots}){
  const seen=new Set();
  for(const root of nodes){
   if(seen.has(root)||root.containerId!==containerId||editing&&root.groupId!==editing||!shapeVisible(root,current))continue;
   const members=movingShapes(root);
   for(const member of members)seen.add(member);
+  if(selectedRoots&&!members.some(member=>selectedRoots.has(member)))continue;
   if(members.some(member=>connectionItemLocked(member,current)))continue;
   yield members;
  }
@@ -22229,7 +22241,7 @@ async function scopedLayout(kind,options){
  });
  const routedEdges=(current.edges??[]).filter(edge=>{
   const from=owner.get(edge.from),to=owner.get(edge.to);
-  return from!==undefined&&to!==undefined&&from!==to;
+  return visibleConnections.has(edge)&&from!==undefined&&to!==undefined&&from!==to;
  });
  const links=routedEdges.map(edge=>[owner.get(edge.from),owner.get(edge.to)]);
  const circle=kind==='Circle',mindmap=kind==='Mindmap',org=kind==='Org Chart',elk=treeLayoutKinds.has(kind)||kind==='Organic';
@@ -22310,6 +22322,10 @@ async function scopedLayout(kind,options){
   const x=Math.min(...bounds.map(bound=>bound.x))-padding,y=Math.min(...bounds.map(bound=>bound.y))-padding;
   fit={x,y,width:Math.max(...bounds.map(bound=>bound.right))+padding-x,height:Math.max(...bounds.map(bound=>bound.bottom))+padding-y};
  }
+ if(flow)for(const edge of routedEdges){
+  if(edge.waypoints?.length&&!connectionItemLocked(edge,current)&&!edge.paletteKind&&!edge.relation&&
+     (edge.routing??'Orthogonal')==='Orthogonal')routeUpdates.set(edge,undefined);
+ }
  const resize=fit&&Object.entries(fit).some(([key,value])=>selectedContainer[key]!==value);
  if(!resize&&!straightEdges.length&&!routeUpdates.size&&[...positions.values()].every(([x,y])=>!x&&!y))return;
  checkpoint();
@@ -22326,6 +22342,7 @@ async function scopedLayout(kind,options){
   const index=owner.get(edge.from);
   if(index===undefined||index!==owner.get(edge.to)||connectionItemLocked(edge,current))continue;
   const [x,y]=positions.get(index);
+  if(edge.waypoints)edge.waypoints=edge.waypoints.map(([px,py])=>[px+x,py+y]);
   if(edge.sequencePoints)edge.sequencePoints=edge.sequencePoints.map(([px,py])=>[px+x,py+y]);
   if(Number.isFinite(edge.sequenceY))edge.sequenceY+=y;
  }
@@ -22506,7 +22523,7 @@ function layoutDialog(){
   $('dialog').close();requestLayout(layout.lastChild.value);
  })]);
 }
-function currentLayoutName(scope){return scope.editing?'Group':pages[page].name;}
+function currentLayoutName(scope){return scope.selectedRoots?'Selection':scope.editing?'Group':pages[page].name;}
 for(const kind of layoutChoices)actions['Layout / '+kind]=()=>requestLayout(kind);
 function directionTargets(){
  const current=pages[page],targets=[...new Set(selectedShapes().flatMap(groupMembers))];
@@ -23164,7 +23181,7 @@ actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
 function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||item==='Clear Waypoints'&&!clearableWaypointConnections().length||item==='Autosize'&&!autosizeChanges().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
- parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMembers().length||parent==='Insert'&&activeLayerLocked()||
+ parent==='Layout'&&!layoutAvailable()||parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMembers().length||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
  if(item==='Fullscreen')b.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
