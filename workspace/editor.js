@@ -15635,8 +15635,43 @@ function connectorPath(source,target,routing,paletteKind,sequenceY,sequencePoint
 }
 const viewportWidth=()=>canvas.clientWidth;
 const viewportHeight=()=>canvas.clientHeight;
+let canvasScrollbars;
+function updateCanvasScrollbars(){
+ const enabled=toggles.has('Scrollbars');
+ if(enabled&&!canvasScrollbars){
+  canvasScrollbars=['x','y'].map(axis=>{
+   const input=make('input');
+   input.type='range';input.step='any';input.dataset.canvasScrollbar=axis;
+   Object.assign(input.style,{position:'absolute',margin:0,accentColor:'var(--green)'},axis==='x'?
+    {bottom:'4px',left:'24px',width:'calc(100% - 48px)'}:
+    {inset:'24px 4px 24px auto',height:'calc(100% - 48px)',writingMode:'vertical-lr',direction:'ltr'});
+   input.oninput=()=>{
+    if(!Number.isFinite(input.valueAsNumber))return;
+    pan={...pan,[axis]:input.valueAsNumber};render();
+   };
+   canvas.parentElement.append(input);return input;
+  });
+ }
+ if(!canvasScrollbars)return;
+ for(const input of canvasScrollbars)input.hidden=!enabled;
+ if(!enabled)return;
+ const nodes=pages[page].nodes.filter(node=>shapeVisible(node)),paper=pageBox();
+ const axes=[
+  ['x','width',160,viewportWidth()/zoom,'Scroll canvas horizontally'],
+  ['y','height',64,viewportHeight()/zoom,'Scroll canvas vertically']
+ ];
+ axes.forEach(([axis,size,fallback,viewport,label],index)=>{
+  const input=canvasScrollbars[index];
+  const start=Math.min(0,...nodes.map(node=>node[axis]))-viewport/2;
+  const end=Math.max(paper[axis]+paper[size],...nodes.map(node=>node[axis]+(node[size]??fallback)))-viewport/2;
+  input.min=Math.min(start,pan[axis]);input.max=Math.max(end,pan[axis],start+1);
+  input.value=pan[axis];
+  input.setAttribute('aria-label',editorText(label));
+ });
+}
 function updateViewport(){
  canvas.setAttribute('viewBox',[pan.x,pan.y,viewportWidth()/zoom,viewportHeight()/zoom].join(' '));
+ updateCanvasScrollbars();
  const grid=canvas.querySelector(':scope > rect');
  const settings=pages[page],size=settings.gridSize??20,large=size;
  const minor=$('minor'),major=$('major');
@@ -22534,7 +22569,7 @@ function openPageSetup(){
 }
 Object.assign(actions,{
  Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':openPageSetup,
- 'Properties...':showDocumentProperties,'Page Scale':openPageScale,
+ 'Properties...':showDocumentProperties,'Page Scale':openPageScale,Scrollbars:()=>toggle('Scrollbars'),
  Quickstart:openQuickstart,
  'User Manual':openUserManual,
  Support:openHelpSupport,
@@ -22568,7 +22603,7 @@ function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[
  if(item==='Collapse/Expand')b.setAttribute('aria-pressed',String(foldingEnabled()));
  if(item==='Mathematical Typesetting')b.setAttribute('aria-pressed',String(Boolean(pages[page].mathEnabled)));
  const pressed=toggles.has(item)||item==='Format Panel'&&formatPanelRequired();
- if(item==='Page View')b.setAttribute('aria-pressed',String(pressed));
+ if(item==='Page View'||item==='Scrollbars')b.setAttribute('aria-pressed',String(pressed));
  if(item==='Format Panel'||item==='Shapes'){
   b.setAttribute('aria-pressed',String(pressed));
   b.setAttribute('aria-controls',item==='Format Panel'?'inspector':'library');
