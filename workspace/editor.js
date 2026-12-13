@@ -16250,14 +16250,14 @@ function openShapeLink(node){
  if(url)window.open(url,'_blank','noopener,noreferrer');
 }
 function shapeLinkDialog(node){
- const current=pages[page];
+ const current=pages[page],destinations=[...pages];
  if(node?connectionItemLocked(node,current):activeLayerLocked())return;
  const targetId=linkedPageId(node?.link),destination=property(editorText('Page'),[]),picker=destination.lastChild;
  const address=property(editorText('Link'),targetId?'':node?.link??''),input=address.lastChild;
  const caption=node?null:property(editorText('Text'),'');
  const status=make('p');status.setAttribute('role','status');
  const web=make('option',editorText('Web address'));web.value='';picker.append(web);
- for(const [index,item] of pages.entries()){
+ for(const [index,item] of destinations.entries()){
   const option=make('option',item.name);option.value=String(index);picker.append(option);
   if(targetId&&item.pageId===targetId)picker.value=option.value;
  }
@@ -16269,9 +16269,15 @@ function shapeLinkDialog(node){
  const refresh=()=>{address.hidden=picker.value!=='';input.disabled=address.hidden;status.textContent='';input.removeAttribute('aria-invalid');};
  picker.onchange=refresh;input.oninput=refresh;refresh();
  const apply=button(editorText(node?'Apply':'Insert'),()=>{
-  if(current!==pages[page]||(node?connectionItemLocked(node,current):activeLayerLocked()))return;
-  const target=/^\d+$/.test(picker.value)?pages[Number(picker.value)]:null;
-  const id=target&&(target.pageId??newPageId());
+  if(current!==pages[page]||(node?(!current.nodes.includes(node)||connectionItemLocked(node,current)):activeLayerLocked())){
+   status.textContent=editorText('This shape can no longer be edited.');return;
+  }
+  const target=destinations[Number(picker.value)];
+  if(picker.value!==''&&picker.value!=='missing'&&(!target||!pages.includes(target))){
+   status.textContent=editorText('The linked page was deleted or is unavailable.');picker.focus();return;
+  }
+  const linkedTarget=picker.value!==''&&picker.value!=='missing'?target:null;
+  const id=linkedTarget&&(linkedTarget.pageId??newPageId());
   const value=input.value.trim();
   const link=id?'page:'+id:picker.value==='missing'?node.link:value?shapeLink(value):'';
   if(link===null||!node&&!link){
@@ -16280,13 +16286,13 @@ function shapeLinkDialog(node){
   }
   if(node){
    if((node.link??'')!==link){
-    checkpoint();if(target)target.pageId=id;
+    checkpoint();if(linkedTarget)linkedTarget.pageId=id;
     if(link)node.link=link;else delete node.link;
     render();
    }
    $('dialog').close();return;
   }
-  let title=caption.lastChild.value.trim()||target?.name;
+  let title=caption.lastChild.value.trim()||linkedTarget?.name;
   if(!title){
    const url=new URL(link);
    title=url.pathname.split('/').filter(Boolean).at(-1)||url.hostname;
@@ -16297,13 +16303,13 @@ function shapeLinkDialog(node){
   insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
    name:title,link,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
   });
-  if(target)target.pageId=id;
+  if(linkedTarget)linkedTarget.pageId=id;
   drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
  });
  for(const field of [input,caption?.lastChild].filter(Boolean))field.onkeydown=event=>{
-  if(event.key==='Enter'){event.preventDefault();apply.click();}
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();apply.click();}
  };
- dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply]);
+ dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  (input.disabled?picker:input).focus();
 }
 function insertLink(){shapeLinkDialog(null);}
@@ -22282,7 +22288,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||(item==='Edit Data'||item==='Edit Tooltip')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
