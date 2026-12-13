@@ -62,6 +62,7 @@ export function createDrawSheetAccount({fetcher = fetch, storage} = {}) {
       if (Object.hasOwn(updates, 'challenge')) challenge = updates.challenge;
       if (Object.hasOwn(updates, 'session')) rememberSession(updates.session);
       if (body.step === 'guest' && result.step === 'guest' && session) rememberSession(null);
+      if (body.step === 'guest' && body.allowStart === true) return {step: result.step, remainingMs: result.remainingMs};
       return result.step === 'signed-in'
         ? {step: result.step, expiresAt: result.expiresAt}
         : {step: result.step};
@@ -71,6 +72,15 @@ export function createDrawSheetAccount({fetcher = fetch, storage} = {}) {
   }
 
   return {
+    startTrial(installationId) {
+      try {
+        const saved = storage?.getItem(sessionKey);
+        session = typeof saved === 'string' && sealed.test(saved) ? saved : null;
+      } catch {
+        // Keep the in-memory session if browser storage is unavailable.
+      }
+      return request({step: 'guest', allowStart: true, installationId}, session ? {session} : {}, ['guest', 'signed-in']);
+    },
     status() {
       return session
         ? request({step: 'guest', allowStart: false}, {session}, ['guest', 'signed-in'])

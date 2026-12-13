@@ -75,7 +75,10 @@ $('profile').onclick=async()=>{
  try{
   const {createDrawSheetAccountPanel}=await import('./account/drawsheet-account-panel.mjs');
   if(!$('dialog').open||!loading.isConnected)return;
-  const account=createDrawSheetAccountPanel({locale,close:()=>$('dialog').close()});
+  const account=createDrawSheetAccountPanel({locale,close:()=>$('dialog').close(),onSessionChange:()=>{
+    $('dialog').close();
+    dispatchEvent(new Event('drawsheet-account-changed'));
+   }});
   loading.replaceWith(account.panel);
   await account.start();
  }catch{
