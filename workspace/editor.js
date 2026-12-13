@@ -21315,8 +21315,9 @@ function csvDialog(){
  })]);
  input.focus();
 }
+let fullscreenPending=false;
 function fullscreenAvailable(){
- return Boolean(document.fullscreenElement||document.fullscreenEnabled&&document.documentElement.requestFullscreen);
+ return !fullscreenPending&&Boolean(document.fullscreenElement?document.exitFullscreen:document.fullscreenEnabled&&document.documentElement.requestFullscreen);
 }
 function syncFullscreenControl(){
  const tool=$('tools').querySelector('[data-toolbar-label="Fullscreen"]');
@@ -21326,16 +21327,17 @@ function syncFullscreenControl(){
 }
 async function toggleFullscreen(){
  if(!fullscreenAvailable())return;
+ const generation=documentGeneration;
+ fullscreenPending=true;syncFullscreenControl();
  try{
   if(document.fullscreenElement)await document.exitFullscreen();
   else await document.documentElement.requestFullscreen();
  }catch{
-  syncFullscreenControl();
-  if(!$('dialog').open){
-   const message=make('p','The browser could not switch fullscreen mode.');message.lang='en';
+  if(generation===documentGeneration&&!$('dialog').open){
+   const message=make('p',editorText('The browser could not switch fullscreen mode.'));
    dialog(editorText('Fullscreen'),[message]);
   }
- }
+ }finally{fullscreenPending=false;syncFullscreenControl();}
 }
 
 const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':focusShapeSearch,'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>renameDiagram(),'Select Edges':()=>selectVisibleDiagramItems('edges'),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectVisibleDiagramItems('vertices'),'Select All':()=>selectVisibleDiagramItems('all'),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
