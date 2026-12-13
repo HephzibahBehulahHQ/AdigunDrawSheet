@@ -22033,7 +22033,7 @@ async function elkLayoutPositions(kind,units,links,preferredRoot,options){
  if(graph.children.length!==units.length||graph.children.some(node=>!Number.isFinite(node.x)||!Number.isFinite(node.y)))
   throw Error('ELK returned incomplete geometry.');
  const routes=new Map();
- for(const edge of usesOriginalEdges?graph.edges:[]){
+ for(const edge of usesOriginalEdges?(graph.edges??[]):[]){
   const [from,to]=links[Number(edge.id.slice(5))]??[];
   if(edge.sources[0]!==String(from)||edge.targets[0]!==String(to))continue;
   const [section]=edge.sections??[];
@@ -22313,7 +22313,7 @@ async function scopedLayout(kind,options){
   crossOffset+=span;
  }
  let fit;
- if(circle&&selectedContainer&&['Container','Vertical Container','Horizontal Container'].includes(selectedContainer.kind)){
+ if((circle||treeLayoutKinds.has(kind))&&selectedContainer&&['Container','Vertical Container','Horizontal Container'].includes(selectedContainer.kind)){
   const bounds=[...fixed,...units.map(({x,y,width,height},index)=>{
    const [dx,dy]=positions.get(index);
    return {x:x+dx,y:y+dy,right:x+dx+width,bottom:y+dy+height};
