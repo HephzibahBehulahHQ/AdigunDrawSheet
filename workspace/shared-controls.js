@@ -57,11 +57,30 @@ appearanceControl.onchange=()=>setAppearance(appearanceControl.value);
 deviceTheme.addEventListener('change',()=>{if(appearanceControl.value==='Automatic')setAppearance('Automatic',false);});
 for(const value of ['Light','Dark','Automatic'])actions[value]=()=>setAppearance(value);
 for(const [label,value] of Object.entries({English:'en',Deutsch:'de',Yorùbá:'yo','Nigerian Pidgin':'pcm'}))actions[label]=()=>setLocale(value);
-$('profile').onclick=()=>{
- const words=uiWords[localeControl.value]||uiWords.en;
+function showGuestAccount(words){
  const login=button(words.login);login.disabled=true;
  const note=make('p',({en:'This workspace saves diagrams locally. Online sign-in is not available; continue without an account to draw, save and export.',de:'Dieser Arbeitsbereich speichert Diagramme lokal. Eine Online-Anmeldung ist nicht verfügbar; ohne Konto kannst du zeichnen, speichern und exportieren.',yo:'Ààyè iṣẹ́ yìí ń fi àwòrán pamọ́ lórí ẹ̀rọ rẹ. Wíwọlé lórí ayélujára kò sí; tẹ̀síwájú láìsí àkọọ́lẹ̀ láti yà, fi pamọ́ àti gbé jáde.',pcm:'This workspace dey save diagrams for your device. Online sign-in no dey available; continue without account to draw, save and export.'})[localeControl.value]||'');
  dialog(words.account,[note,login,button(words.guest,()=>$('dialog').close())]);
+}
+$('profile').onclick=async()=>{
+ const locale=localeControl.value;
+ const words=uiWords[locale]||uiWords.en;
+ if($('profile').dataset.accountEnabled!=='true'){
+  showGuestAccount(words);
+  return;
+ }
+ const loading=make('p');
+ loading.setAttribute('aria-busy','true');
+ dialog(words.account,[loading]);
+ try{
+  const {createDrawSheetAccountPanel}=await import('./account/drawsheet-account-panel.mjs');
+  if(!$('dialog').open||!loading.isConnected)return;
+  const account=createDrawSheetAccountPanel({locale,close:()=>$('dialog').close()});
+  loading.replaceWith(account.panel);
+  await account.start();
+ }catch{
+  if($('dialog').open&&loading.isConnected)showGuestAccount(words);
+ }
 };
 function showBot(open){
  botWindow.hidden=!open;botLauncher.setAttribute('aria-expanded',String(open));

@@ -17,6 +17,8 @@ function finalisePublicBrandAndReferences(output) {
     for (const asset of ['hb-shell.css','hb-shell.js']) stamp(html,asset,asset);
   }
   stamp('workspace/index.html','editor.js','workspace/editor.js');
+  stamp('workspace/account/drawsheet-account-panel.mjs','./drawsheet-account.mjs','workspace/account/drawsheet-account.mjs');
+  stamp('workspace/shared-controls.js','./account/drawsheet-account-panel.mjs','workspace/account/drawsheet-account-panel.mjs');
   stamp('workspace/index.html','shared-controls.js','workspace/shared-controls.js');
   stamp('index.html','overview.css','overview.css');
   stamp('overview.js','workspace/','workspace/index.html');
@@ -51,23 +53,32 @@ export function stageSite(root, output, files) {
       !metadata.name || !metadata.description || !['Elektroniker','Trading','AI','Evangelist','Politics'].includes(metadata.division) ||
       Object.keys(metadata).some(key => !fields.has(key))) throw Error('Invalid public metadata');
   files ??= execFileSync('git',['ls-files','-z'],{cwd:root,encoding:'utf8'}).split('\0').filter(Boolean);
+  const accountAssets = new Map();
+  if (files.includes('workspace/index.html') && fs.readFileSync(path.join(root,'workspace/index.html'),'utf8')
+      .includes('<button id="profile" data-account-enabled="true"')) {
+    for (const asset of ['drawsheet-account.mjs','drawsheet-account-panel.mjs']) {
+      const source = 'supabase/client/'+asset;
+      if (!files.includes(source)) throw Error('Missing tracked account browser module');
+      accountAssets.set(source,'workspace/account/'+asset);
+    }
+  }
   const selected = [];
   for (const file of files) {
     if (path.isAbsolute(file) || file.includes('\\') || file.split('/').includes('..')) throw Error('Unsafe source path');
-    if (!allowed(file)) continue;
+    if (!allowed(file) && !accountAssets.has(file)) continue;
     const source = path.join(root,file), actual = fs.realpathSync(source);
     if (!actual.startsWith(root+path.sep) || !fs.lstatSync(source).isFile()) throw Error('Source must be a regular in-repository file');
     selected.push(file);
   }
   for (const required of ['index.html','CNAME','.well-known/hb-product.json']) if (!selected.includes(required)) throw Error('Missing tracked public entry or metadata');
   fs.mkdirSync(output,{recursive:true});
-  for (const file of selected) { const to = path.join(output,file); fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(path.join(root,file),to); }
+  for (const file of selected) { const to = path.join(output,accountAssets.get(file) ?? file); fs.mkdirSync(path.dirname(to),{recursive:true}); fs.copyFileSync(path.join(root,file),to); }
   if (product === 'drawsheet') finalisePublicBrandAndReferences(output);
   if (/^[a-f0-9]{40}$/.test(process.env.GITHUB_SHA ?? '')) {
     fs.mkdirSync(path.join(output,'workspace'),{recursive:true});
     fs.writeFileSync(path.join(output,'workspace/release.json'),JSON.stringify({product:'AdigunDrawSheet',sourceCommit:process.env.GITHUB_SHA})+'\n');
   }
-  return {domain,files:selected.sort()};
+  return {domain,files:selected.map(file=>accountAssets.get(file) ?? file).sort()};
 }
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
