@@ -18126,11 +18126,39 @@ canvas.onpointercancel=e=>{
 };
 const paperSizes={A4:[210,297],A3:[297,420],Letter:[215.9,279.4],Legal:[215.9,355.6]};
 const diagramUnitsPerMillimeter=2.5;
-function pageBox(){
- const {orientation='Portrait',paper='A4',paperWidth=210,paperHeight=297}=pages[page];
+function paperDimensions(current=pages[page]){
+ const {orientation='Portrait',paper='A4',paperWidth=210,paperHeight=297}=current;
  const [width,height]=paper==='Custom'?[paperWidth,paperHeight]:(paperSizes[paper]??paperSizes.A4);
- const [w,h]=orientation==='Landscape'?[height,width]:[width,height];
- return {x:48,y:56,width:w*diagramUnitsPerMillimeter,height:h*diagramUnitsPerMillimeter};
+ return orientation==='Landscape'?{width:height,height:width}:{width,height};
+}
+function validPageScale(value){
+ return typeof value==='number'&&value>0&&Number.isFinite(value*2000*diagramUnitsPerMillimeter);
+}
+function pageBox(current=pages[page]){
+ const {width,height}=paperDimensions(current),scale=current.pageScale??1;
+ return {x:48,y:56,width:width*diagramUnitsPerMillimeter*scale,height:height*diagramUnitsPerMillimeter*scale};
+}
+function openPageScale(){
+ const current=pages[page],existing=current.pageScale??1;
+ const row=property(editorText('Page Scale')+' (%)',existing*100),input=row.lastChild;
+ const status=make('p');status.setAttribute('role','status');
+ Object.assign(input,{required:true,min:1,step:1,max:Number.MAX_SAFE_INTEGER});
+ const apply=()=>{
+  const scale=input.valueAsNumber/100;
+  if(!input.reportValidity()||!validPageScale(scale)){status.textContent=input.validationMessage;return;}
+  if(pages[page]!==current)return;
+  if(scale!==existing){
+   checkpoint();
+   if(scale===1)delete current.pageScale;else current.pageScale=scale;
+   render();
+  }
+  $('dialog').close();
+ };
+ input.onkeydown=event=>{
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();apply();}
+ };
+ dialog(editorText('Page Scale'),[row,status,button(editorText('Apply'),apply),button(editorText('Cancel'),()=>$('dialog').close())]);
+ input.focus();input.select();
 }
 function pageViewGuides(){
  const paper=pageBox(),current=pages[page];
@@ -18736,7 +18764,7 @@ function portableHtml(allPages,fit,print=null){
    heading.textContent=pages[index].name;section.append(heading);
    const jump=output.createElement('a');jump.href='#'+id;jump.textContent=heading.textContent;nav.append(jump);
    if(print){
-    const box=pageBox(),width=box.width/diagramUnitsPerMillimeter,height=box.height/diagramUnitsPerMillimeter;
+    const {width,height}=paperDimensions();
     const margin=Math.min(12,width/10,height/10);
     style.textContent+='@page '+id+'{size:'+width+'mm '+height+'mm;margin:'+margin+'mm}'+
      '@media print{#'+id+'{page:'+id+'}#'+id+'>svg{max-width:'+(width-2*margin)+'mm;max-height:'+(height-2*margin)+'mm}}';
@@ -18987,8 +19015,8 @@ async function downloadPdf(allPages=false,selectionOnly=false,range=null,cropPad
   const cropped=cropPadding!==null,multiFit=!cropped&&(across>1||down>1);
   const capturePage=()=>{
    const svg=buildStandaloneSvg({selectionOnly,padding:cropPadding??24,transparent,grid,shadows});
-   const paper=pageBox();
-   let pageWidth=paper.width*points,pageHeight=paper.height*points,tiles=[null];
+   const paper=paperDimensions(),pointsPerMillimeter=72/25.4;
+   let pageWidth=paper.width*pointsPerMillimeter,pageHeight=paper.height*pointsPerMillimeter,tiles=[null];
    if(cropped||zoomFactor!==null||multiFit){
     const image=new DOMParser().parseFromString(svg,'image/svg+xml').documentElement;
     const width=Number(image.getAttribute('width'))*points*(zoomFactor??1);
@@ -19150,6 +19178,7 @@ function validateDiagram(file){
   if(page.mathEnabled!==undefined&&typeof page.mathEnabled!=='boolean')throw new Error('A page has invalid math settings.');
   if((page.backgroundImage!==undefined&&!diagramImage(page.backgroundImage))||['background','gridColor'].some(key=>page[key]!==undefined&&!color.test(page[key]))||
     (page.gridSize!==undefined&&(!Number.isFinite(page.gridSize)||page.gridSize<2||page.gridSize>200))||
+    (page.pageScale!==undefined&&!validPageScale(page.pageScale))||
     ['paperWidth','paperHeight'].some(key=>page[key]!==undefined&&(!Number.isFinite(page[key])||page[key]<25||page[key]>2000)))
    throw new Error('A page has invalid appearance settings.');
   total+=page.nodes.length;
@@ -19367,6 +19396,7 @@ function makePageSource(state){
  };
  const {nodes,edges=[],...settings}=source;
  model.setAttribute('drawSheetPage',JSON.stringify(settings));
+ if(source.pageScale!==undefined)model.setAttribute('pageScale',source.pageScale);
  const root=append(model,'root');
  append(root,'mxCell',{id:'0'});
  const layers=diagramLayers(source);
@@ -19520,7 +19550,12 @@ function readPageSource(source,name,libraryGroups=false){
   while(reserved.has('shape-'+nextId))nextId++;
   shapeId.set(id,'shape-'+nextId++);
  }
- const settings=decode(model,'drawSheetPage');
+ const settings=decode(model,'drawSheetPage')??{};
+ if(model.hasAttribute('pageScale')){
+  const scale=Number(model.getAttribute('pageScale'));
+  if(!validPageScale(scale))throw Error('Invalid XML page scale.');
+  settings.pageScale=scale;
+ }
  const layerById=new Map(),layers=[];
  for(const [id,{cell,value}] of cells){
   if(cell.getAttribute('parent')!=='0'||cell.hasAttribute('vertex')||cell.hasAttribute('edge'))continue;
@@ -22499,7 +22534,7 @@ function openPageSetup(){
 }
 Object.assign(actions,{
  Layers:layerPanel,Tags:tagsPanel,Outline:outline,Search:commandSearch,Scratchpad:scratchpad,'Page Setup...':openPageSetup,
- 'Properties...':showDocumentProperties,
+ 'Properties...':showDocumentProperties,'Page Scale':openPageScale,
  Quickstart:openQuickstart,
  'User Manual':openUserManual,
  Support:openHelpSupport,
