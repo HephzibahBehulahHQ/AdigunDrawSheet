@@ -11971,7 +11971,9 @@ function stencilPreview(shape){
 }
 let pages=[{name:'Page-1',nodes:[],seed:false}], page=0, selected=null, tab='Diagram', zoom=1, pan={x:0,y:0}, drag=null;
 const past=[], future=[];
+let cleanHistoryState=null;
 const snapshot=()=>({pages:structuredClone(pages),page,title:$('title').value,defaultStyle:structuredClone(defaultStyle)});
+function historyContent({title,pages,defaultStyle}){return JSON.stringify([title,pages,defaultStyle??{}]);}
 function historyAvailable(command){
  if(command==='Undo')return past.length>0;
  if(command==='Redo')return future.length>0;
@@ -11992,6 +11994,7 @@ function applyHistoryStep(from,to){
  const next=from.pop();
  restore(next,next.page!==page);
  markDocumentDirty();
+ $('save').hidden=cleanHistoryState!==null&&historyContent(snapshot())===cleanHistoryState;
  syncHistoryControls();
 }
 function restore(state,resetViewport=true){editingGroup=null;additionalSelection.clear();selectedConnections.clear();tagFilter=null;defaultStyle=extractShapeStyle(state.defaultStyle||{});connectionSource=null;freehand=null;pages=state.pages;page=state.page;$('title').value=state.title;selected=null;tab='Diagram';renderPages();if(resetViewport)resetView();else render();}
@@ -12010,9 +12013,11 @@ function selectedShapes(){
  return nodes.filter((node,index)=>(index===selected||additionalSelection.has(node))&&shapeVisible(node));
 }
 function selectShapes(shapes,connections=[]){
- if(editingGroup&&(!shapes.length||!shapes.every(node=>node.groupId===activeEditingGroup())))editingGroup=null;
+ const attached=[...connections],editing=activeEditingGroup();
+ if(editingGroup&&(!(shapes.length||attached.length)||!shapes.every(node=>node.groupId===editing)||
+    !attached.every(edge=>connectionInGroup(edge,editing))))editingGroup=null;
  selectedConnections.clear();
- for(const edge of connections)selectedConnections.add(edge);
+ for(const edge of attached)selectedConnections.add(edge);
  const nodes=pages[page].nodes;
  additionalSelection.clear();selected=shapes.length?nodes.indexOf(shapes[shapes.length-1]):null;
  for(const shape of shapes.slice(0,-1))additionalSelection.add(shape);
@@ -12020,6 +12025,20 @@ function selectShapes(shapes,connections=[]){
 }
 let editingGroup=null;
 function activeEditingGroup(){return editingGroup?.page===pages[page]?editingGroup.id:null;}
+function connectionInGroup(edge,group){
+ const endpoints=visibleConnections.get(edge)?.filter(Boolean)??[];
+ return endpoints.length>0&&endpoints.every(node=>node.groupId===group);
+}
+function selectVisibleDiagramItems(mode){
+ const group=activeEditingGroup();
+ const nodes=pages[page].nodes.filter(node=>{
+  if(!shapeVisible(node)||group&&node.groupId!==group)return false;
+  const connector=editableFreeConnectors.has(node.kind);
+  return mode==='all'||(mode==='edges')===connector;
+ });
+ const attached=mode==='vertices'?[]:[...visibleConnections.keys()].filter(edge=>!group||connectionInGroup(edge,group));
+ selectShapes(nodes,attached);
+}
 function canEnterGroup(){
  const current=pages[page],node=current.nodes[selected];
  return Boolean(node?.groupId&&node.groupId!==activeEditingGroup()&&shapeVisible(node)&&!connectionItemLocked(node,current));
@@ -12210,13 +12229,23 @@ function ungroupSelection(){
  selectShapes(chosen);
 }
 function selectedDeleteTargets(){
- return new Set(selectedShapes().flatMap(node=>node.kind==='Shape Group'||mockupMiscFrames.has(node.kind)?movingShapes(node):[node]));
+ const current=pages[page],targets=new Set(selectedShapes()),editing=activeEditingGroup();
+ for(const node of targets){
+  if(node.groupId&&node.groupId!==editing)
+   for(const member of current.nodes)if(member.groupId===node.groupId)targets.add(member);
+  if(node.kind==='Shape Group'||mockupMiscFrames.has(node.kind)){
+   for(const member of current.nodes)if(member.containerId&&member.containerId===node.nodeId)targets.add(member);
+   for(const member of movingShapes(node))targets.add(member);
+  }
+ }
+ return targets;
 }
 function pageDeletion(removed,connections){
  const current=pages[page];
  if(!removed.size&&!connections.size)return null;
  if([...removed].some(node=>connectionItemLocked(node,current)))return null;
  const ids=new Set([...removed].map(node=>node.nodeId).filter(Boolean));
+ if(current.nodes.some(node=>ids.has(node.containerId)&&!removed.has(node)&&connectionItemLocked(node,current)))return null;
  const edges=new Set();
  for(const edge of current.edges??[]){
   const terminals=connections.has(edge)?visibleConnections.get(edge):null;
@@ -12266,7 +12295,7 @@ function selectedVisibleConnections(){
 function clearWaypoints(){
  const vertices=new Set(selectedShapes()),current=pages[page];
  const connections=[...visibleConnections].filter(([edge,terminals])=>
-  (edge.waypoints?.length||edge.sequencePoints?.length)&&
+  !connectionItemLocked(edge,current)&&(edge.waypoints?.length||edge.sequencePoints?.length)&&
   (selectedConnections.has(edge)||terminals.some(node=>vertices.has(node)))&&
   !terminals.some(node=>node&&connectionItemLocked(node,current)));
  if(!connections.length)return;
@@ -12278,39 +12307,73 @@ function clearWaypoints(){
  render();
 }
 function editableClipboardSelection(){
- const payload=structuredClone(selectionPayload());
- const attached=selectedVisibleConnections();
+ const selection=selectionPayload(),payload=structuredClone(selection);
+ const internalEdges=new Set(selection.edges);
+ const attached=selectedVisibleConnections().filter(edge=>!internalEdges.has(edge));
  if(attached.length){
   payload.attached=structuredClone(attached);
   payload.sourcePage=pages[page];
  }
  return payload;
 }
+const diagramClipboardPrefix='AdigunDrawSheet clipboard v1\n';
+function rememberShapeClipboard(payload){
+ shapeClipboard=payload;
+ if(!payload.nodes.length||payload.attached?.length)return;
+ try{
+  const nodes=payload.nodes.map(({layerId,...node})=>node);
+  const text=diagramClipboardPrefix+JSON.stringify({nodes,edges:payload.edges});
+  if(new TextEncoder().encode(text).byteLength<=maxDiagramBytes)
+   navigator.clipboard?.writeText(text).catch(()=>{});
+ }catch{}
+}
 function copyShape(){
  const payload=editableClipboardSelection();
- if(payload.nodes.length||payload.attached?.length)shapeClipboard=payload;
+ if(payload.nodes.length||payload.attached?.length)rememberShapeClipboard(payload);
 }
 function cutShape(){
- const {nodes}=selectionPayload(false),attached=selectedVisibleConnections();
+ const {nodes}=selectionPayload(),attached=selectedVisibleConnections();
  if(!nodes.length&&!attached.length)return;
  const clipboard=editableClipboardSelection();
- if(deletePageSelection(new Set(nodes),attached))shapeClipboard=clipboard;
+ if(deletePageSelection(new Set(nodes),attached))rememberShapeClipboard(clipboard);
 }
-function pasteShape(){if(shapeClipboard)placeShapeCopies(shapeClipboard);}
+async function pasteShape(){
+ if(shapeClipboard){placeShapeCopies(shapeClipboard);return;}
+ const destination=pages[page],revision=editRevision;
+ try{
+  const text=await navigator.clipboard?.readText();
+  if(typeof text!=='string'||!text.startsWith(diagramClipboardPrefix)||
+     text.length>maxDiagramBytes||new TextEncoder().encode(text).byteLength>maxDiagramBytes)return;
+  const {nodes,edges}=JSON.parse(text.slice(diagramClipboardPrefix.length));
+  if(!Array.isArray(nodes)||!nodes.length||!Array.isArray(edges))return;
+  const state=validateDiagram({format:diagramFormat,version:1,diagram:{title:'Clipboard',page:0,pages:[{name:'Shapes',nodes,edges}]}});
+  if(pages[page]!==destination||editRevision!==revision||shapeClipboard||activeLayerLocked())return;
+  const layerId=destination.activeLayer||'background';
+  const copied=state.pages[0];
+  for(const node of copied.nodes)node.layerId=layerId;
+  placeShapeCopies({nodes:copied.nodes,edges:copied.edges??[]});
+ }catch{}
+}
 function duplicateShape(){
  const payload=editableClipboardSelection();
  if(payload.nodes.length||payload.attached?.length)placeShapeCopies(payload);
 }
 function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
+ if(activeLayerLocked())return;
  const current=pages[page],ids=new Set(current.nodes.map(node=>node.nodeId)),newIds=new Map();
  const attached=payload.attached??[];
+ const copiedIds=new Set(payload.nodes.map(node=>node.nodeId));
  if(attached.length&&(payload.sourcePage!==current||attached.some(edge=>
-  [edge.from,edge.to].some(id=>id!==null&&!ids.has(id))))){
+  [edge.from,edge.to].some(id=>id!==null&&!ids.has(id)&&!copiedIds.has(id))))){
   dialog(copyImageText('Paste'),[make('p',copyImageText('Paste attached connectors on their original page with both endpoint shapes present.'))]);
   return;
  }
  checkpoint();
- const layerIds=new Set(diagramLayers(current).map(layer=>layer.id));
+ const writableLayers=new Set(diagramLayers(current).filter(layer=>layer.visible&&!layer.locked).map(layer=>layer.id));
+ const targetLayer=item=>{
+  if(writableLayers.has(item.layerId??'background'))return item.layerId;
+  revealActiveLayer(current);return current.activeLayer||'background';
+ };
  const existingGroups=new Set(current.nodes.map(node=>node.groupId)),groupMap=new Map();
  let groupIndex=1;
  let next=1;
@@ -12328,7 +12391,7 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
    copied.nodeId='shape-'+next;ids.add(copied.nodeId);newIds.set(node.nodeId,copied.nodeId);
   }
   copied.x+=dx;copied.y+=dy;
-  if(!layerIds.has(copied.layerId||'background')||!layerVisible(copied)){copied.layerId=current.activeLayer||'background';revealActiveLayer(current);}
+  copied.layerId=targetLayer(copied);
   return copied;
  });
  for(const copied of copies){
@@ -12338,7 +12401,7 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
  current.nodes.push(...copies);
  if(payload.edges.length){
   current.edges??=[];
-  current.edges.push(...payload.edges.map(edge=>({...edge,from:edge.from===null?null:newIds.get(edge.from),to:edge.to===null?null:newIds.get(edge.to),
+  current.edges.push(...payload.edges.map(edge=>({...edge,layerId:targetLayer(edge),from:edge.from===null?null:newIds.get(edge.from),to:edge.to===null?null:newIds.get(edge.to),
    ...(edge.sequenceFree?{sequenceFree:edge.sequenceFree.map(point=>point&&[point[0]+dx,point[1]+dy])}:{}),
    ...(edge.freeTarget?{freeTarget:[edge.freeTarget[0]+dx,edge.freeTarget[1]+dy]}:{}),
    ...(edge.waypoints?{waypoints:edge.waypoints.map(([x,y])=>[x+dx,y+dy])}:{}),
@@ -12346,6 +12409,11 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
    ...(edge.sequencePoints?{sequencePoints:edge.sequencePoints.map(([x,y])=>[x+dx,y+dy])}:{})})));
  }
  const copiedConnections=structuredClone(attached);
+ for(const edge of copiedConnections){
+  edge.layerId=targetLayer(edge);
+  if(newIds.has(edge.from))edge.from=newIds.get(edge.from);
+  if(newIds.has(edge.to))edge.to=newIds.get(edge.to);
+ }
  if(copiedConnections.length)(current.edges??=[]).push(...copiedConnections);
  afterPlace?.(copies);
  selectShapes(copies,copiedConnections);
@@ -15964,7 +16032,9 @@ function render({exportSelection}={}){const {nodes,seed,edges=[],strokes=[]}=pag
  const strokeDash=n.kind===uml25CollaborationEllipse&&n.pattern==='Dashed'?'10 10':
   n.pattern===sapArea?.pattern&&sapArea?.dash?sapArea.dash.split(' ').map(length=>Number(length)*(n.lineWidth??1.5)/1.5).join(' '):dash||'none';
  const style={fill:n.fillEnabled===false?'none':fill,stroke:n.lineEnabled===false?'none':(n.stroke||'#7890a8'),'stroke-width':n.lineWidth??1.5,'stroke-dasharray':strokeDash,opacity:(n.opacity??100)/100};
- if(n.tooltip&&toggles.has('Tooltips')){const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);}
+ if(n.tooltip&&toggles.has('Tooltips')){
+  const tip=svg('title',{});tip.textContent=n.tooltip;g.append(tip);g.setAttribute('aria-description',n.tooltip);
+ }
  const outline=geometry(paintedShapeKind(n),style,n.chamfer,n.data,{width:n.width??160,height:n.height??64,lineWidth:n.lineWidth,sketch:n.sketch,cornerRadius:n.cornerRadius,cylinderDepth:n.cylinderDepth});
  if(n.fillOpacity!==undefined)outline?.setAttribute('fill-opacity',n.fillOpacity/100);
  if(n.strokeOpacity!==undefined)outline?.setAttribute('stroke-opacity',n.strokeOpacity/100);
@@ -16196,14 +16266,14 @@ function openShapeLink(node){
  if(url)window.open(url,'_blank','noopener,noreferrer');
 }
 function shapeLinkDialog(node){
- const current=pages[page];
+ const current=pages[page],destinations=[...pages];
  if(node?connectionItemLocked(node,current):activeLayerLocked())return;
  const targetId=linkedPageId(node?.link),destination=property(editorText('Page'),[]),picker=destination.lastChild;
  const address=property(editorText('Link'),targetId?'':node?.link??''),input=address.lastChild;
  const caption=node?null:property(editorText('Text'),'');
  const status=make('p');status.setAttribute('role','status');
  const web=make('option',editorText('Web address'));web.value='';picker.append(web);
- for(const [index,item] of pages.entries()){
+ for(const [index,item] of destinations.entries()){
   const option=make('option',item.name);option.value=String(index);picker.append(option);
   if(targetId&&item.pageId===targetId)picker.value=option.value;
  }
@@ -16215,9 +16285,15 @@ function shapeLinkDialog(node){
  const refresh=()=>{address.hidden=picker.value!=='';input.disabled=address.hidden;status.textContent='';input.removeAttribute('aria-invalid');};
  picker.onchange=refresh;input.oninput=refresh;refresh();
  const apply=button(editorText(node?'Apply':'Insert'),()=>{
-  if(current!==pages[page]||(node?connectionItemLocked(node,current):activeLayerLocked()))return;
-  const target=/^\d+$/.test(picker.value)?pages[Number(picker.value)]:null;
-  const id=target&&(target.pageId??newPageId());
+  if(current!==pages[page]||(node?(!current.nodes.includes(node)||connectionItemLocked(node,current)):activeLayerLocked())){
+   status.textContent=editorText('This shape can no longer be edited.');return;
+  }
+  const target=destinations[Number(picker.value)];
+  if(picker.value!==''&&picker.value!=='missing'&&(!target||!pages.includes(target))){
+   status.textContent=editorText('The linked page was deleted or is unavailable.');picker.focus();return;
+  }
+  const linkedTarget=picker.value!==''&&picker.value!=='missing'?target:null;
+  const id=linkedTarget&&(linkedTarget.pageId??newPageId());
   const value=input.value.trim();
   const link=id?'page:'+id:picker.value==='missing'?node.link:value?shapeLink(value):'';
   if(link===null||!node&&!link){
@@ -16226,13 +16302,13 @@ function shapeLinkDialog(node){
   }
   if(node){
    if((node.link??'')!==link){
-    checkpoint();if(target)target.pageId=id;
+    checkpoint();if(linkedTarget)linkedTarget.pageId=id;
     if(link)node.link=link;else delete node.link;
     render();
    }
    $('dialog').close();return;
   }
-  let title=caption.lastChild.value.trim()||target?.name;
+  let title=caption.lastChild.value.trim()||linkedTarget?.name;
   if(!title){
    const url=new URL(link);
    title=url.pathname.split('/').filter(Boolean).at(-1)||url.hostname;
@@ -16243,13 +16319,13 @@ function shapeLinkDialog(node){
   insert('Rounded Rectangle',pan.x+viewportWidth()/2/zoom-width/2,pan.y+viewportHeight()/2/zoom-height/2,{
    name:title,link,width,height,fill:'#ffffff',stroke:'#000000',fillEnabled:true,lineEnabled:true,text
   });
-  if(target)target.pageId=id;
+  if(linkedTarget)linkedTarget.pageId=id;
   drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
  });
  for(const field of [input,caption?.lastChild].filter(Boolean))field.onkeydown=event=>{
-  if(event.key==='Enter'){event.preventDefault();apply.click();}
+  if(event.key==='Enter'&&!event.isComposing){event.preventDefault();apply.click();}
  };
- dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply]);
+ dialog(editorText(node?'Edit Link':'Link'),[destination,address,...(caption?[caption]:[]),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  (input.disabled?picker:input).focus();
 }
 function insertLink(){shapeLinkDialog(null);}
@@ -16278,7 +16354,8 @@ function translateShapeRoutes(current,moving,dx,dy){
 function editShapeGeometry(){
  const current=pages[page],node=current.nodes[selected];
  if(!node||connectionItemLocked(node,current))return;
- const buttons=mockupButtonBarButtons(node);
+ const buttons=mockupButtonBarButtons(node),status=make('p');
+ status.setAttribute('role','status');
  const fields=[
   ['x','X',node.x],['y','Y',node.y],['width','Width',node.width??160],
   ['height','Height',node.height??64],['angle','Angle',node.angle??0]
@@ -16289,8 +16366,10 @@ function editShapeGeometry(){
   return {key,row,input,value};
  });
  const apply=button(editorText('Apply'),()=>{
-  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current))return;
-  if(fields.some(({input})=>!input.reportValidity()))return;
+  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current)){
+   status.textContent=editorText('This shape can no longer be edited.');return;
+  }
+  for(const {input} of fields)if(!input.reportValidity()){status.textContent=input.validationMessage;return;}
   const next=Object.fromEntries(fields.filter(({input,value})=>input.valueAsNumber!==value)
    .map(({key,input})=>[key,input.valueAsNumber]));
   if(node.aspectLocked){
@@ -16300,14 +16379,19 @@ function editShapeGeometry(){
   const invalid=fields.find(({key,input})=>next[key]!==undefined&&(!Number.isFinite(next[key])||next[key]<Number(input.min)||next[key]>Number(input.max)));
   if(invalid){invalid.input.value=next[invalid.key];invalid.input.reportValidity();return;}
   if(Object.keys(next).length){
-   checkpoint();
    const dx=(next.x??node.x)-node.x,dy=(next.y??node.y)-node.y;
-   if(dx||dy){
-    const moving=movingShapes(node).filter(member=>!connectionItemLocked(member,current));
+   const moving=dx||dy?movingShapes(node):[];
+   const resize=next.width!==undefined||next.height!==undefined;
+   const resizing=resize&&isShapeContainer(node)&&node.resizeChildren===true&&node.containerExpandedSize===undefined;
+   const affected=new Set([...moving,...(resizing?geometryDescendants(node,current,true):[])]);
+   if([...affected].some(member=>connectionItemLocked(member,current))){
+    status.textContent=editorText('A locked shape prevents this geometry change.');return;
+   }
+   checkpoint();
+   if(moving.length){
     for(const member of moving){member.x+=dx;member.y+=dy;}
     translateShapeRoutes(current,moving,dx,dy);
    }
-   const resize=next.width!==undefined||next.height!==undefined;
    const groupResize=resize?captureGroupResize(node,current):null;
    Object.assign(node,next);
    if(resize)layoutMockupButtonBar(node,buttons);
@@ -16316,7 +16400,7 @@ function editShapeGeometry(){
   }
   $('dialog').close();
  });
- dialog(editorText('Edit Geometry'),[...fields.map(({row})=>row),apply]);
+ dialog(editorText('Edit Geometry'),[...fields.map(({row})=>row),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  fields[0].input.focus();fields[0].input.select();
 }
 function activeLayerLocked(){
@@ -16324,20 +16408,35 @@ function activeLayerLocked(){
  return diagramLayers(current).some(layer=>layer.id===(current.activeLayer??'background')&&layer.locked);
 }
 function editShapeTooltip(){
- const node=pages[page].nodes[selected];if(!node)return;
- const input=make('textarea');input.setAttribute('aria-label','Tooltip');input.maxLength=1000;input.rows=4;input.value=node.tooltip||'';
- dialog(editorText('Edit Tooltip'),[input,button(editorText('Apply'),()=>{
-  if((node.tooltip||'')!==input.value){checkpoint();node.tooltip=input.value;render();}
+ const current=pages[page],node=current.nodes[selected];
+ if(!node||connectionItemLocked(node,current))return;
+ const input=make('textarea'),status=make('p');
+ status.setAttribute('role','status');
+ input.setAttribute('aria-label',editorText('Tooltip'));input.maxLength=1000;input.rows=4;input.value=node.tooltip||'';
+ dialog(editorText('Edit Tooltip'),[input,status,button(editorText('Apply'),()=>{
+  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current)){
+   status.textContent=editorText('This shape can no longer be edited.');return;
+  }
+  if(input.value.length>input.maxLength){
+   status.textContent=editorText('Tooltips may contain up to 1,000 characters.');input.focus();return;
+  }
+  if((node.tooltip||'')!==input.value){
+   checkpoint();
+   if(input.value)node.tooltip=input.value;else delete node.tooltip;
+   render();
+  }
   $('dialog').close();
  })]);
  input.focus();
 }
 function editShapeData(node=pages[page].nodes[selected]){
- if(!node)return;
+ const current=pages[page];
+ if(!node||!current.nodes.includes(node)||connectionItemLocked(node,current))return;
+ const limit=Math.max(40,atlassianDatePickers.get(node.kind)?.parts.length??0);
  const entries=make('div'),message=make('p');message.setAttribute('role','status');
  const fields=[];
  function add(key='',value=''){
-  if(fields.length>=40)return;
+  if(fields.length>=limit)return;
   const row=make('div');Object.assign(row.style,{display:'grid',gridTemplateColumns:'1fr 1fr auto',gap:'4px',marginBottom:'4px'});
   const k=make('input'),v=make(((node.kind===sysmlAllocatedStereotype||node.kind===sysmlSubmachine)&&key==='Name'||node.kind===sysmlRateFrame&&key==='Rate'||networkVectorStencils.get(node.kind)?.probability&&['Upper probability','Lower probability'].includes(key)||node.kind===sysmlObjectPin&&key==='Pin'||ios6Dialogs.has(node.kind)&&key==='Description'||(mockupContainers.has(node.kind)||mockupForms.has(node.kind))&&key==='Message'||['signature','packageText'].includes(uml25Entries.get(node.kind)?.type)&&key==='Text')?'textarea':'input');
   for(const [input,label,max,initial] of [[k,'Property name',100,key],[v,'Property value',1000,value]]){
@@ -16349,13 +16448,20 @@ function editShapeData(node=pages[page].nodes[selected]){
  }
  const data=new Map(uml25Entries.get(node.kind)?.fields);
  for(const [key,value] of node.data??[])data.set(key,value);
+ const initial=JSON.stringify([...data]);
  for(const [key,value] of data)add(key,value);
  if(!fields.length)add();
  dialog(editorText('Edit Data'),[entries,button(editorText('Add Property'),()=>add()),message,button(editorText('Apply'),()=>{
+  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current)){
+   message.textContent=editorText('This shape can no longer be edited.');return;
+  }
   const result=fields.map(({k,v})=>[k.value.trim(),v.value]).filter(([key,value])=>key||value);
   const keys=new Set(result.map(([key])=>key));
-  if(keys.has('')||keys.size!==result.length){message.textContent='Each property needs a unique name.';return;}
-  if(JSON.stringify(result)!==JSON.stringify(node.data||[])){
+  if(keys.has('')||keys.size!==result.length){message.textContent=editorText('Each property needs a unique name.');return;}
+  if(result.some(([key,value])=>key.length>100||value.length>1000)){
+   message.textContent=editorText('Property names may contain up to 100 characters and values up to 1,000.');return;
+  }
+  if(JSON.stringify(result)!==initial){
    checkpoint();
    const networkIcon=network2025Stencils.get(node.kind);
    if(networkIcon){
@@ -16432,14 +16538,24 @@ function commitShapeStyle(changes){
  render();
 }
 function editShapeStyle(){
- const controls=shapeStyleControls(),changed=new Set();
- for(const control of controls)control.input.oninput=control.input.onchange=()=>changed.add(control);
+ const current=pages[page],targets=selectedShapes().filter(node=>!connectionItemLocked(node,current));
+ if(!targets.length)return;
+ const controls=shapeStyleControls(),changed=new Set(),status=make('p');
+ status.setAttribute('role','status');
+ for(const control of controls)control.input.oninput=control.input.onchange=()=>{
+  changed.add(control);status.textContent='';
+ };
  const apply=button(editorText('Apply'),()=>{
-  if([...changed].some(({input})=>!input.reportValidity()))return;
-  commitShapeStyle([...changed].flatMap(control=>control.collect()));$('dialog').close();
+  if(changed.size&&(pages[page]!==current||targets.some(node=>!current.nodes.includes(node)||connectionItemLocked(node,current)))){
+   status.textContent=editorText('This selection can no longer be edited.');return;
+  }
+  for(const {input} of changed){
+   if(input.reportValidity())continue;
+   status.textContent=input.validationMessage;return;
+  }
+  commitShapeStyle([...changed].flatMap(control=>control.collect()).filter(({node})=>targets.includes(node)));$('dialog').close();
  });
- apply.disabled=controls.every(({input})=>input.disabled);
- dialog(editorText('Edit Style'),[...controls.map(({row})=>row),apply]);
+ dialog(editorText('Edit Style'),[...controls.map(({row})=>row),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
 }
 function appendShapeStyleControls(panel){
  for(const {row,input,label,collect} of shapeStyleControls()){
@@ -16470,18 +16586,22 @@ function arrangeValue(node,label){
  const [key,fallback]=arrangeFields[label];
  return node[key]??fallback;
 }
-function captureGroupResize(node,current=pages[page]){
- if(!isShapeContainer(node)||node.resizeChildren!==true||node.containerExpandedSize!==undefined)return null;
+function geometryDescendants(node,current,includeLocked=false){
  const contents=new Set([node]);
  for(const parent of contents){
   if(!parent.nodeId)continue;
   for(const child of current.nodes){
-   if(child.containerId===parent.nodeId&&!connectionItemLocked(child,current))contents.add(child);
+   if(child.containerId===parent.nodeId&&(includeLocked||!connectionItemLocked(child,current)))contents.add(child);
   }
  }
+ return contents;
+}
+function captureGroupResize(node,current=pages[page]){
+ if(!isShapeContainer(node)||node.resizeChildren!==true||node.containerExpandedSize!==undefined)return null;
+ const contents=geometryDescendants(node,current);
  const ids=new Set([...contents].map(child=>child.nodeId).filter(Boolean));
- const routes=(current.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to))
-  .map(edge=>({edge,sequencePoints:edge.sequencePoints,sequenceY:edge.sequenceY}));
+ const routes=(current.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to)&&!connectionItemLocked(edge,current))
+  .map(edge=>({edge,waypoints:edge.waypoints,sequencePoints:edge.sequencePoints,sequenceY:edge.sequenceY}));
  contents.delete(node);
  const children=[...contents].map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
  return {node,x:node.x,y:node.y,width:node.width??160,height:node.height??64,children,routes};
@@ -16494,7 +16614,8 @@ function applyGroupResize(state){
  for(const {child,x,y,width=160,height=64} of children){
   Object.assign(child,{x:mapX(x),y:mapY(y),width:width*sx,height:height*sy});
  }
- for(const {edge,sequencePoints,sequenceY} of routes){
+ for(const {edge,waypoints,sequencePoints,sequenceY} of routes){
+  if(waypoints)edge.waypoints=waypoints.map(([x,y])=>[mapX(x),mapY(y)]);
   if(sequencePoints)edge.sequencePoints=sequencePoints.map(([x,y])=>[mapX(x),mapY(y)]);
   if(Number.isFinite(sequenceY))edge.sequenceY=mapY(sequenceY);
  }
@@ -17187,7 +17308,9 @@ function renderInspector(){updateHeaderToggle();const layoutTool=$('tools').quer
  if(linkedPageId(active.link)||shapeLink(active.link))panel.append(button(editorText('Open Link'),()=>openShapeLink(active)));
  const copy=button(editorText('Copy Style'),()=>useShapeStyle('copy')),paste=button(editorText('Paste Style'),()=>useShapeStyle('paste')),asDefault=button(editorText('Set as Default Style'),()=>useShapeStyle('default'));
  paste.disabled=!styleClipboard||selectedShapes().every(node=>connectionItemLocked(node,pages[page]));panel.append(copy,paste,asDefault);
- const lock=button(active.locked?'Unlock':'Lock',()=>lockSelection());panel.append(lock);
+ const lockable=lockableSelection();
+ const lock=button(editorText(lockable.length&&lockable.every(item=>item.locked)?'Unlock':'Lock'),lockSelection);
+ lock.disabled=!lockable.length;panel.append(lock);
  panel.append(shapePropertyInspector(active));}
 }
 function closeDetailsOnPointerExit(details){
@@ -18270,6 +18393,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
    recordRecentDocument(state.id);
    if(generation!==documentGeneration)return;
    activeDocumentId=state.id;activeDocumentRevision=state.revision;
+   cleanHistoryState=historyContent(state);
    if(editRevision!==revisionAtStart){
     markDocumentDirty();
     if(saveDialogOpen())message.textContent=editorText('Saved an earlier version. Save again to include your latest changes.');
@@ -18672,9 +18796,10 @@ const copyImageStatus=make('p');
 copyImageStatus.setAttribute('role','status');
 Object.assign(copyImageStatus.style,{position:'fixed',width:'1px',height:'1px',overflow:'hidden',clipPath:'inset(50%)'});
 document.body.append(copyImageStatus);
-let copyImageAnnouncementTimer;
+let copyImageAnnouncementTimer,copyImageRequest=0;
 async function copyAsImage(){
  const heading=copyImageText('Copy as Image'),type='image/png';
+ const request=++copyImageRequest,generation=documentGeneration,title=$('title').value;
  if(!selectedShapes().length&&!selectedVisibleConnections().length){
   dialog(heading,[make('p',copyImageText('Select shapes to copy as an image.'))]);
   return;
@@ -18686,17 +18811,20 @@ async function copyAsImage(){
   return true;
  };
  const [image,clipboard]=await Promise.allSettled([png,copy()]);
+ if(request!==copyImageRequest||generation!==documentGeneration)return;
  if(image.status==='fulfilled'&&clipboard.status==='fulfilled'&&clipboard.value){
   clearTimeout(copyImageAnnouncementTimer);
   const region=copyImageStatus;
   region.textContent='';
-  copyImageAnnouncementTimer=setTimeout(()=>{region.textContent=copyImageText('Image copied.');},30);
+  copyImageAnnouncementTimer=setTimeout(()=>{
+   if(request===copyImageRequest&&generation===documentGeneration)region.textContent=copyImageText('Image copied.');
+  },30);
  }else if(!$('dialog').open){
   if(image.status==='rejected'){
    dialog(heading,[make('p',exportErrorMessage(image.reason,'The page could not be exported as an image.'))]);
   }else{
    dialog(heading,[make('p',copyImageText('Clipboard access is unavailable.')),
-    button(copyImageText('Download PNG'),()=>{downloadBlob(image.value,type,'.png');$('dialog').close();})]);
+    button(copyImageText('Download PNG'),()=>{downloadBlob(image.value,type,'.png',title);$('dialog').close();})]);
   }
  }
 }
@@ -18919,7 +19047,7 @@ function validateDiagram(file){
        return point===null?!page.nodes.some(node=>node.nodeId===id&&umlSequenceTerminal(node,page.nodes)):
         id!==null||edge.sequencePins?.[index]!=null||!Array.isArray(point)||point.length!==2||!point.every(Number.isFinite);
       })))||
-     page.edges.some(edge=>!edge||edge.targetOutline!==undefined&&(!Array.isArray(edge.targetOutline)||edge.targetOutline.length!==2||edge.targetOutline.some(value=>!Number.isFinite(value)||value<0||value>1))||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
+     page.edges.some(edge=>!edge||edge.targetOutline!==undefined&&(!Array.isArray(edge.targetOutline)||edge.targetOutline.length!==2||edge.targetOutline.some(value=>!Number.isFinite(value)||value<0||value>1))||edge.lineJump!==undefined&&(!connectorJumpStyles.has(edge.lineJump)||edge.paletteKind||edge.relation)||['startArrow','endArrow'].some(key=>edge[key]!==undefined&&!connectorMarkerShapes.has(edge[key]))||edge.locked!==undefined&&typeof edge.locked!=='boolean'||edge.shadow!==undefined&&typeof edge.shadow!=='boolean'||edge.stroke!==undefined&&!validPaintColor(edge.stroke)||(edge.sequenceY!==undefined&&!Number.isFinite(edge.sequenceY))||(edge.from===edge.to&&edge.from!==null&&!page.nodes.some(node=>node.nodeId===edge.from&&umlSequenceTerminal(node,page.nodes)))||(!edge.sequenceFree&&!edge.freeTarget&&(!ids.has(edge.from)||!ids.has(edge.to)))||(edge.type!==undefined&&!connectionTypes.includes(edge.type))||(edge.routing!==undefined&&!routingTypes.includes(edge.routing))||(edge.labels!==undefined&&(!Array.isArray(edge.labels)||edge.labels.length!==connectorLabels(edge.paletteKind??edge.relation).length||edge.labels.some(label=>typeof label!=='string'||label.length>200)))||(edge.paletteKind!==undefined&&(!Object.hasOwn(attachablePaletteConnectors,edge.paletteKind)||edge.type!==attachablePaletteConnectors[edge.paletteKind]||edge.routing!==paletteConnectorRouting(edge.paletteKind)))||(edge.relation!==undefined&&(!relationStencil(edge.relation)||edge.routing!==(relationStencil(edge.relation).routing??(relationStencil(edge.relation).notation==="crow"?"Entity-Relation":"Straight")))))))
    throw new Error('A page has invalid connectors.');
   if(page.strokes!==undefined&&(!Array.isArray(page.strokes)||page.strokes.length>1000||page.strokes.some(stroke=>
     !stroke||!color.test(stroke.color)||!Number.isFinite(stroke.width)||stroke.width<1||stroke.width>50||
@@ -18991,7 +19119,7 @@ function validateDiagram(file){
 function replaceDocument(state,id=null,dirty=false){
  documentGeneration++;
  restore(state);activeDocumentId=id;activeDocumentRevision=id?savedRevision(state):null;
- past.length=0;future.length=0;$('save').hidden=!dirty;
+ past.length=0;future.length=0;cleanHistoryState=dirty?null:historyContent(snapshot());$('save').hidden=!dirty;
  if(dirty)markDocumentDirty();
  syncHistoryControls();
 }
@@ -21026,7 +21154,7 @@ async function toggleFullscreen(){
  }
 }
 
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>renameDiagram(),'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':()=>renameDiagram(),'Select Edges':()=>selectVisibleDiagramItems('edges'),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectVisibleDiagramItems('vertices'),'Select All':()=>selectVisibleDiagramItems('all'),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
@@ -21716,9 +21844,18 @@ function reorderSelection(command){
  peers.forEach((index,position)=>{nodes[index]=ordered[position];});
  selected=nodes.indexOf(node);render();
 }
+function lockableSelection(){
+ const lockedLayers=new Set(diagramLayers(pages[page]).filter(layer=>layer.locked).map(layer=>layer.id));
+ const items=new Set([...selectedShapes().flatMap(groupMembers),...selectedVisibleConnections()]);
+ return [...items].filter(item=>!lockedLayers.has(item.layerId??'background'));
+}
 function lockSelection(){
- const node=pages[page].nodes[selected];if(!node)return;
- checkpoint();node.locked=!node.locked;render();
+ const items=lockableSelection();
+ if(!items.length)return;
+ const locked=items.some(item=>!item.locked);
+ checkpoint();
+ for(const item of items)item.locked=locked;
+ render();
 }
 Object.assign(actions,{
  'Lock/Unlock':lockSelection,
@@ -22178,7 +22315,7 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||item==='Format Panel'&&Boolean(pages[page].nodes[selected]||selectedVisibleConnections().length)||stackingCommands.includes(item)&&!stackingTarget(item)||
  item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
@@ -22492,6 +22629,7 @@ for(const control of topControls)toolbarObserver.observe(control);
 let initialWorkspaceTheme='Classic';
 try{initialWorkspaceTheme=localStorage.getItem(workspaceThemeKey)??initialWorkspaceTheme;}catch{}
 setWorkspaceTheme(initialWorkspaceTheme,false);
+cleanHistoryState=historyContent(snapshot());
 window.addEventListener('storage',event=>{
  if(event.storageArea===localStorage&&event.key===workspaceThemeKey)
   setWorkspaceTheme(event.newValue??'Classic',false);
