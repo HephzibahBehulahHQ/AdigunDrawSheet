@@ -12014,7 +12014,7 @@ function selectedShapes(){
 }
 function selectShapes(shapes,connections=[]){
  const attached=[...connections],editing=activeEditingGroup();
- if(editingGroup&&(!(shapes.length||attached.length)||!shapes.every(node=>node.groupId===editing)||
+ if(editingGroup&&(!shapes.every(node=>node.groupId===editing)||
     !attached.every(edge=>connectionInGroup(edge,editing))))editingGroup=null;
  selectedConnections.clear();
  for(const edge of attached)selectedConnections.add(edge);
@@ -12046,33 +12046,46 @@ function canEnterGroup(){
 function enterGroup(){
  if(!canEnterGroup())return;
  const current=pages[page],node=current.nodes[selected];
- editingGroup={page:current,id:node.groupId};
+ editingGroup={page:current,id:node.groupId,pan:{...pan},zoom};
+ connectionSource=null;
  selectShapes([node]);
+ fitCanvas('Fit Window');
+ drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
+}
+function leaveGroupViewport(){
+ if(!activeEditingGroup())return;
+ const viewport=editingGroup;
+ editingGroup=null;connectionSource=null;pan=viewport.pan;zoom=viewport.zoom;syncZoomDisplay();
 }
 function exitGroup(){
  const id=activeEditingGroup();
  if(!id)return;
- editingGroup=null;
+ leaveGroupViewport();
  selectShapes(pages[page].nodes.filter(node=>node.groupId===id&&shapeVisible(node)));
+ canvas.focus({preventScroll:true});
 }
 function navigationHome(){
  editingGroup=null;connectionSource=null;
  selectShapes([]);
  resetView();
+ canvas.focus({preventScroll:true});
 }
-function removableGroupMember(){
- const current=pages[page],node=current.nodes[selected];
- return node?.groupId&&shapeVisible(node)&&!connectionItemLocked(node,current)?node:null;
+function removableGroupMembers(){
+ const current=pages[page],node=current.nodes[selected],group=activeEditingGroup();
+ if(!node?.groupId)return [];
+ const members=group?selectedShapes().filter(item=>item.groupId===group):[node];
+ return members.every(item=>shapeVisible(item)&&!connectionItemLocked(item,current))?members:[];
 }
 function removeFromGroup(){
- const node=removableGroupMember();
- if(!node)return;
- const current=pages[page],remaining=current.nodes.filter(member=>member!==node&&member.groupId===node.groupId);
+ const members=removableGroupMembers();
+ if(!members.length)return;
+ const current=pages[page],id=members[0].groupId,removed=new Set(members);
+ const remaining=current.nodes.filter(node=>node.groupId===id&&!removed.has(node));
  checkpoint();
- delete node.groupId;
+ for(const member of members)delete member.groupId;
  if(remaining.length===1&&!connectionItemLocked(remaining[0],current))delete remaining[0].groupId;
- editingGroup=null;
- selectShapes([node]);
+ leaveGroupViewport();
+ selectShapes(members);
 }
 function groupMembers(node){
  return node.groupId&&node.groupId!==activeEditingGroup()?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
@@ -12206,8 +12219,11 @@ function groupingMembers(){
  const chosen=selectedShapes();if(chosen.length<2)return [];
  const selectedNodes=new Set(chosen);
  const groupIds=new Set(chosen.map(node=>node.groupId).filter(Boolean));
- const members=pages[page].nodes.filter(node=>selectedNodes.has(node)||groupIds.has(node.groupId));
- if(members.some(node=>connectionItemLocked(node,pages[page]))||members.every(node=>node.groupId&&node.groupId===members[0].groupId))return [];
+ const current=pages[page],first=chosen[0];
+ const members=current.nodes.filter(node=>selectedNodes.has(node)||groupIds.has(node.groupId));
+ if(members.some(node=>connectionItemLocked(node,current)||node.containerId!==first.containerId||
+     (node.layerId??'background')!==(first.layerId??'background'))||
+     members.every(node=>node.groupId&&node.groupId===members[0].groupId))return [];
  return members;
 }
 function groupSelection(){
@@ -12223,10 +12239,13 @@ function ungroupingMembers(chosen=selectedShapes()){
  return members.some(node=>connectionItemLocked(node,pages[page]))?[]:members;
 }
 function ungroupSelection(){
- const chosen=selectedShapes(),members=ungroupingMembers(chosen);
+ const members=ungroupingMembers();
  if(!members.length)return;
+ const group=activeEditingGroup();
+ const leaving=group&&members.some(node=>node.groupId===group);
  checkpoint();for(const node of members)delete node.groupId;
- selectShapes(chosen);
+ if(leaving)leaveGroupViewport();
+ selectShapes(members.filter(node=>shapeVisible(node)));
 }
 function selectedDeleteTargets(){
  const current=pages[page],targets=new Set(selectedShapes()),editing=activeEditingGroup();
@@ -12293,12 +12312,17 @@ function selectionPayload(){
 function selectedVisibleConnections(){
  return [...selectedConnections].filter(edge=>visibleConnections.has(edge));
 }
-function clearWaypoints(){
- const vertices=new Set(selectedShapes()),current=pages[page];
- const connections=[...visibleConnections].filter(([edge,terminals])=>
-  !connectionItemLocked(edge,current)&&(edge.waypoints?.length||edge.sequencePoints?.length)&&
+function clearableWaypointConnections(){
+ const shapes=selectedShapes();
+ if(!shapes.length&&!selectedConnections.size)return [];
+ const vertices=new Set(shapes.flatMap(movingShapes)),current=pages[page];
+ return [...visibleConnections].filter(([edge,terminals])=>
+  (edge.waypoints?.length||edge.sequencePoints?.length)&&
   (selectedConnections.has(edge)||terminals.some(node=>vertices.has(node)))&&
-  !terminals.some(node=>node&&connectionItemLocked(node,current)));
+  !connectionItemLocked(edge,current)&&!terminals.some(node=>node&&connectionItemLocked(node,current)));
+}
+function clearWaypoints(){
+ const connections=clearableWaypointConnections();
  if(!connections.length)return;
  checkpoint();
  for(const [edge] of connections){
@@ -15038,12 +15062,56 @@ function supportsMeasuredLabelSize(node){
 function canAutosizeLabel(node){
  return !connectionItemLocked(node,pages[page])&&node.hideLabel!==true&&Boolean(node.name.trim())&&supportsMeasuredLabelSize(node);
 }
+function autosizeContainerBounds(node,children){
+ const degrees=node.angle??0,angle=degrees*Math.PI/180;
+ const cos=Math.cos(angle),sin=Math.sin(angle);
+ const projected=children.map(child=>{
+  const width=child.width??160,height=child.height??64;
+  const x=child.x+width/2,y=child.y+height/2;
+  return alignmentAnchors({width,height,angle:(child.angle??0)-degrees},
+   x*cos+y*sin-width/2,-x*sin+y*cos-height/2);
+ });
+ const group=node.kind==='Shape Group',horizontal=node.kind==='Horizontal Container';
+ const header=!group&&['Horizontal Container','Vertical Container','Advanced Container'].includes(node.kind)?40:0;
+ const pad=group?0:12;
+ const left=Math.min(...projected.map(bounds=>bounds.x[0]))-pad-(horizontal?header:0);
+ const right=Math.max(...projected.map(bounds=>bounds.x[2]))+pad;
+ const top=Math.min(...projected.map(bounds=>bounds.y[0]))-pad-(horizontal?0:header);
+ const bottom=Math.max(...projected.map(bounds=>bounds.y[2]))+pad;
+ const label=node.name.trim()&&node.hideLabel!==true?measuredLabelSize(node):null;
+ const width=Math.max(12,right-left,!horizontal&&label?label.width:0);
+ const height=Math.max(12,bottom-top,horizontal&&label?label.width:0);
+ const cx=left+width/2,cy=top+height/2;
+ return {x:cx*cos-cy*sin-width/2,y:cx*sin+cy*cos-height/2,width,height};
+}
+function autosizeChanges(){
+ const selected=selectedShapes(),current=pages[page],childrenByParent=new Map(),planned=new Map();
+ if(!selected.length)return [];
+ for(const child of current.nodes){
+  if(!child.containerId)continue;
+  if(!childrenByParent.has(child.containerId))childrenByParent.set(child.containerId,[]);
+  childrenByParent.get(child.containerId).push(child);
+ }
+ function plan(node,fitLabel){
+  if(planned.has(node)||connectionItemLocked(node,current))return;
+  const children=childrenByParent.get(node.nodeId)??[];
+  if(children.length&&standardFoldKinds.has(node.kind)&&isShapeContainer(node)&&
+     node.containerExpandedSize===undefined&&!node.table){
+   planned.set(node,null);
+   for(const child of children)plan(child,false);
+   planned.set(node,autosizeContainerBounds(node,children.map(child=>({...child,...planned.get(child)}))));
+  }else if(!children.length&&fitLabel&&canAutosizeLabel(node))planned.set(node,measuredLabelSize(node));
+ }
+ for(const node of selected)if(!childrenByParent.has(node.nodeId))plan(node,true);
+ for(const node of selected)plan(node,true);
+ return [...planned].filter(([node,geometry])=>geometry&&Object.entries(geometry).some(([key,value])=>
+  node[key]===undefined||Math.abs(node[key]-value)>1e-6));
+}
 function autosizeSelection(){
- const changes=selectedShapes().filter(canAutosizeLabel).map(node=>({node,size:measuredLabelSize(node)}))
-  .filter(({node,size})=>node.width!==size.width||node.height!==size.height);
+ const changes=autosizeChanges();
  if(!changes.length)return;
  checkpoint();
- for(const {node,size} of changes)Object.assign(node,size);
+ for(const [node,geometry] of changes)Object.assign(node,geometry);
  render();
 }
 function canEditShapeLabel(node){
@@ -15931,14 +15999,16 @@ function sequenceHandleGroup(path,edge,source,target){
  }
  return group;
 }
-function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
+function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=true}={}){const {nodes,seed,edges=[],strokes=[]}=pages[page];if(pages[page].mathEnabled&&!mathEngine&&(nodes.some(node=>hasMathLabel(node.name)||node.table?.cells.some(hasMathLabel))||edges.some(edge=>edge.labels?.some(hasMathLabel))))prepareMathRendering();if(!exportSelection)visibleConnections.clear();updateViewport();drawing.replaceChildren();$('connect-shapes')?.setAttribute('aria-pressed',String(Boolean(connectionSource)));canvas.classList.toggle('connecting',Boolean(connectionSource));
 
  canvas.style.cursor=drag?.mode==='pan'?'grabbing':spacePan?'grab':freehand?'crosshair':'';
  if(toggles.has('Page View')&&!exportSelection)drawing.append(pageViewGuides());
  const byId=new Map(nodes.filter(node=>node.nodeId).map(node=>[node.nodeId,node]));
+ const group=respectGroup&&!exportSelection?activeEditingGroup():null;
  const includedNodes=exportSelection&&new Set(exportSelection.nodes);
+ const visibleHere=node=>(!group||node.groupId===group)&&shapeVisible(node);
  for(const subnet of nodes){
-  if(subnet.kind!==subnetTemplateKind||!shapeVisible(subnet)||includedNodes&&!includedNodes.has(subnet)||subnet.fillEnabled===false)continue;
+  if(subnet.kind!==subnetTemplateKind||!visibleHere(subnet)||includedNodes&&!includedNodes.has(subnet)||subnet.fillEnabled===false)continue;
   drawing.append(svg('ellipse',{cx:subnet.x+subnet.width/2,cy:subnet.y+subnet.height/2,rx:subnet.width/2,ry:subnet.height/2,
    fill:subnet.fill,transform:'rotate('+(subnet.angle??0)+' '+(subnet.x+subnet.width/2)+' '+(subnet.y+subnet.height/2)+')','pointer-events':'none'}));
  }
@@ -15957,8 +16027,8 @@ function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {n
   if(!hasVisibleTags(edge)||!layerVisible(edge))continue;
   const [freeSource,freeTarget]=edge.sequenceFree??[];
   const selectedForExport=exportSelection?.directEdges?.has(edge);
-  if(source?(!shapeVisible(source)||includedNodes&&!selectedForExport&&!includedNodes.has(source)):!freeSource)continue;
-  if(target?(!shapeVisible(target)||includedNodes&&!selectedForExport&&!includedNodes.has(target)):!freeTarget&&!edge.freeTarget)continue;
+  if(source?(!visibleHere(source)||includedNodes&&!selectedForExport&&!includedNodes.has(source)):!freeSource)continue;
+  if(target?(!visibleHere(target)||includedNodes&&!selectedForExport&&!includedNodes.has(target)):!freeTarget&&!edge.freeTarget)continue;
   const type=edge.type||'Directional Arrow',routing=edge.routing||'Orthogonal';
   const attachedTarget=target?.nodeId===edge.to&&edge.targetOutline?{...target,fixedEntry:edge.targetOutline}:target;
   const d=freeSource||freeTarget?umlSequencePath(freeSource?umlSequenceFree(freeSource):umlSequenceTerminal(source,nodes),
@@ -16065,7 +16135,7 @@ function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {n
  }
  renderConnectorJumps(jumpConnectors);
  const eraseTargets=[];
- for(const stroke of exportSelection?[]:strokes){
+ for(const stroke of exportSelection||group?[]:strokes){
   if(!layerVisible(stroke))continue;
   const d='M'+stroke.points.map(point=>point.join(' ')).join('L');
   const outline={'stroke-linecap':'round','stroke-linejoin':'round',fill:'none'};
@@ -16082,7 +16152,7 @@ function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {n
  const positioned=nodes.map((node,index)=>({node,index}));
  positioned.sort(({node:a},{node:b})=>(layerOrder.get(a.layerId??'background')??0)-(layerOrder.get(b.layerId??'background')??0));
  positioned.forEach(({node:n,index:i})=>{
- if(!shapeVisible(n)||includedNodes&&!includedNodes.has(n))return;
+ if(!visibleHere(n)||includedNodes&&!includedNodes.has(n))return;
  const sx=(n.width??160)/160*(n.flipX?-1:1),sy=(n.height??64)/64*(n.flipY?-1:1);
  const cx=(n.width??160)/2,cy=(n.height??64)/2;
  const transform=`translate(${n.x+cx} ${n.y+cy}) rotate(${n.angle??0}) scale(${sx} ${sy}) translate(-80 -32)`;
@@ -16288,8 +16358,15 @@ function render({exportSelection,showShadows=toggles.has('Shadow')}={}){const {n
  };g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!connectionItemLocked(n,pages[page])){
-   e.preventDefault();checkpoint();const step=e.shiftKey?10:1;
-   const members=groupMembers(n);for(const member of movingShapes(n))if(!connectionItemLocked(member,pages[page])){member.x+=movement[0]*step;member.y+=movement[1]*step;}
+   e.preventDefault();const step=e.shiftKey?10:1;
+   const members=groupMembers(n),current=pages[page],dx=movement[0]*step,dy=movement[1]*step;
+   const candidates=movingShapes(n);
+   const movable=candidates.filter(member=>!connectionItemLocked(member,current));
+   if(members.length>1&&movable.length!==candidates.length)return;
+   checkpoint();
+   const moving=movable;
+   for(const member of moving){member.x+=dx;member.y+=dy;}
+   if(members.length>1)translateShapeRoutes(current,moving,dx,dy);
    const onMoveIcon=e.target.closest('.move-icon-handle');
    selectShapes(members.filter(member=>member!==n).concat(n));
    const moved=drawing.querySelector('.node[data-node-index="'+i+'"]');
@@ -17354,7 +17431,7 @@ function renderInspector(){const add=$('tools').querySelector('[data-toolbar-lab
    const control=button(name,actions[name]);control.disabled=!stackingTarget(name);panel.append(control);
   }
   const autosize=button(editorText('Autosize'),actions.Autosize);
-  autosize.disabled=!selectedShapes().some(canAutosizeLabel);
+  autosize.disabled=!autosizeChanges().length;
   panel.append(autosize);
   for(const name of ['Group','Ungroup']){
    const control=button(groupControlLabel(name),()=>{
@@ -18111,9 +18188,12 @@ canvas.onpointermove=e=>{
  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
  const point=canvasPoint(e);if(!point)return;
  if(!drag.moved){
+  const members=groupMembers(drag.shape),current=pages[page];
+  const candidates=movingShapes(drag.shape);
+  const movable=candidates.filter(node=>!connectionItemLocked(node,current));
+  if(members.length>1&&movable.length!==candidates.length){drag=null;return;}
   drag.before=snapshot();drag.kanbanContainer=drag.shape.containerId;drag.moved=true;canvas.setPointerCapture(e.pointerId);
-  const members=groupMembers(drag.shape);
-  drag.members=movingShapes(drag.shape).filter(node=>!node.locked).map(node=>({node,x:node.x,y:node.y}));
+  drag.members=movable.map(node=>({node,x:node.x,y:node.y}));
   selectShapes(members.filter(node=>node!==drag.shape).concat(drag.shape));
  }
  const snapped=snapShape(drag,drag.x+point.x-drag.origin.x,drag.y+point.y-drag.origin.y);
@@ -18132,8 +18212,9 @@ canvas.onpointerup=e=>{
  if(drag.mode==='marquee'&&drag.moved){
   const {origin,target,extend}=drag;
   const minX=Math.min(origin.x,target.x),maxX=Math.max(origin.x,target.x),minY=Math.min(origin.y,target.y),maxY=Math.max(origin.y,target.y);
+  const group=activeEditingGroup();
   const inside=pages[page].nodes.filter(node=>{
-   if(!shapeVisible(node))return false;
+   if(!shapeVisible(node)||group&&node.groupId!==group)return false;
    const bounds=alignmentAnchors(node);
    return bounds.x[0]>=minX&&bounds.x[2]<=maxX&&bounds.y[0]>=minY&&bounds.y[2]<=maxY;
   });
@@ -18146,7 +18227,13 @@ canvas.onpointerup=e=>{
   checkpoint(drag.before);drag=null;return;
  }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
-  if(drag.mode==='shape')setShapeContainer(drag.shape);
+  if(drag.mode==='shape'){
+   if(!drag.shape.groupId)setShapeContainer(drag.shape);
+   if(groupMembers(drag.shape).length>1){
+    translateShapeRoutes(pages[page],drag.members.map(({node})=>node),drag.shape.x-drag.x,drag.shape.y-drag.y);
+    render();
+   }
+  }
   if(drag.shape?.kind===kanbanCardKind){
    if(drag.shape.x!==drag.x||drag.shape.y!==drag.y||drag.shape.containerId!==drag.kanbanContainer)checkpoint(drag.before);
    render();
@@ -18433,7 +18520,8 @@ const shortcutGroups=[
  ]],
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
-  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R']
+  ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
+  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R'],['Autosize','Ctrl+Shift+Y']
  ]]
 ];
 const shortcutMap=Object.fromEntries(shortcutGroups.flatMap(([,commands])=>commands.map(([command,primary])=>[command,primary])));
@@ -18658,11 +18746,11 @@ function buildStandaloneSvg({padding=24,transparent=false,selectionOnly=false,gr
  };
  let artwork;
  const filter=tagFilter;
- if((filter&&!respectTagFilter)||exportSelection||shadows!==toggles.has('Shadow')){
+ if((filter&&!respectTagFilter)||exportSelection||(!respectTagFilter&&activeEditingGroup())||shadows!==toggles.has('Shadow')){
   const focusedNode=drawing.contains(document.activeElement)?document.activeElement.closest('.node[data-node-index]')?.dataset.nodeIndex:null;
   if(!respectTagFilter||exportSelection)tagFilter=null;
   try{
-   render({exportSelection,showShadows:shadows});
+   render({exportSelection,showShadows:shadows,respectGroup:respectTagFilter});
    artwork=cloneArtwork();
   }finally{
    tagFilter=filter;
@@ -22665,8 +22753,8 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
- parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||item==='Clear Waypoints'&&!clearableWaypointConnections().length||item==='Autosize'&&!autosizeChanges().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
+ parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMembers().length||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
  if(item==='Fullscreen')b.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
@@ -23025,12 +23113,12 @@ const moreTools=toolbarPopover(moreTrigger,command=>{
  return [
   make('strong',editorText('Selection tools')),
   use('Duplicate','Edit'),use('Delete','Edit'),use('Lock/Unlock','Edit'),
-  use('Group','Arrange',editable.length>=2),use('Ungroup','Arrange',editable.some(node=>node.groupId)),
+  use('Group','Arrange'),use('Ungroup','Arrange'),use('Remove from Group','Arrange'),
   toolDisclosure('Order',stackingCommands.map(item=>use(item,'Arrange'))),
   toolDisclosure('Direction',['Flip Horizontal','Flip Vertical','Rotate 90°'].map(item=>use(item,'Direction'))),
   toolDisclosure('Align',Object.keys(alignmentModes).map((item,index)=>use(item,'Align',axes[index<3?0:1].length>=2))),
   toolDisclosure('Distribute',['Horizontal','Vertical'].map((item,index)=>use(item,'Distribute',axes[index].length>=3))),
-  use('Autosize','Arrange',editable.some(canAutosizeLabel)),
+  use('Autosize','Arrange'),
   command('Auto-Layout',layoutDialog,layoutAvailable()),
   make('strong',editorText('Style')),
   command('Fill Color',()=>openToolbarColor('fill'),colorTargets('fill').length>0),
@@ -23038,7 +23126,7 @@ const moreTools=toolbarPopover(moreTrigger,command=>{
   toolDisclosure('Connector settings',[
    command('Connection Type',()=>connectionOption('Connection Type','type',connectionTypes),!connectorSelection.length||connectionOptionTargets('type').length>0),
    command('Waypoint Routing',()=>connectionOption('Waypoint Routing','routing',routingTypes),!connectorSelection.length||connectionOptionTargets('routing').length>0),
-   use('Clear Waypoints','Arrange',connectorSelection.length>0)
+   use('Clear Waypoints','Arrange')
   ])
  ];
 });
@@ -23057,7 +23145,7 @@ document.addEventListener('keydown',e=>{
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
  if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
- if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))actions[command]();}
+ if(command){e.preventDefault();if(historyAvailable(command)&&(command!=='Delete'||deleteAvailable()))menuCommand(command,'Navigation')();}
 });
 syncHistoryControls();
 syncFullscreenControl();
