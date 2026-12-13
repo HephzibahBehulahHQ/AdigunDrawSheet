@@ -16332,7 +16332,8 @@ function translateShapeRoutes(current,moving,dx,dy){
 function editShapeGeometry(){
  const current=pages[page],node=current.nodes[selected];
  if(!node||connectionItemLocked(node,current))return;
- const buttons=mockupButtonBarButtons(node);
+ const buttons=mockupButtonBarButtons(node),status=make('p');
+ status.setAttribute('role','status');
  const fields=[
   ['x','X',node.x],['y','Y',node.y],['width','Width',node.width??160],
   ['height','Height',node.height??64],['angle','Angle',node.angle??0]
@@ -16343,8 +16344,10 @@ function editShapeGeometry(){
   return {key,row,input,value};
  });
  const apply=button(editorText('Apply'),()=>{
-  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current))return;
-  if(fields.some(({input})=>!input.reportValidity()))return;
+  if(pages[page]!==current||!current.nodes.includes(node)||connectionItemLocked(node,current)){
+   status.textContent=editorText('This shape can no longer be edited.');return;
+  }
+  for(const {input} of fields)if(!input.reportValidity()){status.textContent=input.validationMessage;return;}
   const next=Object.fromEntries(fields.filter(({input,value})=>input.valueAsNumber!==value)
    .map(({key,input})=>[key,input.valueAsNumber]));
   if(node.aspectLocked){
@@ -16354,14 +16357,19 @@ function editShapeGeometry(){
   const invalid=fields.find(({key,input})=>next[key]!==undefined&&(!Number.isFinite(next[key])||next[key]<Number(input.min)||next[key]>Number(input.max)));
   if(invalid){invalid.input.value=next[invalid.key];invalid.input.reportValidity();return;}
   if(Object.keys(next).length){
-   checkpoint();
    const dx=(next.x??node.x)-node.x,dy=(next.y??node.y)-node.y;
-   if(dx||dy){
-    const moving=movingShapes(node).filter(member=>!connectionItemLocked(member,current));
+   const moving=dx||dy?movingShapes(node):[];
+   const resize=next.width!==undefined||next.height!==undefined;
+   const resizing=resize&&isShapeContainer(node)&&node.resizeChildren===true&&node.containerExpandedSize===undefined;
+   const affected=new Set([...moving,...(resizing?geometryDescendants(node,current,true):[])]);
+   if([...affected].some(member=>connectionItemLocked(member,current))){
+    status.textContent=editorText('A locked shape prevents this geometry change.');return;
+   }
+   checkpoint();
+   if(moving.length){
     for(const member of moving){member.x+=dx;member.y+=dy;}
     translateShapeRoutes(current,moving,dx,dy);
    }
-   const resize=next.width!==undefined||next.height!==undefined;
    const groupResize=resize?captureGroupResize(node,current):null;
    Object.assign(node,next);
    if(resize)layoutMockupButtonBar(node,buttons);
@@ -16370,7 +16378,7 @@ function editShapeGeometry(){
   }
   $('dialog').close();
  });
- dialog(editorText('Edit Geometry'),[...fields.map(({row})=>row),apply]);
+ dialog(editorText('Edit Geometry'),[...fields.map(({row})=>row),status,apply,button(editorText('Cancel'),()=>$('dialog').close())]);
  fields[0].input.focus();fields[0].input.select();
 }
 function activeLayerLocked(){
@@ -16556,18 +16564,22 @@ function arrangeValue(node,label){
  const [key,fallback]=arrangeFields[label];
  return node[key]??fallback;
 }
-function captureGroupResize(node,current=pages[page]){
- if(!isShapeContainer(node)||node.resizeChildren!==true||node.containerExpandedSize!==undefined)return null;
+function geometryDescendants(node,current,includeLocked=false){
  const contents=new Set([node]);
  for(const parent of contents){
   if(!parent.nodeId)continue;
   for(const child of current.nodes){
-   if(child.containerId===parent.nodeId&&!connectionItemLocked(child,current))contents.add(child);
+   if(child.containerId===parent.nodeId&&(includeLocked||!connectionItemLocked(child,current)))contents.add(child);
   }
  }
+ return contents;
+}
+function captureGroupResize(node,current=pages[page]){
+ if(!isShapeContainer(node)||node.resizeChildren!==true||node.containerExpandedSize!==undefined)return null;
+ const contents=geometryDescendants(node,current);
  const ids=new Set([...contents].map(child=>child.nodeId).filter(Boolean));
- const routes=(current.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to))
-  .map(edge=>({edge,sequencePoints:edge.sequencePoints,sequenceY:edge.sequenceY}));
+ const routes=(current.edges??[]).filter(edge=>ids.has(edge.from)&&ids.has(edge.to)&&!connectionItemLocked(edge,current))
+  .map(edge=>({edge,waypoints:edge.waypoints,sequencePoints:edge.sequencePoints,sequenceY:edge.sequenceY}));
  contents.delete(node);
  const children=[...contents].map(child=>({child,x:child.x,y:child.y,width:child.width,height:child.height}));
  return {node,x:node.x,y:node.y,width:node.width??160,height:node.height??64,children,routes};
@@ -16580,7 +16592,8 @@ function applyGroupResize(state){
  for(const {child,x,y,width=160,height=64} of children){
   Object.assign(child,{x:mapX(x),y:mapY(y),width:width*sx,height:height*sy});
  }
- for(const {edge,sequencePoints,sequenceY} of routes){
+ for(const {edge,waypoints,sequencePoints,sequenceY} of routes){
+  if(waypoints)edge.waypoints=waypoints.map(([x,y])=>[mapX(x),mapY(y)]);
   if(sequencePoints)edge.sequencePoints=sequencePoints.map(([x,y])=>[mapX(x),mapY(y)]);
   if(Number.isFinite(sequenceY))edge.sequenceY=mapY(sequenceY);
  }
