@@ -18187,6 +18187,8 @@ function downloadBlob(data,type,extension,title=$('title').value){
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
+ 'Anyone with the HTML file can view the included pages. The file downloads to your device.':['Jede Person mit der HTML-Datei kann die enthaltenen Seiten ansehen. Die Datei wird auf dein Gerät heruntergeladen.','Ẹnikẹ́ni tó bá ní fáìlì HTML lè wo àwọn ojú ìwé tó wà nínú rẹ̀. Fáìlì náà yóò wọ ẹ̀rọ rẹ.','Anybody wey get the HTML file fit see the pages inside. The file go download to your device.'],
+ 'This link contains a copy of the diagram. Anyone with the link can open it.':['Dieser Link enthält eine Kopie des Diagramms. Jede Person mit dem Link kann sie öffnen.','Ìjápọ̀ yìí ní ẹ̀dà àwòrán náà. Ẹnikẹ́ni tó bá ní ìjápọ̀ náà lè ṣí i.','This link carry copy of the diagram. Anybody wey get the link fit open am.'],
  'Sheets across':['Blätter quer','Ìwé léraléra ní fífẹ̀','Sheets across'],
  'Sheets down':['Blätter nach unten','Ìwé léraléra ní gíga','Sheets down'],
  'Use at most 100 sheets per diagram page.':['Verwende höchstens 100 Blätter pro Diagrammseite.','Má lo ju ìwé ọgọ́rùn-ún lọ fún ojú ìwé àwòrán kan.','Use no pass 100 sheets for one diagram page.'],
@@ -18469,8 +18471,10 @@ function portableHtmlOptions(){
  all.hidden=pages.length<2;
  return {all,fit,build:()=>portableHtml(all.lastChild.checked,fit.lastChild.checked)};
 }
-function openHtmlExport(){
+function openHtmlExport(publish=false){
  const {all,fit,build}=portableHtmlOptions();
+ const info=publish?make('p',copyImageText('Anyone with the HTML file can view the included pages. The file downloads to your device.')):null;
+ if(publish)all.lastChild.checked=false;
  const status=make('p');status.setAttribute('role','status');
  const download=button(editorText('Download'),()=>{
   try{
@@ -18478,9 +18482,8 @@ function openHtmlExport(){
    downloadBlob(result,'text/html;charset=utf-8','.html');$('dialog').close();
   }catch(error){status.textContent=exportErrorMessage(error,'The diagram could not be rendered.');}
  });
- dialog(editorText('Export'),[all,fit,status,download]);
+ dialog(editorText(publish?'Publish':'Export'),[...(info?[info]:[]),all,fit,status,download]);
 }
-function downloadHtml(){downloadBlob(standalonePage(),'text/html;charset=utf-8','.html');}
 function iframeMarkup(html,title){
  const frame=make('iframe');
  frame.title=title||'AdigunDrawSheet diagram';
@@ -19600,16 +19603,16 @@ async function decodeShare(hash){
  }catch{throw new Error(editorText('This diagram link could not be read.'));}
  return validateDiagram(doc);
 }
-async function shareDiagram(){
+async function shareDiagram(publish=false){
  const state=snapshot();
  const link=property(editorText('Link'),''), status=make('p');status.setAttribute('role','status');
- const info=make('p',editorText('Anyone with the link can open this diagram snapshot.'));
+ const info=make('p',publish===true?copyImageText('This link contains a copy of the diagram. Anyone with the link can open it.'):editorText('Anyone with the link can open this diagram snapshot.'));
  const copy=button(editorText('Copy Link'),async()=>{
   try{await navigator.clipboard.writeText(link.lastChild.value);status.textContent=editorText('Link copied.');}
   catch{link.lastChild.focus();link.lastChild.select();status.textContent=editorText('Select and copy the link.');}
  });
  copy.disabled=true;link.lastChild.disabled=true;
- dialog(editorText('Share'),[info,link,status,copy,button(editorText('Download JSON'),()=>downloadDiagramSnapshot(state))]);
+ dialog(editorText(publish===true?'Publish':'Share'),[info,link,status,copy,button(editorText('Download JSON'),()=>downloadDiagramSnapshot(state))]);
  try{
   const destination=new URL(location.href);
   if(!['http:','https:'].includes(destination.protocol))throw new Error(editorText('Use the web workspace to create a share link, or download the diagram as JSON.'));
@@ -20837,7 +20840,7 @@ async function toggleFullscreen(){
  }
 }
 
-const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':shareDiagram,'Publish / Portable HTML':downloadHtml,'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':renameDiagram,'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
+const actions={'Copy as Image':copyAsImage,Mermaid:mermaidDialog,SQL:sqlSchemaDialog,CSV:csvDialog,'From Text':fromTextDialog,'New Library':newShapeLibrary,'Open Library from / Browser':openBrowserLibrary,'Open Library from / Device':openLibraryFromDevice,'Embed / HTML':()=>embedDiagram('HTML'),'Embed / SVG':()=>embedDiagram('SVG'),'Embed / IFrame':()=>embedDiagram('IFrame'),'Publish / Share link':()=>shareDiagram(true),'Publish / Portable HTML':()=>openHtmlExport(true),'Export...':exportOptions,Close:closeDiagram,Group:groupSelection,Ungroup:ungroupSelection,Image:insertImage,'Clear Canvas':clearCanvas,'Edit Data':editShapeData,'Edit Tooltip':editShapeTooltip,'Edit Geometry':editShapeGeometry,'Edit Link':editShapeLink,'Edit Style':editShapeStyle,Freehand:freehandOptions,Undo:()=>applyHistoryStep(past,future),Redo:()=>applyHistoryStep(future,past),Delete:deleteShape,Duplicate:duplicateShape,Cut:cutShape,Copy:copyShape,Paste:pasteShape,'Zoom In':()=>changeZoom(zoom*1.2),'Zoom Out':()=>changeZoom(zoom/1.2),'Search Shapes':()=>$('search').focus(),'Keyboard Shortcuts':()=>$('shortcuts').click(),'Save':openSave,'Save as...':()=>openSave(true),'New...':newDiagram,'Make a Copy...':copyDiagram,'Open from / Browser':openSaved,'Open from / Device':openFromDevice,'Open from / URL':openFromUrl,'Import from / Device':()=>openFromDevice(true),'Export as / AdigunDrawSheet JSON':downloadDiagram,'Export as / SVG':()=>exportOptions('SVG'),'Export as / PDF':()=>exportOptions('PDF'),'Export as / XML':downloadDrawioXml,'Export as / HTML':openHtmlExport,'Export as / URL':shareDiagram,'Print...':printDiagram,'Export as / PNG':()=>exportOptions('PNG'),'Export as / JPEG':()=>exportOptions('JPEG'),'Open Recent':openRecent,'Share...':()=>$('share').click(),'Rename...':renameDiagram,'Select Edges':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&editableFreeConnectors.has(node.kind)),visibleConnections.keys()),'Clear Waypoints':clearWaypoints,'Select Vertices':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node)&&!editableFreeConnectors.has(node.kind))),'Select All':()=>selectShapes(pages[page].nodes.filter(node=>shapeVisible(node))),'Select None':()=>selectShapes([]),Fullscreen:toggleFullscreen};
 const alignmentModes={Left:['x',0],Center:['x',1],Right:['x',2],Top:['y',0],Middle:['y',1],Bottom:['y',2]};
 function alignSelection(mode){
  const shapes=selectedShapes();if(shapes.length<2)return;
