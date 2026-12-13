@@ -21204,7 +21204,7 @@ function parseDiagramText(value,mode='Step chain'){
  }
  return {labels,links,direction:textDiagramModes[mode].direction};
 }
-function insertParsedDiagram({labels,links,kinds,direction,metadata}){
+function insertParsedDiagram({labels,links,kinds,direction,metadata,placeInView=false}){
  const current=pages[page];
  if(direction&&activeLayerLocked())throw new Error('Unlock the active layer before inserting a diagram.');
  if(current.nodes.length+labels.length>5000)throw new Error('This page would have too many shapes.');
@@ -21230,6 +21230,12 @@ function insertParsedDiagram({labels,links,kinds,direction,metadata}){
   const forwardRank=direction==='BT'||direction==='RL'?maxRank-rank:rank;
   node.x=x+(horizontal?forwardRank:lane)*200;node.y=y+(horizontal?lane:forwardRank)*108;
  }
+ if(placeInView){
+  const width=Math.max(...nodes.map(node=>node.x+node.width))-x;
+  const height=Math.max(...nodes.map(node=>node.y+node.height))-y;
+  const origin=templateInsertOrigin(width,height,x,y);
+  for(const node of nodes){node.x+=origin.x;node.y+=origin.y;}
+ }
  checkpoint();tagFilter=null;revealActiveLayer(current);current.nodes.push(...nodes);current.edges??=[];current.edges.push(...edges);
  selectShapes(nodes);if(!direction)fitCanvas('Fit Window');
 }
@@ -21237,61 +21243,109 @@ const mermaidLabeledArrow='Mermaid: Labeled arrow';
 attachablePaletteConnectors[mermaidLabeledArrow]='Directional Arrow';
 paletteRelationshipEdges.set(mermaidLabeledArrow,{style:{endArrow:'classic',endFill:'1'},labels:[{value:'Label',x:0,dx:0,dy:-6,anchor:'middle'}],
  routing:'Orthogonal',type:'Directional Arrow',color:'#8da4b9',weight:2});
+function mermaidStatements(line){
+ const result=[],closers=[];
+ const pairs={'[':']','(':')','{':'}'};
+ let start=0,quote=false,pipe=false;
+ for(let i=0;i<line.length;i++){
+  const char=line[i];
+  if(quote&&char==='\\'){i++;continue;}
+  if(char==='"'){quote=!quote;continue;}
+  if(quote)continue;
+  if(char==='|'&&!closers.length){pipe=!pipe;continue;}
+  if(pipe)continue;
+  if(pairs[char])closers.push(pairs[char]);
+  else if(char===closers.at(-1))closers.pop();
+  else if(char===';'&&!closers.length){result.push(line.slice(start,i));start=i+1;}
+ }
+ result.push(line.slice(start));
+ return result;
+}
+const mermaidNodeShapes=[
+ ['[(',')]','Cylinder'],['((','))','Circle'],['{{','}}','Hexagon'],['[/','/]','Parallelogram'],
+ ['[',']','Rectangle'],['(',')','Rounded Rectangle'],['{','}','Diamond']
+];
+const mermaidQuotedLabel=/^"(?:[^"\\]|\\.)*"/;
+function mermaidLabel(source,fail){
+ let label=source.trim();
+ if(label.startsWith('"')){
+  if(label.match(mermaidQuotedLabel)?.[0]!==label)fail('Close the quoted label.');
+  label=label.slice(1,-1).replace(/\\(["\\])/g,'$1');
+ }
+ label=label.replace(/<br\s*\/?>/gi,'\n');
+ if(!label.trim()||label.length>200)fail('Use labels with 1 to 200 characters.');
+ return label;
+}
+function mermaidLabelEnd(line,closer){
+ const quoted=line.trimStart().match(mermaidQuotedLabel)?.[0];
+ return line.indexOf(closer,quoted?line.indexOf(quoted)+quoted.length:0);
+}
 function parseMermaidFlowchart(source){
  const labels=[],kinds=[],links=[],ids=new Map();
  let direction;
  for(const [index,raw] of source.split(/\r?\n/).entries()){
-  let line=raw.trim();
-  if(!line||line.startsWith('%%'))continue;
+  if(raw.trimStart().startsWith('%%'))continue;
   const fail=message=>{throw new Error('Line '+(index+1)+': '+message);};
-  if(!direction){
-   const header=line.match(/^(?:flowchart|graph)\s+(TD|TB|BT|LR|RL)\s*;?$/);
-   if(!header)fail('Start with flowchart TD, TB, BT, LR or RL.');
-   direction=header[1];continue;
-  }
-  line=line.replace(/;$/,'').trimEnd();
-  let previous,edgeLabel;
-  while(line){
-   const match=line.match(/^([A-Za-z_][\w-]*?)(?=\s|\[|\(|\{|-->|$)(?:\[\(([^()]*)\)\]|\(\(([^()]*)\)\)|\[([^\[\]]*)\]|\(([^()]*)\)|\{([^{}]*)\})?/);
-   if(!match)fail('Expected a node ID or a supported node shape.');
-   const [token,id,cylinder,circle,box,rounded,diamond]=match;
-   if(['end','subgraph','click','classDef','class','style','linkStyle','direction'].includes(id))fail('Unsupported flowchart statement.');
-   let label=cylinder??circle??box??rounded??diamond;
-   if(label?.startsWith('"')&&label.endsWith('"'))label=label.slice(1,-1);
-   if(label!==undefined&&(!label.trim()||label.length>200))fail('Use labels with 1 to 200 characters.');
-   if(!ids.has(id)){ids.set(id,labels.length);labels.push(id);kinds.push('Rounded Rectangle');}
-   const node=ids.get(id);
-   if(label!==undefined){
-    labels[node]=label;
-    kinds[node]=cylinder!==undefined?'Cylinder':circle!==undefined?'Circle':box!==undefined?'Rectangle':diamond!==undefined?'Diamond':'Rounded Rectangle';
+  for(const part of mermaidStatements(raw)){
+   let line=part.trim();
+   if(!line)continue;
+   if(!direction){
+    const header=line.match(/^(?:flowchart|graph)\s+(TD|TB|BT|LR|RL)$/);
+    if(!header)fail('Start with flowchart TD, TB, BT, LR or RL.');
+    direction=header[1];continue;
    }
-   if(previous===node)fail('Self-connections are unsupported.');
-   if(previous!==undefined)links.push([previous,node,edgeLabel]);
-   if(labels.length>100||links.length>300)fail('Use up to 100 nodes and 300 connections.');
-   line=line.slice(token.length).trimStart();
-   if(!line)break;
-   if(!line.startsWith('-->'))fail('Expected --> between nodes.');
-   previous=node;edgeLabel=undefined;line=line.slice(3).trimStart();
-   if(line.startsWith('|')){
-    const end=line.indexOf('|',1);
-    if(end<0)fail('Close the connection label with |.');
-    edgeLabel=line.slice(1,end).trim().replace(/^"(.*)"$/,'$1');
-    if(!edgeLabel||edgeLabel.length>200)fail('Use connection labels with 1 to 200 characters.');
-    line=line.slice(end+1).trimStart();
+   let previous,edgeLabel;
+   while(line){
+    const id=line.match(/^[A-Za-z_][\w-]*?(?=\s|[\[({]|-->|--\s|$)/)?.[0];
+    if(!id)fail('Expected a node ID or a supported node shape.');
+    if(['end','subgraph','click','classDef','class','style','linkStyle','direction'].includes(id))fail('Unsupported flowchart statement.');
+    line=line.slice(id.length);
+    if(!ids.has(id)){ids.set(id,labels.length);labels.push(id);kinds.push('Rounded Rectangle');}
+    const node=ids.get(id);
+    const shape=mermaidNodeShapes.find(([open])=>line.startsWith(open));
+    if(shape){
+     const [open,close,kind]=shape;
+     line=line.slice(open.length);
+     const boundary=mermaidLabelEnd(line,close);
+     if(boundary<0)fail('Close the node shape with '+close+'.');
+     labels[node]=mermaidLabel(line.slice(0,boundary),fail);kinds[node]=kind;
+     line=line.slice(boundary+close.length);
+    }
+    if(previous===node)fail('Self-connections are unsupported.');
+    if(previous!==undefined)links.push([previous,node,edgeLabel]);
+    if(labels.length>100||links.length>300)fail('Use up to 100 nodes and 300 connections.');
+    line=line.trimStart();
+    if(!line)break;
+    edgeLabel=undefined;
+    if(line.startsWith('-->')){
+     line=line.slice(3).trimStart();
+     if(line.startsWith('|')){
+      line=line.slice(1);
+      const end=mermaidLabelEnd(line,'|');
+      if(end<0)fail('Close the connection label with |.');
+      edgeLabel=mermaidLabel(line.slice(0,end),fail);line=line.slice(end+1).trimStart();
+     }
+    }else{
+     const labeled=line.match(/^--\s+("(?:[^"\\]|\\.)*"|.*?)\s*-->/);
+     if(!labeled)fail('Expected a supported connection between nodes.');
+     edgeLabel=mermaidLabel(labeled[1],fail);line=line.slice(labeled[0].length).trimStart();
+    }
+    if(!line)fail('Expected a target after the connection.');
+    previous=node;
    }
-   if(!line)fail('Expected a target after -->.');
   }
  }
  if(!labels.length)throw new Error('Enter a flowchart with at least one node.');
- return {labels,kinds,links,direction};
+ return {labels,kinds,links,direction,placeInView:true};
 }
+
 function mermaidDialog(){
- if(activeLayerLocked())return;
+ if(activeLayerLocked()||canvas.inert)return;
  const input=make('textarea');input.setAttribute('aria-label','Mermaid source');input.rows=8;input.maxLength=18000;
  input.placeholder='flowchart LR\n  A[Start] --> B{Review}\n  B -->|Approved| C(Finish)';
  const status=make('p');status.setAttribute('role','status');
  const insertButton=button(editorText('Insert'),()=>{
-  try{const parsed=parseMermaidFlowchart(input.value);insertParsedDiagram(parsed);$('dialog').close();}
+  try{const parsed=parseMermaidFlowchart(input.value);insertParsedDiagram(parsed);$('dialog').close();canvas.focus({preventScroll:true});}
   catch(error){status.textContent=error.message;input.focus();}
  });
  dialog('Mermaid',[make('p','Flowcharts support --> arrows, |branch labels|, rectangles, rounded rectangles, diamonds, circles and cylinders.'),input,status,insertButton]);
