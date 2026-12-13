@@ -12052,11 +12052,15 @@ function enterGroup(){
  fitCanvas('Fit Window');
  drawing.querySelector('.node[data-node-index="'+selected+'"]')?.focus({preventScroll:true});
 }
+function leaveGroupViewport(){
+ if(!activeEditingGroup())return;
+ const viewport=editingGroup;
+ editingGroup=null;connectionSource=null;pan=viewport.pan;zoom=viewport.zoom;syncZoomDisplay();
+}
 function exitGroup(){
  const id=activeEditingGroup();
  if(!id)return;
- const viewport=editingGroup;
- editingGroup=null;connectionSource=null;pan=viewport.pan;zoom=viewport.zoom;syncZoomDisplay();
+ leaveGroupViewport();
  selectShapes(pages[page].nodes.filter(node=>node.groupId===id&&shapeVisible(node)));
  canvas.focus({preventScroll:true});
 }
@@ -12066,19 +12070,22 @@ function navigationHome(){
  resetView();
  canvas.focus({preventScroll:true});
 }
-function removableGroupMember(){
- const current=pages[page],node=current.nodes[selected];
- return node?.groupId&&shapeVisible(node)&&!connectionItemLocked(node,current)?node:null;
+function removableGroupMembers(){
+ const current=pages[page],node=current.nodes[selected],group=activeEditingGroup();
+ if(!node?.groupId)return [];
+ const members=group?selectedShapes().filter(item=>item.groupId===group):[node];
+ return members.every(item=>shapeVisible(item)&&!connectionItemLocked(item,current))?members:[];
 }
 function removeFromGroup(){
- const node=removableGroupMember();
- if(!node)return;
- const current=pages[page],remaining=current.nodes.filter(member=>member!==node&&member.groupId===node.groupId);
+ const members=removableGroupMembers();
+ if(!members.length)return;
+ const current=pages[page],id=members[0].groupId,removed=new Set(members);
+ const remaining=current.nodes.filter(node=>node.groupId===id&&!removed.has(node));
  checkpoint();
- delete node.groupId;
+ for(const member of members)delete member.groupId;
  if(remaining.length===1&&!connectionItemLocked(remaining[0],current))delete remaining[0].groupId;
- editingGroup=null;
- selectShapes([node]);
+ leaveGroupViewport();
+ selectShapes(members);
 }
 function groupMembers(node){
  return node.groupId&&node.groupId!==activeEditingGroup()?pages[page].nodes.filter(item=>item.groupId===node.groupId&&shapeVisible(item)):[node];
@@ -12212,8 +12219,11 @@ function groupingMembers(){
  const chosen=selectedShapes();if(chosen.length<2)return [];
  const selectedNodes=new Set(chosen);
  const groupIds=new Set(chosen.map(node=>node.groupId).filter(Boolean));
- const members=pages[page].nodes.filter(node=>selectedNodes.has(node)||groupIds.has(node.groupId));
- if(members.some(node=>connectionItemLocked(node,pages[page]))||members.every(node=>node.groupId&&node.groupId===members[0].groupId))return [];
+ const current=pages[page],first=chosen[0];
+ const members=current.nodes.filter(node=>selectedNodes.has(node)||groupIds.has(node.groupId));
+ if(members.some(node=>connectionItemLocked(node,current)||node.containerId!==first.containerId||
+     (node.layerId??'background')!==(first.layerId??'background'))||
+     members.every(node=>node.groupId&&node.groupId===members[0].groupId))return [];
  return members;
 }
 function groupSelection(){
@@ -12229,10 +12239,13 @@ function ungroupingMembers(chosen=selectedShapes()){
  return members.some(node=>connectionItemLocked(node,pages[page]))?[]:members;
 }
 function ungroupSelection(){
- const chosen=selectedShapes(),members=ungroupingMembers(chosen);
+ const members=ungroupingMembers();
  if(!members.length)return;
+ const group=activeEditingGroup();
+ const leaving=group&&members.some(node=>node.groupId===group);
  checkpoint();for(const node of members)delete node.groupId;
- selectShapes(chosen);
+ if(leaving)leaveGroupViewport();
+ selectShapes(members.filter(node=>shapeVisible(node)));
 }
 function selectedDeleteTargets(){
  const current=pages[page],targets=new Set(selectedShapes()),editing=activeEditingGroup();
@@ -16296,8 +16309,15 @@ function render({exportSelection,showShadows=toggles.has('Shadow'),respectGroup=
  };g.ondblclick=e=>{e.stopPropagation();editLabel(i);};g.onkeydown=e=>{
   const movement={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];
   if(movement&&!connectionItemLocked(n,pages[page])){
-   e.preventDefault();checkpoint();const step=e.shiftKey?10:1;
-   const members=groupMembers(n);for(const member of movingShapes(n))if(!connectionItemLocked(member,pages[page])){member.x+=movement[0]*step;member.y+=movement[1]*step;}
+   e.preventDefault();const step=e.shiftKey?10:1;
+   const members=groupMembers(n),current=pages[page],dx=movement[0]*step,dy=movement[1]*step;
+   const candidates=movingShapes(n);
+   const movable=candidates.filter(member=>!connectionItemLocked(member,current));
+   if(members.length>1&&movable.length!==candidates.length)return;
+   checkpoint();
+   const moving=movable;
+   for(const member of moving){member.x+=dx;member.y+=dy;}
+   if(members.length>1)translateShapeRoutes(current,moving,dx,dy);
    const onMoveIcon=e.target.closest('.move-icon-handle');
    selectShapes(members.filter(member=>member!==n).concat(n));
    const moved=drawing.querySelector('.node[data-node-index="'+i+'"]');
@@ -18119,9 +18139,12 @@ canvas.onpointermove=e=>{
  if(!drag.moved&&Math.hypot(e.clientX-drag.startX,e.clientY-drag.startY)<4)return;
  const point=canvasPoint(e);if(!point)return;
  if(!drag.moved){
+  const members=groupMembers(drag.shape),current=pages[page];
+  const candidates=movingShapes(drag.shape);
+  const movable=candidates.filter(node=>!connectionItemLocked(node,current));
+  if(members.length>1&&movable.length!==candidates.length){drag=null;return;}
   drag.before=snapshot();drag.kanbanContainer=drag.shape.containerId;drag.moved=true;canvas.setPointerCapture(e.pointerId);
-  const members=groupMembers(drag.shape);
-  drag.members=movingShapes(drag.shape).filter(node=>!node.locked).map(node=>({node,x:node.x,y:node.y}));
+  drag.members=movable.map(node=>({node,x:node.x,y:node.y}));
   selectShapes(members.filter(node=>node!==drag.shape).concat(drag.shape));
  }
  const snapped=snapShape(drag,drag.x+point.x-drag.origin.x,drag.y+point.y-drag.origin.y);
@@ -18155,7 +18178,13 @@ canvas.onpointerup=e=>{
   checkpoint(drag.before);drag=null;return;
  }
  else if(drag.moved&&drag.valid!==false&&drag.mode!=='pan'&&drag.mode!=='marquee'&&(drag.mode!=='shape'||drag.shape.x!==drag.x||drag.shape.y!==drag.y)){
-  if(drag.mode==='shape')setShapeContainer(drag.shape);
+  if(drag.mode==='shape'){
+   if(!drag.shape.groupId)setShapeContainer(drag.shape);
+   if(groupMembers(drag.shape).length>1){
+    translateShapeRoutes(pages[page],drag.members.map(({node})=>node),drag.shape.x-drag.x,drag.shape.y-drag.y);
+    render();
+   }
+  }
   if(drag.shape?.kind===kanbanCardKind){
    if(drag.shape.x!==drag.x||drag.shape.y!==drag.y||drag.shape.containerId!==drag.kanbanContainer)checkpoint(drag.before);
    render();
@@ -18443,7 +18472,7 @@ const shortcutGroups=[
  ['View',[['Shapes','Ctrl+Shift+K'],['Search Shapes','/']]],
  ['Arrange',[
   ['Home','Shift+Home'],['Enter Group','Ctrl+Shift+End'],['Exit Group','Ctrl+Shift+Home'],
-  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R']
+  ['Group','Ctrl+G'],['Ungroup','Ctrl+Shift+U','Ctrl+Shift+G'],['Clear Waypoints','Alt+Shift+R']
  ]]
 ];
 const shortcutMap=Object.fromEntries(shortcutGroups.flatMap(([,commands])=>commands.map(([command,primary])=>[command,primary])));
@@ -22675,8 +22704,8 @@ actions['Edit Diagram']=editDiagramSource;
 actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
-function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
- parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
+function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||item==='Group'&&!groupingMembers().length||item==='Ungroup'&&!ungroupingMembers().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
+ parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMembers().length||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
  if(item==='Fullscreen')b.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
@@ -23035,7 +23064,7 @@ const moreTools=toolbarPopover(moreTrigger,command=>{
  return [
   make('strong',editorText('Selection tools')),
   use('Duplicate','Edit'),use('Delete','Edit'),use('Lock/Unlock','Edit'),
-  use('Group','Arrange',editable.length>=2),use('Ungroup','Arrange',editable.some(node=>node.groupId)),
+  use('Group','Arrange'),use('Ungroup','Arrange'),use('Remove from Group','Arrange'),
   toolDisclosure('Order',stackingCommands.map(item=>use(item,'Arrange'))),
   toolDisclosure('Direction',['Flip Horizontal','Flip Vertical','Rotate 90°'].map(item=>use(item,'Direction'))),
   toolDisclosure('Align',Object.keys(alignmentModes).map((item,index)=>use(item,'Align',axes[index<3?0:1].length>=2))),
