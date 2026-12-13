@@ -23043,7 +23043,28 @@ window.addEventListener('hashchange',consumeSharedDiagram);
 
 
 const workspaceControls=$('workspace-controls');
-closeDetailsOnPointerExit(workspaceControls);
+let workspaceControlsExit;
+workspaceControls.addEventListener('pointerenter',()=>clearTimeout(workspaceControlsExit));
+workspaceControls.addEventListener('pointerleave',event=>{
+ if(event.pointerType==='touch'||!workspaceControls.open)return;
+ clearTimeout(workspaceControlsExit);
+ workspaceControlsExit=setTimeout(()=>{
+  if(workspaceControls.open)closeWorkspaceControls(true);
+ },300);
+});
+function closeWorkspaceControls(restoreFocus=false){
+ clearTimeout(workspaceControlsExit);
+ if(restoreFocus&&workspaceControls.contains(document.activeElement))
+  workspaceControls.querySelector('summary').focus({preventScroll:true});
+ workspaceControls.open=false;
+}
+workspaceControls.addEventListener('keydown',event=>{
+ if(event.key!=='Escape'||!workspaceControls.open)return;
+ event.preventDefault();event.stopPropagation();closeWorkspaceControls(true);
+});
+workspaceControls.addEventListener('toggle',()=>{
+ if(!workspaceControls.open)clearTimeout(workspaceControlsExit);
+});
 const workspaceControlOptions=$('workspace-control-options');
 const workspaceRegions=[
  ['Header','body > header'],['Menus','#menus'],['Toolbar','#tools'],
@@ -23082,7 +23103,7 @@ toggleWorkspaceControls.dataset.workspaceToggle='';
 workspaceControlOptions.append(toggleWorkspaceControls);
 workspaceControlOptions.addEventListener('change',updateWorkspaceToggle);
 document.addEventListener('pointerdown',event=>{
- if(!workspaceControls.contains(event.target))workspaceControls.open=false;
+ if(!workspaceControls.contains(event.target))closeWorkspaceControls();
 });
 const topControls=[...document.querySelectorAll('body > header,#menus,#tools')];
 const toolbarObserver=new ResizeObserver(()=>{
