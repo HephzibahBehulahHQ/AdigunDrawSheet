@@ -17228,7 +17228,7 @@ const libraryFileFormat='AdigunDrawSheet Shape Library';
 function normalizeShapeLibrary(library){
  if(typeof library?.name!=='string'||!library.name.trim()||library.name.length>80||
     !Array.isArray(library.shapes)||!library.shapes.length||library.shapes.length>60)throw new Error('This shape library is invalid.');
- const normalized=library.shapes.map(shape=>({...shape,nodeId:undefined,groupId:undefined,seedKey:undefined,layerId:undefined}));
+ const normalized=library.shapes.map(shape=>({...shape,nodeId:undefined,groupId:undefined,containerId:undefined,seedKey:undefined,layerId:undefined}));
  const state=validateDiagram({format:diagramFormat,version:1,diagram:{title:library.name,page:0,pages:[{name:'Shapes',nodes:normalized}]}});
  return {name:library.name.trim(),shapes:state.pages[0].nodes};
 }
@@ -17240,11 +17240,19 @@ function readCustomLibraries(){
 function openCustomLibrary(library){
  openLibraries.set(library.name,library);$('search').value='';renderLibraries();$('dialog').close();
 }
-function storeCustomLibrary(library){
+function storeCustomLibrary(library,original=null){
  const libraries=readCustomLibraries();
- if(libraries.some(saved=>saved.name.toLowerCase()===library.name.toLowerCase()))throw new Error('A library with this name already exists.');
- if(libraries.length>=30)throw new Error('This browser already has 30 saved libraries.');
- localStorage.setItem(libraryStorage,JSON.stringify([...libraries,library]));
+ const index=original?libraries.findIndex(saved=>saved.name===original.name):-1;
+ if(original&&(index<0||JSON.stringify(libraries[index])!==JSON.stringify(original)))
+  throw new Error('This library changed. Open it again before saving.');
+ if(libraries.some((saved,position)=>position!==index&&saved.name.toLowerCase()===library.name.toLowerCase()))
+  throw new Error('A library with this name already exists.');
+ if(index<0){
+  if(libraries.length>=30)throw new Error('This browser already has 30 saved libraries.');
+  libraries.push(library);
+ }else libraries[index]=library;
+ localStorage.setItem(libraryStorage,JSON.stringify(libraries));
+ if(original)openLibraries.delete(original.name);
  openCustomLibrary(library);
 }
 function decodeLibraryFile(data){
@@ -17286,27 +17294,51 @@ function renderCustomLibraries(list,query){
   section.append(grid);list.prepend(section);
  }
 }
-function newShapeLibrary(){
- const shapes=selectedShapes();
- const name=property(editorText('Library name'),''),status=make('p');status.setAttribute('role','status');name.lastChild.maxLength=80;
- if(!shapes.length)status.textContent='Select one or more shapes to add to the library.';
+function newShapeLibrary(){editShapeLibrary();}
+function editShapeLibrary(original=null){
+ const selection=structuredClone(selectedShapes());
+ const shapes=structuredClone(original?.shapes??selection.slice(0,60));
+ const name=property(editorText('Library name'),original?.name??''),status=make('p');
+ status.setAttribute('role','status');name.lastChild.maxLength=80;
+ const items=make('div');
+ const add=button(editorText('Add Selection'),()=>{
+  shapes.push(...structuredClone(selection));refresh();
+ });
  const save=button(editorText('Save Library'),()=>{
   const label=name.lastChild.value.trim();
-  if(!label){status.textContent='Enter a library name.';return;}
-  if(shapes.length>60){status.textContent='A library can contain up to 60 shapes.';return;}
+  if(!label){status.textContent=editorText('Enter a library name.');return;}
+  if(shapes.some(shape=>!shape.name.trim())){
+   status.textContent=editorText('Enter a name for each shape.');return;
+  }
   try{
    const library=normalizeShapeLibrary({name:label,shapes});
-   storeCustomLibrary(library);
+   storeCustomLibrary(library,original);
   }catch(error){status.textContent=error.name==='QuotaExceededError'?'This browser is out of space for shape libraries.':error.message;}
  });
- save.disabled=!shapes.length;
- dialog(editorText('New Library'),[name,status,save]);name.lastChild.focus();
+ const refresh=()=>{
+  items.replaceChildren();
+  shapes.forEach((shape,index)=>{
+   const row=property(editorText('Shape name')+' '+(index+1),shape.name);
+   row.lastChild.maxLength=200;
+   row.lastChild.oninput=event=>{shape.name=event.target.value;};
+   const remove=button(editorText('Remove'),()=>{shapes.splice(index,1);refresh();(items.querySelector('input')??name.lastChild).focus();});
+   remove.setAttribute('aria-label',editorText('Remove')+' '+(index+1));
+   row.append(remove);items.append(row);
+  });
+  add.disabled=!selection.length||shapes.length+selection.length>60;
+  save.disabled=!shapes.length;
+  status.textContent=shapes.length?'':editorText('Select one or more shapes to add to the library.');
+ };
+ refresh();
+ if(!original&&selection.length>60)status.textContent=editorText('Only the first 60 selected shapes were added.');
+ dialog(editorText(original?'Edit Library':'New Library'),[name,items,add,status,save]);name.lastChild.focus();
 }
 function openBrowserLibrary(){
  let libraries;try{libraries=readCustomLibraries();}catch(error){dialog(editorText('Open Library'),[make('p',error.message)]);return;}
  const items=libraries.map(library=>{
   const row=make('div');row.className='property';
   row.append(button(library.name,()=>openCustomLibrary(library)),
+   button(editorText('Edit')+' '+library.name,()=>editShapeLibrary(library)),
    button('Download '+library.name,()=>{
     const contents=JSON.stringify({format:libraryFileFormat,version:1,library},null,2);
     downloadBlob(contents,diagramMime,'.adigundrawsheet-library.json',library.name);
