@@ -21985,7 +21985,17 @@ function layoutDialog(){
 }
 function currentLayoutName(scope){return scope.editing?'Group':pages[page].name;}
 for(const kind of layoutChoices)actions['Layout / '+kind]=()=>requestLayout(kind);
-function editSelection(change){const node=pages[page].nodes[selected];if(!node||node.locked)return;checkpoint();change(node);render();}
+function directionTargets(){
+ const current=pages[page],targets=[...new Set(selectedShapes().flatMap(groupMembers))];
+ return targets.some(node=>connectionItemLocked(node,current))?[]:targets;
+}
+function editSelection(change){
+ const targets=directionTargets();
+ if(!targets.length)return;
+ checkpoint();
+ for(const node of targets)change(node);
+ render();
+}
 function stackingTarget(command){
  const current=pages[page],nodes=current.nodes,node=nodes[selected];
  if(!node||connectionItemLocked(node,current)||!shapeVisible(node)||selectedConnections.size)return null;
@@ -22631,7 +22641,7 @@ actions.Configuration=configureWorkspace;
 const stackingCommands=['To Front','To Back','Bring Forward','Send Backward'];
 function menuCommand(item,parent){return actions[parent+' / '+item]||actions[item];}
 function menuCommandAvailable(item,parent){return !(!menuCommand(item,parent)||item==='Fullscreen'&&!fullscreenAvailable()||item==='Delete'&&!deleteAvailable()||item==='Lock/Unlock'&&!lockableSelection().length||(item==='Edit Data'||item==='Edit Tooltip'||item==='Edit Link')&&(!pages[page].nodes[selected]||connectionItemLocked(pages[page].nodes[selected],pages[page]))||item==='Edit Style'&&!selectedShapes().some(node=>!connectionItemLocked(node,pages[page]))||item==='Duplicate'&&(activeLayerLocked()||!selectedShapes().length&&!selectedVisibleConnections().length)||item==='Paste'&&activeLayerLocked()||!historyAvailable(item)||!zoomCommandAvailable(item)||item==='Format Panel'&&formatPanelRequired()||stackingCommands.includes(item)&&!stackingTarget(item)||
- item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
+ parent==='Direction'&&!directionTargets().length||item==='Remove from Group'&&!removableGroupMember()||parent==='Insert'&&activeLayerLocked()||
  parent==='Navigation'&&(item==='Enter Group'&&!canEnterGroup()||item==='Exit Group'&&!activeEditingGroup()));}
 function entry(item,parent=''){if(Array.isArray(item)&&item.length===1&&actions[item[0]])return entry(item[0]);if(Array.isArray(item)){const d=make('details');closeDetailsOnPointerExit(d);d.append(make('summary',editorText(item[0])+'  ›'),...item.slice(1).map(child=>entry(child,item[0])));return d;}const run=menuCommand(item,parent);const b=button(editorText(item),run?()=>{closePopup(true);run();}:null);b.disabled=!menuCommandAvailable(item,parent);
  if(item==='Fullscreen')b.setAttribute('aria-pressed',String(Boolean(document.fullscreenElement)));
