@@ -12281,8 +12281,9 @@ function clearWaypoints(){
  render();
 }
 function editableClipboardSelection(){
- const payload=structuredClone(selectionPayload());
- const attached=selectedVisibleConnections();
+ const selection=selectionPayload(),payload=structuredClone(selection);
+ const internalEdges=new Set(selection.edges);
+ const attached=selectedVisibleConnections().filter(edge=>!internalEdges.has(edge));
  if(attached.length){
   payload.attached=structuredClone(attached);
   payload.sourcePage=pages[page];
@@ -12294,7 +12295,7 @@ function copyShape(){
  if(payload.nodes.length||payload.attached?.length)shapeClipboard=payload;
 }
 function cutShape(){
- const {nodes}=selectionPayload(false),attached=selectedVisibleConnections();
+ const {nodes}=selectionPayload(),attached=selectedVisibleConnections();
  if(!nodes.length&&!attached.length)return;
  const clipboard=editableClipboardSelection();
  if(deletePageSelection(new Set(nodes),attached))shapeClipboard=clipboard;
@@ -12307,8 +12308,9 @@ function duplicateShape(){
 function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
  const current=pages[page],ids=new Set(current.nodes.map(node=>node.nodeId)),newIds=new Map();
  const attached=payload.attached??[];
+ const copiedIds=new Set(payload.nodes.map(node=>node.nodeId));
  if(attached.length&&(payload.sourcePage!==current||attached.some(edge=>
-  [edge.from,edge.to].some(id=>id!==null&&!ids.has(id))))){
+  [edge.from,edge.to].some(id=>id!==null&&!ids.has(id)&&!copiedIds.has(id))))){
   dialog(copyImageText('Paste'),[make('p',copyImageText('Paste attached connectors on their original page with both endpoint shapes present.'))]);
   return;
  }
@@ -12349,6 +12351,10 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
    ...(edge.sequencePoints?{sequencePoints:edge.sequencePoints.map(([x,y])=>[x+dx,y+dy])}:{})})));
  }
  const copiedConnections=structuredClone(attached);
+ for(const edge of copiedConnections){
+  if(newIds.has(edge.from))edge.from=newIds.get(edge.from);
+  if(newIds.has(edge.to))edge.to=newIds.get(edge.to);
+ }
  if(copiedConnections.length)(current.edges??=[]).push(...copiedConnections);
  afterPlace?.(copies);
  selectShapes(copies,copiedConnections);
