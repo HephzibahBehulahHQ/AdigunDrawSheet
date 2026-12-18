@@ -1,3 +1,4 @@
+import {cinemaAssets} from './cinema-assets.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
 import {execFileSync} from 'node:child_process';
@@ -25,6 +26,7 @@ function finalisePublicBrandAndReferences(output) {
   stamp('index.html','overview.css','overview.css');
   stamp('overview.js','workspace/','workspace/index.html');
   stamp('index.html','overview.js','overview.js');
+  for(const asset of ['cinematic.css','cinematic.js'])stamp('index.html',asset,asset);
 }
 
 const product = 'drawsheet';
@@ -33,6 +35,7 @@ const drawRoot = new Set(['index.html','overview.js','overview.css','hb-shell.js
 const multiImages = new Set(['app-icon-192.png','app-icon-512.png','landing-circuit.png']);
 const special = new Set(['CNAME','.nojekyll','.well-known/hb-product.json']);
 function allowed(file) {
+  if (cinemaAssets.has(file)) return true;
   if (special.has(file)) return true;
   if (file.split('/').some(part => part.startsWith('.'))) return false;
   if (file === 'adigun-bot.config.json') return false;

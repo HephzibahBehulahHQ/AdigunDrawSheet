@@ -1,6 +1,6 @@
 # AdigunDrawSheet
 
-AdigunDrawSheet is a local-first diagram editor and whiteboard. Use the [overview](https://adigundrawsheet.hephzibahbehulah.com/) or open the [workspace](https://adigundrawsheet.hephzibahbehulah.com/workspace/) directly. Guest editing uses the browser and requires no account.
+AdigunDrawSheet is a local-first diagram editor and whiteboard. Use the [overview](https://adigundrawsheet.hephzibahbehulah.com/) or open the [workspace](https://adigundrawsheet.hephzibahbehulah.com/workspace/) directly. Studio entry uses the existing product trial and account access service.
 
 ## Production inventory
 
@@ -26,7 +26,7 @@ Counts came from the live baseline and the catalog at commit `fad99654`. Palette
 - A fresh workspace opens blank. Save explicitly to the browser or download a file. Open saved work through File → Open from; reload does not restore the last document.
 - Import local diagrams and data, export diagrams and images, print, and share snapshots. See the [menu inventory](ADIGUNDRAWSHEET%20MENU%20LIST.md) for the code and capability boundaries.
 - Choose Classic, Simple, Minimal, or Sketch independently of Dark, Light, or Automatic appearance. Select English, German, Yorùbá, or Nigerian Pidgin.
-- Online accounts are disabled in production. Account source and its tests live under `supabase/` and `tests/`.
+- The current workspace enables the product account control and enforces its existing service-backed Studio trial/access gate. Account source and its tests live under `supabase/` and `tests/`; hosted account acceptance remains a separate verification requirement.
 
 ## Run and release
 
