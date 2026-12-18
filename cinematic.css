@@ -38,3 +38,22 @@ body.cinema-enabled:not(.studio-open) #hb-company-header .hb-company-identity b,
 @media(max-width:760px){#cinema-stage h1{font-size:clamp(32px,8.8vw,60px)}}
 
 body.cinema-enabled:not(.studio-open){display:block}body.cinema-enabled:not(.studio-open) #hb-company-header .hb-preferences{display:none!important}body.cinema-enabled:not(.studio-open) #hb-company-header .hb-company-name{font:700 10px/1.3 system-ui;color:#f4f8fa;max-width:84px}#cinema-dialog .hb-preferences{display:flex;position:static;gap:16px;flex-wrap:wrap}#cinema-dialog .preview{max-width:100%;margin:8px 0}#cinema-dialog .trace{max-height:280px}#cinema-dialog .trace-console p{font:16px/1.5 system-ui!important;min-height:0!important}#cinema-dialog .preview a{display:block;padding:12px}#cinema-dialog input{font:16px system-ui;width:100%;padding:12px;background:#0c2638;color:#eff8ff;border:1px solid #6e9caf}#cinema-return{display:none}body.original-overview:not(.studio-open) #cinema-return{display:inline-grid;place-items:center;min-height:36px;min-width:36px;padding:5px;border:1px solid #6baebf;border-radius:50%;background:#092333;color:#e5f6ff}#cinema-stage h1{max-width:none!important}#native-diagram-guide{min-width:30px;height:28px;border:1px solid #6babbc;border-radius:50%;background:#122b38;color:#e6f7ff}#drawing-guide{z-index:100}@media(max-width:760px){#cinema-stage h1{font-size:clamp(28px,8vw,58px)}body.cinema-enabled:not(.studio-open) #hb-company-header .hb-company-name{display:none}}
+
+/* Essential controls retain full touch targets at every viewport. */
+body.cinema-enabled:not(.studio-open) .hb-brand-links a{min-width:44px;min-height:44px;justify-content:center}
+#native-task-guide,#native-diagram-guide,.cinema-native-task{width:44px;min-width:44px;height:44px;min-height:44px}
+#cinema-dialog button,#cinema-dialog select{min-height:44px;min-width:44px}
+body.original-overview:not(.studio-open) #cinema-return{min-width:44px;min-height:44px}
+#cinema-footer a{width:32px;min-width:32px;height:44px}
+body.cinema-enabled:not(.studio-open) #cinema-footer{justify-content:center;gap:0;padding:0}
+@media(max-width:760px){
+body.cinema-enabled:not(.studio-open)>#hb-company-header{height:108px;padding:4px 10px;gap:4px;flex-wrap:wrap;align-content:start}
+body.cinema-enabled:not(.studio-open)>#hb-company-header .hb-company-identity{min-height:44px;display:flex;align-items:center}
+body.cinema-enabled:not(.studio-open) #cinema-top-entry{order:1;width:44px;min-width:44px;height:44px}
+body.cinema-enabled:not(.studio-open) .hb-brand-links{order:2;flex:0 0 100%;justify-content:space-evenly;gap:0}
+body.cinema-enabled:not(.studio-open) #cinema-dock{gap:2px;bottom:64px}
+#cinema-dock button{width:44px;height:44px;min-width:44px}
+.cinema-enter{width:44px;height:44px;min-width:44px}
+body.cinema-enabled:not(.studio-open) #cinema-stage{gap:8px}
+#cinema-stage h1{font-size:clamp(26px,7.5vw,58px)}
+}
