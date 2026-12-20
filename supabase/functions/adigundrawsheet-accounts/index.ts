@@ -1,4 +1,4 @@
-// Deployment candidate only; the product's public page is not wired to this function.
+// Product-owned Edge entry; deployed version and acceptance are recorded separately.
 import core from './account-core.mjs';
 import {createEdgeAccountHandler, PROVIDER_ORIGIN} from './edge-transport.mjs';
 import {productServerEnvironment} from './provider-adapter.mjs';

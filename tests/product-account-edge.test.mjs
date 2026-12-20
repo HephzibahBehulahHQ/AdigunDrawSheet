@@ -154,3 +154,17 @@ test('lookalike media types and unknown ticket fields are rejected, and browser 
  const response=await f.handler(new Request(endpoint,{method:'POST',headers:{Origin:PRODUCT_ORIGIN,'Content-Type':'application/json','Cookie':'__Host-adigundrawsheet-trial='+first.data.ticketUpdates.trial},body:JSON.stringify({step:'guest'})}));
  const body=await response.json();assert.equal(body.remainingMs,0);assert.equal(body.trialAvailable,true);assert.equal(response.headers.has('Set-Cookie'),false);assert.equal(response.headers.has('Access-Control-Allow-Credentials'),false);
 });
+
+test('registration confirms creation without signing in; legacy tickets resolve only an active verified owner',async()=>{
+ const f=fixture(),A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',ticket='22222222-2222-4222-8222-222222222222';let issued=0;
+ f.env.PRODUCT_SESSIONS.issue=async()=>{issued++;return true};
+ const stub=mock.method(globalThis,'fetch',async(url)=>url.pathname==='/auth/v1/verify'?Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:A,email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}}):Response.json(url.pathname.startsWith('/rest/')?true:{}));
+ try{
+  const begun=await f.post({step:'begin',mode:'register',email:'synthetic@example.test',password:'Only synthetic product password'}),created=await f.post({step:'verify',code:'123456',tickets:{challenge:begun.data.ticketUpdates.challenge}});assert.equal(created.data.step,'registered');assert.equal(created.data.ticketUpdates.session,undefined);assert.equal(issued,0);
+  const e=new TextEncoder(),raw=await crypto.subtle.digest('SHA-256',e.encode('adigundrawsheet:challenge:'+f.env.ACCOUNT_SECRET)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,e.encode(JSON.stringify({kind:'session',id:ticket,expiresAt:Date.now()+60000}))),hex=b=>Buffer.from(b).toString('hex'),legacy=hex(iv)+'.'+hex(sealed);
+  f.env.PRODUCT_SESSIONS.active=async id=>id===ticket;f.env.PRODUCT_SESSIONS.owner=async id=>id===ticket?A:null;
+  const restored=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(restored.data.step,'signed-in');assert.equal(restored.data.userId,A);assert.equal(restored.data.privateIdentityReady,true);
+  f.env.PRODUCT_SESSIONS.owner=async()=>null;const revoked=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(revoked.data.step,'guest');assert.equal(revoked.data.userId,undefined);
+  f.env.PRODUCT_SESSIONS.owner=async()=>{throw Error('synthetic unavailable')};const outage=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(outage.response.status,503);assert.equal(outage.data.ticketUpdates.session,undefined);
+ }finally{stub.mock.restore()}
+});
