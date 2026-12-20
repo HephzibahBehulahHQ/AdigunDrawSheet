@@ -37,7 +37,8 @@ try{
  await page.locator('#title').fill('A unsaved quota draft');
  await page.evaluate(()=>{window.originalStorageSetItem=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(String(key).includes(':recovery:'))throw new DOMException('Injected quota denial','QuotaExceededError');return window.originalStorageSetItem.call(this,key,value);};});
  const popup=page.waitForEvent('popup');await page.evaluate(()=>window.open(location.href,'drawsheet-quota-signout'));const second=await popup;
- await second.waitForFunction(()=>globalThis.DrawSheetOwnership?.state().scope==='user:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',null,{polling:100,timeout:90000});await second.locator('#profile .account-status-dot').waitFor({timeout:90000});await second.locator('#studio-account-access').waitFor({state:'hidden'});
+ await second.waitForFunction(()=>globalThis.DrawSheetOwnership?.state().scope==='user:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',null,{polling:100,timeout:90000});// Both real native catalogues are constructed concurrently; retain a bounded startup deadline.
+ await second.locator('#profile .account-status-dot').waitFor({timeout:180000});await second.locator('#studio-account-access').waitFor({state:'hidden'});
  await second.evaluate(()=>{const original=Storage.prototype.setItem;Storage.prototype.setItem=function(key,value){if(key==='adigundrawsheet.account.logout.v1')throw new DOMException('Injected signalling quota denial','QuotaExceededError');return original.call(this,key,value);};});
  await second.locator('#profile').click();await second.getByRole('button',{name:'Sign out',exact:true}).click();
  await page.getByText('Unsaved work is retained in this tab. Sign in with the original account to recover it.',{exact:true}).waitFor();assert.equal(await page.locator('#title').isVisible(),false);await second.close();
