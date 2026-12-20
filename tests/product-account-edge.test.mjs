@@ -61,7 +61,7 @@ test('sign-out revokes the verified product session, rejects replay and preserve
   const stub=mock.method(globalThis,'fetch',async(url,init)=>{
     const payload=JSON.parse(init.body);
     if(url.pathname==='/auth/v1/otp'){sends++;return Response.json({});}
-    if(url.pathname==='/auth/v1/verify')return Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'synthetic-user',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
+    if(url.pathname==='/auth/v1/verify')return Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
     assert.equal(url.hostname,'fqcbfnktdvqojyezxeis.supabase.co');assert.ok(url.pathname.startsWith('/rest/v1/rpc/adigundrawsheet_'));assert.equal(payload.worker_proof,'test-only-proof');checks++;return Response.json(true);
   });
   try{
@@ -153,4 +153,34 @@ test('lookalike media types and unknown ticket fields are rejected, and browser 
  const first=await f.post({step:'guest',allowStart:true,installationId});
  const response=await f.handler(new Request(endpoint,{method:'POST',headers:{Origin:PRODUCT_ORIGIN,'Content-Type':'application/json','Cookie':'__Host-adigundrawsheet-trial='+first.data.ticketUpdates.trial},body:JSON.stringify({step:'guest'})}));
  const body=await response.json();assert.equal(body.remainingMs,0);assert.equal(body.trialAvailable,true);assert.equal(response.headers.has('Set-Cookie'),false);assert.equal(response.headers.has('Access-Control-Allow-Credentials'),false);
+});
+
+test('registration confirms creation without signing in; legacy tickets resolve only an active verified owner',async()=>{
+ const f=fixture(),A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',ticket='22222222-2222-4222-8222-222222222222';let issued=0;
+ f.env.PRODUCT_SESSIONS.issue=async()=>{issued++;return true};
+ const stub=mock.method(globalThis,'fetch',async(url)=>url.pathname==='/auth/v1/verify'?Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:A,email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}}):Response.json(url.pathname.startsWith('/rest/')?true:{}));
+ try{
+  const begun=await f.post({step:'begin',mode:'register',email:'synthetic@example.test',password:'Only synthetic product password'}),created=await f.post({step:'verify',code:'123456',tickets:{challenge:begun.data.ticketUpdates.challenge}});assert.equal(created.data.step,'registered');assert.equal(created.data.ticketUpdates.session,undefined);assert.equal(issued,0);
+  const e=new TextEncoder(),raw=await crypto.subtle.digest('SHA-256',e.encode('adigundrawsheet:challenge:'+f.env.ACCOUNT_SECRET)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt']),iv=crypto.getRandomValues(new Uint8Array(12)),sealed=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,e.encode(JSON.stringify({kind:'session',id:ticket,expiresAt:Date.now()+60000}))),hex=b=>Buffer.from(b).toString('hex'),legacy=hex(iv)+'.'+hex(sealed);
+  f.env.PRODUCT_SESSIONS.active=async id=>id===ticket;f.env.PRODUCT_SESSIONS.owner=async id=>id===ticket?A:null;
+  const restored=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(restored.data.step,'signed-in');assert.equal(restored.data.userId,A);assert.equal(restored.data.privateIdentityReady,true);
+  f.env.PRODUCT_SESSIONS.owner=async()=>null;const revoked=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(revoked.data.step,'guest');assert.equal(revoked.data.userId,undefined);
+  f.env.PRODUCT_SESSIONS.owner=async()=>{throw Error('synthetic unavailable')};const outage=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(outage.response.status,503);assert.equal(outage.data.ticketUpdates.session,undefined);
+ }finally{stub.mock.restore()}
+});
+
+test('client preserves only validated verified identity on restore and trial, and registration remains separate', async () => {
+  const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ticket='a'.repeat(24)+'.'+'b'.repeat(34);
+  const storage={getItem:()=>ticket,setItem(){},removeItem(){}};
+  let result={step:'signed-in',expiresAt:Date.now()+60000,privateIdentityReady:true,userId:A};
+  const client=createDrawSheetAccount({storage,fetcher:async()=>Response.json(result)});
+  assert.deepEqual(await client.status(),result);
+  assert.deepEqual(await client.startTrial(installationId),{...result,remainingMs:undefined});
+  result={...result,userId:'not-a-stable-uuid'};
+  assert.deepEqual(await client.status(),{step:'signed-in',expiresAt:result.expiresAt,privateIdentityReady:false});
+  result={step:'verify',ticketUpdates:{challenge:ticket}};
+  assert.deepEqual(await client.begin('register','synthetic@example.test','synthetic-password'),{step:'verify'});
+  result={step:'registered',ticketUpdates:{challenge:null}};
+  assert.deepEqual(await client.verify('123456'),{step:'registered'});
 });

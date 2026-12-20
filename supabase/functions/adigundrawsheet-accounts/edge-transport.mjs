@@ -1,4 +1,4 @@
-// New static-product transport prototype. Not deployed or wired to a public page.
+// Product-owned static-site opaque-ticket transport.
 export const PRODUCT_ORIGIN = 'https://adigundrawsheet.hephzibahbehulah.com';
 export const PROVIDER_ORIGIN = 'https://fqcbfnktdvqojyezxeis.supabase.co';
 const SLUG = 'adigundrawsheet-accounts';
