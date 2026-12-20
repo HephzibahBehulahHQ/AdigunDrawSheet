@@ -1,4 +1,7 @@
 const editorWords={
+ "Recover unsaved work": ["Ungespeicherte Arbeit wiederherstellen","Gba iṣẹ́ tí a kò fi pamọ́ padà","Recover unsaved work"],
+ "Account browser recovery is separate from project saves.": ["Die Kontowiederherstellung im Browser ist von Projektspeicherungen getrennt.","Ìgbàpadà àkọọ́lẹ̀ nínú aṣàwákiri yàtọ̀ sí fífi iṣẹ́ àkànṣe pamọ́.","Account browser recovery dey separate from project save."],
+ "Sign in to save in this browser. Download a file to keep guest work.": ["Melde dich zum Speichern in diesem Browser an. Lade eine Datei herunter, um Gastarbeit zu behalten.","Wọlé láti fi pamọ́ sínú aṣàwákiri yìí. Gba fáìlì sílẹ̀ láti pa iṣẹ́ àlejò mọ́.","Sign in to save inside this browser. Download file to keep guest work."],
  "Save on this device…": ["Auf diesem Gerät speichern…", "Fi pamọ́ sí ẹ̀rọ yìí…", "Save for this device…"],
  "Download a file": ["Datei herunterladen", "Gba fáìlì sílẹ̀", "Download one file"],
  "Save in this browser": ["In diesem Browser speichern", "Fi pamọ́ sínú aṣàwákiri yìí", "Save inside this browser"],

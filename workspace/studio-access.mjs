@@ -1,9 +1,10 @@
-import {createDrawSheetAccount} from './account/drawsheet-account.mjs';
+import {getDrawSheetAccount} from './account/drawsheet-account.mjs';
 import {createDrawSheetAccountPanel} from './account/drawsheet-account-panel.mjs';
 
 const profile = document.getElementById('profile');
 const locale = document.getElementById('locale');
-const client = createDrawSheetAccount();
+const client = getDrawSheetAccount();
+const nativeScopeAtLoad=globalThis.DrawSheetOwnership?.state().scope;
 const trialKey = 'adigundrawsheet.trial.installation.v1';
 const dialog = document.createElement('dialog');
 dialog.id = 'studio-account-access';
@@ -63,7 +64,7 @@ function lock(index, showAccount = false) {
   }
 }
 async function refresh() {
-  if (checking) return;
+  if (checking||globalThis.DrawSheetHasRetainedWork?.()) return;
   checking = true;
   clearTimeout(timer);
   lock(0);
@@ -73,6 +74,8 @@ async function refresh() {
       ? await navigator.locks.request(trialKey, getInstallation)
       : getInstallation();
     const result = await client.startTrial(installationId);
+    const confirmed=globalThis.DrawSheetOwnership?.confirm(result);
+    if(!confirmed?.active||nativeScopeAtLoad&&confirmed.scope!==nativeScopeAtLoad){dispatchEvent(new Event('drawsheet-account-changed'));return;}
     signedIn = result.step === 'signed-in';
     const max = signedIn ? 28800000 : 240000;
     if (!Number.isFinite(result.remainingMs) || result.remainingMs < 0 || result.remainingMs > max) {
@@ -83,12 +86,16 @@ async function refresh() {
       deadline = performance.now() + remaining;
       content.replaceChildren();
       dialog.close();
+      globalThis.DrawSheetSetNativeVisible?.(true);
       showStatus();
+      globalThis.DrawSheetOfferRecovery?.();
       timer = setTimeout(refresh, remaining);
     } else if (result.remainingMs > 0) {
       timer = setTimeout(refresh, result.remainingMs);
     } else lock(1, true);
   } catch {
+    globalThis.DrawSheetOwnership?.lock();
+    globalThis.DrawSheetSetNativeVisible?.(false);
     signedIn = false;
     lock(2, true);
   } finally { checking = false; }
@@ -101,7 +108,8 @@ locale.addEventListener('change', showStatus);
 addEventListener('online', showStatus);
 addEventListener('offline', showStatus);
 addEventListener('drawsheet-account-changed', refresh);
+addEventListener('drawsheet-access-refresh', refresh);
 document.addEventListener('visibilitychange', () => {
-  if (!document.hidden && !dialog.open && performance.now() >= deadline) void refresh();
+  if (!document.hidden && !checking) void refresh();
 });
 void refresh();

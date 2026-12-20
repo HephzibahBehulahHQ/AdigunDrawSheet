@@ -29,3 +29,13 @@ The request URL origin restriction must be tested against the actual hosted gate
 `deno test --allow-net=127.0.0.1 tests/product-account-deno-transport.test.ts` exercises actual local HTTP, CORS, encrypted ticket creation/replay and cross-product denial without real provider credentials. Neither check is a claim of live SQL, email delivery or registered-user acceptance.
 
 The existing native diagram, local projects, landing, Studio, publisher and public assets remain unchanged. Backend, tests and these notes are excluded by the existing static publication allowlist.
+
+## 20 December account and saving standard: native workspace candidate
+
+The current account branch adopts HB's `account-and-saving-standard.md` v1 as a checked-in implementation requirement, without a remote runtime dependency. The prerequisite active-ticket resolver was installed centrally as migration `20261220105755_adigundrawsheet_active_ticket_owner` (SHA-256 `ac38f57a1f5011755f923a4585c6eb56ac9a30a462c4fedf5412918a52b4e33b`). Edge v6 is deployed; do not replay the baseline or this migration.
+
+The native candidate requires server-confirmed stable identity before opening owner browser documents. Browser projects, Recent, libraries, scratchpad and recovery use owner namespaces. Unknown legacy bytes remain untouched and unavailable for automatic adoption. Logout conceals native surfaces synchronously, cancels stale work and clears active tickets before contacting the service. Remote revocation credentials exist only in memory for revocation requests. A separate non-credential denial marker blocks stale restoration; an outage is shown as unconfirmed rather than successful server revocation.
+
+Manual project Save offers a named native `.adigundrawsheet.json` file independently from **Save in this browser**. Supported computer pickers require successful stream close; cancellation does not fall back or write another destination. Download fallback remains dirty and explains browser-controlled placement. Recovery is separate from explicit project saving. If recovery storage fails, unsaved work stays hidden in its original tab until the same owner is reverified; another account cannot resume it.
+
+Acceptance remains pending while PR507 is held. Synthetic Node/HTTP and actual native-browser fixtures are not real hosted two-account or email acceptance. No cloud project/profile capability is claimed or activated by this native candidate. The original source, staging, Deno, CodeQL and browser gates remain required.

@@ -1,10 +1,10 @@
 name: Validate native Save destinations
 on:
   pull_request:
-    paths: ['workspace/editor.js', 'workspace/editor-words.js', 'tests/manual-save-browser.mjs', '.github/workflows/native-save.yml']
+    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
   push:
     branches: [main]
-    paths: ['workspace/editor.js', 'workspace/editor-words.js', 'tests/manual-save-browser.mjs', '.github/workflows/native-save.yml']
+    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
 permissions:
   contents: read
 jobs:
@@ -31,6 +31,9 @@ jobs:
             if curl -fsS http://127.0.0.1:4186/workspace/ > /dev/null; then break; fi
             sleep 0.1
           done
+          export DRAWSHEET_TEST_URL="http://127.0.0.1:4186/"
           export DRAWSHEET_PLAYWRIGHT_MODULE="file://$RUNNER_TEMP/drawsheet-browser/node_modules/playwright/index.mjs"
           export DRAWSHEET_TEST_CHROMIUM="$(node -e 'console.log(require(process.argv[1]).chromium.executablePath())' "$RUNNER_TEMP/drawsheet-browser/node_modules/playwright")"
+          node --test tests/native-bootstrap-lifecycle.test.mjs tests/private-ownership.test.mjs tests/product-account-edge.test.mjs
           node tests/manual-save-browser.mjs
+          node tests/private-workspace-browser.mjs

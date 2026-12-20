@@ -1,3 +1,12 @@
+const nativeOwnership=globalThis.DrawSheetOwnership;
+if(!nativeOwnership?.state().active)throw Error('Verified workspace authority required');
+const nativeOwnerScope=nativeOwnership.state().scope;
+function currentNativeOwner(){const handle=nativeOwnership.capture();if(handle.scope!==nativeOwnerScope)throw Error('Workspace owner changed');return handle;}
+const privateBrowserStorage={
+ getItem(key){currentNativeOwner();return localStorage.getItem(key);},
+ setItem(key,value){currentNativeOwner();localStorage.setItem(key,value);},
+ removeItem(key){currentNativeOwner();localStorage.removeItem(key);}
+};
 const $ = id => document.getElementById(id);
 const make = (tag, content) => {const el=document.createElement(tag);if(content!==undefined)el.textContent=content;return el;};
 const button = (label, action, icon) => {const el=make('button',icon||label);el.type='button';el.title=label;el.setAttribute('aria-label',label);if(action)el.onclick=action;return el;};
@@ -12446,10 +12455,10 @@ function placeShapeCopies(payload,{x:dx,y:dy}={x:24,y:24},afterPlace){
  afterPlace?.(copies);
  selectShapes(copies,copiedConnections);
 }
-const hiddenLibraryStorage='adigundrawsheet.hidden-libraries.v1';
+const hiddenLibraryStorage=currentNativeOwner().key('hidden-libraries');
 function readHiddenLibraries(){
  try{
-  const saved=JSON.parse(localStorage.getItem(hiddenLibraryStorage)??'[]');
+  const saved=JSON.parse(privateBrowserStorage.getItem(hiddenLibraryStorage)??'[]');
   if(Array.isArray(saved))return new Set(saved.filter(name=>catalog.libs.includes(name)));
  }catch{}
  return new Set();
@@ -17523,7 +17532,7 @@ function closeLibraryDisclosures(){
 window.addEventListener('pageshow',closeLibraryDisclosures);
 function renderLibraries(){const query=$('search').value.trim().toLowerCase(), list=$('libraries');list.replaceChildren();catalog.libs.forEach(name=>{if(hiddenLibraries.has(name))return;const shapes=libraryShapes[name]||[];const matches=shapes.filter(x=>x.toLowerCase().includes(query)||Boolean(query&&editorText(x).toLowerCase().includes(query))||umlItemEntries.get(x)?.tags?.includes(query)||kubernetesStencils.get(x)?.tags?.includes(query)||sitemapStencils.get(x)?.tags?.includes(query)||salesforceIcons.get(x)?.tags?.includes(query)||alibabaCloudStencils.get(x)?.tags?.includes(query)||libraryImageEntries.get(x)?.tags?.includes(query)||veeamAuxiliary.get(x)?.tags?.includes(query)||paletteRelationshipStencils.get(x)?.tags?.includes(query)||x===sysmlCreationDestruction&&sysmlCreationDestructionStencil.tags.includes(query)||sapDefaultConnectors.get(x)?.tags?.includes(query)||sapBrandSearchTags.get(x)?.includes(query)||(sapNumbers.has(x)&&"sap number default".includes(query))||(name==="SAP / Components"&&sapComponentsSearchTags.get(x)?.includes(query))||sapEssentialsSearchTags.get(x)?.includes(query)||aws17Stencils.get(x)?.tags?.includes(query)||networkVectorStencils.get(x)?.tags?.includes(query)||miscTables[x]?.tags?.includes(query)||bpmnPools.get(x)?.tags?.includes(query)||sysmlModelNotes.get(x)?.tags?.includes(query)||(x===sysmlTextualBox&&sysmlTextualNoteTags.includes(query))||cumulusStencils.get(x)?.tags?.includes(query)||gcpPaths.get(x)?.tags?.includes(query)||ibmBoxes.get(x)?.tags?.includes(query)||ibmConnectors.get(x)?.tags?.includes(query)||ibmCloudConnectors.get(x)?.tags?.includes(query)||gcpCellTemplates.get(x)?.tags?.includes(query)||aws17GroupFrames.get(x)?.name.toLowerCase().includes(query)||aws18Arrows.get(x)?.name.toLowerCase().includes(query));if(query&&!name.toLowerCase().includes(query)&&!matches.length)return;
  const section=make('details');section.append(make('summary',name));if(shapes.length){const grid=make('div');grid.className='shapes';for(const shape of query&&matches.length?matches:shapes){const b=button(shape,()=>insertLibraryShape(shape));b.replaceChildren(stencilPreview(shape));const preview=make('span',shape.startsWith('Table (')?'Table':shape==='Link Connector'?'Link':shape==='Misc: Note'?'Note':name==='Misc'&&miscPartialRectangles.has(shape)?'Partial Rectangle':shape.endsWith('Curly Brace')&&name==='Misc'?shape.replace('Brace','Bracket'):shape.startsWith('Advanced ')?shape.slice(9):shape.startsWith('Basic: Partial Rectangle')?'Partial Rectangle':(androidNavigationStencils.has(shape)?androidNavigationStencils.get(shape).name.replace(/ Bar [1-6]/,' Bar'):libraryStencils.get(shape)?.name)||libraryImageEntries.get(shape)?.name||cumulusStencils.get(shape)?.name||gcpPaths.get(shape)?.name||ibmBoxes.get(shape)?.name||ibmConnectors.get(shape)?.name||ibmCloudConnectors.get(shape)?.name||veeamProducts.get(shape)?.name||veeamGeneral.get(shape)?.name||veeamFeatures.get(shape)?.name||veeamDataCenter.get(shape)?.name||archimate4Motivation.get(shape)?.name||bpmnGeneralData.get(shape)?.name||archimate3Implementation.get(shape)?.name||archimate3Technology.get(shape)?.name||archimate3Application.get(shape)?.name||archimate3Business.get(shape)?.name||archimate3Strategy.get(shape)?.name||archimate3Motivation.get(shape)?.name||archimate3Generic.get(shape)?.name||archimate4Implementation.get(shape)?.name||archimate4Technology.get(shape)?.name||archimate4Application.get(shape)?.name||archimate4Business.get(shape)?.name||archimate4Strategy.get(shape)?.name||(shape===sysmlCreationDestruction?sysmlCreationDestructionStencil.name:null)||paletteRelationshipStencils.get(shape)?.name||archimate4Common.get(shape)?.name||veeamAuxiliary.get(shape)?.name||rackOracle.get(shape)?.name||rackIbm.get(shape)?.name||rackArubaSwitches.get(shape)?.name||rackArubaSecurity.get(shape)?.name||rackArubaGateways.get(shape)?.name||rackHp.get(shape)?.name||rackF5.get(shape)?.name||rackDell.get(shape)?.name||rackCisco.get(shape)?.name||rackApc.get(shape)?.name||rackGeneral.get(shape)?.name||openStackRed.get(shape)?.name||openStackGreen.get(shape)?.name||openStackGrey.get(shape)?.name||openStackBlue.get(shape)?.name||officeUsers.get(shape)?.name||officeSites.get(shape)?.name||officeServices.get(shape)?.name||officeServers.get(shape)?.name||officeSecurity.get(shape)?.name||officeDevices.get(shape)?.name||officeDatabases.get(shape)?.name||officeConcepts.get(shape)?.name||officeCommunications.get(shape)?.name||officeClouds.get(shape)?.name||network2018Stencils.get(shape)?.name||(shape===network2018CommLink?'Comm Link':shape===network2018Rings[0]?'Ring Bus':shape===network2018Rings[1]?'Bus':null)||gcpCellTemplates.get(shape)?.name||diagramPrimitive(shape)?.name||bootstrapExtras.get(shape)?.name||dataFlowShapes.get(shape)?.name||entityRelationShapes.get(shape)?.name||relationStencil(shape)?.name||salesforceComponents.get(shape)?.name||salesforceIcons.get(shape)?.name||alibabaCloudStencils.get(shape)?.name||aws17Stencils.get(shape)?.name||sysmlModelNotes.get(shape)?.name||bpmnPools.get(shape)?.name||networkVectorStencils.get(shape)?.name||aws17GroupFrames.get(shape)?.name||aws18Arrows.get(shape)?.name||iosIcons.get(shape)?.name||iosDevices.get(shape)?.name||ios6Devices.get(shape)?.name||ios6Backgrounds.get(shape)?.name||ios6ButtonBars.get(shape)?.name||ios6AppBars.get(shape)?.name||ios6TopBars.get(shape)?.name||ios6Navigation.get(shape)?.name||ios6Selections.get(shape)?.name||ios6Forms.get(shape)?.name||ios6Dialogs.get(shape)?.name||ios6LegacyIcons.get(shape)?.name||ios6Keyboards.get(shape)?.name||ios6Locations.get(shape)?.name||ios6CaptionedArtwork.get(shape)?.name||ios6Pins.get(shape)?.name||ios6Media.get(shape)?.name||ios6Progress.get(shape)?.name||ios6ScreenControls.get(shape)?.name||kubernetesStencils.get(shape)?.name||sitemapStencils.get(shape)?.name||mockupButtons.get(shape)?.name||mockupContainers.get(shape)?.name||mockupForms.get(shape)?.name||mockupGraphics.get(shape)?.name||mockupMarkup.get(shape)?.name||mockupMisc.get(shape)?.name||mockupNavigation.get(shape)?.name||mockupText.get(shape)?.name||(shape==="iOS6: Button group, horizontal"?ios6HorizontalGroup.name:null)||iosControls.get(shape)?.name||iosAppBars.get(shape)?.name||iosSegmentedBars.get(shape)?.name||iosSearchPanels.get(shape)?.name||iosMessagePanels.get(shape)?.name||iosKeyboards.get(shape)?.name||iosMiscStencils.get(shape)?.name||iosUtilityControls.get(shape)?.name||(Object.hasOwn(entityRelationTables,shape)?shape.slice(4):null)||sapConnectors.get(shape)?.name||diagramComposites.get(shape)?.name||atlassianVectorTemplates.get(shape)?.name||(shape===issueShape?'Issue':null)||(shape.startsWith('Android: ')?androidBadges.get(shape)?.name||(androidMenus.has(shape)?'Menu bar':androidQuickscroll.has(shape)?'Quickscroll':androidFinalShapes.get(shape)?.type==='swatch'?'Color':shape.startsWith('Android: Switch ')?shape.slice(9).replace(/ \((?:Dark|Bright)\)$/,''):shape.slice(9)):shape));if(name==='General'&&shape==='Vertical Container')preview.textContent='Container';preview.className='stencil-name';b.append(preview);b.draggable=true;b.ondragstart=e=>e.dataTransfer.setData('text/plain',shape);grid.append(b);}section.append(grid);}list.append(section);});renderCustomLibraries(list,query);for(const section of list.querySelectorAll('details'))prepareLibraryDisclosure(section);}
-const libraryStorage='adigundrawsheet.libraries.v1';
+const libraryStorage=currentNativeOwner().key('libraries');
 const openLibraries=new Map();
 const libraryFileFormat='AdigunDrawSheet Shape Library';
 function normalizeShapeLibrary(library){
@@ -17546,7 +17555,7 @@ function normalizeShapeLibrary(library){
  return {name:library.name.trim(),shapes};
 }
 function readCustomLibraries(){
- const libraries=JSON.parse(localStorage.getItem(libraryStorage)||'[]');
+ const libraries=JSON.parse(privateBrowserStorage.getItem(libraryStorage)||'[]');
  if(!Array.isArray(libraries)||libraries.length>30)throw new Error('Saved libraries could not be read.');
  return libraries.map(normalizeShapeLibrary);
 }
@@ -17564,7 +17573,7 @@ function storeCustomLibrary(library,original=null){
   if(libraries.length>=30)throw new Error('This browser already has 30 saved libraries.');
   libraries.push(library);
  }else libraries[index]=library;
- localStorage.setItem(libraryStorage,JSON.stringify(libraries));
+ privateBrowserStorage.setItem(libraryStorage,JSON.stringify(libraries));
  if(original)openLibraries.delete(original.name);
  openCustomLibrary(library);
 }
@@ -17627,11 +17636,12 @@ function openLibraryFromDevice(){
  const status=make('p');status.setAttribute('role','status');
  const open=button(editorText('Open'),async()=>{
   const source=file.files[0];if(!source)return;
+  const owner=currentNativeOwner();
   open.disabled=true;
   try{
    if(source.size>maxDiagramBytes)throw new Error('Choose a shape library under 2 MB.');
    const library=await readShapeLibrary(await source.text(),source.name);
-   if(!$('dialog').open||!file.isConnected||file.files[0]!==source)return;
+   if(!owner.isCurrent()||!$('dialog').open||!file.isConnected||file.files[0]!==source)return;
    storeCustomLibrary(library);
   }catch(error){status.textContent=error.name==='QuotaExceededError'?'This browser is out of space for shape libraries.':error.message;}
   finally{open.disabled=!file.files.length;}
@@ -17754,7 +17764,7 @@ $('more').onclick=()=>{
   const row=property(name,!hiddenLibraries.has(name));
   row.lastChild.onchange=event=>{
    if(event.target.checked)hiddenLibraries.delete(name);else hiddenLibraries.add(name);
-   try{localStorage.setItem(hiddenLibraryStorage,JSON.stringify([...hiddenLibraries]));}catch{}
+   try{privateBrowserStorage.setItem(hiddenLibraryStorage,JSON.stringify([...hiddenLibraries]));}catch{}
    renderLibraries();
   };
   return row;
@@ -18597,30 +18607,19 @@ window.addEventListener('beforeunload',event=>{
  event.preventDefault();
  event.returnValue='';
 });
-function clearLegacyRecoveryDrafts(){
- // Read keys before deleting so adjacent entries are not skipped.
- for(const area of ['localStorage','sessionStorage']){
-  try{
-   const storage=window[area],keys=Object.keys(storage);
-   for(const key of keys){
-    if(/^adigundrawsheet\.(?:autosave\.v1|draft-id|active-document)(?:\.|$)/.test(key))
-     storage.removeItem(key);
-   }
-  }catch{}
- }
-}
-clearLegacyRecoveryDrafts();
+// Unknown legacy recovery/local data is quarantined in place, never adopted or deleted.
 let documentDatabase,editRevision=0;
 function openDocumentDatabase(){
  if(!documentDatabase)documentDatabase=new Promise((resolve,reject)=>{
-  const request=indexedDB.open('adigundrawsheet-recovery',3);
+  const owner=currentNativeOwner();
+  const request=indexedDB.open(owner.key('recovery'),1);
   request.onupgradeneeded=()=>{
    const database=request.result;
-   if(database.objectStoreNames.contains('drafts'))database.deleteObjectStore('drafts');
    if(!database.objectStoreNames.contains('documents'))database.createObjectStore('documents',{keyPath:'id'});
   };
   request.onsuccess=()=>{
    const database=request.result;
+   if(!owner.isCurrent()){database.close();reject(new Error('Workspace owner changed'));return;}
    database.onversionchange=()=>{database.close();documentDatabase=undefined;};
    resolve(database);
   };
@@ -18629,15 +18628,15 @@ function openDocumentDatabase(){
  }).catch(error=>{documentDatabase=undefined;throw error;});
  return documentDatabase;
 }
-// Retire recovery records at startup without waiting for the first manual save.
+// Open only this verified owner’s namespace; never upgrade the legacy recovery database.
 openDocumentDatabase().catch(()=>{});
 function markDocumentDirty(){
  $('save').hidden=false;editRevision++;
 }
-const storageKey='adigundrawsheet.documents.v1';
-const recentStorageKey='adigundrawsheet.recent.v1';
+const storageKey=currentNativeOwner().key('documents');
+const recentStorageKey=currentNativeOwner().key('recent');
 function recentState(){
- const value=JSON.parse(localStorage.getItem(recentStorageKey)||'{}');
+ const value=JSON.parse(privateBrowserStorage.getItem(recentStorageKey)||'{}');
  return {order:Array.isArray(value?.order)?value.order:[],hidden:Array.isArray(value?.hidden)?value.hidden:[]};
 }
 function recordRecentDocument(id){
@@ -18645,34 +18644,64 @@ function recordRecentDocument(id){
   const recent=recentState();
   recent.order=[id,...recent.order.filter(item=>item!==id)].slice(0,100);
   recent.hidden=recent.hidden.filter(item=>item!==id);
-  localStorage.setItem(recentStorageKey,JSON.stringify(recent));
+  privateBrowserStorage.setItem(recentStorageKey,JSON.stringify(recent));
  }catch{}
 }
 let activeDocumentId=null,activeDocumentRevision=null,documentGeneration=0;
+globalThis.DrawSheetInvalidatePending=()=>{documentGeneration++;};
+const nativeRecoveryContinuity=globalThis.DrawSheetNewLocalId();
+let offeredNativeRecovery=false;
+globalThis.DrawSheetPreserveRecovery=()=>{
+ if(!nativeOwnership.state().member||$('save').hidden)return true;
+ try{
+  const data=serializeDiagram(snapshot(),2);if(new TextEncoder().encode(data).length>maxNativeDiagramBytes)return false;
+  privateBrowserStorage.setItem(currentNativeOwner().key('recovery')+':'+nativeRecoveryContinuity,data);
+  return true;
+ }catch{return false;}
+};
+globalThis.DrawSheetOfferRecovery=()=>{
+ if(offeredNativeRecovery||!nativeOwnership.state().member||!$('save').hidden)return;
+ offeredNativeRecovery=true;
+ const prefix=currentNativeOwner().key('recovery')+':',entries=[];
+ for(const key of Object.keys(localStorage)){
+  if(!key.startsWith(prefix)||entries.length>=20)continue;
+  try{const raw=privateBrowserStorage.getItem(key);if(!raw||new TextEncoder().encode(raw).length>maxNativeDiagramBytes)continue;entries.push({key,state:validateDiagram(JSON.parse(raw))});}catch{}
+ }
+ if(!entries.length)return;
+ const note=make('p',editorText('Account browser recovery is separate from project saves.'));
+ dialog(editorText('Recover unsaved work'),[note,...entries.map(({key,state})=>button(state.title,()=>{
+  replaceDocument(state,null,true);privateBrowserStorage.removeItem(key);$('dialog').close();
+ })),button(editorText('Cancel'),()=>$('dialog').close())]);
+};
+
 const savedRevision=document=>document?(document.revision??JSON.stringify(document)):null;
 function legacyLocalDocuments(){
- const value=JSON.parse(localStorage.getItem(storageKey)||'[]');
+ const value=JSON.parse(privateBrowserStorage.getItem(storageKey)||'[]');
  if(!Array.isArray(value)||value.some(item=>!item||typeof item.id!=='string'||typeof item.title!=='string'||!Array.isArray(item.pages)||!item.pages[item.page]||item.pages.some(page=>!Array.isArray(page.nodes))))throw new Error('Invalid saved document list.');
  return value;
 }
 async function documentStorage(mode,operation){
+ const owner=currentNativeOwner();
  const database=await openDocumentDatabase();
+ if(!owner.isCurrent())throw Error('Workspace owner changed');
  let legacy=[];
  try{legacy=legacyLocalDocuments();}catch{}
  return new Promise((resolve,reject)=>{
   const transaction=database.transaction('documents',mode),store=transaction.objectStore('documents');
   let result,failure;
+  const unsubscribe=nativeOwnership.subscribe(()=>{if(!owner.isCurrent())try{transaction.abort();}catch{}});
   const request=store.getAll();
   request.onsuccess=()=>{
    try{
+    if(!owner.isCurrent())throw Error('Workspace owner changed');
     const current=request.result,known=new Set(current.map(item=>item.id));
     const inherited=legacy.filter(item=>typeof item?.id==='string'&&!known.has(item.id));
     const documents=[...current.sort((a,b)=>(b.savedAt??0)-(a.savedAt??0)),...inherited];
     result=operation(documents,store);
    }catch(error){failure=error;transaction.abort();}
   };
-  transaction.oncomplete=()=>resolve(result);
-  transaction.onabort=()=>reject(failure??transaction.error??new Error('Document storage failed.'));
+  transaction.oncomplete=()=>{unsubscribe();owner.isCurrent()?resolve(result):reject(new Error('Workspace owner changed'));};
+  transaction.onabort=()=>{unsubscribe();reject(failure??transaction.error??new Error('Document storage failed.'));};
  });
 }
 function localDocuments(){return documentStorage('readonly',documents=>documents);}
@@ -18681,6 +18710,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
  name.lastChild.maxLength=documentTitleLimit;
  message.setAttribute('role','status');
  const attempt=async asCopy=>{
+  if(!nativeOwnership.state().member){message.textContent=editorText('Sign in to save in this browser. Download a file to keep guest work.');return;}
   const title=name.lastChild.value.trim();
   if(!title||/^Untitled(?: Diagram)?(?:\.|$)/i.test(title)||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');return;}
   const originalId=activeDocumentId,originalRevision=activeDocumentRevision,documentState=snapshot();
@@ -18704,8 +18734,8 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
     message.textContent=editorText('Another tab changed this saved diagram. Save a copy to keep your edits.');
     conflictCopy.hidden=false;conflictCopy.focus();return;
    }
-   recordRecentDocument(state.id);
    if(generation!==documentGeneration)return;
+   recordRecentDocument(state.id);
    activeDocumentId=state.id;activeDocumentRevision=state.revision;
    cleanHistoryState=historyContent(state);
    if(editRevision!==revisionAtStart){
@@ -18724,8 +18754,8 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
  const file=button(editorText(typeof globalThis.showSaveFilePicker==='function'?'Save on this device…':'Download a file'),async()=>{
   const title=name.lastChild.value.trim();
   if(!title||/^Untitled(?: Diagram)?(?:\.|$)/i.test(title)||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');name.lastChild.focus();return;}
-  const generation=documentGeneration,revisionAtStart=editRevision,state={...snapshot(),title};
-  const current=()=>file.isConnected&&$('dialog').open&&generation===documentGeneration;
+  const owner=currentNativeOwner(),generation=documentGeneration,revisionAtStart=editRevision,state={...snapshot(),title};
+  const current=()=>owner.isCurrent()&&file.isConnected&&$('dialog').open&&generation===documentGeneration;
   let picked,bytes;
   try{
    bytes=serializeDiagram(state,2);
@@ -18743,10 +18773,11 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
    if(editRevision!==revisionAtStart){message.textContent=editorText('Saved an earlier version. Save again to include your latest changes.');return;}
    $('title').value=title;cleanHistoryState=historyContent(state);$('save').hidden=true;$('dialog').close();afterSave?.();
   }catch(error){if(current())message.textContent=editorText(error?.name==='AbortError'?'File save cancelled.':'The file could not be saved.');}
-  finally{file.disabled=save.disabled=conflictCopy.disabled=false;}
+  finally{file.disabled=conflictCopy.disabled=false;save.disabled=!nativeOwnership.state().member;}
  });
  const save=button(editorText('Save in this browser'),()=>attempt(copy)),conflictCopy=button(editorText('Save a copy'),()=>attempt(true));
  conflictCopy.hidden=true;
+ if(!nativeOwnership.state().member){save.disabled=true;message.textContent=editorText('Sign in to save in this browser. Download a file to keep guest work.');}
  dialog(editorText(heading),[name,message,file,save,conflictCopy]);
  name.lastChild.focus();name.lastChild.select();
 }
@@ -20227,10 +20258,11 @@ function openFromDevice(append=false){
  const message=make('p');message.setAttribute('role','status');
  const open=button(editorText(append?'Preview':'Open'),async()=>{
   const file=picker.files[0];if(!file)return;
+  const owner=currentNativeOwner(),generation=documentGeneration;
   open.disabled=true;
   try{
    const state=await readDeviceFile(file);
-   if(!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
+   if(!owner.isCurrent()||generation!==documentGeneration||!$('dialog').open||!picker.isConnected||picker.files[0]!==file)return;
    if(append)previewDeviceImport(state);
    else withSavedChanges('Open from Device',()=>replaceDocument(state,null,true));
   }catch(error){message.textContent=error.message;}finally{open.disabled=false;}
@@ -20283,7 +20315,7 @@ function openRecent(){
       const updated=recentState();
       updated.hidden=[...new Set([...updated.hidden,id])];
       updated.order=updated.order.filter(item=>item!==id);
-      localStorage.setItem(recentStorageKey,JSON.stringify(updated));
+      privateBrowserStorage.setItem(recentStorageKey,JSON.stringify(updated));
       await refresh();list.querySelector('button')?.focus();status.textContent=editorText('Removed from recent diagrams.');
      }catch{status.textContent=editorText('Recent diagrams could not be updated.');}
     },'Remove'));
@@ -23178,14 +23210,14 @@ function commandSearch(){
  update();dialog(editorText('Search'),[input,results,status]);input.focus();
 }
 
-const scratchStorage='adigundrawsheet.scratchpad.v1';
+const scratchStorage=currentNativeOwner().key('scratchpad');
 function scratchpad(){
  const list=make('div'),status=make('p');
  list.className='scratch-list';status.setAttribute('role','status');
  const selection=structuredClone(selectionPayload());
  let entries=[],readable=true;
  try{
-  const saved=JSON.parse(localStorage.getItem(scratchStorage)??'[]');
+  const saved=JSON.parse(privateBrowserStorage.getItem(scratchStorage)??'[]');
   if(!Array.isArray(saved))throw new Error();
   const migrated=saved.map(item=>item?.libraryPage?
    {name:item.libraryTitle||item.libraryPage.name||'Scratchpad',fragment:item.libraryPage}:item);
@@ -23197,7 +23229,7 @@ function scratchpad(){
   try{
    const encoded=JSON.stringify(next);
    if(new TextEncoder().encode(encoded).byteLength>maxDiagramBytes)throw new Error('The scratchpad exceeds 2 MB.');
-   localStorage.setItem(scratchStorage,encoded);
+   privateBrowserStorage.setItem(scratchStorage,encoded);
    entries=next;status.textContent='';return true;
   }catch(error){status.textContent=error.name==='QuotaExceededError'?editorText('Scratchpad changes could not be saved.'):error.message;return false;}
  };
@@ -23784,7 +23816,7 @@ document.addEventListener('keydown',e=>{
  const key=e.key.toLowerCase();
  const chord=[e.ctrlKey||e.metaKey?'ctrl':'',e.altKey?'alt':'',e.shiftKey?'shift':'',key].filter(Boolean).join('+');
  const command=key==='/'&&!e.ctrlKey&&!e.metaKey&&!e.altKey?'Search Shapes':keyboardCommands.get(chord);
- if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!(command==='Shapes'&&e.target===$('search')))return;
+ if(e.target.closest?.('input,textarea,select,[contenteditable]:not([contenteditable=false])')&&!['Save','Save as...'].includes(command)&&!(command==='Shapes'&&e.target===$('search')))return;
  if(quickShapes.has(command)||command==='Link'||command==='Freehand'){
   if(e.target!==canvas&&e.target!==document.body&&!drawing.contains(e.target))return;
   e.preventDefault();

@@ -1,4 +1,4 @@
-import {createDrawSheetAccount} from './drawsheet-account.mjs';
+import {getDrawSheetAccount} from './drawsheet-account.mjs';
 
 const translations = {
   en: {
@@ -57,9 +57,16 @@ const errors = {
 };
 
 export function createDrawSheetAccountPanel({
-  locale = 'en', account = createDrawSheetAccount(), close, onSessionChange = () => {},
+  locale = 'en', account = getDrawSheetAccount(), close, onSessionChange = () => {},
 } = {}) {
-  const words = translations[locale] ?? translations.en;
+  account=account.fork?.()??account;
+  const revocationWords={
+    en:{remotePending:'Server sign-out is unconfirmed. The previous session is blocked in this browser.',remoteRetry:'Retry remote sign-out'},
+    de:{remotePending:'Die Server-Abmeldung ist unbestätigt. Die vorherige Sitzung ist in diesem Browser gesperrt.',remoteRetry:'Server-Abmeldung erneut versuchen'},
+    yo:{remotePending:'A kò tíì fìdí jíjáde lórí olupin múlẹ̀. Ìráyè àkọ́kọ́ ti dí nínú aṣàwákiri yìí.',remoteRetry:'Gbìyànjú jíjáde lórí olupin lẹ́ẹ̀kan sí i'},
+    pcm:{remotePending:'Server sign-out never confirm. The previous session don block for this browser.',remoteRetry:'Try server sign-out again'}
+  };
+  const words = {...(translations[locale] ?? translations.en),...(revocationWords[locale]??revocationWords.en)};
   const panel = document.createElement('section');
   const status = document.createElement('p');
   status.setAttribute('role', 'status');
@@ -85,30 +92,44 @@ export function createDrawSheetAccountPanel({
     return input;
   }
 
+  let disposed=false,actionEpoch=0,observer,hostDialog;
+  const closed=()=>{if(!hostDialog?.open)dispose();};
+  function dispose(){if(disposed)return;disposed=true;actionEpoch++;account.cancel?.();observer?.disconnect();hostDialog?.removeEventListener('close',closed);for(const input of panel.querySelectorAll('input'))input.value='';}
   async function run(container, action, onSuccess, onFailure) {
-    if (panel.getAttribute('aria-busy') === 'true') return;
+    if (disposed||panel.getAttribute('aria-busy') === 'true') return;
+    const epoch=actionEpoch;
     panel.setAttribute('aria-busy', 'true');
     const previousFocus = document.activeElement;
     const controls = [...container.querySelectorAll('button, input')];
     controls.forEach(control => { control.disabled = true; });
     status.textContent = words.checking;
     try {
-      onSuccess(await action());
+      const result=await action();if(disposed||epoch!==actionEpoch||!panel.isConnected)return;onSuccess(result);
     } catch (error) {
+      if(disposed||epoch!==actionEpoch||!panel.isConnected)return;
       onFailure?.();
       status.textContent = words[errors[error.message]] ?? words.unavailable;
     } finally {
+      if(disposed||epoch!==actionEpoch)return;
       panel.removeAttribute('aria-busy');
       controls.forEach(control => { control.disabled = false; });
       if (controls.includes(previousFocus) && content.contains(previousFocus)) previousFocus.focus();
     }
   }
 
+  function remoteControls(isMember){
+    const pending=account.revocationStatus?.();if(!pending?.remoteRevocationPending)return;
+    const note=document.createElement('p');note.textContent=words.remotePending;content.append(note);
+    if(pending.canRetryRemote)content.append(button(words.remoteRetry,()=>run(content,()=>account.retryRemoteSignOut(),result=>{
+      if(isMember)member();else{guest(words.signedOut,true);onSessionChange(result);}
+    })));
+  }
   function guest(message, focus = false) {
     status.textContent = message;
     const signIn = button(words.signIn, () => credentials('sign-in'));
     content.replaceChildren(signIn, button(words.register, () => credentials('register')),
       button(words.reset, () => credentials('reset-password')));
+    remoteControls(false);
     if (close) content.append(button(words.guest, close));
     if (focus) signIn.focus();
   }
@@ -116,9 +137,9 @@ export function createDrawSheetAccountPanel({
   function member() {
     status.textContent = words.signedIn;
     const signOut = button(words.signOut, () => {
-      run(content, () => account.signOut(), () => { guest(words.signedOut, true); onSessionChange(); });
+      run(content, () => account.signOut(), result => { guest(words.signedOut, true); onSessionChange(result); });
     });
-    content.replaceChildren(signOut);
+    content.replaceChildren(signOut);remoteControls(true);
     signOut.focus();
   }
 
@@ -149,7 +170,7 @@ export function createDrawSheetAccountPanel({
     form.addEventListener('submit', event => {
       event.preventDefault();
       run(form, () => account.verify(code.value), ({step}) => {
-        if (step === 'signed-in') { member(); onSessionChange(); }
+        if (step === 'signed-in') { member(); onSessionChange({step}); }
         else guest(step === 'registered' ? words.registered : words.resetDone, true);
       });
     });
@@ -159,10 +180,15 @@ export function createDrawSheetAccountPanel({
 
   return {
     title: words.title,
-    panel,
-    start: () => run(content, () => account.status(), ({step}) => {
+    panel,dispose,
+    start: () => {
+      hostDialog=panel.closest('dialog');hostDialog?.addEventListener('close',closed);
+      observer??=new MutationObserver(()=>{if(!panel.isConnected)dispose();});
+      observer.observe(document.documentElement,{childList:true,subtree:true});
+      return run(content, () => account.status(), ({step}) => {
       if (step === 'signed-in') member();
       else guest('', true);
-    }, () => guest('', true)),
+    }, () => guest('', true));
+    },
   };
 }

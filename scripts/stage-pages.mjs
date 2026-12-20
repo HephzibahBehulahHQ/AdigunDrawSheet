@@ -21,6 +21,11 @@ function finalisePublicBrandAndReferences(output) {
   stamp('workspace/account/drawsheet-account-panel.mjs','./drawsheet-account.mjs','workspace/account/drawsheet-account.mjs');
   stamp('workspace/shared-controls.js','./account/drawsheet-account-panel.mjs','workspace/account/drawsheet-account-panel.mjs');
   for (const asset of ['drawsheet-account.mjs','drawsheet-account-panel.mjs']) stamp('workspace/studio-access.mjs','./account/'+asset,'workspace/account/'+asset);
+  stamp('workspace/native-bootstrap.mjs','./account/drawsheet-account.mjs','workspace/account/drawsheet-account.mjs');
+  stamp('workspace/native-bootstrap.mjs','./account/drawsheet-account-panel.mjs','workspace/account/drawsheet-account-panel.mjs');
+  stamp('workspace/native-bootstrap.mjs','./private-ownership.mjs','workspace/private-ownership.mjs');
+  stamp('workspace/native-bootstrap.mjs','./studio-access.mjs','workspace/studio-access.mjs');
+  stamp('workspace/index.html','native-bootstrap.mjs','workspace/native-bootstrap.mjs');
   stamp('workspace/index.html','studio-access.mjs','workspace/studio-access.mjs');
   stamp('workspace/index.html','shared-controls.js','workspace/shared-controls.js');
   stamp('index.html','overview.css','overview.css');
