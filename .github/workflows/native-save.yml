@@ -1,10 +1,10 @@
 name: Validate native Save destinations
 on:
   pull_request:
-    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
+    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/native-bootstrap-lifecycle.test.mjs', 'tests/native-access-lifecycle.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
   push:
     branches: [main]
-    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
+    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/native-bootstrap-lifecycle.test.mjs', 'tests/native-access-lifecycle.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
 permissions:
   contents: read
 jobs:

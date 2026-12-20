@@ -71,6 +71,7 @@ async function refresh() {
   const epoch=++accessEpoch,current=()=>epoch===accessEpoch&&authority.isCurrent();
   checking = true;
   clearTimeout(timer);
+  globalThis.DrawSheetSetNativeVisible?.(false);
   lock(0);
   const started = performance.now();
   try {
