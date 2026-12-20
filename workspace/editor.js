@@ -18686,7 +18686,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
   const originalId=activeDocumentId,originalRevision=activeDocumentRevision,documentState=snapshot();
   const generation=documentGeneration,revisionAtStart=editRevision;
   const saveDialogOpen=()=>save.isConnected&&$('dialog').open;
-  save.disabled=true;conflictCopy.disabled=true;
+  file.disabled=save.disabled=true;conflictCopy.disabled=true;
   try{
    const state=await documentStorage('readwrite',(documents,store)=>{
     if(!saveDialogOpen()||generation!==documentGeneration)return undefined;
@@ -18718,7 +18718,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
    if(!saveDialogOpen())return;
    $('dialog').close();
   }catch{message.textContent=editorText('The browser could not save this diagram.');return;}
-  finally{save.disabled=false;conflictCopy.disabled=false;}
+  finally{file.disabled=save.disabled=false;conflictCopy.disabled=false;}
   afterSave?.();
  };
  const file=button(editorText(typeof globalThis.showSaveFilePicker==='function'?'Save on this device…':'Download a file'),async()=>{
@@ -18726,15 +18726,15 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
   if(!title||/^Untitled(?: Diagram)?(?:\.|$)/i.test(title)||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');name.lastChild.focus();return;}
   const generation=documentGeneration,revisionAtStart=editRevision,state={...snapshot(),title};
   const current=()=>file.isConnected&&$('dialog').open&&generation===documentGeneration;
-  let picked;
+  let picked,bytes;
   try{
+   bytes=serializeDiagram(state,2);
+   if(new TextEncoder().encode(bytes).length>maxNativeDiagramBytes)throw Error('Native diagram exceeds the supported file limit');
    // Invoke the operating-system picker directly from this user gesture.
    if(typeof globalThis.showSaveFilePicker==='function')picked=globalThis.showSaveFilePicker({suggestedName:title.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'-')+'.adigundrawsheet.json',types:[{description:'AdigunDrawSheet diagram',accept:{'application/json':['.json']}}]});
   }catch(error){message.textContent=editorText(error?.name==='AbortError'?'File save cancelled.':'The file could not be saved.');return;}
   file.disabled=save.disabled=conflictCopy.disabled=true;
   try{
-   const bytes=serializeDiagram(state,2);
-   if(new TextEncoder().encode(bytes).length>maxNativeDiagramBytes)throw Error('Native diagram exceeds the supported file limit');
    if(!picked){downloadBlob(bytes,diagramMime,'.adigundrawsheet.json',title);message.textContent=editorText('Download requested. Your browser controls the download folder.');return;}
    const handle=await picked;if(!current())return;
    const stream=await handle.createWritable();
