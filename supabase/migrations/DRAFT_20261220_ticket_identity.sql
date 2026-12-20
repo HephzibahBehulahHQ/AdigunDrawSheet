@@ -18,7 +18,8 @@ begin
  join adigundrawsheet_private.verified_sessions verified on verified.session_id=ticket.verified_session_id
  join auth.sessions provider on provider.id=verified.session_id and provider.user_id=verified.user_id
  join adigundrawsheet_private.product_accounts account on account.user_id=verified.user_id
- where ticket.id=ticket_id and verified.expires_at>pg_catalog.statement_timestamp();
+ where ticket.id=ticket_id and verified.expires_at>pg_catalog.statement_timestamp()
+ and (provider.not_after is null or provider.not_after>pg_catalog.statement_timestamp());
  return subject;
 end;
 $$;
