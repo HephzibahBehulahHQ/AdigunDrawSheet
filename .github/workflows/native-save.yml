@@ -8,7 +8,11 @@ on:
 permissions:
   contents: read
 jobs:
-  native-save:
+  native-scenarios:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [continuity, offline]
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     steps:
@@ -35,5 +39,16 @@ jobs:
           export DRAWSHEET_PLAYWRIGHT_MODULE="file://$RUNNER_TEMP/drawsheet-browser/node_modules/playwright/index.mjs"
           export DRAWSHEET_TEST_CHROMIUM="$(node -e 'console.log(require(process.argv[1]).chromium.executablePath())' "$RUNNER_TEMP/drawsheet-browser/node_modules/playwright")"
           node --test tests/native-bootstrap-lifecycle.test.mjs tests/native-access-lifecycle.test.mjs tests/private-ownership.test.mjs tests/product-account-edge.test.mjs
-          node tests/manual-save-browser.mjs
-          node tests/private-workspace-browser.mjs
+          if [ "${{ matrix.scenario }}" = "continuity" ]; then node tests/manual-save-browser.mjs; fi
+          DRAWSHEET_PRIVATE_SCENARIO="${{ matrix.scenario }}" node tests/private-workspace-browser.mjs
+
+  native-save:
+    if: always()
+    needs: native-scenarios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every original browser scenario
+        env:
+          SCENARIO_RESULT: ${{ needs.native-scenarios.result }}
+        run: test "$SCENARIO_RESULT" = success

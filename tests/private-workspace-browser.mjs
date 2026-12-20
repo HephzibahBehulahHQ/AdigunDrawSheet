@@ -1,6 +1,7 @@
 // Actual native UI lifecycle with explicit synthetic account transport; no real mail/provider.
 const {chromium}=await import(process.env.DRAWSHEET_PLAYWRIGHT_MODULE||'playwright');
 import assert from 'node:assert/strict';
+const scenario=process.env.DRAWSHEET_PRIVATE_SCENARIO||'all';if(!['all','continuity','offline'].includes(scenario))throw Error('Unknown required private scenario');
 const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
 const ticket=id=>'a'.repeat(24)+'.'+(id===A?'b':'c').repeat(34),challenge='a'.repeat(24)+'.'+'d'.repeat(34);
 const browser=await chromium.launch({executablePath:process.env.DRAWSHEET_TEST_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
@@ -30,6 +31,7 @@ try{
  const login=async id=>{await authenticate(id);await ready(id);};
  await page.goto(new URL('workspace/',process.env.DRAWSHEET_TEST_URL||'http://127.0.0.1:4187/').href,{waitUntil:'networkidle'});await ready(A);console.log('PASS initial verified A native ready');assert.equal(await page.getByText('Unknown previous person',{exact:true}).count(),0);assert.equal(await page.getByText('Unknown private library',{exact:true}).count(),0);
  await page.locator('#search').fill('Rectangle');await page.locator('#libraries summary').filter({hasText:/^General$/}).click();await page.locator('#libraries').getByRole('button',{name:'Rectangle',exact:true}).first().click();await page.waitForFunction(()=>document.querySelectorAll('#drawing .node').length>0);
+ if(scenario!=='offline'){
  await save('A private diagram');console.log('PASS A browser Save');await recent();await page.getByRole('button',{name:'A private diagram',exact:true}).waitFor();await close();await logout();console.log('PASS A logout');assert.equal(await page.locator('#title').inputValue(),'Untitled Diagram');await page.locator('#title').fill('Guest browser refusal');await page.keyboard.press('Control+s');assert.equal(await page.locator('#dialog').getByRole('button',{name:'Save in this browser',exact:true}).isDisabled(),true);await close();
  await login(B);console.log('PASS B sign-in native ready');assert.equal(await page.locator('#title').inputValue(),'Untitled Diagram');await recent();assert.equal(await page.getByRole('button',{name:'A private diagram',exact:true}).count(),0);await close();await save('B private diagram');await logout();await login(A);await recent();await page.getByRole('button',{name:'A private diagram',exact:true}).waitFor();assert.equal(await page.getByRole('button',{name:'B private diagram',exact:true}).count(),0);await page.getByRole('button',{name:'A private diagram',exact:true}).click();await page.waitForFunction(()=>document.getElementById('title').value==='A private diagram');assert.ok(await page.locator('#drawing .node').count()>0,'A reopens its actual saved native geometry');
 
@@ -46,6 +48,8 @@ try{
  await page.locator('#dialog').getByRole('button',{name:'Sign out',exact:true}).click();await page.locator('#dialog').getByRole('button',{name:'Sign in',exact:true}).waitFor();await authenticate(A,true);await ready(A);assert.equal(await page.locator('#title').inputValue(),'A unsaved quota draft');assert.equal(await page.locator('#save').isVisible(),true);
  await page.evaluate(()=>Storage.prototype.setItem=window.originalStorageSetItem);
  console.log('PASS actual second-tab logout with injected quota denial: A retained in memory, B concealed, only reverified A recovers unsaved native work');
+ }else await save('A private diagram');
+ if(scenario!=='continuity'){
  // Failed remote revocation: the provider deliberately continues accepting old A.
  await save('A saved after quota recovery');offlineRevoke=true;
  await page.locator('#profile').click();await page.locator('#dialog').getByRole('button',{name:'Sign out',exact:true}).click();
@@ -60,6 +64,7 @@ try{
  offlineRevoke=false;await login(B);await recent();assert.equal(await page.getByRole('button',{name:'A saved after quota recovery',exact:true}).count(),0);await close();
  console.log('PASS offline logout is concealed immediately; denied A cannot restore after reload against stale provider; fresh B OTP works; no old credential in storage');
 
+ }
  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('adigundrawsheet.documents.v1'))[0].title),'Unknown previous person');
- console.log('PASS actual same-browser native A save→logout→guest browser-save refusal→B sign-in/Recent/save→logout→A own reopen; unknown legacy retained and hidden');
+ console.log('PASS required native scenario',scenario,'unknown legacy retained and hidden');
 }finally{await browser.close()}

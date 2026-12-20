@@ -15,7 +15,8 @@ globalThis.DrawSheetNewLocalId=randomWorkspaceId;
 globalThis.DrawSheetHasRetainedWork=()=>!!retainedScope||localSignOutPending;
 ownership.subscribe(()=>globalThis.DrawSheetInvalidatePending?.());
 nativeDialog.addEventListener('cancel',event=>{if(!ownership.state().active)event.preventDefault();});
-const initialSources=[...document.querySelectorAll('script[data-native-script]')].map(script=>script.getAttribute('data-native-script'));
+// Only owned code paths may become executable scripts; never reinterpret DOM text as code.
+const initialSources=Object.freeze(['editor.js','shared-controls.js','drawing-copilot.js','../hb-shell.js']);
 const surfaces=()=>['workspace-top-row','command-row','workspace-controls','page-dock','bot-window','bot-launcher'].map(id=>document.getElementById(id)).filter(Boolean).concat(document.querySelector('main'));
 function hideNative(){for(const element of surfaces()){element.style.visibility='hidden';element.style.pointerEvents='none';}nativeDialog.style.visibility='hidden';}
 function showNative(){if(!ownership.state().active||nativeScope&&ownership.state().scope!==nativeScope){hideNative();return;}for(const element of surfaces()){element.style.visibility='';element.style.pointerEvents='';}nativeDialog.style.visibility='';}
