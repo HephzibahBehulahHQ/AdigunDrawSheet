@@ -1,4 +1,11 @@
 const editorWords={
+ "Save on this device…": ["Auf diesem Gerät speichern…", "Fi pamọ́ sí ẹ̀rọ yìí…", "Save for this device…"],
+ "Download a file": ["Datei herunterladen", "Gba fáìlì sílẹ̀", "Download one file"],
+ "Save in this browser": ["In diesem Browser speichern", "Fi pamọ́ sínú aṣàwákiri yìí", "Save inside this browser"],
+ "File save cancelled.": ["Dateispeichern abgebrochen.", "A ti fagilé fífi fáìlì pamọ́.", "File save don cancel."],
+ "The file could not be saved.": ["Die Datei konnte nicht gespeichert werden.", "A kò lè fi fáìlì náà pamọ́.", "We no fit save the file."],
+ "Download requested. Your browser controls the download folder.": ["Download angefordert. Dein Browser bestimmt den Downloadordner.", "A ti béèrè gbígba fáìlì. Aṣàwákiri rẹ ló ń ṣàkóso àpò gbígba fáìlì.", "Download don start. Na your browser dey choose download folder."],
+
  "Action": ["Aktion","Ìgbésẹ̀","Action"],
  "Page XML": ["Seiten-XML","XML ojú ìwé","Page XML"],
  "Diagram JSON": ["Diagramm-JSON","JSON àwòrán","Diagram JSON"],

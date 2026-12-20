@@ -18682,7 +18682,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
  message.setAttribute('role','status');
  const attempt=async asCopy=>{
   const title=name.lastChild.value.trim();
-  if(!title||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');return;}
+  if(!title||/^Untitled(?: Diagram)?(?:\.|$)/i.test(title)||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');return;}
   const originalId=activeDocumentId,originalRevision=activeDocumentRevision,documentState=snapshot();
   const generation=documentGeneration,revisionAtStart=editRevision;
   const saveDialogOpen=()=>save.isConnected&&$('dialog').open;
@@ -18721,9 +18721,33 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
   finally{save.disabled=false;conflictCopy.disabled=false;}
   afterSave?.();
  };
- const save=button(editorText('Save'),()=>attempt(copy)),conflictCopy=button(editorText('Save a copy'),()=>attempt(true));
+ const file=button(editorText(typeof globalThis.showSaveFilePicker==='function'?'Save on this device…':'Download a file'),async()=>{
+  const title=name.lastChild.value.trim();
+  if(!title||/^Untitled(?: Diagram)?(?:\.|$)/i.test(title)||title.length>documentTitleLimit){message.textContent=editorText('Enter a diagram name.');name.lastChild.focus();return;}
+  const generation=documentGeneration,revisionAtStart=editRevision,state={...snapshot(),title};
+  const current=()=>file.isConnected&&$('dialog').open&&generation===documentGeneration;
+  let picked;
+  try{
+   // Invoke the operating-system picker directly from this user gesture.
+   if(typeof globalThis.showSaveFilePicker==='function')picked=globalThis.showSaveFilePicker({suggestedName:title.replace(/[<>:"/\\|?*\u0000-\u001f]/g,'-')+'.adigundrawsheet.json',types:[{description:'AdigunDrawSheet diagram',accept:{'application/json':['.json']}}]});
+  }catch(error){message.textContent=editorText(error?.name==='AbortError'?'File save cancelled.':'The file could not be saved.');return;}
+  file.disabled=save.disabled=conflictCopy.disabled=true;
+  try{
+   const bytes=serializeDiagram(state,2);
+   if(new TextEncoder().encode(bytes).length>maxNativeDiagramBytes)throw Error('Native diagram exceeds the supported file limit');
+   if(!picked){downloadBlob(bytes,diagramMime,'.adigundrawsheet.json',title);message.textContent=editorText('Download requested. Your browser controls the download folder.');return;}
+   const handle=await picked;if(!current())return;
+   const stream=await handle.createWritable();
+   try{if(!current()){await stream.abort();return;}await stream.write(bytes);if(!current()){await stream.abort();return;}await stream.close();}catch(error){try{await stream.abort();}catch{}throw error;}
+   if(!current())return;
+   if(editRevision!==revisionAtStart){message.textContent=editorText('Saved an earlier version. Save again to include your latest changes.');return;}
+   $('title').value=title;cleanHistoryState=historyContent(state);$('save').hidden=true;$('dialog').close();afterSave?.();
+  }catch(error){if(current())message.textContent=editorText(error?.name==='AbortError'?'File save cancelled.':'The file could not be saved.');}
+  finally{file.disabled=save.disabled=conflictCopy.disabled=false;}
+ });
+ const save=button(editorText('Save in this browser'),()=>attempt(copy)),conflictCopy=button(editorText('Save a copy'),()=>attempt(true));
  conflictCopy.hidden=true;
- dialog(editorText(heading),[name,message,save,conflictCopy]);
+ dialog(editorText(heading),[name,message,file,save,conflictCopy]);
  name.lastChild.focus();name.lastChild.select();
 }
 const diagramMime='application/json';
