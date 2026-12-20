@@ -74,7 +74,7 @@ addEventListener('drawsheet-local-sign-out',()=>{
 },true);
 addEventListener('drawsheet-account-changed',event=>{
  event.stopImmediatePropagation();
- if(event.detail?.remoteRevocationPending&&!event.detail.remoteRevocationConfirmed){localSignOutPending=true;if(retainedScope)locked();return;}
+ if(event.detail?.step==='signed-out'&&event.detail.remoteRevocationPending&&!event.detail.remoteRevocationConfirmed){localSignOutPending=true;if(retainedScope)locked();return;}
  localSignOutPending=false;transition();
 },true);
 addEventListener('pagehide',()=>{generation++;const prior=ownership.state().scope;if(globalThis.DrawSheetPreserveRecovery?.()===false)retainedScope=prior??retainedScope;ownership.lock();hideNative();});

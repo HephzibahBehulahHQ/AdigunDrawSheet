@@ -77,7 +77,7 @@ async function openVerifiedAccount(){
   const {createDrawSheetAccountPanel}=await import('./account/drawsheet-account-panel.mjs');
   if(!$('dialog').open||!loading.isConnected)return;
   const account=createDrawSheetAccountPanel({locale,close:()=>{if(globalThis.DrawSheetOwnership?.state().active)$('dialog').close();else dispatchEvent(new CustomEvent('drawsheet-account-changed',{detail:{step:'signed-out'}}));},onSessionChange:result=>{
-    if(!result?.remoteRevocationPending||result.remoteRevocationConfirmed)$('dialog').close();
+    if(result?.step!=='signed-out'||!result.remoteRevocationPending||result.remoteRevocationConfirmed)$('dialog').close();
     dispatchEvent(new CustomEvent('drawsheet-account-changed',{detail:result}));
    }});
   loading.replaceWith(account.panel);

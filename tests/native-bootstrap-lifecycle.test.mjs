@@ -59,3 +59,5 @@ test('a status response arriving after local logout cannot establish a native ow
  const h=await harness();h.emit('drawsheet-local-sign-out');h.statuses[0].resolve(verified(A));await flush();
  assert.equal(h.context.DrawSheetOwnership.state().active,false);assert.equal(h.scripts.length,0);assert.equal(h.element('main').style.visibility,'hidden');assert.equal(h.panelCount,0);
 });
+
+test('a fresh signed-in identity transitions even while an older revocation is unconfirmed',async()=>{const h=await harness();h.statuses[0].resolve(verified(A));await flush();h.scripts[0].onload();await flush();h.importResult.resolve();await flush();const event=new Event('drawsheet-account-changed');Object.defineProperty(event,'detail',{value:{step:'signed-in',remoteRevocationPending:true,canRetryRemote:false}});h.context.dispatchEvent(event);await flush();assert.equal(h.reloads,1);assert.equal(h.context.DrawSheetOwnership.state().active,false);assert.equal(h.element('main').style.visibility,'hidden');});
