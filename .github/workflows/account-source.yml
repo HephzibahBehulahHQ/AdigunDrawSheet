@@ -80,3 +80,17 @@ jobs:
             -f supabase/migrations/DRAFT_adigundrawsheet_product_accounts.sql \
             -f supabase/tests/adigundrawsheet_account_isolation.sql \
             -f supabase/tests/adigundrawsheet_account_disposable_ci.sql
+      - name: Exercise additive active-ticket identity in a separate disposable database
+        run: |
+          createdb drawsheet_identity
+          sed -e '/^create role anon nologin;$/d' \
+              -e '/^create role authenticated nologin;$/d' \
+              -e "s|/work/base.sql|$GITHUB_WORKSPACE/supabase/migrations/DRAFT_adigundrawsheet_product_accounts.sql|" \
+              -e "s|/work/identity.sql|$GITHUB_WORKSPACE/supabase/migrations/DRAFT_20261220_ticket_identity.sql|" \
+              supabase/tests/adigundrawsheet_ticket_identity.sql > "$RUNNER_TEMP/drawsheet-ticket-identity.sql"
+          psql -X -v ON_ERROR_STOP=1 -d drawsheet_identity -f "$RUNNER_TEMP/drawsheet-ticket-identity.sql"
+          if psql -X -v ON_ERROR_STOP=1 -d drawsheet_identity -f supabase/migrations/DRAFT_20261220_ticket_identity.sql > "$RUNNER_TEMP/drawsheet-replay.log" 2>&1; then
+            echo 'Additive migration replay unexpectedly succeeded'
+            exit 1
+          fi
+          grep -q 'already exists' "$RUNNER_TEMP/drawsheet-replay.log"
