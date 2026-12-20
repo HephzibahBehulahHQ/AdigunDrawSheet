@@ -168,3 +168,19 @@ test('registration confirms creation without signing in; legacy tickets resolve 
   f.env.PRODUCT_SESSIONS.owner=async()=>{throw Error('synthetic unavailable')};const outage=await f.post({step:'guest',tickets:{session:legacy}});assert.equal(outage.response.status,503);assert.equal(outage.data.ticketUpdates.session,undefined);
  }finally{stub.mock.restore()}
 });
+
+test('client preserves only validated verified identity on restore and trial, and registration remains separate', async () => {
+  const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
+  const ticket='a'.repeat(24)+'.'+'b'.repeat(34);
+  const storage={getItem:()=>ticket,setItem(){},removeItem(){}};
+  let result={step:'signed-in',expiresAt:Date.now()+60000,privateIdentityReady:true,userId:A};
+  const client=createDrawSheetAccount({storage,fetcher:async()=>Response.json(result)});
+  assert.deepEqual(await client.status(),result);
+  assert.deepEqual(await client.startTrial(installationId),{...result,remainingMs:undefined});
+  result={...result,userId:'not-a-stable-uuid'};
+  assert.deepEqual(await client.status(),{step:'signed-in',expiresAt:result.expiresAt,privateIdentityReady:false});
+  result={step:'verify',ticketUpdates:{challenge:ticket}};
+  assert.deepEqual(await client.begin('register','synthetic@example.test','synthetic-password'),{step:'verify'});
+  result={step:'registered',ticketUpdates:{challenge:null}};
+  assert.deepEqual(await client.verify('123456'),{step:'registered'});
+});
