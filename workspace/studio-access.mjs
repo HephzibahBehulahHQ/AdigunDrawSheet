@@ -33,7 +33,7 @@ const label = index => (words[locale.value] ?? words.en)[index];
 let deadline = 0;
 let timer;
 let signedIn = false;
-let checking = false;
+let checking = false, retryRequested=false, accessEpoch=0;
 let heading = 0;
 
 function showStatus() {
@@ -64,7 +64,11 @@ function lock(index, showAccount = false) {
   }
 }
 async function refresh() {
-  if (checking||globalThis.DrawSheetHasRetainedWork?.()) return;
+  if(globalThis.DrawSheetHasRetainedWork?.())return;
+  if(checking){retryRequested=true;return;}
+  let authority;try{authority=globalThis.DrawSheetOwnership?.capture();}catch{return;}
+  if(!authority)return;
+  const epoch=++accessEpoch,current=()=>epoch===accessEpoch&&authority.isCurrent();
   checking = true;
   clearTimeout(timer);
   lock(0);
@@ -73,7 +77,9 @@ async function refresh() {
     const installationId = navigator.locks
       ? await navigator.locks.request(trialKey, getInstallation)
       : getInstallation();
+    if(!current())return;
     const result = await client.startTrial(installationId);
+    if(!current())return;
     const confirmed=globalThis.DrawSheetOwnership?.confirm(result);
     if(!confirmed?.active||nativeScopeAtLoad&&confirmed.scope!==nativeScopeAtLoad){dispatchEvent(new Event('drawsheet-account-changed'));return;}
     signedIn = result.step === 'signed-in';
@@ -94,15 +100,17 @@ async function refresh() {
       timer = setTimeout(refresh, result.remainingMs);
     } else lock(1, true);
   } catch {
+    if(!current())return;
     globalThis.DrawSheetOwnership?.lock();
     globalThis.DrawSheetSetNativeVisible?.(false);
     signedIn = false;
     lock(2, true);
-  } finally { checking = false; }
+  } finally {checking=false;if(retryRequested){retryRequested=false;queueMicrotask(()=>void refresh());}}
 }
 
 dialog.addEventListener('cancel', event => event.preventDefault());
 for (const type of ['keydown', 'keyup']) dialog.addEventListener(type, event => event.stopPropagation());
+for(const event of ['pagehide','drawsheet-local-sign-out'])addEventListener(event,()=>{accessEpoch++;clearTimeout(timer);});
 retry.onclick = refresh;
 locale.addEventListener('change', showStatus);
 addEventListener('online', showStatus);

@@ -34,6 +34,6 @@ jobs:
           export DRAWSHEET_TEST_URL="http://127.0.0.1:4186/"
           export DRAWSHEET_PLAYWRIGHT_MODULE="file://$RUNNER_TEMP/drawsheet-browser/node_modules/playwright/index.mjs"
           export DRAWSHEET_TEST_CHROMIUM="$(node -e 'console.log(require(process.argv[1]).chromium.executablePath())' "$RUNNER_TEMP/drawsheet-browser/node_modules/playwright")"
-          node --test tests/native-bootstrap-lifecycle.test.mjs tests/private-ownership.test.mjs tests/product-account-edge.test.mjs
+          node --test tests/native-bootstrap-lifecycle.test.mjs tests/native-access-lifecycle.test.mjs tests/private-ownership.test.mjs tests/product-account-edge.test.mjs
           node tests/manual-save-browser.mjs
           node tests/private-workspace-browser.mjs
