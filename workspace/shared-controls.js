@@ -23,7 +23,7 @@ const localePreferenceKey='adigundrawsheet.locale';
 function setLocale(value,persist=true){
  value=Object.hasOwn(uiWords,value)?value:'en';
  const words=uiWords[value];
- document.documentElement.lang=value;
+ if(document.documentElement.lang!==value)document.documentElement.lang=value;
  localeControl.value=value;
  syncCanvasVisibilityLabel();
  for(const [index,group] of [...$('menus').children].entries()){
@@ -62,7 +62,8 @@ function showGuestAccount(words){
  const note=make('p',({en:'This workspace saves diagrams locally. Online sign-in is not available; continue without an account to draw, save and export.',de:'Dieser Arbeitsbereich speichert Diagramme lokal. Eine Online-Anmeldung ist nicht verfügbar; ohne Konto kannst du zeichnen, speichern und exportieren.',yo:'Ààyè iṣẹ́ yìí ń fi àwòrán pamọ́ lórí ẹ̀rọ rẹ. Wíwọlé lórí ayélujára kò sí; tẹ̀síwájú láìsí àkọọ́lẹ̀ láti yà, fi pamọ́ àti gbé jáde.',pcm:'This workspace dey save diagrams for your device. Online sign-in no dey available; continue without account to draw, save and export.'})[localeControl.value]||'');
  dialog(words.account,[note,login,button(words.guest,()=>$('dialog').close())]);
 }
-$('profile').onclick=async()=>{
+$('profile').onclick=()=>withSavedChanges('Account',openVerifiedAccount);
+async function openVerifiedAccount(){
  const locale=localeControl.value;
  const words=uiWords[locale]||uiWords.en;
  if($('profile').dataset.accountEnabled!=='true'){
@@ -75,16 +76,16 @@ $('profile').onclick=async()=>{
  try{
   const {createDrawSheetAccountPanel}=await import('./account/drawsheet-account-panel.mjs');
   if(!$('dialog').open||!loading.isConnected)return;
-  const account=createDrawSheetAccountPanel({locale,close:()=>$('dialog').close(),onSessionChange:()=>{
-    $('dialog').close();
-    dispatchEvent(new Event('drawsheet-account-changed'));
+  const account=createDrawSheetAccountPanel({locale,close:()=>{if(globalThis.DrawSheetOwnership?.state().active)$('dialog').close();else dispatchEvent(new CustomEvent('drawsheet-account-changed',{detail:{step:'signed-out'}}));},onSessionChange:result=>{
+    if(result?.step!=='signed-out'||!result.remoteRevocationPending||result.remoteRevocationConfirmed)$('dialog').close();
+    dispatchEvent(new CustomEvent('drawsheet-account-changed',{detail:result}));
    }});
   loading.replaceWith(account.panel);
   await account.start();
  }catch{
   if($('dialog').open&&loading.isConnected)showGuestAccount(words);
  }
-};
+}
 function showBot(open){
  botWindow.hidden=!open;botLauncher.setAttribute('aria-expanded',String(open));
  if(open)$('bot-minimize').focus();else botLauncher.focus();

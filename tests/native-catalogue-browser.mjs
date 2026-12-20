@@ -1,0 +1,19 @@
+// Actual native catalogue and keyboard operations; account transport is a synthetic fixture.
+const {chromium}=await import(process.env.DRAWSHEET_PLAYWRIGHT_MODULE||'playwright');
+import assert from 'node:assert/strict';
+const browser=await chromium.launch({executablePath:process.env.DRAWSHEET_TEST_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
+try{
+ const page=await browser.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+ await page.route('**/*',route=>{const url=new URL(route.request().url());return ['127.0.0.1','fqcbfnktdvqojyezxeis.supabase.co'].includes(url.hostname)?route.fallback():route.abort();});
+ await page.route('https://fqcbfnktdvqojyezxeis.supabase.co/functions/v1/adigundrawsheet-accounts',route=>route.fulfill({contentType:'application/json',body:JSON.stringify({step:'signed-in',userId:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',privateIdentityReady:true,expiresAt:Date.now()+240000,remainingMs:240000})}));
+ await page.addInitScript(()=>sessionStorage.setItem('adigundrawsheet.account.session.v1','a'.repeat(24)+'.'+'b'.repeat(34)));
+ const start=Date.now();await page.goto(new URL('workspace/',process.env.DRAWSHEET_TEST_URL||'http://127.0.0.1:4186/').href,{waitUntil:'networkidle'});await page.locator('#profile .account-status-dot').waitFor({timeout:90000});await page.locator('#studio-account-access').waitFor({state:'hidden'});
+ const readyMs=Date.now()-start,categoryCount=await page.locator('#libraries details').count(),buttonCount=await page.locator('#libraries .shapes button').count();assert.ok(categoryCount>0&&buttonCount>0);assert.equal(await page.locator('#libraries .shapes svg').count(),0,'Collapsed categories do not eagerly construct vector previews.');
+ const summary=()=>page.locator('#libraries summary').filter({hasText:/^General$/}),rectangle=()=>page.locator('#libraries').getByRole('button',{name:'Rectangle',exact:true}).first();
+ await summary().focus();await summary().press('Enter');await rectangle().waitFor();assert.equal(await rectangle().locator('svg').count(),1);const originalPreview=await rectangle().locator('svg').evaluate(svg=>svg.outerHTML);
+ await rectangle().focus();await rectangle().press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#drawing .node').length===1);
+ await summary().focus();await summary().press('Enter');await rectangle().waitFor({state:'hidden'});await summary().press('Enter');await rectangle().waitFor();assert.equal(await rectangle().locator('svg').count(),1,'Reopening cannot duplicate previews.');assert.equal(await rectangle().locator('svg').evaluate(svg=>svg.outerHTML),originalPreview);
+ await page.locator('#search').fill('Rectangle');assert.equal(await page.locator('#libraries .shapes svg').count(),0);await summary().focus();await summary().press('Enter');await rectangle().waitFor();assert.equal(await rectangle().locator('svg').evaluate(svg=>svg.outerHTML),originalPreview);await rectangle().focus();await rectangle().press('Enter');await page.waitForFunction(()=>document.querySelectorAll('#drawing .node').length===2);
+ await page.locator('#search').fill('');assert.equal(await page.locator('#libraries details').count(),categoryCount);assert.equal(await page.locator('#libraries .shapes button').count(),buttonCount);assert.equal(await page.locator('#libraries .shapes svg').count(),0);await summary().focus();await summary().press('Enter');await rectangle().waitFor();assert.equal(await rectangle().locator('svg').count(),1);assert.equal(await rectangle().locator('svg').evaluate(svg=>svg.outerHTML),originalPreview);assert.deepEqual(errors,[]);
+ console.log('PASS actual lazy catalogue: keyboard placement/search/close/reopen, unchanged real preview and full inventory',JSON.stringify({readyMs,categoryCount,buttonCount,errors}));
+}finally{await browser.close()}

@@ -90,11 +90,14 @@ test('sign-out revokes the verified product session, rejects replay and preserve
     const tickets = {session, trial: first.data.ticketUpdates.trial};
     const revoke=f.env.PRODUCT_SESSIONS.revoke;
     f.env.PRODUCT_SESSIONS.revoke=async()=>false;
-    await assert.rejects(reopened.signOut(), /account-unavailable/);
-    assert.deepEqual([...saved.values()], [session]);
+    assert.deepEqual(await reopened.signOut(), {step:'signed-out',remoteRevocationPending:true,canRetryRemote:true});
+    assert.equal(saved.has('adigundrawsheet.account.session.v1'),false);
+    const afterReload=createDrawSheetAccount({fetcher,storage});
+    assert.deepEqual(await afterReload.status(),{step:'guest',remoteRevocationPending:true,canRetryRemote:false});
+    assert.ok([...saved.values()].every(value=>value!==session),'No pending revocation ticket is copied into storage');
     f.env.PRODUCT_SESSIONS.revoke=revoke;
-    assert.deepEqual(await reopened.signOut(), {step: 'signed-out'});
-    assert.equal(saved.size, 0);
+    assert.deepEqual(await reopened.retryRemoteSignOut(), {step: 'signed-out'});
+    assert.equal(saved.has('adigundrawsheet.account.session.v1'), false);
     assert.equal(sends,1);assert.equal(checks,2);
     const replay=await f.post({step:'guest',tickets});
     assert.equal(replay.data.step,'guest');assert.equal(replay.data.expiresAt,first.data.expiresAt);
@@ -183,4 +186,39 @@ test('client preserves only validated verified identity on restore and trial, an
   assert.deepEqual(await client.begin('register','synthetic@example.test','synthetic-password'),{step:'verify'});
   result={step:'registered',ticketUpdates:{challenge:null}};
   assert.deepEqual(await client.verify('123456'),{step:'registered'});
+});
+
+test('closed verification cannot publish a stale account ticket after a newer account action', async()=>{
+ const store=new Map(),storage={getItem:k=>store.get(k),setItem:(k,v)=>store.set(k,v),removeItem:k=>store.delete(k)};
+ const sealed=s=>'a'.repeat(24)+'.'+s.repeat(34),A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb';
+ let releaseOld,old=true;
+ const client=createDrawSheetAccount({storage,fetcher:async(_url,options)=>{
+  const body=JSON.parse(options.body);
+  if(body.step==='begin')return Response.json({step:'verify',ticketUpdates:{challenge:sealed('b')}});
+  if(old){old=false;return new Promise(resolve=>releaseOld=()=>resolve(Response.json({step:'signed-in',userId:A,privateIdentityReady:true,expiresAt:Date.now()+60000,ticketUpdates:{challenge:null,session:sealed('c')}})));}
+  return Response.json({step:'signed-in',userId:B,privateIdentityReady:true,expiresAt:Date.now()+60000,ticketUpdates:{challenge:null,session:sealed('d')}});
+ }});
+ await client.begin('sign-in','a@example.test','Synthetic product password');const late=client.verify('123456');client.cancel();
+ await client.begin('sign-in','b@example.test','Synthetic product password');await client.verify('123456');releaseOld();await assert.rejects(late,/account-cancelled/);assert.deepEqual([...store.values()],[sealed('d')]);
+});
+
+test('offline logout clears active identity before network, stale reload stays guest, and old revocation cannot clear fresh B',async()=>{
+ const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb',token=s=>s.repeat(24)+'.'+s.repeat(34),key='adigundrawsheet.account.session.v1';
+ const map=new Map([[key,token('a')]]),storage={getItem:k=>map.get(k),setItem:(k,v)=>map.set(k,v),removeItem:k=>map.delete(k)};
+ let releaseOld,hold=true,calls=0;
+ const member=id=>({step:'signed-in',privateIdentityReady:true,userId:id,expiresAt:Date.now()+60000});
+ const fetcher=async(_url,options)=>{calls++;const body=JSON.parse(options.body);
+  if(body.step==='guest')return Response.json(member(body.tickets?.session===token('d')?B:A));
+  if(body.step==='begin')return Response.json({step:'verify',ticketUpdates:{challenge:token('b')}});
+  if(body.step==='verify')return Response.json({...member(B),ticketUpdates:{challenge:null,session:token('d')}});
+  if(hold){hold=false;return new Promise(resolve=>releaseOld=()=>resolve(Response.json({step:'signed-out',ticketUpdates:{session:null}})));}
+  return Response.json({step:'signed-out',ticketUpdates:{session:null}});
+ };
+ const client=createDrawSheetAccount({storage,fetcher});await client.status();const remote=client.signOut();
+ assert.equal(map.has(key),false,'Active session is removed synchronously, before remote revocation resolves');
+ assert.deepEqual(await client.status(),{step:'guest',remoteRevocationPending:true,canRetryRemote:true});
+ map.set(key,token('a'));const count=calls,reloaded=createDrawSheetAccount({storage,fetcher});assert.deepEqual(await reloaded.status(),{step:'guest',remoteRevocationPending:true,canRetryRemote:false});assert.equal(calls,count,'A stale provider is not asked to restore a locally denied ticket');assert.equal(map.has(key),false);
+ client.cancel();const b=client.fork();await b.begin('sign-in','b@example.test','Synthetic product password');await b.verify('123456');releaseOld();await remote;assert.equal(map.get(key),token('d'));
+ await client.retryRemoteSignOut();assert.equal(map.get(key),token('d'),'Revocation-only completion never clears the newer active account');assert.equal((await b.status()).userId,B);
+ assert.ok(![...map.values()].includes(token('a')),'A previous credential exists only in its revocation-only memory operation');
 });

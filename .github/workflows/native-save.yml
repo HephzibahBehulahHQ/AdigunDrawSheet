@@ -1,0 +1,54 @@
+name: Validate native Save destinations
+on:
+  pull_request:
+    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/native-catalogue-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/native-bootstrap-lifecycle.test.mjs', 'tests/native-access-lifecycle.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
+  push:
+    branches: [main]
+    paths: ['workspace/**', 'supabase/client/**', 'tests/manual-save-browser.mjs', 'tests/native-catalogue-browser.mjs', 'tests/private-ownership.test.mjs', 'tests/native-bootstrap-lifecycle.test.mjs', 'tests/native-access-lifecycle.test.mjs', 'tests/private-workspace-browser.mjs', 'tests/product-account-edge.test.mjs', 'scripts/stage-pages.mjs', '.github/workflows/native-save.yml']
+permissions:
+  contents: read
+jobs:
+  native-scenarios:
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario: [continuity, offline]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated pinned browser test runner
+        run: |
+          npm install --prefix "$RUNNER_TEMP/drawsheet-browser" --no-audit --no-fund playwright@1.58.2
+          "$RUNNER_TEMP/drawsheet-browser/node_modules/.bin/playwright" install --with-deps chromium
+      - name: Exercise actual staged native engine with synthetic account and picker transports
+        run: |
+          set -euo pipefail
+          node scripts/stage-pages.mjs "$RUNNER_TEMP/drawsheet-native-site"
+          python3 -m http.server 4186 --bind 127.0.0.1 --directory "$RUNNER_TEMP/drawsheet-native-site" > "$RUNNER_TEMP/drawsheet-http.log" 2>&1 &
+          server_pid=$!
+          trap 'kill "$server_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 50); do
+            if curl -fsS http://127.0.0.1:4186/workspace/ > /dev/null; then break; fi
+            sleep 0.1
+          done
+          export DRAWSHEET_TEST_URL="http://127.0.0.1:4186/"
+          export DRAWSHEET_PLAYWRIGHT_MODULE="file://$RUNNER_TEMP/drawsheet-browser/node_modules/playwright/index.mjs"
+          export DRAWSHEET_TEST_CHROMIUM="$(node -e 'console.log(require(process.argv[1]).chromium.executablePath())' "$RUNNER_TEMP/drawsheet-browser/node_modules/playwright")"
+          node --test tests/native-bootstrap-lifecycle.test.mjs tests/native-access-lifecycle.test.mjs tests/private-ownership.test.mjs tests/product-account-edge.test.mjs
+          if [ "${{ matrix.scenario }}" = "continuity" ]; then node tests/native-catalogue-browser.mjs; node tests/manual-save-browser.mjs; fi
+          DRAWSHEET_PRIVATE_SCENARIO="${{ matrix.scenario }}" node tests/private-workspace-browser.mjs
+
+  native-save:
+    if: always()
+    needs: native-scenarios
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Require every original browser scenario
+        env:
+          SCENARIO_RESULT: ${{ needs.native-scenarios.result }}
+        run: test "$SCENARIO_RESULT" = success
