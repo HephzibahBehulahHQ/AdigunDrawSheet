@@ -14,23 +14,23 @@ class Element extends EventTarget{
  prepend(child){this.children.unshift(child);}
  contains(child){return this.children.includes(child);}
  setAttribute(){}
- close(){this.open=false;}
+ close(){this.open=false;this.dispatchEvent(new Event('close'));}
  show(){this.open=true;}
  showModal(){this.open=true;}
 }
 async function harness(){
- const events=new EventTarget(),elements=new Map(),scripts=[],statuses=[];let panelCount=0,reloads=0;
+ const events=new EventTarget(),elements=new Map(),scripts=[],statuses=[];let panelCount=0,panelStarts=0,reloads=0;
  const element=id=>{if(!elements.has(id))elements.set(id,new Element());return elements.get(id);};
  const importResult=deferred();
  const client={status(){const result=deferred();statuses.push(result);return result.promise;},locallyDenied:()=>false,acceptPeerLogout:()=>false};
  const body=new Element();body.append=script=>scripts.push(script);
  const document={body,getElementById:element,querySelector:selector=>selector==='main'?element('main'):null,querySelectorAll:()=>[{getAttribute:()=> 'engine.js'}],createElement:()=>new Element(),addEventListener:events.addEventListener.bind(events),documentElement:{classList:{toggle(){}}}};
- const context={document,localStorage:{getItem:()=>null},navigator:{},location:{reload(){reloads++;}},matchMedia:()=>({matches:false}),queueMicrotask,crypto:globalThis.crypto,addEventListener:events.addEventListener.bind(events),dispatchEvent:events.dispatchEvent.bind(events),Event,deps:{client,createWorkspaceOwnership,randomWorkspaceId,createDrawSheetAccountPanel(){panelCount++;return {panel:new Element(),start:async()=>{}};},importStudio:()=>importResult.promise}};
+ const context={document,localStorage:{getItem:()=>null},navigator:{},location:{reload(){reloads++;}},matchMedia:()=>({matches:false}),queueMicrotask,crypto:globalThis.crypto,addEventListener:events.addEventListener.bind(events),dispatchEvent:events.dispatchEvent.bind(events),Event,deps:{client,createWorkspaceOwnership,randomWorkspaceId,createDrawSheetAccountPanel(){panelCount++;let disposed=false;element('dialog').addEventListener('close',()=>{disposed=true;},{once:true});return {panel:new Element(),start:async()=>{if(!disposed)panelStarts++;}};},importStudio:()=>importResult.promise}};
  let source=readFileSync(new URL('../workspace/native-bootstrap.mjs',import.meta.url),'utf8').replace(/^import .*;\n/gm,'');
  source='const {createWorkspaceOwnership,randomWorkspaceId,createDrawSheetAccountPanel}=deps;const getDrawSheetAccount=()=>deps.client;\n'+source.replace("import('./studio-access.mjs')",'deps.importStudio()');
  runInNewContext(source,context);await flush();
  const emit=(type,persisted)=>{const event=new Event(type);if(persisted)Object.defineProperty(event,'persisted',{value:true});events.dispatchEvent(event);};
- return {context,element,scripts,statuses,importResult,emit,get panelCount(){return panelCount;},get reloads(){return reloads;}};
+ return {context,element,scripts,statuses,importResult,emit,get panelCount(){return panelCount;},get panelStarts(){return panelStarts;},get reloads(){return reloads;}};
 }
 test('late native script completion cannot reopen a locally signed-out owner',async()=>{
  const h=await harness();h.statuses[0].resolve(verified(A));await flush();assert.equal(h.scripts.length,1);
@@ -59,3 +59,5 @@ test('a status response arriving after local logout cannot establish a native ow
  const h=await harness();h.emit('drawsheet-local-sign-out');h.statuses[0].resolve(verified(A));await flush();
  assert.equal(h.context.DrawSheetOwnership.state().active,false);assert.equal(h.scripts.length,0);assert.equal(h.element('main').style.visibility,'hidden');assert.equal(h.panelCount,0);
 });
+
+test('closing an existing native modal cannot dispose its newly constructed lock panel',async()=>{const h=await harness();h.element('dialog').showModal();h.statuses[0].reject(Error('current provider outage'));await flush();assert.equal(h.panelCount,1);assert.equal(h.panelStarts,1,'The replacement account panel starts after the prior dialog is closed.');assert.equal(h.element('dialog').open,true);});
