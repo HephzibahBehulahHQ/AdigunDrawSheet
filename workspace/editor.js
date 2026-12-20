@@ -18735,7 +18735,7 @@ function openSave(copy=false,suggestedTitle=$('title').value,afterSave=null,head
   }catch(error){message.textContent=editorText(error?.name==='AbortError'?'File save cancelled.':'The file could not be saved.');return;}
   file.disabled=save.disabled=conflictCopy.disabled=true;
   try{
-   if(!picked){downloadBlob(bytes,diagramMime,'.adigundrawsheet.json',title);message.textContent=editorText('Download requested. Your browser controls the download folder.');return;}
+   if(!picked){downloadNativeDiagramJson(bytes,title);message.textContent=editorText('Download requested. Your browser controls the download folder.');return;}
    const handle=await picked;if(!current())return;
    const stream=await handle.createWritable();
    try{if(!current()){await stream.abort();return;}await stream.write(bytes);if(!current()){await stream.abort();return;}await stream.close();}catch(error){try{await stream.abort();}catch{}throw error;}
@@ -18759,6 +18759,13 @@ function downloadBlob(data,type,extension,title=$('title').value){
  const url=URL.createObjectURL(blob),link=make('a');
  link.href=url;link.download=(title.trim().replace(/[^\p{Letter}\p{Number} ._-]/gu,'-').slice(0,90)||'diagram')+extension;
  document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function downloadNativeDiagramJson(bytes,title){
+ // Native project data is always an inert attachment, never a generic HTML/SVG export.
+ const blob=new Blob([bytes],{type:'application/octet-stream'}),link=document.createElement('a');
+ const url=URL.createObjectURL(blob);
+ link.download=(title.trim().replace(/[^\p{Letter}\p{Number} ._-]/gu,'-').slice(0,90)||'diagram')+'.adigundrawsheet.json';
+ link.href=url;document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function downloadDiagram(){downloadDiagramSnapshot(snapshot());}
 const copyImageWords={
