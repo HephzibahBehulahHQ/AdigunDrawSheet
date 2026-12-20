@@ -23,7 +23,7 @@ const localePreferenceKey='adigundrawsheet.locale';
 function setLocale(value,persist=true){
  value=Object.hasOwn(uiWords,value)?value:'en';
  const words=uiWords[value];
- document.documentElement.lang=value;
+ if(document.documentElement.lang!==value)document.documentElement.lang=value;
  localeControl.value=value;
  syncCanvasVisibilityLabel();
  for(const [index,group] of [...$('menus').children].entries()){

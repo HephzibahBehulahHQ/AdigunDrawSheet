@@ -5,7 +5,7 @@ const A='aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',B='bbbbbbbb-bbbb-4bbb-8bbb-bbbbbb
 const ticket=id=>'a'.repeat(24)+'.'+(id===A?'b':'c').repeat(34),challenge='a'.repeat(24)+'.'+'d'.repeat(34);
 const browser=await chromium.launch({executablePath:process.env.DRAWSHEET_TEST_CHROMIUM||'/usr/bin/chromium',headless:true,args:['--no-sandbox']});
 try{
- const context=await browser.newContext(),page=await context.newPage();let pending=A,offlineRevoke=false;const revoked=new Set(),restores=[];
+ const context=await browser.newContext(),page=await context.newPage();page.on('pageerror',error=>console.error('NATIVE PAGE ERROR',error.message));let pending=A,offlineRevoke=false;const revoked=new Set(),restores=[];
  const signed=id=>({step:'signed-in',userId:id,privateIdentityReady:true,expiresAt:Date.now()+240000,remainingMs:240000});
  // External catalogue image loading is outside this native Save/ownership test.
  await context.route('**/*',route=>{const url=new URL(route.request().url());return url.hostname==='127.0.0.1'||url.hostname==='fqcbfnktdvqojyezxeis.supabase.co'?route.fallback():route.abort();});
