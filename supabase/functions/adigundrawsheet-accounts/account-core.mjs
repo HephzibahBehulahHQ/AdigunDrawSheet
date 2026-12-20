@@ -8,6 +8,8 @@ const guestDuration = 240_000;
 const guestCookieAge = 365 * 24 * 60 * 60;
 const challengeTime = 10 * 60_000;
 const textEncoder = new TextEncoder();
+const uuid=/^[a-f0-9]{8}-[a-f0-9]{4}-[1-8][a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i;
+async function ticketOwner(session,env){const id=typeof env.PRODUCT_SESSIONS.owner==='function'?await env.PRODUCT_SESSIONS.owner(session.id):session.userId;return typeof id==='string'&&uuid.test(id)&&(!session.userId||session.userId===id)?id.toLowerCase():null}
 
 export default {
   async fetch(request, env) {
@@ -84,8 +86,7 @@ async function guestTrial(body, request, env) {
     const active = await env.PRODUCT_SESSIONS.active(session.id);
     if (typeof active !== "boolean") return reply(503, { error: "account-unavailable" });
     const serverNow = Date.now();
-    if (active && session.expiresAt > serverNow)
-      return reply(200, { step: "signed-in", expiresAt: session.expiresAt, serverNow, remainingMs: session.expiresAt - serverNow });
+    if (active && session.expiresAt > serverNow){const userId=await ticketOwner(session,env);if(userId||typeof env.PRODUCT_SESSIONS.owner!=='function')return reply(200, { step: "signed-in", expiresAt: session.expiresAt, serverNow, remainingMs: session.expiresAt - serverNow,privateIdentityReady:!!userId,...(userId?{userId}:{}) });}
   }
   const saved = readCookie(request, guestCookieName);
   const trial = saved ? await open(env, saved) : null;
@@ -208,6 +209,7 @@ async function verify(body, request, env, origin) {
     !session?.access_token ||
     !session.refresh_token ||
     !session.user?.email_confirmed_at ||
+    typeof session.user.id!=="string"||!uuid.test(session.user.id)||
     session.user.is_anonymous ||
     session.user.email?.toLowerCase() !== challenge.email
   ) {
@@ -238,19 +240,14 @@ async function verify(body, request, env, origin) {
       cleared,
     );
   if (recovery) return reply(200, { step: "password-reset" }, cleared);
-  if (registration && !(await rpc(env, "adigundrawsheet_verify_product_session", {
-    email_address: challenge.email,
-    password_proof: challenge.passwordProof,
-  }, session.access_token))) {
-    return reply(200, { step: "registered" }, cleared);
-  }
+  if (registration) return reply(200,{step:"registered"},cleared);
   const serverNow = Date.now();
   const expiresAt = serverNow + sessionAge * 1000;
   const id = crypto.randomUUID();
   if (await env.PRODUCT_SESSIONS.issue(id, expiresAt, session.access_token) !== true)
     return reply(503, { error: "account-unavailable" });
-  const sessionValue = await seal(env, {kind: "session", id, expiresAt});
-  return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs: sessionAge * 1000}, [
+  const sessionValue = await seal(env, {kind: "session", id, expiresAt,userId:session.user.id.toLowerCase()});
+  return reply(200, {step: "signed-in", expiresAt, serverNow, remainingMs: sessionAge * 1000,privateIdentityReady:true,userId:session.user.id.toLowerCase()}, [
     cleared,
     cookie(sessionValue, sessionAge, sessionCookieName),
   ]);

@@ -61,7 +61,7 @@ test('sign-out revokes the verified product session, rejects replay and preserve
   const stub=mock.method(globalThis,'fetch',async(url,init)=>{
     const payload=JSON.parse(init.body);
     if(url.pathname==='/auth/v1/otp'){sends++;return Response.json({});}
-    if(url.pathname==='/auth/v1/verify')return Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'synthetic-user',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
+    if(url.pathname==='/auth/v1/verify')return Response.json({access_token:'synthetic-provider-access',refresh_token:'synthetic-refresh',user:{id:'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',email:'synthetic@example.test',email_confirmed_at:'2026-01-01'}});
     assert.equal(url.hostname,'fqcbfnktdvqojyezxeis.supabase.co');assert.ok(url.pathname.startsWith('/rest/v1/rpc/adigundrawsheet_'));assert.equal(payload.worker_proof,'test-only-proof');checks++;return Response.json(true);
   });
   try{

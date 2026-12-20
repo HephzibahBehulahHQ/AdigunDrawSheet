@@ -6,7 +6,15 @@ The account contract reuses the established provider-managed email verification 
 
 The guest ledger creates one server-authoritative first-entry deadline of exactly 240000 ms. Reloads and concurrent claims reuse that deadline; signed member access takes precedence over expired guest access. Private tables deny direct client access and fixed RPCs require the product proof and applicable verified identity/session.
 
-## Installation boundary
+## Existing hosted service and additive upgrade
+
+Root verified on 20 December that `adigundrawsheet-accounts` v5 is ACTIVE in fqcbfnktdvqojyezxeis and the original product membership/verified-session RPCs are installed. The earlier uninstalled-source text below describes the historical checkpoint, not current provider state. Never replay `DRAFT_adigundrawsheet_product_accounts.sql`.
+
+The additive `DRAFT_20261220_ticket_identity.sql` resolves an existing active opaque product ticket to its verified provider UUID through a Worker-proof RPC. It does not expose tables, change authentication providers or reset tickets. It checks product membership, provider-session existence and verified-session expiry. Existing legacy tickets remain usable; revoked identities return no owner. The new Edge adapter requires this additive function before deployment. Registration now confirms account creation and requires a separate sign-in with a fresh code.
+
+Actual isolated PostgreSQL passed active legacy ticket ownership, wrong proof, unknown ticket, expired verification, provider revocation, direct-table denial and repeated-migration rejection. No provider changes were made by the agent. Native per-account data integration and real hosted two-account/mail acceptance remain open.
+
+## Historical installation boundary
 
 This source checkpoint does not install a schema, set secrets, deploy a function, send email, create users or activate the frontend. The draft migration has no final shared-history version yet. Installation requires reviewed exact source hashes, namespace/version/secret-name collision checks, rollback-only SQL acceptance, product-scoped installation and actual provider-default gateway/browser acceptance. Never run blanket database push or repair shared migration history.
 
