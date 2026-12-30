@@ -38,7 +38,7 @@ function finalisePublicBrandAndReferences(output) {
 
 const product = 'drawsheet';
 const extensions = new Set(['.html','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.svg','.webp','.gif','.ico','.woff','.woff2','.ttf','.webmanifest','.txt','.xml']);
-const drawRoot = new Set(['index.html','overview.js','overview.css','hb-shell.js','hb-shell.css','hb-official.jpg','manifest.webmanifest','app-icon-192.png','app-icon-512.png']);
+const drawRoot = new Set(['index.html','overview.js','overview.css','hb-shell.js','hb-shell.css','hb-official.jpg','manifest.webmanifest','app-icon-192.png','app-icon-512.png','robots.txt','sitemap.xml']);
 const multiImages = new Set(['app-icon-192.png','app-icon-512.png','landing-circuit.png']);
 const special = new Set(['CNAME','.nojekyll','_headers','.well-known/hb-product.json']);
 function allowed(file) {
