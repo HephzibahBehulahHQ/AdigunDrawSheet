@@ -37,10 +37,10 @@ function finalisePublicBrandAndReferences(output) {
 }
 
 const product = 'drawsheet';
-const extensions = new Set(['.html','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.svg','.webp','.gif','.ico','.woff','.woff2','.ttf','.webmanifest','.txt']);
-const drawRoot = new Set(['index.html','overview.js','overview.css','hb-shell.js','hb-shell.css','hb-official.jpg']);
+const extensions = new Set(['.html','.css','.js','.mjs','.json','.png','.jpg','.jpeg','.svg','.webp','.gif','.ico','.woff','.woff2','.ttf','.webmanifest','.txt','.xml']);
+const drawRoot = new Set(['index.html','overview.js','overview.css','hb-shell.js','hb-shell.css','hb-official.jpg','manifest.webmanifest','app-icon-192.png','app-icon-512.png']);
 const multiImages = new Set(['app-icon-192.png','app-icon-512.png','landing-circuit.png']);
-const special = new Set(['CNAME','.nojekyll','.well-known/hb-product.json']);
+const special = new Set(['CNAME','.nojekyll','_headers','.well-known/hb-product.json']);
 function allowed(file) {
   if (cinemaAssets.has(file)) return true;
   if (special.has(file)) return true;

@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "AdigunDrawSheet · Diagram Studio",
+  "short_name": "DrawSheet",
+  "description": "Map systems, workflows, and decisions in AdigunDrawSheet Diagram Studio.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0B1220",
+  "theme_color": "#0B1220",
+  "icons": [
+    {
+      "src": "./app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
